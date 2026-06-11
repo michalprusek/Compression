@@ -1,0 +1,54 @@
+"""NVIDIA Nemotron ColEmbed V2 (late interaction, MaxSim) via transformers trust_remote_code.
+
+The model's own forward_queries / forward_images / get_scores API is used directly;
+multi-vector embeddings are NEVER persisted (~19 MB/page) - the late-interaction
+retrieval engine streams document chunks through this adapter instead.
+"""
+
+import logging
+
+from bench.adapters.base import EmbeddingAdapter, load_rgb
+
+log = logging.getLogger(__name__)
+
+
+class NemotronColEmbedAdapter(EmbeddingAdapter):
+    scoring = "maxsim"
+
+    def __init__(self, cfg):
+        super().__init__(cfg)
+        self._model = None
+
+    @property
+    def model(self):
+        if self._model is None:
+            import torch
+            from transformers import AutoModel
+
+            log.info("loading %s", self.cfg.hf_id)
+            self._model = AutoModel.from_pretrained(
+                self.cfg.hf_id,
+                device_map="cuda",
+                trust_remote_code=True,
+                torch_dtype=getattr(torch, self.cfg.dtype),
+                attn_implementation=self.cfg.attn_implementation or "flash_attention_2",
+            ).eval()
+        return self._model
+
+    def embed_texts(self, texts: list[str], is_query: bool = False):
+        if not is_query:
+            raise NotImplementedError(
+                "nemotron-colembed is a visual retriever; text-arm runs need a text-capable model"
+            )
+        return self.model.forward_queries(texts, batch_size=self.cfg.batch_size_text)
+
+    def embed_images(self, image_paths: list[str]):
+        images = [load_rgb(p, self.cfg.max_pixels) for p in image_paths]
+        try:
+            return self.model.forward_images(images, batch_size=self.cfg.batch_size_image)
+        finally:
+            for img in images:
+                img.close()
+
+    def score(self, query_embeddings, doc_embeddings):
+        return self.model.get_scores(query_embeddings, doc_embeddings)

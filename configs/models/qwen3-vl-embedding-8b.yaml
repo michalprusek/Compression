@@ -1,0 +1,11 @@
+name: qwen3-vl-embedding-8b
+adapter: qwen3_vl
+hf_id: Qwen/Qwen3-VL-Embedding-8B
+scoring: cosine
+dtype: bfloat16
+attn_implementation: sdpa
+query_instruction: "Retrieve document pages relevant to the user's query."
+batch_size_text: 16
+batch_size_image: 8
+max_pixels: 1843200
+embedding_dim: null

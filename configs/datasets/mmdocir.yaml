@@ -1,0 +1,5 @@
+name: mmdocir
+hf_ids:
+  - MMDocIR/MMDocIR_Evaluation_Dataset
+languages: [english]
+arms: [image, text-provided, text-docling]

@@ -1,0 +1,57 @@
+# SUJBOT benchmarks
+
+Retrieval benchmark harness for the SUJBOT RAG application. First experiment: **does it pay off
+to OCR PDF pages to text and embed the text, or is it better to embed page images directly?**
+(controlled comparison with `Qwen3-VL-Embedding-8B`, which embeds both modalities into one space).
+
+Everything heavy runs on **kajman** (`/data/prusek/SUJBOT_benchmarks`, 2× L40S); this repo is the
+single source of code, synced with `scripts/sync_to_kajman.sh`.
+
+## Datasets (verified labeled benchmarks)
+
+| name | pages | queries | qrels | languages | note |
+|---|---|---|---|---|---|
+| `vidore_v3` | ~19k | 2.4k unique ×6 langs | human, graded | en fr es de it pt | page images + provided markdown + original PDFs |
+| `mmdocir` | ~20k | 1,658 | expert | en | 10 domains incl. Law & Government, Apache-2.0 |
+
+No labeled Czech legal retrieval dataset exists (verified 2026-06); cross-lingual results on
+ViDoRe v3 serve as a proxy until a SUJBOT-specific set is built.
+
+## Quickstart (on kajman)
+
+```bash
+cd /data/prusek/SUJBOT_benchmarks
+source .venv/bin/activate          # created by scripts/kajman_setup.sh
+
+bench prepare-data --dataset vidore_v3
+bench prepare-data --dataset mmdocir
+bench prepare-ocr  --dataset vidore_v3 --mode pdf      # Docling text arm (resumable; shard across GPUs)
+bench prepare-ocr  --dataset mmdocir   --mode image
+
+# smoke test first:
+bench run --model qwen3-vl-embedding-8b --dataset vidore_v3 --arm image --limit-queries 10 --limit-docs 50
+
+# full arms:
+bench run --model qwen3-vl-embedding-8b --dataset vidore_v3 --arm image
+bench run --model qwen3-vl-embedding-8b --dataset vidore_v3 --arm text-docling
+bench run --model qwen3-vl-embedding-8b --dataset vidore_v3 --arm text-provided
+
+bench report                         # datasets × arms pivot
+bench compare <run_a> <run_b>        # paired significance test
+```
+
+## Adding a model
+
+1. `configs/models/<name>.yaml` — set `adapter`, `hf_id`, batching, instructions.
+2. If the model needs new plumbing, add an adapter in `src/bench/adapters/` (subclass
+   `EmbeddingAdapter`: `embed_texts`, `embed_images`, `score`) and register it in `registry.py`.
+3. `bench run --model <name> --dataset vidore_v3 --arm image`
+
+Dense models persist a shard-checkpointed index under `data/index/`; late-interaction (MaxSim)
+models are scored streaming (multi-vector embeddings are never persisted).
+
+## Adding a dataset
+
+Write a preparer in `src/bench/datasets/` producing the unified schema (see `schema.py`:
+corpus/queries/qrels parquet + page images), register it in `datasets/__init__.py`, add
+`configs/datasets/<name>.yaml`. This is the intended path for a future SUJB/Czech-legal set.

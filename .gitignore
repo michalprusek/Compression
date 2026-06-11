@@ -1,0 +1,8 @@
+# big artifacts live only on kajman
+data/
+runs/*/run.parquet
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+*.egg-info/

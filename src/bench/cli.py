@@ -1,0 +1,217 @@
+"""bench CLI: prepare-data | prepare-ocr | run | report | compare | inspect."""
+
+import json
+import logging
+import time
+from datetime import datetime, timezone
+from typing import Optional
+
+import typer
+from rich.console import Console
+from rich.table import Table
+
+from bench import paths
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
+log = logging.getLogger("bench")
+
+app = typer.Typer(no_args_is_help=True, pretty_exceptions_enable=False)
+console = Console()
+
+ARMS = ["image", "text-provided", "text-docling"]
+
+
+@app.command("prepare-data")
+def prepare_data(dataset: str = typer.Option(..., help="vidore_v3 | mmdocir")):
+    """Convert a raw HF dataset into the unified corpus/queries/qrels schema."""
+    from bench.datasets import PREPARERS
+
+    if dataset not in PREPARERS:
+        raise typer.BadParameter(f"unknown dataset '{dataset}', available: {sorted(PREPARERS)}")
+    PREPARERS[dataset]()
+
+
+@app.command("prepare-ocr")
+def prepare_ocr(
+    dataset: str = typer.Option(...),
+    mode: str = typer.Option("pdf", help="pdf (split source PDFs per page) | image (full-page OCR)"),
+    shard: int = typer.Option(0),
+    n_shards: int = typer.Option(1),
+    page_num_base: int = typer.Option(1, help="0 if corpus page_num is 0-based, 1 if 1-based"),
+):
+    """Run the Docling text arm over a prepared corpus (resumable, shardable across GPUs)."""
+    from bench.ocr.docling_runner import run_ocr
+
+    run_ocr(dataset, mode=mode, shard=shard, n_shards=n_shards, page_num_base=page_num_base)
+
+
+@app.command()
+def run(
+    model: str = typer.Option(..., help="model config name, e.g. qwen3-vl-embedding-8b"),
+    dataset: str = typer.Option(..., help="dataset name, e.g. vidore_v3"),
+    arm: str = typer.Option(..., help="|".join(ARMS)),
+    languages: Optional[str] = typer.Option(None, help="comma-separated, default: all in dataset"),
+    top_k: int = typer.Option(100),
+    limit_queries: int = typer.Option(0, help="smoke test: keep only N query rows"),
+    limit_docs: int = typer.Option(0, help="smoke test: gold pages of kept queries + distractors up to N"),
+    tag: str = typer.Option("", help="optional suffix for the run directory name"),
+):
+    """Index the dataset with the model and evaluate retrieval for one arm."""
+    import numpy as np
+
+    from bench.adapters import build_adapter
+    from bench.config import load_dataset_config, load_model_config
+    from bench.eval.metrics import evaluate_all
+    from bench.schema import load_corpus, load_ocr_texts, load_qrels, load_queries, qrels_to_ranx_dict
+
+    if arm not in ARMS:
+        raise typer.BadParameter(f"arm must be one of {ARMS}")
+    model_cfg = load_model_config(model)
+    ds_cfg = load_dataset_config(dataset)
+    langs = [s.strip() for s in languages.split(",")] if languages else ds_cfg.languages
+
+    corpus = load_corpus(dataset)
+    queries = load_queries(dataset, langs)
+    qrels_df = load_qrels(dataset)
+    ds_dir = paths.dataset_dir(dataset)
+
+    # --- payloads for the chosen arm
+    if arm == "image":
+        kind, payloads = "image", [str(ds_dir / p) for p in corpus["image_path"]]
+    elif arm == "text-provided":
+        kind, payloads = "text", corpus["text_provided"].fillna("").tolist()
+    else:
+        ocr = load_ocr_texts(dataset)
+        coverage = sum(d in ocr for d in corpus["doc_id"]) / len(corpus)
+        if coverage < 0.98:
+            raise RuntimeError(f"OCR coverage only {coverage:.1%} — run `bench prepare-ocr` first")
+        kind, payloads = "text", [ocr.get(d, "") for d in corpus["doc_id"]]
+
+    # --- smoke-test subsetting: sampled queries + their gold pages + random distractors
+    smoke = bool(limit_queries or limit_docs)
+    if limit_queries:
+        queries = queries.head(limit_queries).reset_index(drop=True)
+    if limit_docs:
+        rng = np.random.default_rng(42)
+        gold = set(qrels_df[qrels_df["query_uid"].isin(queries["query_uid"])]["doc_id"])
+        gold_mask = corpus["doc_id"].isin(gold)
+        n_extra = max(0, limit_docs - int(gold_mask.sum()))
+        distractor_idx = rng.choice(corpus.index[~gold_mask], size=min(n_extra, int((~gold_mask).sum())), replace=False)
+        keep = corpus.index[gold_mask].union(distractor_idx)
+        corpus = corpus.loc[keep].reset_index(drop=True)
+        payloads = [payloads[i] for i in keep]
+    qrels_df = qrels_df[qrels_df["query_uid"].isin(set(queries["query_uid"]))]
+
+    doc_ids = corpus["doc_id"].tolist()
+    adapter = build_adapter(model_cfg)
+    t0 = time.time()
+    q_emb = adapter.embed_texts(queries["text"].tolist(), is_query=True)
+    t_query = time.time() - t0
+
+    t0 = time.time()
+    if adapter.scoring == "cosine":
+        from bench.retrieval import dense
+
+        if smoke:
+            emb = adapter.embed_images(payloads) if kind == "image" else adapter.embed_texts(payloads)
+            scores, idx = dense.search(np.asarray(q_emb), doc_ids, np.asarray(emb), top_k=top_k)
+        else:
+            index_path = paths.INDEX_DIR / dataset / model_cfg.name / f"{arm}"
+            ids, matrix = dense.build_or_load_index(adapter, doc_ids, payloads, kind, index_path)
+            scores, idx = dense.search(np.asarray(q_emb), ids, matrix, top_k=top_k)
+    else:
+        from bench.retrieval import late_interaction
+
+        scores, idx = late_interaction.stream_search(
+            adapter, q_emb, payloads, kind, top_k=top_k, chunk_size=model_cfg.extra.get("chunk_size", 128)
+        )
+    t_search = time.time() - t0
+
+    # --- assemble run + metrics
+    run_dict: dict[str, dict[str, float]] = {}
+    rows = []
+    for qi, quid in enumerate(queries["query_uid"]):
+        for rank in range(idx.shape[1]):
+            did = doc_ids[int(idx[qi, rank])]
+            s = float(scores[qi, rank])
+            run_dict.setdefault(quid, {})[did] = s
+            rows.append((quid, did, rank + 1, s))
+
+    qrels_dict = qrels_to_ranx_dict(qrels_df)
+    metrics = evaluate_all(queries, qrels_dict, run_dict)
+
+    ts = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
+    run_name = f"{ts}_{model_cfg.name}_{dataset}_{arm}" + (f"_{tag}" if tag else "") + ("_smoke" if smoke else "")
+    out = paths.RUNS_DIR / run_name
+    out.mkdir(parents=True, exist_ok=True)
+
+    import pandas as pd
+
+    pd.DataFrame(rows, columns=["query_uid", "doc_id", "rank", "score"]).to_parquet(out / "run.parquet", index=False)
+    (out / "qrels.json").write_text(json.dumps(qrels_dict))
+    meta = {
+        "model": model_cfg.name,
+        "hf_id": model_cfg.hf_id,
+        "scoring": adapter.scoring,
+        "dataset": dataset,
+        "arm": arm,
+        "languages": langs,
+        "top_k": top_k,
+        "n_docs": len(doc_ids),
+        "n_query_rows": len(queries),
+        "smoke": smoke,
+        "duration_query_embed_s": round(t_query, 1),
+        "duration_index_search_s": round(t_search, 1),
+        "timestamp": ts,
+    }
+    (out / "results.json").write_text(json.dumps({"meta": meta, "metrics": metrics}, indent=2))
+
+    table = Table(title=f"{run_name}  (nDCG@10 overall: {metrics['overall']['ndcg@10']})")
+    table.add_column("slice")
+    for m in ("ndcg@10", "recall@10", "mrr@10", "n_queries"):
+        table.add_column(m, justify="right")
+    for lang, vals in metrics["per_language"].items():
+        if vals:
+            table.add_row(f"lang:{lang}", *(str(vals[m]) for m in ("ndcg@10", "recall@10", "mrr@10", "n_queries")))
+    console.print(table)
+    console.print(f"[green]saved -> {out}[/green]")
+
+
+@app.command()
+def report(metric: str = typer.Option("ndcg@10")):
+    """Cross-run comparison pivot (datasets x arms)."""
+    from bench.report.render import collect_results, comparison_table
+
+    df = collect_results()
+    if df.empty:
+        console.print("no runs found")
+        raise typer.Exit(1)
+    console.print(df.to_string(index=False))
+    console.print("\n[bold]pivot:[/bold]")
+    console.print(comparison_table(df, metric).round(4).to_string())
+
+
+@app.command()
+def compare(run_a: str, run_b: str):
+    """Paired significance test (Fisher randomization) between two runs."""
+    from bench.report.render import significance
+
+    console.print(significance(run_a, run_b))
+
+
+@app.command()
+def inspect(dataset: str = typer.Option(...)):
+    """Sanity stats for a prepared dataset."""
+    from bench.schema import load_corpus, load_qrels, load_queries
+
+    corpus, queries, qrels = load_corpus(dataset), load_queries(dataset), load_qrels(dataset)
+    console.print(f"corpus: {len(corpus)} pages, {corpus['subset'].nunique()} subsets")
+    console.print(corpus.groupby("subset").size().to_string())
+    console.print(f"queries: {len(queries)} rows, languages: {sorted(queries['language'].unique())}")
+    console.print(f"qrels: {len(qrels)} rows, {qrels['query_uid'].nunique()} judged queries")
+    empty = (corpus["text_provided"].fillna("").str.strip() == "").sum()
+    console.print(f"pages with empty text_provided: {empty} ({empty / len(corpus):.1%})")
+
+
+if __name__ == "__main__":
+    app()

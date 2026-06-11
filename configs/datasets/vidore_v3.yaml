@@ -1,0 +1,12 @@
+name: vidore_v3
+hf_ids:
+  - vidore/vidore_v3_finance_fr
+  - vidore/vidore_v3_finance_en
+  - vidore/vidore_v3_computer_science
+  - vidore/vidore_v3_hr
+  - vidore/vidore_v3_energy
+  - vidore/vidore_v3_industrial
+  - vidore/vidore_v3_pharmaceuticals
+  - vidore/vidore_v3_physics
+languages: [english, french, spanish, german, italian, portuguese]
+arms: [image, text-provided, text-docling]

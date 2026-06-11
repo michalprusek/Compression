@@ -1,0 +1,12 @@
+# CC-BY-NC-4.0 license — research/benchmark use only, not for production
+name: nemotron-colembed-v2-8b
+adapter: nemotron_colembed
+hf_id: nvidia/nemotron-colembed-vl-8b-v2
+scoring: maxsim
+dtype: bfloat16
+attn_implementation: flash_attention_2
+batch_size_text: 16
+batch_size_image: 8
+max_pixels: null
+extra:
+  chunk_size: 128
