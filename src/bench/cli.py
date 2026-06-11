@@ -55,6 +55,10 @@ def run(
     limit_queries: int = typer.Option(0, help="smoke test: keep only N query rows"),
     limit_docs: int = typer.Option(0, help="smoke test: gold pages of kept queries + distractors up to N"),
     tag: str = typer.Option("", help="optional suffix for the run directory name"),
+    scope: str = typer.Option(
+        "pooled", help="pooled = one merged corpus; subset = retrieve within each subset (official ViDoRe protocol)"
+    ),
+    query_instruction: Optional[str] = typer.Option(None, help="override the model config query instruction"),
 ):
     """Index the dataset with the model and evaluate retrieval for one arm."""
     import numpy as np
@@ -66,7 +70,11 @@ def run(
 
     if arm not in ARMS:
         raise typer.BadParameter(f"arm must be one of {ARMS}")
+    if scope not in ("pooled", "subset"):
+        raise typer.BadParameter("scope must be pooled or subset")
     model_cfg = load_model_config(model)
+    if query_instruction:
+        model_cfg.query_instruction = query_instruction
     ds_cfg = load_dataset_config(dataset)
     langs = [s.strip() for s in languages.split(",")] if languages else ds_cfg.languages
 
@@ -108,40 +116,72 @@ def run(
     q_emb = adapter.embed_texts(queries["text"].tolist(), is_query=True)
     t_query = time.time() - t0
 
+    run_dict: dict[str, dict[str, float]] = {}
+    rows: list[tuple] = []
+
+    def _accumulate(quids: list[str], scores, idx, id_list: list[str]) -> None:
+        for qi, quid in enumerate(quids):
+            for rank in range(idx.shape[1]):
+                did = id_list[int(idx[qi, rank])]
+                s = float(scores[qi, rank])
+                run_dict.setdefault(quid, {})[did] = s
+                rows.append((quid, did, rank + 1, s))
+
+    def _select_embs(embs, indices):
+        try:
+            return embs[indices]  # np.ndarray / padded tensor fancy indexing
+        except (TypeError, IndexError):
+            return [embs[int(i)] for i in indices]
+
+    all_uids = queries["query_uid"].tolist()
+    # scope="subset" replicates the official ViDoRe protocol: each subset is its own corpus
+    subset_groups = (
+        [(s, np.where((queries["subset"] == s).to_numpy())[0]) for s in queries["subset"].unique()]
+        if scope == "subset"
+        else [(None, np.arange(len(queries)))]
+    )
+    doc_subsets = corpus["subset"].to_numpy()
+
     t0 = time.time()
     if adapter.scoring == "cosine":
         from bench.retrieval import dense
 
         if smoke:
             emb = adapter.embed_images(payloads) if kind == "image" else adapter.embed_texts(payloads)
-            scores, idx = dense.search(np.asarray(q_emb), doc_ids, np.asarray(emb), top_k=top_k)
+            ids, matrix = doc_ids, np.asarray(emb)
         else:
             index_path = paths.INDEX_DIR / dataset / model_cfg.name / f"{arm}"
             ids, matrix = dense.build_or_load_index(adapter, doc_ids, payloads, kind, index_path)
-            scores, idx = dense.search(np.asarray(q_emb), ids, matrix, top_k=top_k)
+        q_np = np.asarray(q_emb)
+        for subset_name, q_idx in subset_groups:
+            dmask = doc_subsets == subset_name if subset_name is not None else np.ones(len(ids), dtype=bool)
+            sub_ids = [i for i, m in zip(ids, dmask) if m]
+            scores, idx = dense.search(q_np[q_idx], sub_ids, matrix[dmask], top_k=top_k)
+            _accumulate([all_uids[i] for i in q_idx], scores, idx, sub_ids)
     else:
         from bench.retrieval import late_interaction
 
-        scores, idx = late_interaction.stream_search(
-            adapter, q_emb, payloads, kind, top_k=top_k, chunk_size=model_cfg.extra.get("chunk_size", 128)
-        )
+        chunk = model_cfg.extra.get("chunk_size", 128)
+        for subset_name, q_idx in subset_groups:
+            dmask = doc_subsets == subset_name if subset_name is not None else np.ones(len(doc_ids), dtype=bool)
+            sub_ids = [i for i, m in zip(doc_ids, dmask) if m]
+            sub_payloads = [p for p, m in zip(payloads, dmask) if m]
+            scores, idx = late_interaction.stream_search(
+                adapter, _select_embs(q_emb, q_idx), sub_payloads, kind, top_k=top_k, chunk_size=chunk
+            )
+            _accumulate([all_uids[i] for i in q_idx], scores, idx, sub_ids)
     t_search = time.time() - t0
-
-    # --- assemble run + metrics
-    run_dict: dict[str, dict[str, float]] = {}
-    rows = []
-    for qi, quid in enumerate(queries["query_uid"]):
-        for rank in range(idx.shape[1]):
-            did = doc_ids[int(idx[qi, rank])]
-            s = float(scores[qi, rank])
-            run_dict.setdefault(quid, {})[did] = s
-            rows.append((quid, did, rank + 1, s))
 
     qrels_dict = qrels_to_ranx_dict(qrels_df)
     metrics = evaluate_all(queries, qrels_dict, run_dict)
 
     ts = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
-    run_name = f"{ts}_{model_cfg.name}_{dataset}_{arm}" + (f"_{tag}" if tag else "") + ("_smoke" if smoke else "")
+    run_name = (
+        f"{ts}_{model_cfg.name}_{dataset}_{arm}"
+        + (f"_{scope}" if scope != "pooled" else "")
+        + (f"_{tag}" if tag else "")
+        + ("_smoke" if smoke else "")
+    )
     out = paths.RUNS_DIR / run_name
     out.mkdir(parents=True, exist_ok=True)
 
@@ -157,6 +197,8 @@ def run(
         "arm": arm,
         "languages": langs,
         "top_k": top_k,
+        "scope": scope,
+        "query_instruction": model_cfg.query_instruction,
         "n_docs": len(doc_ids),
         "n_query_rows": len(queries),
         "smoke": smoke,
@@ -166,7 +208,10 @@ def run(
     }
     (out / "results.json").write_text(json.dumps({"meta": meta, "metrics": metrics}, indent=2))
 
-    table = Table(title=f"{run_name}  (nDCG@10 overall: {metrics['overall']['ndcg@10']})")
+    table = Table(
+        title=f"{run_name}  (nDCG@10 overall: {metrics['overall']['ndcg@10']}, "
+        f"official macro: {metrics['official']['macro_ndcg@10']})"
+    )
     table.add_column("slice")
     for m in ("ndcg@10", "recall@10", "mrr@10", "n_queries"):
         table.add_column(m, justify="right")

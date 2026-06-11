@@ -26,4 +26,23 @@ def evaluate_all(
             value: _slice_eval(qrels_dict, run_dict, group["query_uid"].tolist())
             for value, group in queries.groupby(col)
         }
+    results["official"] = official_macro(queries, qrels_dict, run_dict)
     return results
+
+
+def official_macro(
+    queries: pd.DataFrame, qrels_dict: dict[str, dict[str, int]], run_dict: dict[str, dict[str, float]]
+) -> dict:
+    """ViDoRe/MTEB aggregation: per-subset score = mean over query languages,
+    benchmark score = macro-mean over subsets (matches published leaderboard numbers)."""
+    per_subset: dict[str, float] = {}
+    for subset, group in queries.groupby("subset"):
+        lang_scores = []
+        for _, lang_group in group.groupby("language"):
+            r = _slice_eval(qrels_dict, run_dict, lang_group["query_uid"].tolist())
+            if r:
+                lang_scores.append(r["ndcg@10"])
+        if lang_scores:
+            per_subset[str(subset)] = round(sum(lang_scores) / len(lang_scores), 4)
+    macro = round(sum(per_subset.values()) / len(per_subset), 4) if per_subset else None
+    return {"per_subset_ndcg@10": per_subset, "macro_ndcg@10": macro}
