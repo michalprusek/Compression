@@ -80,19 +80,22 @@ def prepare() -> None:
                 }
             )
 
-        # --- qrels: keyed by bare query_id; expand to every language variant present
+        # --- qrels: query_id is unique per (query, language) row and qrels already cover
+        # every language variant, so each qrel maps to exactly one query row
         qrels = load_dataset(hf_id, "qrels", split="test").to_pandas()
         qrels = qrels.drop_duplicates(subset=["query_id", "corpus_id"], keep="first")
-        languages = sorted(queries["language"].unique())
+        lang_of = dict(zip(queries["query_id"], queries["language"]))
+        unknown = set(qrels["query_id"]) - set(lang_of)
+        if unknown:
+            raise RuntimeError(f"{subset}: {len(unknown)} qrel query_ids missing from queries")
         for row in qrels.itertuples(index=False):
-            for lang in languages:
-                qrel_rows.append(
-                    {
-                        "query_uid": f"{subset}/{row.query_id}/{lang}",
-                        "doc_id": f"{subset}/{row.corpus_id}",
-                        "relevance": int(row.score),
-                    }
-                )
+            qrel_rows.append(
+                {
+                    "query_uid": f"{subset}/{row.query_id}/{lang_of[row.query_id]}",
+                    "doc_id": f"{subset}/{row.corpus_id}",
+                    "relevance": int(row.score),
+                }
+            )
 
         # --- per-document metadata (license bookkeeping) + original PDFs
         meta = load_dataset(hf_id, "documents_metadata", split="test").to_pandas()
@@ -113,7 +116,8 @@ def prepare() -> None:
         pd.DataFrame(query_rows),
         pd.DataFrame(qrel_rows),
     )
-    pd.concat(doc_rows, ignore_index=True).to_parquet(out / "docs.parquet", index=False)
+    # doc_year & co. have mixed int/str types across subsets -> store all metadata as strings
+    pd.concat(doc_rows, ignore_index=True).astype("string").to_parquet(out / "docs.parquet", index=False)
     log.info(
         "vidore_v3 ready: %d pages, %d query rows, %d qrels",
         len(corpus_rows),

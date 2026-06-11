@@ -27,6 +27,11 @@ HF_ID = "MMDocIR/MMDocIR_Evaluation_Dataset"
 DATASET_NAME = "mmdocir"
 
 
+def _norm_doc(name: str) -> str:
+    """annotations use 'X.pdf', pages.parquet uses 'X' — normalize to the suffix-less form."""
+    return name[:-4] if name.endswith(".pdf") else name
+
+
 def _page_text_from_layouts(layouts: pd.DataFrame) -> dict[tuple[str, int], str]:
     """Concatenate layout texts into page-level provided text (their OCR/VLM extraction)."""
     parts: dict[tuple[str, int], list[str]] = {}
@@ -40,7 +45,7 @@ def _page_text_from_layouts(layouts: pd.DataFrame) -> dict[tuple[str, int], str]
                     text = val.strip()
                     break
         if text:
-            parts.setdefault((row.doc_name, int(row.page_id)), []).append(text)
+            parts.setdefault((_norm_doc(row.doc_name), int(row.page_id)), []).append(text)
     return {k: "\n".join(v) for k, v in parts.items()}
 
 
@@ -70,8 +75,9 @@ def prepare() -> None:
     for batch in pf.iter_batches(batch_size=256):
         records = batch.to_pylist()
         for rec in records:
-            doc_name = rec["doc_name"]
-            page_id = int(rec["page_id"])
+            doc_name = _norm_doc(rec["doc_name"])
+            # pages.parquet calls the page index "passage_id"; layouts/annotations use "page_id"
+            page_id = int(rec["page_id"] if rec.get("page_id") is not None else rec["passage_id"])
             if rec.get("domain"):
                 doc_domain.setdefault(doc_name, rec["domain"])
             img_path = img_dir / f"{doc_name}__p{page_id}.jpg"
@@ -101,7 +107,7 @@ def prepare() -> None:
     with open(ann_path) as f:
         for line in f:
             rec = json.loads(line)
-            doc_name = rec["doc_name"]
+            doc_name = _norm_doc(rec["doc_name"])
             subset = doc_domain.get(doc_name, rec.get("domain", "unknown"))
             for qi, q in enumerate(rec["questions"]):
                 query_uid = f"{doc_name}/q{qi}/english"
