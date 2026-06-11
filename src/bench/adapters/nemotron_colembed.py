@@ -37,8 +37,13 @@ class NemotronColEmbedAdapter(EmbeddingAdapter):
 
     def embed_texts(self, texts: list[str], is_query: bool = False):
         if not is_query:
-            # text-only documents: forward_documents accepts {"image": None, "text": ...}
-            corpus = [{"image": None, "text": t if t.strip() else " "} for t in texts]
+            # the document prompt is always [image, text] (image mandatory in the chat
+            # template); a small blank canvas makes this the model's native image+text
+            # path with zero visual signal -> usable as the text arm
+            from PIL import Image as PILImage
+
+            blank = PILImage.new("RGB", (112, 112), "white")
+            corpus = [{"image": blank, "text": t if t.strip() else " "} for t in texts]
             return self.model.forward_documents(corpus, batch_size=self.cfg.batch_size_text)
         return self.model.forward_queries(texts, batch_size=self.cfg.batch_size_text)
 
