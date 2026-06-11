@@ -18,7 +18,7 @@ log = logging.getLogger("bench")
 app = typer.Typer(no_args_is_help=True, pretty_exceptions_enable=False)
 console = Console()
 
-ARMS = ["image", "text-provided", "text-docling"]
+ARMS_HELP = "image | text-provided | text-<engine> (e.g. text-docling, text-mineru)"
 
 
 @app.command("prepare-data")
@@ -34,22 +34,23 @@ def prepare_data(dataset: str = typer.Option(..., help="vidore_v3 | mmdocir")):
 @app.command("prepare-ocr")
 def prepare_ocr(
     dataset: str = typer.Option(...),
+    engine: str = typer.Option("docling", help="docling | mineru"),
     mode: str = typer.Option("pdf", help="pdf (split source PDFs per page) | image (full-page OCR)"),
     shard: int = typer.Option(0),
     n_shards: int = typer.Option(1),
     page_num_base: int = typer.Option(1, help="0 if corpus page_num is 0-based, 1 if 1-based"),
 ):
-    """Run the Docling text arm over a prepared corpus (resumable, shardable across GPUs)."""
-    from bench.ocr.docling_runner import run_ocr
+    """Run a text-extraction arm over a prepared corpus (resumable, shardable across GPUs)."""
+    from bench.ocr import run_engine
 
-    run_ocr(dataset, mode=mode, shard=shard, n_shards=n_shards, page_num_base=page_num_base)
+    run_engine(engine, dataset, mode=mode, shard=shard, n_shards=n_shards, page_num_base=page_num_base)
 
 
 @app.command()
 def run(
     model: str = typer.Option(..., help="model config name, e.g. qwen3-vl-embedding-8b"),
     dataset: str = typer.Option(..., help="dataset name, e.g. vidore_v3"),
-    arm: str = typer.Option(..., help="|".join(ARMS)),
+    arm: str = typer.Option(..., help=ARMS_HELP),
     languages: Optional[str] = typer.Option(None, help="comma-separated, default: all in dataset"),
     top_k: int = typer.Option(100),
     limit_queries: int = typer.Option(0, help="smoke test: keep only N query rows"),
@@ -68,8 +69,8 @@ def run(
     from bench.eval.metrics import evaluate_all
     from bench.schema import load_corpus, load_ocr_texts, load_qrels, load_queries, qrels_to_ranx_dict
 
-    if arm not in ARMS:
-        raise typer.BadParameter(f"arm must be one of {ARMS}")
+    if arm != "image" and not arm.startswith("text-"):
+        raise typer.BadParameter(f"arm must be {ARMS_HELP}")
     if scope not in ("pooled", "subset"):
         raise typer.BadParameter("scope must be pooled or subset")
     model_cfg = load_model_config(model)
@@ -89,10 +90,13 @@ def run(
     elif arm == "text-provided":
         kind, payloads = "text", corpus["text_provided"].fillna("").tolist()
     else:
-        ocr = load_ocr_texts(dataset)
+        engine = arm.removeprefix("text-")
+        ocr = load_ocr_texts(dataset, engine)
         coverage = sum(d in ocr for d in corpus["doc_id"]) / len(corpus)
         if coverage < 0.98:
-            raise RuntimeError(f"OCR coverage only {coverage:.1%} — run `bench prepare-ocr` first")
+            raise RuntimeError(
+                f"{engine} coverage only {coverage:.1%} — run `bench prepare-ocr --engine {engine}` first"
+            )
         kind, payloads = "text", [ocr.get(d, "") for d in corpus["doc_id"]]
 
     # --- smoke-test subsetting: sampled queries + their gold pages + random distractors
@@ -162,12 +166,24 @@ def run(
         from bench.retrieval import late_interaction
 
         chunk = model_cfg.extra.get("chunk_size", 128)
+        cache_mv = model_cfg.extra.get("cache_multivector", True) and not smoke
         for subset_name, q_idx in subset_groups:
             dmask = doc_subsets == subset_name if subset_name is not None else np.ones(len(doc_ids), dtype=bool)
             sub_ids = [i for i, m in zip(doc_ids, dmask) if m]
             sub_payloads = [p for p, m in zip(payloads, dmask) if m]
+            cache_dir = (
+                paths.INDEX_DIR / dataset / model_cfg.name / arm / f"mv_{scope}_{subset_name or 'all'}"
+                if cache_mv
+                else None
+            )
             scores, idx = late_interaction.stream_search(
-                adapter, _select_embs(q_emb, q_idx), sub_payloads, kind, top_k=top_k, chunk_size=chunk
+                adapter,
+                _select_embs(q_emb, q_idx),
+                sub_payloads,
+                kind,
+                top_k=top_k,
+                chunk_size=chunk,
+                cache_dir=cache_dir,
             )
             _accumulate([all_uids[i] for i in q_idx], scores, idx, sub_ids)
     t_search = time.time() - t0
