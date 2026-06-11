@@ -237,11 +237,15 @@ def report(metric: str = typer.Option("ndcg@10")):
 
 
 @app.command()
-def compare(run_a: str, run_b: str):
-    """Paired significance test (Fisher randomization) between two runs."""
+def compare(
+    runs: list[str] = typer.Argument(..., help="two or more run directory names"),
+    names: Optional[str] = typer.Option(None, help="comma-separated display names matching the runs"),
+):
+    """Paired significance test (Fisher randomization) across runs on the same query set."""
     from bench.report.render import significance
 
-    console.print(significance(run_a, run_b))
+    display = [s.strip() for s in names.split(",")] if names else None
+    console.print(significance(runs, display))
 
 
 @app.command()

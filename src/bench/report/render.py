@@ -45,19 +45,19 @@ def per_language_table(run_name: str, metric: str = "ndcg@10") -> pd.DataFrame:
     return pd.DataFrame(rows).sort_values(metric, ascending=False)
 
 
-def significance(run_a: str, run_b: str) -> str:
-    """Paired Fisher randomization test between two runs on the same query set."""
+def significance(run_names: list[str], names: list[str] | None = None) -> str:
+    """Paired Fisher randomization test across N runs on the same query set."""
     from ranx import Qrels, Run, compare
 
     runs = []
     qrels_dict: dict = {}
-    for name in (run_a, run_b):
+    for i, name in enumerate(run_names):
         d = RUNS_DIR / name
         df = pd.read_parquet(d / "run.parquet")
         run_dict: dict[str, dict[str, float]] = {}
         for row in df.itertuples(index=False):
             run_dict.setdefault(row.query_uid, {})[row.doc_id] = float(row.score)
-        r = Run(run_dict, name=name)
+        r = Run(run_dict, name=(names[i] if names else name))
         runs.append(r)
         qrels_dict.update(json.loads((d / "qrels.json").read_text()))
     report = compare(Qrels(qrels_dict), runs, KEY_METRICS, stat_test="fisher", make_comparable=True)
