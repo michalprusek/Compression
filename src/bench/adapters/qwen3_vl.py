@@ -40,6 +40,10 @@ class Qwen3VLAdapter(EmbeddingAdapter):
                     "attn_implementation": self.cfg.attn_implementation or "sdpa",
                 },
             )
+            max_seq = self.cfg.extra.get("max_seq_length")
+            if max_seq:
+                # long OCR markdown (big tables) otherwise blows up attention memory
+                self._model.max_seq_length = int(max_seq)
         return self._model
 
     def _encode(self, inputs, prompt: str | None, batch_size: int) -> np.ndarray:
