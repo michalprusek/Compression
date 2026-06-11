@@ -37,9 +37,9 @@ class NemotronColEmbedAdapter(EmbeddingAdapter):
 
     def embed_texts(self, texts: list[str], is_query: bool = False):
         if not is_query:
-            raise NotImplementedError(
-                "nemotron-colembed is a visual retriever; text-arm runs need a text-capable model"
-            )
+            # text documents go through the model's passage path (trained on text+image pairs)
+            texts = [t if t.strip() else " " for t in texts]
+            return self.model.forward_passages(texts, batch_size=self.cfg.batch_size_text)
         return self.model.forward_queries(texts, batch_size=self.cfg.batch_size_text)
 
     def embed_images(self, image_paths: list[str]):
