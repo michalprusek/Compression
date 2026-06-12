@@ -31,7 +31,7 @@ def collect() -> pd.DataFrame:
                 "run": f.parent.name,
                 "model": meta["model"],
                 "dataset": meta["dataset"],
-                "arm": meta["arm"],
+                "arm": meta["arm"] + ("+maxp" if meta.get("maxp") else ""),
                 "scope": meta.get("scope", "pooled"),
                 "macro": r["metrics"].get("official", {}).get("macro_ndcg@10"),
                 "per_language": r["metrics"]["per_language"],
