@@ -48,7 +48,8 @@ def _load_chunk(path: Path):
     z = np.load(path, allow_pickle=False)
     x = z["q"].astype(np.float32) * z["scale"].astype(np.float32)
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    t = torch.from_numpy(x).to(device=device, dtype=torch.bfloat16)
+    # float32 to match what the models' forward_* methods return (mixed dtypes break einsum)
+    t = torch.from_numpy(x).to(device=device, dtype=torch.float32)
     if str(z["kind"]) == "list":
         return list(torch.split(t, z["lens"].tolist()))
     return t
