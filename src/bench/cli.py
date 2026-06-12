@@ -18,7 +18,10 @@ log = logging.getLogger("bench")
 app = typer.Typer(no_args_is_help=True, pretty_exceptions_enable=False)
 console = Console()
 
-ARMS_HELP = "image | text-provided | text-<engine> (e.g. text-docling, text-mineru)"
+ARMS_HELP = (
+    "image | text-provided | text-<engine> (e.g. text-docling, text-mineru) | "
+    "render-<source> (text rendered to synthetic page images, e.g. render-provided)"
+)
 
 
 @app.command("prepare-data")
@@ -44,6 +47,17 @@ def prepare_ocr(
     from bench.ocr import run_engine
 
     run_engine(engine, dataset, mode=mode, shard=shard, n_shards=n_shards, page_num_base=page_num_base)
+
+
+@app.command("prepare-render")
+def prepare_render_cmd(
+    dataset: str = typer.Option(...),
+    source: str = typer.Option("provided", help="provided | docling | mineru (which text to render)"),
+):
+    """Render corpus page texts to synthetic plain-layout images (render-<source> arm)."""
+    from bench.render.text_to_image import prepare_render
+
+    prepare_render(dataset, source)
 
 
 @app.command()
@@ -72,7 +86,7 @@ def run(
     from bench.eval.metrics import evaluate_all
     from bench.schema import load_corpus, load_ocr_texts, load_qrels, load_queries, qrels_to_ranx_dict
 
-    if arm != "image" and not arm.startswith("text-"):
+    if arm != "image" and not arm.startswith("text-") and not arm.startswith("render-"):
         raise typer.BadParameter(f"arm must be {ARMS_HELP}")
     if scope not in ("pooled", "subset"):
         raise typer.BadParameter("scope must be pooled or subset")
@@ -90,6 +104,10 @@ def run(
     # --- payloads for the chosen arm
     if arm == "image":
         kind, payloads = "image", [str(ds_dir / p) for p in corpus["image_path"]]
+    elif arm.startswith("render-"):
+        from bench.render.text_to_image import render_paths
+
+        kind, payloads = "image", render_paths(dataset, arm.removeprefix("render-"), corpus["doc_id"].tolist())
     elif arm == "text-provided":
         kind, payloads = "text", corpus["text_provided"].fillna("").tolist()
     else:
