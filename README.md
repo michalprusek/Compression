@@ -40,6 +40,15 @@ bench report                         # datasets × arms pivot
 bench compare <run_a> <run_b>        # paired significance test
 ```
 
+## Results — Experiment 1 (2026-06-12)
+
+Full tables incl. Fisher significance: `runs/REPORT.md` (regenerate with `python scripts/final_report.py`).
+Headline (nDCG@10): **page-image embeddings beat every OCR/parser text arm, significantly, on both
+datasets and both models** — ViDoRe v3 (official protocol): image 0.585 (Qwen) / 0.636 (ColEmbed)
+vs best text 0.538; MMDocIR: image 0.618/0.718 vs best text 0.555. Parser ranking for the text arm:
+NV-Ingest (dataset-provided) > Docling > MinerU — MinerU's cross-page table merge hurts page-level
+attribution despite SOTA parsing quality. Cross-lingual drop (EN → fr/es/de/it/pt) is only ~2-3 pts.
+
 ## Adding a model
 
 1. `configs/models/<name>.yaml` — set `adapter`, `hf_id`, batching, instructions.

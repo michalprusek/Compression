@@ -98,8 +98,9 @@ def mineru_sensitivity(df: pd.DataFrame, dataset: str) -> str:
         rd = {k: v for k, v in load_run_dict(row.run).items() if k in qd}
         if not qd:
             continue
-        score = evaluate(Qrels(qd), Run(rd), ["ndcg@10"], make_comparable=True)
-        lines.append(f"  {row.arm:>15}: ndcg@10 = {score['ndcg@10']:.4f}")
+        # ranx returns a bare float for a single metric, a dict for several
+        score = evaluate(Qrels(qd), Run(rd), ["ndcg@10", "recall@10"], make_comparable=True)
+        lines.append(f"  {row.arm:>15}: ndcg@10 = {score['ndcg@10']:.4f}  recall@10 = {score['recall@10']:.4f}")
     return "\n".join(lines)
 
 
