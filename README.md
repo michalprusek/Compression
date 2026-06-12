@@ -40,14 +40,21 @@ bench report                         # datasets × arms pivot
 bench compare <run_a> <run_b>        # paired significance test
 ```
 
-## Results — Experiment 1 (2026-06-12)
+## Results — Experiment 1 (2026-06-12, final)
 
 Full tables incl. Fisher significance: `runs/REPORT.md` (regenerate with `python scripts/final_report.py`).
-Headline (nDCG@10): **page-image embeddings beat every OCR/parser text arm, significantly, on both
-datasets and both models** — ViDoRe v3 (official protocol): image 0.585 (Qwen) / 0.636 (ColEmbed)
-vs best text 0.538; MMDocIR: image 0.618/0.718 vs best text 0.555. Parser ranking for the text arm:
-NV-Ingest (dataset-provided) > Docling > MinerU — MinerU's cross-page table merge hurts page-level
-attribution despite SOTA parsing quality. Cross-lingual drop (EN → fr/es/de/it/pt) is only ~2-3 pts.
+
+- **Page-image embeddings beat every OCR/parser text arm, significantly, on both datasets and both
+  models** — ViDoRe v3 (official protocol): image 0.585 (Qwen) / 0.636 (ColEmbed) vs best text
+  0.538; MMDocIR: image 0.618 / 0.718 vs best text 0.576.
+- **render-provided (same text, rendered to a plain synthetic image, vision-path embedding): 0.571**
+  — significantly beats every text arm and recovers ~70% of the image-text gap with zero layout
+  information. The vision encoder itself is the stronger retrieval representation.
+- **Chunk+MaxP** (≤512-token chunks, max-pool): no effect on ViDoRe (±0.1 pt), **+2.1 pts
+  significant on MMDocIR** (longer, denser pages) — worth it only for long-page corpora.
+- Parser ranking for text arms: NV-Ingest > Docling > MinerU (cross-page table merge hurts
+  page-level attribution despite SOTA parsing quality). Cross-lingual drop EN→{fr,es,de,it,pt}: ~2-3 pts.
+- ColEmbed (late-interaction) > Qwen (dense) on images by +5 to +10 pts, significant.
 
 ## Adding a model
 
