@@ -296,6 +296,48 @@ def run(
     console.print(f"[green]saved -> {out}[/green]")
 
 
+@app.command("prepare-answers")
+def prepare_answers_cmd(dataset: str = typer.Option(...)):
+    """Fetch reference answers (ViDoRe v3 human-verified) for the generation eval."""
+    from bench.genai.answers import prepare_answers
+
+    prepare_answers(dataset)
+
+
+@app.command()
+def generate(
+    dataset: str = typer.Option(...),
+    run_name: str = typer.Option(..., help="retrieval run providing the fixed top-k context"),
+    context: str = typer.Option(..., help="image | text-provided | text-<engine>"),
+    top_k: int = typer.Option(5),
+    limit: int = typer.Option(400, help="stratified sample size of queries"),
+    languages: str = typer.Option("english"),
+    endpoint: str = typer.Option("http://localhost:8011/v1"),
+    model: str = typer.Option("qwen3.5"),
+):
+    """Generation eval phase 1: answer queries from a fixed retrieved context."""
+    from bench.genai.generate import generate as gen
+
+    out = gen(
+        dataset, run_name, context, top_k=top_k, limit=limit,
+        languages=[s.strip() for s in languages.split(",")], endpoint=endpoint, model=model,
+    )
+    console.print(f"[green]answers -> {out}[/green]")
+
+
+@app.command()
+def judge(
+    gen_dirs: list[str] = typer.Argument(..., help="two or more gen_* run directory names"),
+    dataset: str = typer.Option("vidore_v3"),
+    endpoint: str = typer.Option("http://localhost:8011/v1"),
+    model: str = typer.Option("qwen3.5"),
+):
+    """Generation eval phase 2: reference-anchored grading + paired permutation test."""
+    from bench.genai.judge import judge_and_compare
+
+    console.print(judge_and_compare(gen_dirs, dataset, endpoint, model))
+
+
 @app.command()
 def report(metric: str = typer.Option("ndcg@10")):
     """Cross-run comparison pivot (datasets x arms)."""
