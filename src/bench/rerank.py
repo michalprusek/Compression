@@ -25,8 +25,10 @@ def rerank_run(
     batch_size: int = 8,
     limit: int = 0,
 ) -> tuple[str, dict]:
+    import sys
+
     import torch
-    from sentence_transformers import CrossEncoder
+    from huggingface_hub import snapshot_download
 
     from bench.runio import save_run
 
@@ -52,25 +54,34 @@ def rerank_run(
         else:
             page_text = load_ocr_texts(dataset, arm.removeprefix("text-"))
 
-    def doc_payload(doc_id: str):
+    def doc_payload(doc_id: str) -> dict:
         if arm == "image":
             return {"image": str(ds_dir / corpus.loc[doc_id, "image_path"])}
-        return (page_text.get(doc_id) or " ").strip() or " "
+        return {"text": (page_text.get(doc_id) or " ").strip() or " "}
 
+    # the official wrapper class ships inside the model snapshot (scripts/qwen3_vl_reranker.py)
     log.info("loading reranker %s", hf_id)
-    model = CrossEncoder(
-        hf_id,
-        trust_remote_code=True,
-        model_kwargs={"torch_dtype": torch.bfloat16, "attn_implementation": "sdpa"},
+    snap = snapshot_download(hf_id)
+    sys.path.insert(0, snap)
+    from scripts.qwen3_vl_reranker import Qwen3VLReranker  # type: ignore
+
+    model = Qwen3VLReranker(
+        model_name_or_path=snap, torch_dtype=torch.bfloat16, attn_implementation="sdpa"
     )
+    instruction = "Retrieve document pages relevant to the user's question"
 
     run_dict: dict[str, dict[str, float]] = {}
     todo = list(queries["query_uid"])
     for qi, quid in enumerate(todo):
         g = by_query[quid]
         head = g.head(depth)
-        pairs = [(qtext[quid], doc_payload(d)) for d in head["doc_id"]]
-        scores = model.predict(pairs, batch_size=batch_size, show_progress_bar=False)
+        scores = model.process(
+            {
+                "instruction": instruction,
+                "query": {"text": qtext[quid]},
+                "documents": [doc_payload(d) for d in head["doc_id"]],
+            }
+        )
         new_scores = dict(zip(head["doc_id"], (float(s) for s in scores)))
         floor = min(new_scores.values()) if new_scores else 0.0
         for j, (_, row) in enumerate(g.iloc[depth:].iterrows(), start=1):
