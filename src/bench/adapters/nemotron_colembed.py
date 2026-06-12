@@ -61,7 +61,7 @@ class NemotronColEmbedAdapter(EmbeddingAdapter):
         # get_scores batches passages but NOT queries; the MaxSim einsum is
         # [n_q, n_docs, q_tokens, d_tokens] so long text documents (~2300 tokens)
         # blow up VRAM unless we batch the query side ourselves
-        qb = int(self.cfg.extra.get("score_query_batch", 64))
+        qb = int(self.cfg.extra.get("score_query_batch", 16))
         outs = [
             self.model.get_scores(query_embeddings[i : i + qb], doc_embeddings)
             for i in range(0, len(query_embeddings), qb)

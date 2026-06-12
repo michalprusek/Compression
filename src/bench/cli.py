@@ -165,7 +165,9 @@ def run(
     else:
         from bench.retrieval import late_interaction
 
-        chunk = model_cfg.extra.get("chunk_size", 128)
+        # long text documents need smaller scoring chunks than images (MaxSim einsum
+        # scales with the longest document in the chunk)
+        chunk = model_cfg.extra.get(f"chunk_size_{kind}", model_cfg.extra.get("chunk_size", 128))
         cache_mv = model_cfg.extra.get("cache_multivector", True) and not smoke
         for subset_name, q_idx in subset_groups:
             dmask = doc_subsets == subset_name if subset_name is not None else np.ones(len(doc_ids), dtype=bool)
