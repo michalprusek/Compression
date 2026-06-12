@@ -21,15 +21,28 @@ log = logging.getLogger(__name__)
 
 SYSTEM_PROMPT = (
     "You are a precise document question-answering assistant. Answer the user's question "
-    "using ONLY the provided document pages. Answer concisely (one to three sentences) in "
-    "the same language as the question. If the pages do not contain the answer, reply exactly: NOT FOUND."
+    "using ONLY the provided document pages. Output ONLY the final answer (one to three "
+    "sentences), no reasoning steps, in the same language as the question. If the pages do "
+    "not contain the answer, reply exactly: NOT FOUND."
 )
+
+MAX_IMAGE_PIXELS = 1_572_864  # 1.5 MP — recommended band for the agent; caps tokens/page
 
 
 def _b64_image(path: Path) -> dict:
-    ext = path.suffix.lstrip(".").lower() or "png"
-    data = base64.b64encode(path.read_bytes()).decode()
-    return {"type": "image_url", "image_url": {"url": f"data:image/{ext};base64,{data}"}}
+    import io
+
+    from PIL import Image
+
+    with Image.open(path) as im:
+        im = im.convert("RGB")
+        if im.width * im.height > MAX_IMAGE_PIXELS:
+            scale = (MAX_IMAGE_PIXELS / (im.width * im.height)) ** 0.5
+            im = im.resize((max(1, int(im.width * scale)), max(1, int(im.height * scale))))
+        buf = io.BytesIO()
+        im.save(buf, format="JPEG", quality=90)
+    data = base64.b64encode(buf.getvalue()).decode()
+    return {"type": "image_url", "image_url": {"url": f"data:image/jpeg;base64,{data}"}}
 
 
 def _top_k(run_dir: Path, k: int) -> dict[str, list[str]]:
@@ -98,6 +111,7 @@ def generate(
                 "model": model,
                 "temperature": 0,
                 "max_tokens": max_tokens,
+                "chat_template_kwargs": {"enable_thinking": False},
                 "messages": [
                     {"role": "system", "content": SYSTEM_PROMPT},
                     {"role": "user", "content": content},

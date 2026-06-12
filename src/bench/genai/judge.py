@@ -42,7 +42,8 @@ def _judge_one(endpoint: str, model: str, question: str, reference: str, candida
         json={
             "model": model,
             "temperature": 0,
-            "max_tokens": 16,
+            "max_tokens": 64,
+            "chat_template_kwargs": {"enable_thinking": False},
             "messages": [
                 {
                     "role": "user",
@@ -54,8 +55,11 @@ def _judge_one(endpoint: str, model: str, question: str, reference: str, candida
     )
     resp.raise_for_status()
     text = resp.json()["choices"][0]["message"]["content"]
-    m = re.search(r'"grade"\s*:\s*([012])', text)
-    return int(m.group(1)) if m else None
+    m = re.search(r'"grade"\s*:\s*([012])', text) or re.search(r"\b([012])\b", text)
+    if m is None:
+        log.warning("unparseable judge output: %r", text[:120])
+        return None
+    return int(m.group(1))
 
 
 def judge_dir(gen_dir: Path, dataset: str, endpoint: str, model: str, workers: int = 8) -> dict[str, int]:
