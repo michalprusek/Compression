@@ -56,4 +56,14 @@ class NemotronColEmbedAdapter(EmbeddingAdapter):
                 img.close()
 
     def score(self, query_embeddings, doc_embeddings):
-        return self.model.get_scores(query_embeddings, doc_embeddings)
+        import torch
+
+        # get_scores batches passages but NOT queries; the MaxSim einsum is
+        # [n_q, n_docs, q_tokens, d_tokens] so long text documents (~2300 tokens)
+        # blow up VRAM unless we batch the query side ourselves
+        qb = int(self.cfg.extra.get("score_query_batch", 64))
+        outs = [
+            self.model.get_scores(query_embeddings[i : i + qb], doc_embeddings)
+            for i in range(0, len(query_embeddings), qb)
+        ]
+        return torch.cat([o if o.dim() > 1 else o.unsqueeze(0) for o in outs], dim=0)
