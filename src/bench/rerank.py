@@ -25,11 +25,6 @@ def rerank_run(
     batch_size: int = 8,
     limit: int = 0,
 ) -> tuple[str, dict]:
-    import sys
-
-    import torch
-    from huggingface_hub import snapshot_download
-
     from bench.runio import save_run
 
     base_dir = paths.RUNS_DIR / base_run
@@ -55,34 +50,45 @@ def rerank_run(
             page_text = load_ocr_texts(dataset, arm.removeprefix("text-"))
 
     def doc_payload(doc_id: str) -> dict:
+        # vLLM ScoreMultiModalParam: {"content": [openai-style content parts]}
         if arm == "image":
-            return {"image": str(ds_dir / corpus.loc[doc_id, "image_path"])}
-        return {"text": (page_text.get(doc_id) or " ").strip() or " "}
+            path = (ds_dir / corpus.loc[doc_id, "image_path"]).resolve()
+            return {"content": [{"type": "image_url", "image_url": {"url": f"file://{path}"}}]}
+        text = (page_text.get(doc_id) or " ").strip() or " "
+        return {"content": [{"type": "text", "text": text}]}
 
-    # the official wrapper class ships inside the model snapshot (scripts/qwen3_vl_reranker.py)
-    log.info("loading reranker %s", hf_id)
-    snap = snapshot_download(hf_id)
-    sys.path.insert(0, snap)
-    from scripts.qwen3_vl_reranker import Qwen3VLReranker  # type: ignore
+    # official vLLM recipe from the model card: pooling runner + yes/no classifier head
+    from vllm import LLM
 
-    model = Qwen3VLReranker(
-        model_name_or_path=snap, torch_dtype=torch.bfloat16, attn_implementation="sdpa"
+    log.info("loading reranker %s via vLLM", hf_id)
+    template = (paths.REPO_ROOT / "scripts" / "qwen3_vl_reranker.jinja").read_text()
+    llm = LLM(
+        model=hf_id,
+        runner="pooling",
+        dtype="bfloat16",
+        trust_remote_code=True,
+        gpu_memory_utilization=0.85,
+        max_model_len=8192,
+        limit_mm_per_prompt={"image": 1},
+        hf_overrides={
+            "architectures": ["Qwen3VLForSequenceClassification"],
+            "classifier_from_token": ["no", "yes"],
+            "is_original_qwen3_reranker": True,
+        },
     )
-    instruction = "Retrieve document pages relevant to the user's question"
 
     run_dict: dict[str, dict[str, float]] = {}
     todo = list(queries["query_uid"])
     for qi, quid in enumerate(todo):
         g = by_query[quid]
         head = g.head(depth)
-        scores = model.process(
-            {
-                "instruction": instruction,
-                "query": {"text": qtext[quid]},
-                "documents": [doc_payload(d) for d in head["doc_id"]],
-            }
+        outputs = llm.score(
+            qtext[quid],
+            [doc_payload(d) for d in head["doc_id"]],
+            chat_template=template,
+            use_tqdm=False,
         )
-        new_scores = dict(zip(head["doc_id"], (float(s) for s in scores)))
+        new_scores = dict(zip(head["doc_id"], (float(o.outputs.score) for o in outputs)))
         floor = min(new_scores.values()) if new_scores else 0.0
         for j, (_, row) in enumerate(g.iloc[depth:].iterrows(), start=1):
             new_scores[row.doc_id] = floor - j * 1e-3
