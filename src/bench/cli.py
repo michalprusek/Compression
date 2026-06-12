@@ -60,6 +60,9 @@ def run(
         "pooled", help="pooled = one merged corpus; subset = retrieve within each subset (official ViDoRe protocol)"
     ),
     query_instruction: Optional[str] = typer.Option(None, help="override the model config query instruction"),
+    maxp: bool = typer.Option(
+        False, help="chunk+MaxP ablation: split pages >~1k tokens into ~512-token chunks, page score = max over chunks"
+    ),
 ):
     """Index the dataset with the model and evaluate retrieval for one arm."""
     import numpy as np
@@ -146,22 +149,55 @@ def run(
     )
     doc_subsets = corpus["subset"].to_numpy()
 
+    if maxp and (kind != "text" or adapter.scoring != "cosine"):
+        raise typer.BadParameter("--maxp applies only to text arms with dense (cosine) models")
+
     t0 = time.time()
     if adapter.scoring == "cosine":
         from bench.retrieval import dense
 
-        if smoke:
-            emb = adapter.embed_images(payloads) if kind == "image" else adapter.embed_texts(payloads)
-            ids, matrix = doc_ids, np.asarray(emb)
+        if maxp:
+            from bench.retrieval import maxp as maxp_mod
+
+            chunk_texts, chunk_page = maxp_mod.build_chunks(payloads)
+            counts: dict[int, int] = {}
+            chunk_ids = []
+            for p in chunk_page:
+                counts[p] = counts.get(p, 0) + 1
+                chunk_ids.append(f"{doc_ids[p]}#c{counts[p]}")
+            log.info("maxp: %d pages -> %d chunks (%d pages split)", len(payloads), len(chunk_texts),
+                     sum(1 for v in counts.values() if v > 1))
+            if smoke:
+                matrix = np.asarray(adapter.embed_texts(chunk_texts))
+            else:
+                index_path = paths.INDEX_DIR / dataset / model_cfg.name / f"{arm}_maxp"
+                _, matrix = dense.build_or_load_index(adapter, chunk_ids, chunk_texts, "text", index_path)
+            chunk_page_arr = np.asarray(chunk_page)
+            q_np = np.asarray(q_emb)
+            for subset_name, q_idx in subset_groups:
+                dmask = doc_subsets == subset_name if subset_name is not None else np.ones(len(doc_ids), dtype=bool)
+                sub_ids = [i for i, m in zip(doc_ids, dmask) if m]
+                global_to_local = np.full(len(doc_ids), -1, dtype=np.int64)
+                global_to_local[np.where(dmask)[0]] = np.arange(len(sub_ids))
+                cmask = dmask[chunk_page_arr]
+                scores, idx = maxp_mod.maxp_search(
+                    q_np[q_idx], matrix[cmask], global_to_local[chunk_page_arr[cmask]].tolist(),
+                    n_pages=len(sub_ids), top_k=top_k,
+                )
+                _accumulate([all_uids[i] for i in q_idx], scores, idx, sub_ids)
         else:
-            index_path = paths.INDEX_DIR / dataset / model_cfg.name / f"{arm}"
-            ids, matrix = dense.build_or_load_index(adapter, doc_ids, payloads, kind, index_path)
-        q_np = np.asarray(q_emb)
-        for subset_name, q_idx in subset_groups:
-            dmask = doc_subsets == subset_name if subset_name is not None else np.ones(len(ids), dtype=bool)
-            sub_ids = [i for i, m in zip(ids, dmask) if m]
-            scores, idx = dense.search(q_np[q_idx], sub_ids, matrix[dmask], top_k=top_k)
-            _accumulate([all_uids[i] for i in q_idx], scores, idx, sub_ids)
+            if smoke:
+                emb = adapter.embed_images(payloads) if kind == "image" else adapter.embed_texts(payloads)
+                ids, matrix = doc_ids, np.asarray(emb)
+            else:
+                index_path = paths.INDEX_DIR / dataset / model_cfg.name / f"{arm}"
+                ids, matrix = dense.build_or_load_index(adapter, doc_ids, payloads, kind, index_path)
+            q_np = np.asarray(q_emb)
+            for subset_name, q_idx in subset_groups:
+                dmask = doc_subsets == subset_name if subset_name is not None else np.ones(len(ids), dtype=bool)
+                sub_ids = [i for i, m in zip(ids, dmask) if m]
+                scores, idx = dense.search(q_np[q_idx], sub_ids, matrix[dmask], top_k=top_k)
+                _accumulate([all_uids[i] for i in q_idx], scores, idx, sub_ids)
     else:
         from bench.retrieval import late_interaction
 
@@ -196,6 +232,7 @@ def run(
     ts = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
     run_name = (
         f"{ts}_{model_cfg.name}_{dataset}_{arm}"
+        + ("_maxp" if maxp else "")
         + (f"_{scope}" if scope != "pooled" else "")
         + (f"_{tag}" if tag else "")
         + ("_smoke" if smoke else "")
@@ -216,6 +253,7 @@ def run(
         "languages": langs,
         "top_k": top_k,
         "scope": scope,
+        "maxp": maxp,
         "query_instruction": model_cfg.query_instruction,
         "n_docs": len(doc_ids),
         "n_query_rows": len(queries),
