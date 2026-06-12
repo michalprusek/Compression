@@ -313,11 +313,11 @@ def bm25(
 
 
 @app.command()
-def fuse(run_a: str, run_b: str):
+def fuse(run_a: str, run_b: str, weight_b: float = typer.Option(0.5, help="weight of run_b (run_a gets 1-w)")):
     """Reciprocal-rank fusion of two runs (hybrid retrieval)."""
     from bench.retrieval.bm25 import rrf_fuse
 
-    name, metrics = rrf_fuse(run_a, run_b)
+    name, metrics = rrf_fuse(run_a, run_b, weight_b=weight_b)
     console.print(f"[green]{name}[/green] overall ndcg@10: {metrics['overall']['ndcg@10']}, "
                   f"macro: {metrics['official']['macro_ndcg@10']}")
 
@@ -329,12 +329,15 @@ def rerank(
     depth: int = typer.Option(20),
     languages: Optional[str] = typer.Option("english"),
     batch_size: int = typer.Option(8),
+    limit: int = typer.Option(0, help="smoke test: only first N queries"),
 ):
     """Rerank the top-N of a run with Qwen3-VL-Reranker-8B."""
     from bench.rerank import rerank_run
 
     langs = [s.strip() for s in languages.split(",")] if languages else None
-    name, metrics = rerank_run(base_run, arm=arm, depth=depth, languages=langs, batch_size=batch_size)
+    name, metrics = rerank_run(
+        base_run, arm=arm, depth=depth, languages=langs, batch_size=batch_size, limit=limit
+    )
     console.print(f"[green]{name}[/green] overall ndcg@10: {metrics['overall']['ndcg@10']}, "
                   f"macro: {metrics['official']['macro_ndcg@10']}")
 

@@ -23,6 +23,7 @@ def rerank_run(
     depth: int = 20,
     languages: list[str] | None = None,
     batch_size: int = 8,
+    limit: int = 0,
 ) -> tuple[str, dict]:
     import torch
     from sentence_transformers import CrossEncoder
@@ -41,6 +42,8 @@ def rerank_run(
     df = df[df["query_uid"].isin(set(queries["query_uid"]))]
     by_query = {q: g.sort_values("rank") for q, g in df.groupby("query_uid")}
     queries = queries[queries["query_uid"].isin(by_query)].reset_index(drop=True)
+    if limit:
+        queries = queries.head(limit).reset_index(drop=True)
     qtext = dict(zip(queries["query_uid"], queries["text"]))
 
     if arm.startswith("text-"):

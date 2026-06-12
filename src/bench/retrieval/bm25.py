@@ -65,8 +65,11 @@ def bm25_run(
     )
 
 
-def rrf_fuse(run_a: str, run_b: str, k_rrf: int = 60, top_k: int = 100) -> tuple[str, dict]:
-    """Reciprocal rank fusion of two run dirs (must share dataset/queries)."""
+def rrf_fuse(
+    run_a: str, run_b: str, k_rrf: int = 60, top_k: int = 100, weight_b: float = 0.5
+) -> tuple[str, dict]:
+    """Reciprocal rank fusion of two run dirs (must share dataset/queries).
+    weight_b: weight of run_b's contribution (run_a gets 1-weight_b)."""
     import json
 
     from bench.runio import save_run
@@ -84,12 +87,13 @@ def rrf_fuse(run_a: str, run_b: str, k_rrf: int = 60, top_k: int = 100) -> tuple
     queries = queries[queries["query_uid"].isin(common)].reset_index(drop=True)
     qrels_df = load_qrels(dataset)
 
+    weights = (1.0 - weight_b, weight_b)
     run_dict: dict[str, dict[str, float]] = {}
     for quid in common:
         scores: dict[str, float] = {}
-        for r in ranks:
+        for w, r in zip(weights, ranks):
             for did, rank in r[quid].items():
-                scores[did] = scores.get(did, 0.0) + 1.0 / (k_rrf + rank)
+                scores[did] = scores.get(did, 0.0) + w / (k_rrf + rank)
         top = sorted(scores.items(), key=lambda x: -x[1])[:top_k]
         run_dict[quid] = dict(top)
 
