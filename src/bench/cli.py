@@ -296,6 +296,49 @@ def run(
     console.print(f"[green]saved -> {out}[/green]")
 
 
+@app.command()
+def bm25(
+    dataset: str = typer.Option(...),
+    arm: str = typer.Option("text-provided"),
+    scope: str = typer.Option("subset"),
+    languages: Optional[str] = typer.Option(None),
+):
+    """BM25 sparse retrieval run over a text arm."""
+    from bench.retrieval.bm25 import bm25_run
+
+    langs = [s.strip() for s in languages.split(",")] if languages else None
+    name, metrics = bm25_run(dataset, arm, scope=scope, languages=langs)
+    console.print(f"[green]{name}[/green] overall ndcg@10: {metrics['overall']['ndcg@10']}, "
+                  f"macro: {metrics['official']['macro_ndcg@10']}")
+
+
+@app.command()
+def fuse(run_a: str, run_b: str):
+    """Reciprocal-rank fusion of two runs (hybrid retrieval)."""
+    from bench.retrieval.bm25 import rrf_fuse
+
+    name, metrics = rrf_fuse(run_a, run_b)
+    console.print(f"[green]{name}[/green] overall ndcg@10: {metrics['overall']['ndcg@10']}, "
+                  f"macro: {metrics['official']['macro_ndcg@10']}")
+
+
+@app.command()
+def rerank(
+    base_run: str = typer.Option(...),
+    arm: str = typer.Option("image", help="what the reranker sees: image | text-provided | text-<engine>"),
+    depth: int = typer.Option(20),
+    languages: Optional[str] = typer.Option("english"),
+    batch_size: int = typer.Option(8),
+):
+    """Rerank the top-N of a run with Qwen3-VL-Reranker-8B."""
+    from bench.rerank import rerank_run
+
+    langs = [s.strip() for s in languages.split(",")] if languages else None
+    name, metrics = rerank_run(base_run, arm=arm, depth=depth, languages=langs, batch_size=batch_size)
+    console.print(f"[green]{name}[/green] overall ndcg@10: {metrics['overall']['ndcg@10']}, "
+                  f"macro: {metrics['official']['macro_ndcg@10']}")
+
+
 @app.command("prepare-answers")
 def prepare_answers_cmd(dataset: str = typer.Option(...)):
     """Fetch reference answers (ViDoRe v3 human-verified) for the generation eval."""
