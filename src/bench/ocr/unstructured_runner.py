@@ -1,16 +1,15 @@
-"""Unstructured text-extraction arm.
+"""Unstructured text-extraction arm (per-page, like the docling runner).
 
-partition_pdf splits a document into elements, each carrying metadata.page_number;
-we group elements per page and serialize to markdown-ish text (tables as HTML when
-infer_table_structure is on, which Unstructured emits in metadata.text_as_html).
+Each corpus page is extracted as a standalone single-page PDF through partition_pdf,
+so giant source documents (ViDoRe v3 has a 597-page PDF) don't block the run and the
+granularity matches the page-level retrieval task. Tables are emitted as HTML when
+infer_table_structure is on (metadata.text_as_html).
 
-Output: data/ocr/<dataset>/<engine>/<shard>.jsonl with {"doc_id", "text"} per line,
-resumable. The engine name encodes the config variant (e.g. "unstructured-hires").
-
-Runs in a dedicated venv (UNSTRUCTURED_BIN env not needed — imported directly when this
-module runs inside the unstructured venv via `bench prepare-ocr --engine unstructured`).
+Output: data/ocr/<dataset>/<engine-variant>/<shard>.jsonl with {"doc_id", "text"} per line,
+resumable. Runs inside a dedicated unstructured venv.
 """
 
+import io
 import json
 import logging
 from collections import defaultdict
@@ -24,20 +23,29 @@ from bench.schema import load_corpus
 log = logging.getLogger(__name__)
 
 
-def _elements_to_pages(elements, engine_label: str) -> dict[int, str]:
-    """Group Unstructured elements by page_number -> markdown-ish text."""
-    pages: dict[int, list[str]] = defaultdict(list)
+def _page_pdf_bytes(pdf_path: Path, page_num_1based: int) -> bytes:
+    from pypdf import PdfReader, PdfWriter
+
+    reader = PdfReader(str(pdf_path))
+    writer = PdfWriter()
+    writer.add_page(reader.pages[page_num_1based - 1])
+    buf = io.BytesIO()
+    writer.write(buf)
+    return buf.getvalue()
+
+
+def _elements_to_text(elements) -> str:
+    parts = []
     for el in elements:
-        page = getattr(el.metadata, "page_number", None) or 1
-        category = el.category if hasattr(el, "category") else type(el).__name__
+        category = getattr(el, "category", type(el).__name__)
         if category == "Table":
             html = getattr(el.metadata, "text_as_html", None)
-            pages[page].append(html or el.text)
+            parts.append(html or el.text)
         elif category == "Title":
-            pages[page].append(f"# {el.text}")
+            parts.append(f"# {el.text}")
         else:
-            pages[page].append(el.text)
-    return {p: "\n\n".join(s for s in segs if s and s.strip()) for p, segs in pages.items()}
+            parts.append(el.text)
+    return "\n\n".join(p for p in parts if p and p.strip())
 
 
 def run_ocr(
@@ -67,41 +75,43 @@ def run_ocr(
             done.update(json.loads(line)["doc_id"] for line in fh)
 
     docs = pd.read_parquet(ds_dir / "docs.parquet")
-    docs = docs[[i % n_shards == shard for i in range(len(docs))]]
-    corpus_by_doc = dict(tuple(corpus.groupby("source_doc")))
+    pdf_map = {
+        str(r.doc_id): ds_dir / "pdfs" / r.subset / r.file_name
+        for r in docs.itertuples(index=False)
+        if (ds_dir / "pdfs" / r.subset / r.file_name).exists()
+    }
 
-    n_written = n_missing = 0
+    todo = [
+        row
+        for i, row in enumerate(corpus.itertuples(index=False))
+        if i % n_shards == shard and row.doc_id not in done
+    ]
+    log.info("unstructured %s shard %d/%d: %d pages to do (%d done)",
+             engine_label, shard, n_shards, len(todo), len(done))
+
+    kwargs = dict(strategy=strategy, infer_table_structure=infer_table_structure)
+    if hi_res_model_name:
+        kwargs["hi_res_model_name"] = hi_res_model_name
+
+    n_err = n_empty = 0
     with open(out_file, "a") as out:
-        for row in docs.itertuples(index=False):
-            doc_id = str(row.doc_id)
-            pages_corpus = corpus_by_doc.get(doc_id)
-            if pages_corpus is None or all(d in done for d in pages_corpus["doc_id"]):
-                continue
-            pdf_path = ds_dir / "pdfs" / row.subset / row.file_name
-            if not pdf_path.exists():
-                log.warning("missing PDF for %s", doc_id)
-                continue
+        for j, row in enumerate(todo):
+            pdf_path = pdf_map.get(row.source_doc)
             try:
-                kwargs = dict(
-                    filename=str(pdf_path),
-                    strategy=strategy,
-                    infer_table_structure=infer_table_structure,
-                )
-                if hi_res_model_name:
-                    kwargs["hi_res_model_name"] = hi_res_model_name
-                elements = partition_pdf(**kwargs)
-                page_text = _elements_to_pages(elements, engine_label)
-            except Exception as e:  # noqa: BLE001 - one bad doc must not kill the run
-                log.error("unstructured failed for %s: %s", doc_id, e)
-                page_text = {}
-            for prow in pages_corpus.itertuples(index=False):
-                if prow.doc_id in done:
-                    continue
-                page_idx = int(prow.page_num) + (1 - page_num_base)  # unstructured is 1-based
-                text = page_text.get(page_idx, "")
-                if not text:
-                    n_missing += 1
-                out.write(json.dumps({"doc_id": prow.doc_id, "text": text}) + "\n")
-                n_written += 1
+                if pdf_path is None:
+                    raise FileNotFoundError(f"no PDF for {row.source_doc}")
+                one_based = int(row.page_num) + (1 - page_num_base)
+                payload = _page_pdf_bytes(pdf_path, one_based)
+                elements = partition_pdf(file=io.BytesIO(payload), **kwargs)
+                text = _elements_to_text(elements)
+            except Exception as e:  # noqa: BLE001 - one bad page must not kill the run
+                n_err += 1
+                log.error("unstructured failed for %s: %s", row.doc_id, e)
+                text = ""
+            if not text:
+                n_empty += 1
+            out.write(json.dumps({"doc_id": row.doc_id, "text": text}) + "\n")
             out.flush()
-    log.info("unstructured shard done: %d pages, %d empty/missing", n_written, n_missing)
+            if (j + 1) % 100 == 0:
+                log.info("progress: %d/%d (errors %d, empty %d)", j + 1, len(todo), n_err, n_empty)
+    log.info("unstructured shard done: %d pages, %d errors, %d empty", len(todo), n_err, n_empty)
