@@ -23,15 +23,33 @@ from bench.schema import load_corpus
 log = logging.getLogger(__name__)
 
 
-def _build_converter(force_full_page_ocr: bool):
+def _build_converter(
+    force_full_page_ocr: bool,
+    table_mode: str = "accurate",
+    cell_matching: bool | None = None,
+    ocr_engine: str = "easyocr",
+):
     from docling.datamodel.accelerator_options import AcceleratorDevice, AcceleratorOptions
     from docling.datamodel.base_models import InputFormat
-    from docling.datamodel.pipeline_options import PdfPipelineOptions
+    from docling.datamodel.pipeline_options import PdfPipelineOptions, TableFormerMode
     from docling.document_converter import DocumentConverter, ImageFormatOption, PdfFormatOption
 
     opts = PdfPipelineOptions(do_ocr=True, do_table_structure=True)
     opts.accelerator_options = AcceleratorOptions(device=AcceleratorDevice.CUDA)
-    if force_full_page_ocr:
+    opts.table_structure_options.mode = (
+        TableFormerMode.ACCURATE if table_mode == "accurate" else TableFormerMode.FAST
+    )
+    if cell_matching is not None:
+        opts.table_structure_options.do_cell_matching = cell_matching
+    if ocr_engine == "rapidocr":
+        from docling.datamodel.pipeline_options import RapidOcrOptions
+
+        opts.ocr_options = RapidOcrOptions(force_full_page_ocr=force_full_page_ocr)
+    elif ocr_engine == "tesseract":
+        from docling.datamodel.pipeline_options import TesseractCliOcrOptions
+
+        opts.ocr_options = TesseractCliOcrOptions(force_full_page_ocr=force_full_page_ocr)
+    elif force_full_page_ocr:
         opts.ocr_options.force_full_page_ocr = True
     return DocumentConverter(
         format_options={
@@ -60,11 +78,21 @@ def _convert_bytes(converter, payload: bytes, name: str):
     return result.document.export_to_markdown()
 
 
-def run_ocr(dataset: str, mode: str, shard: int = 0, n_shards: int = 1, page_num_base: int = 1) -> None:
+def run_ocr(
+    dataset: str,
+    mode: str = "pdf",
+    shard: int = 0,
+    n_shards: int = 1,
+    page_num_base: int = 1,
+    engine_label: str = "docling",
+    table_mode: str = "accurate",
+    cell_matching: bool | None = None,
+    ocr_engine: str = "easyocr",
+) -> None:
     """mode: "pdf" (needs docs.parquet file_name mapping + pdfs/ dir) or "image"."""
     corpus = load_corpus(dataset)
     ds_dir = dataset_dir(dataset)
-    out_dir = ocr_dir(dataset, "docling")
+    out_dir = ocr_dir(dataset, engine_label)
     out_dir.mkdir(parents=True, exist_ok=True)
     out_file = out_dir / f"shard_{shard:02d}_of_{n_shards:02d}.jsonl"
 
@@ -90,7 +118,12 @@ def run_ocr(dataset: str, mode: str, shard: int = 0, n_shards: int = 1, page_num
     ]
     log.info("%s shard %d/%d: %d pages to OCR (%d already done)", dataset, shard, n_shards, len(todo), len(done))
 
-    converter = _build_converter(force_full_page_ocr=(mode == "image"))
+    converter = _build_converter(
+        force_full_page_ocr=(mode == "image"),
+        table_mode=table_mode,
+        cell_matching=cell_matching,
+        ocr_engine=ocr_engine,
+    )
     n_err = 0
     with open(out_file, "a") as out:
         for j, row in enumerate(todo):

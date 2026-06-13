@@ -50,12 +50,21 @@ def _per_page_markdown(doc_out_dir: Path) -> dict[int, str]:
     return {i: "\n\n".join(s for s in segs if s and s.strip()) for i, segs in pages.items()}
 
 
-def run_ocr(dataset: str, mode: str = "pdf", shard: int = 0, n_shards: int = 1, page_num_base: int = 0) -> None:
+def run_ocr(
+    dataset: str,
+    mode: str = "pdf",
+    shard: int = 0,
+    n_shards: int = 1,
+    page_num_base: int = 0,
+    engine_label: str = "mineru",
+    backend: str = "hybrid-engine",
+    effort: str = "high",
+) -> None:
     if mode != "pdf":
         raise ValueError("mineru engine only supports mode=pdf (it parses source PDFs)")
     corpus = load_corpus(dataset)
     ds_dir = dataset_dir(dataset)
-    out_dir = ocr_dir(dataset, "mineru")
+    out_dir = ocr_dir(dataset, engine_label)
     out_dir.mkdir(parents=True, exist_ok=True)
     out_file = out_dir / f"shard_{shard:02d}_of_{n_shards:02d}.jsonl"
 
@@ -95,7 +104,7 @@ def run_ocr(dataset: str, mode: str = "pdf", shard: int = 0, n_shards: int = 1, 
         log.info("mineru shard %d/%d: parsing %d PDFs (batch)", shard, n_shards, len(todo_links))
         env = os.environ | {"MINERU_MODEL_SOURCE": "huggingface"}
         subprocess.run(
-            [MINERU_BIN, "-p", str(input_dir), "-o", str(parsed_dir), "-b", "hybrid-engine", "--effort", "high"],
+            [MINERU_BIN, "-p", str(input_dir), "-o", str(parsed_dir), "-b", backend, "--effort", effort],
             check=True,
             env=env,
         )

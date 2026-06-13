@@ -37,13 +37,17 @@ def prepare_data(dataset: str = typer.Option(..., help="vidore_v3 | mmdocir")):
 @app.command("prepare-ocr")
 def prepare_ocr(
     dataset: str = typer.Option(...),
-    engine: str = typer.Option("docling", help="docling | mineru"),
+    engine: str = typer.Option("docling", help="variant: docling[-accurate|-fast|-rapidocr] | mineru[-vlm|-pipeline] | unstructured[-fast]"),
     mode: str = typer.Option("pdf", help="pdf (split source PDFs per page) | image (full-page OCR)"),
     shard: int = typer.Option(0),
     n_shards: int = typer.Option(1),
     page_num_base: int = typer.Option(1, help="0 if corpus page_num is 0-based, 1 if 1-based"),
 ):
-    """Run a text-extraction arm over a prepared corpus (resumable, shardable across GPUs)."""
+    """Run a text-extraction arm over a prepared corpus (resumable, shardable across GPUs).
+
+    The engine name is a tuned-config variant; each writes to data/ocr/<dataset>/<engine>/
+    so configs are directly comparable as text-<engine> retrieval arms.
+    """
     from bench.ocr import run_engine
 
     run_engine(engine, dataset, mode=mode, shard=shard, n_shards=n_shards, page_num_base=page_num_base)
