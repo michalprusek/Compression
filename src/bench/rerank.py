@@ -24,6 +24,7 @@ def rerank_run(
     languages: list[str] | None = None,
     batch_size: int = 8,
     limit: int = 0,
+    gpu_util: float = 0.85,
 ) -> tuple[str, dict]:
     from bench.runio import save_run
 
@@ -67,9 +68,10 @@ def rerank_run(
         runner="pooling",
         dtype="bfloat16",
         trust_remote_code=True,
-        gpu_memory_utilization=0.85,
+        gpu_memory_utilization=gpu_util,
         max_model_len=8192,
         limit_mm_per_prompt={"image": 1},
+        allowed_local_media_path=str(paths.DATA_ROOT),
         hf_overrides={
             "architectures": ["Qwen3VLForSequenceClassification"],
             "classifier_from_token": ["no", "yes"],

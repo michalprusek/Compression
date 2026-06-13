@@ -1,23 +1,5 @@
 # SUJBOT benchmark — Experiment 1 report
 
-## Generation eval (2026-06-12): how the agent READS the retrieved context
-
-Agent: Qwen3.5-35B-A3B-FP8 (vLLM, thinking off, temp 0). 401 EN queries, FIXED top-5 context from
-the best retriever (nemotron-colembed image run); only the context representation varies.
-Reference-anchored LLM judging (grade 0/1/2 vs ViDoRe v3 human-verified answers).
-
-| context representation | mean grade | ~context tokens |
-|---|---|---|
-| text (NV-Ingest markdown) | **1.287** | ~3.2k |
-| page images (1.5 Mpx) | 1.182 | ~7.8k |
-
-diff = -0.105 (text better), sign-flip permutation p = 0.022; image win/tie/loss = 70/248/83.
-**Mirror image of retrieval**: images win retrieval (+5-7 nDCG), text wins generation (+0.105, 2.4x
-cheaper). Production recommendation: visual retrieval -> parsed-text context for the generator.
-Caveats: judge = generator model (reference-anchored), EN only, images downscaled to 1.5 Mpx.
-
-## Retrieval results
-
 
 ## mmdocir
 

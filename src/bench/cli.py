@@ -330,13 +330,14 @@ def rerank(
     languages: Optional[str] = typer.Option("english"),
     batch_size: int = typer.Option(8),
     limit: int = typer.Option(0, help="smoke test: only first N queries"),
+    gpu_util: float = typer.Option(0.85),
 ):
     """Rerank the top-N of a run with Qwen3-VL-Reranker-8B."""
     from bench.rerank import rerank_run
 
     langs = [s.strip() for s in languages.split(",")] if languages else None
     name, metrics = rerank_run(
-        base_run, arm=arm, depth=depth, languages=langs, batch_size=batch_size, limit=limit
+        base_run, arm=arm, depth=depth, languages=langs, batch_size=batch_size, limit=limit, gpu_util=gpu_util
     )
     console.print(f"[green]{name}[/green] overall ndcg@10: {metrics['overall']['ndcg@10']}, "
                   f"macro: {metrics['official']['macro_ndcg@10']}")
