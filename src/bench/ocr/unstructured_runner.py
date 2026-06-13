@@ -12,7 +12,7 @@ resumable. Runs inside a dedicated unstructured venv.
 import io
 import json
 import logging
-from collections import defaultdict
+import os
 from pathlib import Path
 
 import pandas as pd
@@ -64,6 +64,13 @@ def run_ocr(
     from unstructured.partition.pdf import partition_pdf
 
     corpus = load_corpus(dataset)
+    # optional subset restriction (BENCH_SUBSETS=finance_en,hr) — unstructured hi_res is too
+    # slow for the full corpus, so the parser comparison is run on a table-heavy subset
+    subset_filter = os.environ.get("BENCH_SUBSETS")
+    if subset_filter:
+        keep = {s.strip() for s in subset_filter.split(",")}
+        corpus = corpus[corpus["subset"].isin(keep)].reset_index(drop=True)
+        log.info("restricted to subsets %s: %d pages", keep, len(corpus))
     ds_dir = dataset_dir(dataset)
     out_dir = ocr_dir(dataset, engine_label)
     out_dir.mkdir(parents=True, exist_ok=True)

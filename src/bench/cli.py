@@ -105,6 +105,16 @@ def run(
     qrels_df = load_qrels(dataset)
     ds_dir = paths.dataset_dir(dataset)
 
+    # optional subset restriction (BENCH_SUBSETS=finance_en) — used to compare a slow parser
+    # (unstructured) on a table-heavy subset; restricts corpus + queries consistently
+    import os as _os
+
+    subset_filter = _os.environ.get("BENCH_SUBSETS")
+    if subset_filter:
+        keep_subsets = {s.strip() for s in subset_filter.split(",")}
+        corpus = corpus[corpus["subset"].isin(keep_subsets)].reset_index(drop=True)
+        queries = queries[queries["subset"].isin(keep_subsets)].reset_index(drop=True)
+
     # --- payloads for the chosen arm
     if arm == "image":
         kind, payloads = "image", [str(ds_dir / p) for p in corpus["image_path"]]
