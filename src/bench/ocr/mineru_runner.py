@@ -73,7 +73,15 @@ def run_ocr(
         with open(f) as fh:
             done.update(json.loads(line)["doc_id"] for line in fh)
 
+    # optional subset restriction (BENCH_SUBSETS=finance_en) for the parser comparison
+    subset_filter = os.environ.get("BENCH_SUBSETS")
+    if subset_filter:
+        keep = {s.strip() for s in subset_filter.split(",")}
+        corpus = corpus[corpus["subset"].isin(keep)].reset_index(drop=True)
+
     docs = pd.read_parquet(ds_dir / "docs.parquet")
+    if subset_filter:
+        docs = docs[docs["doc_id"].isin(set(corpus["source_doc"]))]
     docs = docs[[zlib.crc32(str(d).encode()) % n_shards == shard for d in docs["doc_id"]]]
     corpus_by_doc = dict(tuple(corpus.groupby("source_doc")))
 
