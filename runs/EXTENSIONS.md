@@ -41,6 +41,38 @@ Czech statutes with exact § citations (lexical match may matter for a monolingu
 - Reranker-reads-text == reranker-reads-images → rerank over parsed text in production (~3x cheaper).
 - Two-stage Qwen+reranker (0.653) BEATS single-stage ColEmbed (EN 0.639), and is Apache-2.0.
 
+## 3b. Parser comparison — Docling vs MinerU vs Unstructured (finance_en, table-heavy)
+
+Deep research (OHR-Bench) hypothesized MinerU's VLM backend would win on table/chart-heavy pages.
+Empirically tested on ViDoRe v3 finance_en (2942 pages, 1854 EN-multilingual queries, all parsers
+on identical pages, newest tool versions: Docling 2.102.1, MinerU 3.3.1, Unstructured 0.23.1).
+nDCG@10, Qwen3-VL text mode, Fisher significance:
+
+| text parser config | nDCG@10 | Recall@10 | notes |
+|---|---|---|---|
+| **unstructured (hi_res + infer_table_structure)** | **0.563** | 0.625 | **best, significant over ALL** |
+| NV-Ingest (text-provided) | 0.550 | 0.609 | sig. over docling/mineru |
+| docling-accurate (TableFormer ACCURATE) | 0.508 | 0.561 | |
+| docling-fast (TableFormer FAST) | 0.508 | 0.559 | **identical to ACCURATE** |
+| mineru-hybrid | 0.490 | 0.548 | |
+| mineru-vlm (vlm-engine) | 0.489 | 0.559 | **≈ hybrid, VLM no help** |
+| *image (reference, not a parser)* | *0.614* | | best overall |
+
+**Findings (3 of them refute the research hypotheses):**
+1. **Unstructured hi_res is the best text parser** — significantly beats NV-Ingest, Docling, MinerU.
+   It also had the best page coverage (15 empty / 2942 vs docling 23, mineru-vlm 78). Refutes the
+   "MinerU VLM wins retrieval" hypothesis.
+2. **Docling ACCURATE == FAST for retrieval** (0.508 = 0.508). The research's "use ACCURATE table
+   mode" advice doesn't move retrieval — TableFormer mode is a fidelity knob, not a retrieval one.
+3. **MinerU VLM == hybrid** (0.489 ≈ 0.490). The VLM backend doesn't help retrieval here, contra
+   the OHR-Bench-based hypothesis. MinerU is the worst text parser on this corpus regardless.
+4. Even the best text parser (0.563) loses to image embedding (0.614) — consistent with the core
+   benchmark: image > all text representations.
+
+Practical caveat: unstructured hi_res is SLOW (~0.15 pages/sec, ~35h for full ViDoRe v3 vs Docling
+~1.5 pages/sec) — best quality but highest cost. For the production text arm: **Unstructured hi_res
+if extraction latency is acceptable, else Docling (FAST mode is fine — no quality loss vs ACCURATE).**
+
 ## 4. Generation eval (agent reads the retrieved context)
 
 Qwen3.5-35B-A3B-FP8, fixed top-5 context from VL-image retrieval, 401 EN queries, graded vs
