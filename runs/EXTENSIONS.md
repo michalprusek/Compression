@@ -46,7 +46,11 @@ Czech statutes with exact § citations (lexical match may matter for a monolingu
 Deep research (OHR-Bench) hypothesized MinerU's VLM backend would win on table/chart-heavy pages.
 Empirically tested on ViDoRe v3 finance_en (2942 pages, 1854 EN-multilingual queries, all parsers
 on identical pages, newest tool versions: Docling 2.102.1, MinerU 3.3.1, Unstructured 0.23.1).
-nDCG@10, Qwen3-VL text mode, Fisher significance:
+nDCG@10, Qwen3-VL text mode, Fisher significance.
+
+> **Status:** finance_en results below are final. A **full-corpus (8-subset) unstructured run is in
+> progress** (~20h; unstructured hi_res ≈0.15 pages/sec) to confirm whether its lead holds beyond
+> the finance domain. This section updates with the full-corpus macro nDCG@10 when that completes.
 
 | text parser config | nDCG@10 | Recall@10 | notes |
 |---|---|---|---|

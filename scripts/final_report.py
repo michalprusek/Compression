@@ -25,6 +25,10 @@ def collect() -> pd.DataFrame:
         meta = r["meta"]
         if meta.get("smoke"):
             continue
+        # skip subset-restricted parser-comparison runs (finance_en only) — they belong in
+        # EXTENSIONS.md, not the full-corpus core report
+        if "_finen" in f.parent.name:
+            continue
         o = r["metrics"]["overall"]
         rows.append(
             {

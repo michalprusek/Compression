@@ -10,6 +10,7 @@
 |:------------------------|:-------------------|----------:|---------:|------------:|-------------:|---------:|--------:|------------:|
 | nemotron-colembed-v2-8b | image              |    0.7182 |   0.7003 |      0.8077 |       0.9157 |   0.7071 |  0.7158 |        1658 |
 | nemotron-colembed-v2-8b | text-mineru        |    0.6115 |   0.5922 |      0.7048 |       0.8091 |   0.6013 |  0.5955 |        1658 |
+| qwen3-embedding-8b      | text-provided      |    0.5052 |   0.4825 |      0.6368 |       0.7929 |   0.4806 |  0.4977 |        1658 |
 | qwen3-vl-embedding-8b   | image              |    0.618  |   0.5981 |      0.7354 |       0.8651 |   0.5961 |  0.6163 |        1658 |
 | qwen3-vl-embedding-8b   | text-provided+maxp |    0.5759 |   0.5546 |      0.6963 |       0.8255 |   0.5556 |  0.5712 |        1658 |
 | qwen3-vl-embedding-8b   | text-provided      |    0.5547 |   0.5307 |      0.6833 |       0.8177 |   0.5316 |  0.5467 |        1658 |
@@ -30,17 +31,23 @@
 
 ### scope=subset
 
-| model                   | arm                |   ndcg@10 |   ndcg@5 |   recall@10 |   recall@100 |   mrr@10 |   macro |   n_queries |
-|:------------------------|:-------------------|----------:|---------:|------------:|-------------:|---------:|--------:|------------:|
-| nemotron-colembed-v2-8b | image              |    0.6314 |   0.6079 |      0.67   |       0.9165 |   0.738  |  0.636  |       14514 |
-| nemotron-colembed-v2-8b | text-mineru        |    0.4833 |   0.4668 |      0.5174 |       0.764  |   0.6032 |  0.4895 |       14514 |
-| qwen3-vl-embedding-8b   | image              |    0.5804 |   0.5532 |      0.6326 |       0.9009 |   0.6839 |  0.5846 |       14514 |
-| qwen3-vl-embedding-8b   | render-provided    |    0.5658 |   0.5375 |      0.6226 |       0.898  |   0.6653 |  0.5705 |       14514 |
-| qwen3-vl-embedding-8b   | text-provided      |    0.532  |   0.5044 |      0.5893 |       0.8796 |   0.6353 |  0.5379 |       14514 |
-| qwen3-vl-embedding-8b   | text-provided+maxp |    0.5305 |   0.5021 |      0.5899 |       0.8808 |   0.6324 |  0.5364 |       14514 |
-| qwen3-vl-embedding-8b   | text-docling       |    0.5021 |   0.4742 |      0.5614 |       0.8579 |   0.6063 |  0.5093 |       14514 |
-| qwen3-vl-embedding-8b   | text-docling+maxp  |    0.5008 |   0.4738 |      0.5597 |       0.8596 |   0.6037 |  0.5079 |       14514 |
-| qwen3-vl-embedding-8b   | text-mineru        |    0.4593 |   0.4385 |      0.5098 |       0.7793 |   0.573  |  0.4659 |       14514 |
+| model                                      | arm                           |   ndcg@10 |   ndcg@5 |   recall@10 |   recall@100 |   mrr@10 |   macro |   n_queries |
+|:-------------------------------------------|:------------------------------|----------:|---------:|------------:|-------------:|---------:|--------:|------------:|
+| bm25                                       | bm25-text-provided            |    0.1845 |   0.165  |      0.2306 |       0.4864 |   0.2124 |  0.1867 |       14514 |
+| nemotron-colembed-v2-8b                    | image                         |    0.6314 |   0.6079 |      0.67   |       0.9165 |   0.738  |  0.636  |       14514 |
+| nemotron-colembed-v2-8b                    | text-mineru                   |    0.4833 |   0.4668 |      0.5174 |       0.764  |   0.6032 |  0.4895 |       14514 |
+| qwen3-embedding-8b                         | text-provided                 |    0.4821 |   0.4538 |      0.5452 |       0.8558 |   0.5806 |  0.4886 |       14514 |
+| qwen3-vl-embedding-8b                      | image                         |    0.5804 |   0.5532 |      0.6326 |       0.9009 |   0.6839 |  0.5846 |       14514 |
+| qwen3-vl-embedding-8b                      | render-provided               |    0.5658 |   0.5375 |      0.6226 |       0.898  |   0.6653 |  0.5705 |       14514 |
+| qwen3-vl-embedding-8b                      | text-provided                 |    0.532  |   0.5044 |      0.5893 |       0.8796 |   0.6353 |  0.5379 |       14514 |
+| qwen3-vl-embedding-8b                      | text-provided+maxp            |    0.5305 |   0.5021 |      0.5899 |       0.8808 |   0.6324 |  0.5364 |       14514 |
+| qwen3-vl-embedding-8b                      | text-docling                  |    0.5021 |   0.4742 |      0.5614 |       0.8579 |   0.6063 |  0.5093 |       14514 |
+| qwen3-vl-embedding-8b                      | text-docling-accurate         |    0.5021 |   0.4742 |      0.5614 |       0.8579 |   0.6063 |  0.5093 |       14514 |
+| qwen3-vl-embedding-8b                      | text-docling+maxp             |    0.5008 |   0.4738 |      0.5597 |       0.8596 |   0.6037 |  0.5079 |       14514 |
+| qwen3-vl-embedding-8b                      | text-mineru                   |    0.4593 |   0.4385 |      0.5098 |       0.7793 |   0.573  |  0.4659 |       14514 |
+| qwen3-vl-embedding-8b+qwen3-vl-reranker-8b | image>rerank(text-provided)   |    0.6538 |   0.637  |      0.6817 |       0.9079 |   0.7575 |  0.6582 |        2419 |
+| qwen3-vl-embedding-8b+qwen3-vl-reranker-8b | image>rerank(image)           |    0.6534 |   0.6337 |      0.6834 |       0.9079 |   0.7579 |  0.6575 |        2419 |
+| rrf-fusion                                 | rrf(bm25-text-provided+image) |    0.5532 |   0.5231 |      0.6262 |       0.9009 |   0.6417 |  0.5573 |       14514 |
 
 ## Per-language (vidore_v3, best image vs best text arms, subset scope)
 
@@ -53,8 +60,15 @@
 - **nemotron-colembed-v2-8b / text-mineru**: english=0.4928, french=0.4857, german=0.4693, italian=0.483, portuguese=0.4823, spanish=0.4867
 - **qwen3-vl-embedding-8b / text-docling+maxp**: english=0.5184, french=0.498, german=0.4885, italian=0.4987, portuguese=0.5004, spanish=0.5011
 - **qwen3-vl-embedding-8b / render-provided**: english=0.5841, french=0.5643, german=0.5523, italian=0.5644, portuguese=0.563, spanish=0.5665
+- **qwen3-embedding-8b / text-provided**: english=0.5079, french=0.4777, german=0.473, italian=0.4726, portuguese=0.4772, spanish=0.4844
+- **bm25 / bm25-text-provided**: english=0.3761, french=0.2405, german=0.1474, italian=0.144, portuguese=0.1138, spanish=0.0852
+- **rrf-fusion / rrf(bm25-text-provided+image)**: english=0.5804, french=0.5597, german=0.5363, italian=0.5474, portuguese=0.547, spanish=0.5487
+- **qwen3-vl-embedding-8b+qwen3-vl-reranker-8b / image>rerank(image)**: english=0.6534
+- **qwen3-vl-embedding-8b+qwen3-vl-reranker-8b / image>rerank(text-provided)**: english=0.6538
+- **qwen3-vl-embedding-8b / text-docling-accurate**: english=0.5178, french=0.4991, german=0.4897, italian=0.5005, portuguese=0.5027, spanish=0.503
 
 ## Significance (paired Fisher randomization, ranx)
+
 
 
 #### nemotron-colembed-v2-8b / mmdocir / scope=pooled
@@ -66,16 +80,25 @@ b    text-mineru  0.612      0.705        0.601
 ```
 
 
+
 #### qwen3-vl-embedding-8b / mmdocir / scope=pooled
 ```
 #    Model               NDCG@10    Recall@10    MRR@10
 ---  ------------------  ---------  -----------  ---------
 a    image               0.618ᵇᶜᵈᵉ  0.735ᵇᶜᵈᵉ    0.596ᵇᶜᵈᵉ
 b    text-provided       0.555ᶜᵈ    0.683ᶜᵈ      0.532ᶜᵈ
-c    text-docling        0.521ᵈ     0.643        0.499
+c    text-docling        0.521ᵈ     0.643ᵈ       0.499
 d    text-mineru         0.504      0.625        0.482
-e    text-provided+maxp  0.576ᵇᶜᵈ   0.696ᶜᵈ      0.556ᵇᶜᵈ
+e    text-provided+maxp  0.576ᵇᶜᵈ   0.696ᵇᶜᵈ     0.556ᵇᶜᵈ
 ```
+
+
+
+
+
+
+
+
 
 
 
@@ -92,6 +115,9 @@ d    text-mineru    0.461      0.509        0.575
 ```
 
 
+
+
+
 #### nemotron-colembed-v2-8b / vidore_v3 / scope=subset
 ```
 #    Model        NDCG@10    Recall@10    MRR@10
@@ -101,18 +127,30 @@ b    text-mineru  0.483      0.517        0.603
 ```
 
 
+
 #### qwen3-vl-embedding-8b / vidore_v3 / scope=subset
 ```
-#    Model               NDCG@10      Recall@10    MRR@10
----  ------------------  -----------  -----------  -----------
-a    image               0.580ᵇᶜᵈᵉᶠᵍ  0.633ᵇᶜᵈᵉᶠᵍ  0.684ᵇᶜᵈᵉᶠᵍ
-b    text-docling        0.502ᵈ       0.561ᵈ       0.606ᵈ
-c    text-provided       0.532ᵇᵈᶠ     0.589ᵇᵈᶠ     0.635ᵇᵈᶠ
-d    text-mineru         0.459        0.510        0.573
-e    text-provided+maxp  0.530ᵇᵈᶠ     0.590ᵇᵈᶠ     0.632ᵇᵈᶠ
-f    text-docling+maxp   0.501ᵈ       0.560ᵈ       0.604ᵈ
-g    render-provided     0.566ᵇᶜᵈᵉᶠ   0.623ᵇᶜᵈᵉᶠ   0.665ᵇᶜᵈᵉᶠ
+#    Model                  NDCG@10       Recall@10     MRR@10
+---  ---------------------  ------------  ------------  ------------
+a    image                  0.580ᵇᶜᵈᵉᶠᵍʰ  0.633ᵇᶜᵈᵉᶠᵍʰ  0.684ᵇᶜᵈᵉᶠᵍʰ
+b    text-docling           0.502ᵈ        0.561ᵈ        0.606ᵈ
+c    text-provided          0.532ᵇᵈᶠʰ     0.589ᵇᵈᶠʰ     0.635ᵇᵈᶠʰ
+d    text-mineru            0.459         0.510         0.573
+e    text-provided+maxp     0.530ᵇᵈᶠʰ     0.590ᵇᵈᶠʰ     0.632ᵇᵈᶠʰ
+f    text-docling+maxp      0.501ᵈ        0.560ᵈ        0.604ᵈ
+g    render-provided        0.566ᵇᶜᵈᵉᶠʰ   0.623ᵇᶜᵈᵉᶠʰ   0.665ᵇᶜᵈᵉᶠʰ
+h    text-docling-accurate  0.502ᵈ        0.561ᵈ        0.606ᵈ
 ```
+
+
+#### qwen3-vl-embedding-8b+qwen3-vl-reranker-8b / vidore_v3 / scope=subset
+```
+#    Model                          NDCG@10    Recall@10    MRR@10
+---  ---------------------------  ---------  -----------  --------
+a    image>rerank(image)              0.653        0.683     0.758
+b    image>rerank(text-provided)      0.654        0.682     0.757
+```
+
 
 
 #### models on vidore_v3 / image / scope=subset
