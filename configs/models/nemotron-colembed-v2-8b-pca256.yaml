@@ -1,0 +1,19 @@
+# CC-BY-NC-4.0 — research/benchmark use only.
+# Unsupervised PCA dim-reduction: 4096-d per-patch vectors projected to 256-d via a
+# PCA fit on the SÚJB corpus patch vectors (scripts/colembed_pca_fit.py) + L2-renorm.
+# ColEmbed v2 is NOT Matryoshka-trained, so PCA >> prefix-truncation at equal dim.
+name: nemotron-colembed-v2-8b-pca256
+adapter: nemotron_colembed
+hf_id: nvidia/nemotron-colembed-vl-8b-v2
+scoring: maxsim
+dtype: bfloat16
+attn_implementation: flash_attention_2
+batch_size_text: 16
+batch_size_image: 8
+max_pixels: null
+embedding_dim: 256
+extra:
+  chunk_size: 128
+  chunk_size_text: 32
+  score_query_batch: 16
+  pca_path: data/index/sujb/_pca/pca.npz
