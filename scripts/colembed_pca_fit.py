@@ -42,16 +42,29 @@ def main() -> None:
     ap.add_argument("--out", required=True)
     ap.add_argument("--max-dim", type=int, default=512)
     ap.add_argument("--sample", type=int, default=60000, help="real patch vectors kept per chunk")
+    ap.add_argument("--extra-npz", default=None, help="npz with a 'patches' [N,D] array to add (e.g. query patches -> union fit)")
+    ap.add_argument("--no-center", action="store_true", help="uncentered PCA: SVD of raw vectors, no mean subtraction")
     a = ap.parse_args()
 
     rng = np.random.default_rng(0)
-    X = torch.from_numpy(load_real_patches(a.cache_dir, a.sample, rng))
-    print(f"fitting PCA on {tuple(X.shape)} patch vectors")
-    mean = X.mean(0)
-    Xc = X - mean
-    _, S, V = torch.svd_lowrank(Xc, q=a.max_dim, niter=6)  # V: [D, max_dim]
-    total_var = float((Xc**2).sum())
-    evr = torch.cumsum(S**2, 0) / total_var
+    X = load_real_patches(a.cache_dir, a.sample, rng)
+    if a.extra_npz:
+        e = np.load(a.extra_npz)["patches"].astype(np.float32)
+        e = e[np.linalg.norm(e, axis=1) > 1e-6]
+        X = np.concatenate([X, e], 0)
+        print(f"added {e.shape} extra patches (union fit)")
+    X = torch.from_numpy(X)
+    print(f"fitting {'uncentered ' if a.no_center else ''}PCA on {tuple(X.shape)} patch vectors")
+    if a.no_center:
+        mean = torch.zeros(X.shape[1])
+        _, S, V = torch.svd_lowrank(X, q=a.max_dim, niter=6)
+        denom = float((X**2).sum())
+    else:
+        mean = X.mean(0)
+        Xc = X - mean
+        _, S, V = torch.svd_lowrank(Xc, q=a.max_dim, niter=6)  # V: [D, max_dim]
+        denom = float((Xc**2).sum())
+    evr = torch.cumsum(S**2, 0) / denom
     for k in (128, 256, 512):
         if k <= a.max_dim:
             print(f"  cumulative explained variance @ {k}d: {float(evr[k - 1]):.3f}")
