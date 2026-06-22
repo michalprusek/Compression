@@ -44,6 +44,7 @@ def main() -> None:
     ap.add_argument("--sample", type=int, default=60000, help="real patch vectors kept per chunk")
     ap.add_argument("--extra-npz", default=None, help="npz with a 'patches' [N,D] array to add (e.g. query patches -> union fit)")
     ap.add_argument("--no-center", action="store_true", help="uncentered PCA: SVD of raw vectors, no mean subtraction")
+    ap.add_argument("--whiten", action="store_true", help="PCA whitening: scale each component by 1/singular_value")
     a = ap.parse_args()
 
     rng = np.random.default_rng(0)
@@ -69,12 +70,17 @@ def main() -> None:
         if k <= a.max_dim:
             print(f"  cumulative explained variance @ {k}d: {float(evr[k - 1]):.3f}")
 
+    comps = V[:, : a.max_dim].contiguous()
+    if a.whiten:
+        comps = comps / S[: a.max_dim].clamp_min(1e-6)  # [D,K] / [K]: divide each column by its singular value
+        print("  whitened: components scaled by 1/singular_value")
+
     out = a.out
     from pathlib import Path
 
     Path(out).parent.mkdir(parents=True, exist_ok=True)
-    np.savez(out, mean=mean.numpy(), components=V[:, : a.max_dim].contiguous().numpy())
-    print(f"saved {out}: mean{tuple(mean.shape)} components{tuple(V[:, :a.max_dim].shape)}")
+    np.savez(out, mean=mean.numpy(), components=comps.numpy())
+    print(f"saved {out}: mean{tuple(mean.shape)} components{tuple(comps.shape)}")
 
 
 if __name__ == "__main__":

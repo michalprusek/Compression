@@ -59,6 +59,65 @@ def project_multivectors(embs, mean, components):
     return [fix(t) for t in embs]
 
 
+def pool_tokens(embs, ratio: float | None):
+    """Doc-side token pooling: agglomeratively cluster each item's patch vectors
+    (training-free, average linkage on cosine) and mean-pool to keep ~``ratio`` of
+    them, L2-renormalized. Reduces the *number* of vectors; returns a re-padded
+    ``[B, k_max, D]`` tensor. No-op if ratio is falsy or >= 1."""
+    if not ratio or ratio >= 1.0:
+        return embs
+    import numpy as np
+    import torch
+    from scipy.cluster.hierarchy import fcluster, linkage
+
+    items = list(embs)  # padded [B,T,D] iterates B rows of [T,D]; list iterates items
+    pooled = []
+    for t in items:
+        p = t.detach().to(torch.float32).cpu().numpy()
+        p = p[np.linalg.norm(p, axis=1) > 1e-6]  # real patches only
+        n = len(p)
+        k = max(1, int(np.ceil(n * ratio)))
+        if k >= n:
+            pooled.append(p)
+            continue
+        labels = fcluster(linkage(p, method="average", metric="cosine"), t=k, criterion="maxclust")
+        cents = np.stack([p[labels == c].mean(0) for c in np.unique(labels)])
+        cents /= np.clip(np.linalg.norm(cents, axis=1, keepdims=True), 1e-12, None)
+        pooled.append(cents.astype(np.float32))
+    kmax = max(len(p) for p in pooled)
+    dev = (embs if isinstance(embs, torch.Tensor) else embs[0]).device
+    out = torch.zeros(len(pooled), kmax, pooled[0].shape[1], dtype=torch.float32)
+    for i, p in enumerate(pooled):
+        out[i, : len(p)] = torch.from_numpy(p)
+    return out.to(dev)
+
+
+def pq_reconstruct(embs, centroids):
+    """Doc-side product quantization: replace each patch by its PQ reconstruction
+    (nearest centroid per subspace). ``centroids``: ``[M, C, dsub]``. For inner-product
+    MaxSim, reconstruct-then-dot equals asymmetric distance computation, so this gives
+    exact PQ retrieval quality; deployable storage = M bytes/patch. Zero rows preserved."""
+    import torch
+
+    M, C, dsub = centroids.shape
+
+    def fix(t):
+        tt = t.to(torch.float32)
+        cen = centroids.to(tt.device)
+        x = tt.reshape(-1, M, dsub)  # [N, M, dsub]
+        d2 = (cen**2).sum(-1).unsqueeze(0) - 2 * torch.einsum("nmd,mcd->nmc", x, cen)  # [N,M,C]
+        code = d2.argmin(-1)  # [N, M]
+        m_idx = torch.arange(M, device=tt.device).unsqueeze(0).expand(code.shape[0], M)
+        rec = cen[m_idx, code].reshape(tt.shape)  # [N, M, dsub] -> [.., D]
+        # renormalize the reconstruction (the docs were unit; removes PQ norm bias) then
+        # restore zero/padding rows
+        return _renorm(rec) * (tt.norm(dim=-1, keepdim=True) > 0)
+
+    if isinstance(embs, torch.Tensor):
+        return fix(embs)
+    return [fix(t) for t in embs]
+
+
 class NemotronColEmbedAdapter(EmbeddingAdapter):
     scoring = "maxsim"
 
@@ -66,6 +125,7 @@ class NemotronColEmbedAdapter(EmbeddingAdapter):
         super().__init__(cfg)
         self._model = None
         self._pca = None  # (mean[D], components[D, max_k]) loaded lazily
+        self._pq = None  # PQ centroids [M, C, dsub] loaded lazily
 
     def _load_pca(self, pca_path: str):
         if self._pca is None:
@@ -94,6 +154,26 @@ class NemotronColEmbedAdapter(EmbeddingAdapter):
             mean, components = self._load_pca(pca_path)
             return project_multivectors(out, mean, components[:, :k])
         return truncate_multivectors(out, k)
+
+    def _load_pq(self, pq_path: str):
+        if self._pq is None:
+            import numpy as np
+            import torch
+
+            p = Path(pq_path)
+            if not p.is_absolute():
+                p = REPO_ROOT / pq_path
+            dev = next(self.model.parameters()).device
+            self._pq = torch.from_numpy(np.load(p)["centroids"]).to(dev, torch.float32)
+        return self._pq
+
+    def _doc_compress(self, out):
+        """Doc-side-only compression (queries stay full): token pooling then PQ, if configured."""
+        out = pool_tokens(out, self.cfg.extra.get("pool_ratio"))
+        pq_path = self.cfg.extra.get("pq_path")
+        if pq_path:
+            out = pq_reconstruct(out, self._load_pq(pq_path))
+        return out
 
     @property
     def model(self):
@@ -129,7 +209,7 @@ class NemotronColEmbedAdapter(EmbeddingAdapter):
         images = [load_rgb(p, self.cfg.max_pixels) for p in image_paths]
         try:
             out = self.model.forward_images(images, batch_size=self.cfg.batch_size_image)
-            return self._reduce(out)
+            return self._doc_compress(self._reduce(out))
         finally:
             for img in images:
                 img.close()
