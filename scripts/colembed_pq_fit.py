@@ -28,6 +28,14 @@ def load_real_patches(cache_dir: str, per_chunk_sample: int, rng) -> np.ndarray:
     return np.concatenate(rows, 0)
 
 
+def _reduce_like_adapter(X: np.ndarray, pca_path: str, k: int) -> np.ndarray:
+    """Replicate adapter project_multivectors: center, project to k dims, L2-renorm.
+    PQ codebooks must be fit in the SAME space the adapter feeds to pq_reconstruct."""
+    z = np.load(pca_path)
+    Xr = (X - z["mean"]) @ z["components"][:, :k]
+    return Xr / np.clip(np.linalg.norm(Xr, axis=1, keepdims=True), 1e-12, None)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--cache-dir", required=True)
@@ -35,9 +43,14 @@ def main() -> None:
     ap.add_argument("--M", type=int, nargs="+", default=[64, 128, 256])
     ap.add_argument("--ncentroids", type=int, default=256)
     ap.add_argument("--sample", type=int, default=24000, help="real patches kept per chunk (~120k total)")
+    ap.add_argument("--pca-path", default=None, help="reduce patches with this PCA basis before PQ (PQ-on-PCA)")
+    ap.add_argument("--pca-dim", type=int, default=0, help="target dim K for --pca-path")
     a = ap.parse_args()
 
     X = load_real_patches(a.cache_dir, a.sample, np.random.default_rng(0))
+    if a.pca_path:
+        X = _reduce_like_adapter(X, a.pca_path, a.pca_dim)
+        print(f"reduced to {X.shape[1]}-d via {a.pca_path}")
     D = X.shape[1]
     print(f"PQ fit on {X.shape}")
     for M in a.M:

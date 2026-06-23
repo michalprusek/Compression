@@ -81,6 +81,22 @@ absent from the public checkpoint). Three axes tested, all training-free: **per-
 punishes the norm bias of raw PQ reconstructions; one L2-renorm on decode fixes it (reconstruct-
 then-dot = exact ADC). At equal 128 B/patch, **PQ-128 (0.824) ≈ uncentered-PCA-128 (0.831)**.
 
+**PQ on PCA-reduced vectors >> raw PQ; OPQ adds nothing (nDCG@10, doc-side):**
+
+| budget | raw PQ | PQ-on-PCA (uncentered) | OPQ (faiss) |
+|---|---|---|---|
+| 128 B/patch (32×) | 0.824 | **0.840** (PCA-256→PQ128) | 0.837 (d2=256,M=128) |
+| 64 B/patch (64×) | 0.791 | **0.840** (PCA-256→PQ64) | 0.839 (d2=256,M=64) |
+| 32 B/patch (128×) | — | **0.829** (PCA-128→PQ32) | 0.827 (d2=128,M=32) |
+
+- **Reduce dim *before* PQ** — quantizing 256 decorrelated PCA dims beats quantizing 4096 correlated
+  ones by +0.016 to +0.049 (gap grows as bytes shrink).
+- **OPQ ≈ PQ-on-PCA (no gain).** OPQ learns a rotation to balance/decorrelate the PQ subspaces, but
+  uncentered PCA *already* decorrelates optimally — nothing left to optimize. Skip OPQ's cost.
+- **PQ-on-PCA beats PCA-int8 at equal bytes:** PCA-256→PQ-64 (0.840 @ 64 B) > uncentered-PCA-128-int8
+  (0.831 @ 128 B) — higher quality at *half* the bytes (64 PQ bytes encode 256 dims vs int8's 128 B
+  for 128 dims). This is the new frontier champion below 128 B.
+
 ### 2c. Vector-count reduction — token pooling (doc-side, agglomerative, training-free)
 
 | token pooling | nDCG@10 | recall@10 | patches/page | index |
@@ -94,25 +110,31 @@ denoises redundant margin/whitespace patches). This is the single best low-effor
 
 ### 2d. Stacking the axes & the storage/quality frontier
 
-The axes compose. **Uncentered-PCA-128 + pool-50% = 0.831 nDCG@10 at 25 MB — 64× smaller** than
-1.6 GB at 97.9% quality. Pareto frontier (best quality per budget):
+The axes compose (dimension × bytes × count). Pareto frontier (best *measured* quality per budget):
 
 | storage | reduction | best method | nDCG@10 |
 |---|---|---|---|
 | 1.6 GB | 1× | full | 0.849 |
 | 522 MB | 3× | token pool-33% | **0.851** (lossless) |
 | 196 MB | 8× | uncentered-PCA-512 | 0.845 |
-| 99 MB | 16× | PQ-256 / PCA-256 | 0.841 / 0.840 |
-| 50 MB | 32× | uncentered-PCA-128 | 0.831 |
-| **25 MB** | **64×** | **PCA-128 + pool-50%** | **0.831** |
+| 99 MB | 16× | raw PQ-256 | 0.841 |
+| 50 MB | 32× | **PCA-256 → PQ-128** | **0.840** |
+| **25 MB** | **64×** | **PCA-256 → PQ-64** | **0.840** |
+| 12.5 MB | 128× | PCA-128 → PQ-32 | 0.829 |
+
+The frontier is nearly **flat at ~0.84 down to 64× (25 MB)**, then 0.829 at 128×. Token pooling
+(−50%, lossless) stacks on top of any row, ~halving storage again at ~the same quality
+(e.g. PCA-256→PQ-64 + pool-50% projects to ~0.84 at ~12.5 MB / 128× — measured pieces, not the
+combined run).
 
 ### Recommendation (unsupervised, on the public 4096-d weights)
-1. **Always token-pool** — free, lossless, ~3× (pool-33%). Stacks with everything.
-2. **Dimension:** **uncentered PCA** (never centered; never raw truncation). PCA-128 = 32× at 98%.
-3. **Bytes:** **PQ with decode+renorm** is a comparable alternative at equal budget (PQ-256 ≈ 16×,
-   near-lossless); raw PQ without renorm is broken.
-4. **Aggressive:** **PCA-128 + pool-50% → 25 MB (64×), 97.9%**. Random projection is the zero-fit
-   fallback (beats truncation). Centered PCA and raw PQ are the traps.
+1. **Always token-pool** — free, lossless, ~3× (pool-33%); stacks with everything.
+2. **Best storage/quality = PCA → PQ** (reduce dim with uncentered PCA, *then* PQ the reduced
+   vectors): **PCA-256 → PQ-64 = 0.840 at 64× (25 MB)** — near-lossless, and it *beats*
+   uncentered-PCA-128-int8 (0.831) at half the bytes. PCA-128 → PQ-32 = 0.829 at 128×.
+3. **Skip OPQ** — once you PCA-reduce, the learned rotation is redundant (≈ PQ-on-PCA).
+4. **Traps:** centered PCA, raw prefix-truncation, and raw PQ-without-renorm all underperform.
+   Random projection is a decent zero-fit fallback. **Decode+renorm is mandatory for any PQ.**
 
 Literature (consistent): PCA/Kernel-PCA strongest, RP "moderate", AE/UMAP degrade (arXiv 2403.14001);
 token pooling −50% at ~no loss (arXiv 2409.14683 / Answer.AI); PQ is the ColBERTv2 byte-compressor.
@@ -123,6 +145,7 @@ token pooling −50% at ~no loss (arXiv 2409.14683 / Answer.AI); PQ is the ColBE
 - Preparer `src/bench/datasets/sujb.py`; reducers in `src/bench/adapters/nemotron_colembed.py`
   (`truncate_multivectors`, `project_multivectors`, `pq_reconstruct`, `pool_tokens`) via
   `embedding_dim` / `extra.{pca_path,pq_path,pool_ratio}`.
-- Fit: `scripts/colembed_pca_fit.py` (`--no-center/--whiten/--extra-npz`), `colembed_pq_fit.py`,
-  `colembed_make_rp.py`. Tables: `scripts/sujb_show.py`, `scripts/sujb_matrix_metrics.py`.
+- Fit: `scripts/colembed_pca_fit.py` (`--no-center/--whiten/--extra-npz`), `colembed_pq_fit.py`
+  (`--pca-path` for PQ-on-PCA), `colembed_opq_fit.py` (faiss OPQ), `colembed_make_rp.py`.
+  Tables: `scripts/sujb_show.py`, `scripts/sujb_matrix_metrics.py`.
 - Configs `configs/models/nemotron-colembed-v2-8b-*.yaml`; run dirs `runs/*sujb*` on kajman.
