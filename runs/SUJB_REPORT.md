@@ -120,12 +120,14 @@ The axes compose (dimension × bytes × count). Pareto frontier (best *measured*
 | 99 MB | 16× | raw PQ-256 | 0.841 |
 | 50 MB | 32× | **PCA-256 → PQ-128** | **0.840** |
 | **25 MB** | **64×** | **PCA-256 → PQ-64** | **0.840** |
+| **12.8 MB** | **128×** | **pool-50% + PCA-256 → PQ-64** | **0.836** |
 | 12.5 MB | 128× | PCA-128 → PQ-32 | 0.829 |
 
-The frontier is nearly **flat at ~0.84 down to 64× (25 MB)**, then 0.829 at 128×. Token pooling
-(−50%, lossless) stacks on top of any row, ~halving storage again at ~the same quality
-(e.g. PCA-256→PQ-64 + pool-50% projects to ~0.84 at ~12.5 MB / 128× — measured pieces, not the
-combined run).
+The frontier is nearly **flat at ~0.84 down to 64× (25 MB)**, and the full stacked recipe
+(**token-pool-50% + uncentered-PCA-256 + PQ-64**, measured) holds **0.836 (98.5% of full) at 128×
+/ 12.8 MB** — pooling on top of PCA→PQ costs only −0.004 for 2× more compression. This is the
+**recommended ColEmbed index recipe**: pool (count) × uncentered-PCA (dim) × PQ-decode+renorm (bytes),
+all doc-side; queries stay full; MaxSim via ADC.
 
 ### Recommendation (unsupervised, on the public 4096-d weights)
 1. **Always token-pool** — free, lossless, ~3× (pool-33%); stacks with everything.
