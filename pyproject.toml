@@ -28,6 +28,9 @@ ocr = [
     "docling>=2.0",
     "pypdf>=5",
 ]
+dev = [
+    "pytest>=8",
+]
 
 [project.scripts]
 bench = "bench.cli:app"
