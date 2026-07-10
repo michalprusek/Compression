@@ -5,13 +5,22 @@
 
 ## 1. Problem & novelty claim
 
-All published late-interaction compression work (ColBERTv2 residual compression, PLAID,
-token pooling, MUVERA) is calibrated on 100k–8.8M document corpora. Nobody has
-systematically mapped the index-size × latency × quality frontier at the **enterprise RAG
-scale of ~500–20k pages**, and never for *visual* late interaction (ColPali family), where
-only vendor blogs (Vespa, Qdrant binary quantization) exist. Our T241 spike
-(pool-50% + PCA-256 + PQ-64 = 0.836 nDCG@10 at 128× on 517 pages) is one point on an
-unmapped curve.
+**(Reframed 2026-07-10 after the novelty check — see
+`docs/research/2026-07-r1-novelty-check.md`.)** Text-side late-interaction compression
+(ColBERTv2 residuals, PLAID, MUVERA) is calibrated on 100k–8.8M-doc corpora; ColPali-family
+compression work evaluates on ViDoRe (500–26k pages) — *incidentally* small, never treating
+scale as a variable. The precise gap this paper fills, differentiated from the three closest
+works: (a) **corpus scale as a swept variable** (500 → 150k, fixed queries) — no prior work
+sweeps it; (b) **joint 3-axis measurement** {index bytes, query latency, nDCG} — HAKARI-Bench
+(arXiv:2606.22778) maps a small-corpus Pareto frontier but text/code-only and explicitly
+without latency; (c) **composed recipes** (pool × PCA × PQ × binary × FDE), not single
+methods — "Multi-Vector Index Compression in Any Modality" (arXiv:2602.21202) compares 4
+methods on ViDoRe but singly, at one scale, no latency; (d) **MUVERA in the exact-scan
+regime** where its ANN advantage is void; HPC-ColPali (arXiv:2506.21601) reports
+storage+latency+quality jointly but one corpus, one recipe family, no scale sweep. Our T241
+spike (pool-50% + PCA-256 + PQ-64 = 0.836 nDCG@10 at 128× on 517 pages) is one point on this
+unmapped surface. Timing note: the LIR workshop at ECIR 2026 (arXiv:2511.00444) signals
+fast-forming competition in exactly this niche — speed to submission matters.
 
 ## 2. Research questions
 
