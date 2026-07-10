@@ -111,4 +111,20 @@ def pq_reconstruct(embs, centroids):
 
 
 def binarize_multivectors(embs, renorm: bool = True):
-    raise NotImplementedError  # Task 2
+    """Doc-side binary quantization: sign(x) in {-1,+1} scaled to unit norm (1/sqrt(D)).
+    Fp emulation of 1-bit storage — deployable size = D/8 bytes/patch; MaxSim over these
+    equals the asymmetric (query-fp x doc-binary) scheme up to a per-corpus constant.
+    Apply to queries too for the symmetric (Hamming) variant. Zero/padding rows stay zero."""
+    import torch
+
+    def fix(t):
+        tt = t.to(torch.float32)
+        mask = tt.norm(dim=-1, keepdim=True) > 0
+        b = torch.where(tt >= 0, 1.0, -1.0)
+        if renorm:
+            b = b / (b.shape[-1] ** 0.5)
+        return b * mask
+
+    if isinstance(embs, torch.Tensor):
+        return fix(embs)
+    return [fix(t) for t in embs]

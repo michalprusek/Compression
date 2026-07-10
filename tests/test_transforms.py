@@ -49,3 +49,19 @@ def test_pq_reconstruct_roundtrips_centroids(rng):
     out = pq_reconstruct(x, cents / torch.norm(torch.ones(1)))
     assert out.shape == x.shape
     assert torch.allclose(out.norm(dim=-1), torch.ones(5), atol=1e-5)
+
+
+def test_binarize_signs_and_renorm(rng):
+    t = unit_rows(6, 64, rng, pad=2)
+    out = binarize_multivectors(t)
+    real, pad = out[:6], out[6:]
+    assert torch.all(pad == 0)
+    assert torch.allclose(real.abs(), torch.full_like(real, 1 / 64**0.5))
+    assert torch.equal(real.sign(), t[:6].sign())
+    assert torch.allclose(real.norm(dim=-1), torch.ones(6), atol=1e-5)
+
+
+def test_binarize_list_input(rng):
+    ts = [unit_rows(3, 32, rng), unit_rows(5, 32, rng)]
+    outs = binarize_multivectors(ts)
+    assert [o.shape for o in outs] == [(3, 32), (5, 32)]
