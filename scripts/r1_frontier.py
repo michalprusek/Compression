@@ -179,22 +179,35 @@ def collect_runs(runs_dir) -> pd.DataFrame:
     return pd.DataFrame(rows, columns=cols)
 
 
-def mark_significance(df: pd.DataFrame, runs_dir, alpha: float = 0.05) -> pd.DataFrame:
+def mark_significance(
+    df: pd.DataFrame, runs_dir, alpha: float = 0.05, n_permutations: int = 10_000
+) -> pd.DataFrame:
     """Add `sig_below_full`: per (model, dataset, point, seed) family, True iff that
     row's run is significantly below the family's `method == "full"` run (paired
     Fisher randomization + Holm correction across the WHOLE family at once, via
     `bench.mvcomp.knee.fisher_knee`). Families with no `full` row, or with nothing
-    else to compare, get False for every row (nothing to flag / no reference).
-    Requires the `run_dir` column produced by `collect_runs` to reload run.parquet.
+    else to compare, get False for every row (nothing to flag / no reference) AND a
+    warning naming the family is printed — a silently-empty `full` comparison would
+    otherwise look identical to "everything is n.s.", which is a real degradation
+    mode if a run dir is missing/corrupt rather than the family genuinely lacking a
+    baseline. Requires the `run_dir` column produced by `collect_runs` to reload
+    run.parquet.
     """
     runs_dir = Path(runs_dir)
     df = df.copy()
     df["sig_below_full"] = False
 
-    for _, group in df.groupby(["model", "dataset", "point", "seed"], sort=False):
+    for key, group in df.groupby(["model", "dataset", "point", "seed"], sort=False):
         full_rows = group[group["method"] == "full"]
         others = group[group["method"] != "full"]
         if full_rows.empty or others.empty:
+            model, dataset, point, seed = key
+            reason = "no 'full' run" if full_rows.empty else "no non-'full' methods to compare"
+            print(
+                f"[warn] mark_significance: family (model={model}, dataset={dataset}, "
+                f"point={point}, seed={seed}) has {reason} -- sig_below_full left False "
+                "for every row in this family"
+            )
             continue
         full_dir = runs_dir / full_rows.iloc[0]["run_dir"]
         full_run_dict = _run_dict_from_parquet(full_dir / "run.parquet")
@@ -202,7 +215,9 @@ def mark_significance(df: pd.DataFrame, runs_dir, alpha: float = 0.05) -> pd.Dat
         method_run_dicts = [
             _run_dict_from_parquet(runs_dir / rd / "run.parquet") for rd in others["run_dir"]
         ]
-        flags = fisher_knee(qrels_dict, full_run_dict, method_run_dicts, alpha=alpha)
+        flags = fisher_knee(
+            qrels_dict, full_run_dict, method_run_dicts, alpha=alpha, n_permutations=n_permutations
+        )
         df.loc[others.index, "sig_below_full"] = flags
     return df
 
@@ -381,7 +396,13 @@ def plot_knee_vs_scale(df: pd.DataFrame, out_path: Path) -> bool:
             skipped_non_numeric.add(str(point))
             continue
         full = g[g["method"] == "full"]
-        if full.empty or pd.isna(full.iloc[0]["bytes_page"]) or full.iloc[0]["bytes_page"] <= 0:
+        if full.empty:
+            print(
+                f"[warn] plot_knee_vs_scale: family (model={model}, dataset={dataset}, "
+                f"point={point}, seed={seed}) has no 'full' run -- excluded from the envelope"
+            )
+            continue
+        if pd.isna(full.iloc[0]["bytes_page"]) or full.iloc[0]["bytes_page"] <= 0:
             continue
         full_bytes = float(full.iloc[0]["bytes_page"])
         keepers = g[(g["method"] != "full") & (~g["sig_below_full"].astype(bool))]
@@ -429,6 +450,11 @@ def main() -> None:
     ap.add_argument("--out-csv", default=None, help="default: <runs-dir>/r1_frontier.csv")
     ap.add_argument("--figs-dir", default=None, help="default: <runs-dir>/figs")
     ap.add_argument("--alpha", type=float, default=0.05)
+    ap.add_argument(
+        "--n-permutations", type=int, default=10_000,
+        help="Fisher randomization permutations per pairwise comparison (pre-registered "
+             "default; see bench.mvcomp.knee.fisher_knee)",
+    )
     a = ap.parse_args()
 
     runs_dir = Path(a.runs_dir)
@@ -441,7 +467,7 @@ def main() -> None:
         print(f"no '{RUN_GLOB}' run dirs with meta.json found under {runs_dir}; nothing to do")
         return
 
-    df = mark_significance(df, runs_dir, alpha=a.alpha)
+    df = mark_significance(df, runs_dir, alpha=a.alpha, n_permutations=a.n_permutations)
     latency_df = load_latency(latency_dir)
     if latency_df.empty:
         print(f"[note] no latency JSONs under {latency_dir}; median_ms_gpu/median_ms_cpu will be empty")

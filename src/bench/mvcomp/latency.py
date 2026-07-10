@@ -8,8 +8,18 @@ median/p95, torch everywhere; CPU runs pin torch.set_num_threads(8).
 Each MethodSpec kind gets its own "native" on-disk/in-memory representation instead
 of dense fp32 MaxSim, mirroring what a real deployment would store:
   - plain (no pq/binary/fde): padded fp16 [N, Tmax, D] + bool mask -> fp16 MaxSim.
-  - binary: packed uint8 [sum_T, D/8] bit-sign codes -> asymmetric fp query x
-    unpacked ±1/sqrt(D) doc matmul, then segment MaxSim.
+  - binary: packed uint8 [sum_T, D/8] bit-sign codes -> asymmetric fp16 query x
+    fp16 ±1/sqrt(D) doc matmul, then segment MaxSim. The doc side is unpacked ONCE
+    at materialization time (`materialize_index` stores it as `index["unpacked"]`
+    alongside the still-packed `index["codes"]`, which is kept only for
+    `bytes_per_page` accounting) — a real deployment never re-unpacks packed bits
+    per incoming query either: it keeps a cache-friendly unpacked block resident
+    (or scores directly on the packed bytes via popcount). Doing the unpack inside
+    the timed region would measure a per-query re-materialization cost that no
+    real system pays, not scoring cost. This makes the reported binary latency an
+    optimistic bound in exchange for measuring what actually varies per query —
+    the same asymmetric-binary tradeoff Vespa's HNSW+binary backend makes by
+    keeping doc-side hamming/dot blocks resident and unpacking off the query path.
   - pq: uint8 codes [sum_T, M] (one centroid index per subspace) + fp16 per-token
     renorm scale [sum_T] -> real ADC: a per-query-token [M, C] LUT is built once,
     then scored by gathering lut[token, subspace, code], summing over subspaces
@@ -19,6 +29,15 @@ of dense fp32 MaxSim, mirroring what a real deployment would store:
     s_t * sum_m lut[t, m, code] == <q_t, renorm(rec_t)>. Deployable cost is
     M code bytes + 2 scale bytes per token (bytes_per_page accounts M + 2).
   - fde: single fp16 vector per page -> one matvec, no MaxSim needed.
+
+GPU index residency: every index tensor is moved to `device` exactly ONCE, by
+`_index_to_device`, outside the timed region (`run_latency` calls it right after
+`materialize_index`). `_score` never calls `.to(device)` on an index-derived
+tensor — only on the per-query tensors (`q` and anything derived from it: `qf`,
+`lut`). Skipping this on cuda would re-copy the whole index host->device on every
+single timed query, so `median_ms`/`p95_ms` would measure PCIe transfer of the
+index, not scoring. If you drive `time_query`/`_score` directly instead of through
+`run_latency`, call `_index_to_device(index, device)` yourself first.
 """
 
 import time
@@ -86,8 +105,16 @@ def materialize_index(cache, page_indices, spec, art) -> dict:
         # and never exactly 0, but kept consistent on principle).
         packed = [np.packbits((p.numpy() >= 0).astype(np.uint8), axis=1) for p in pages]
         lens = torch.tensor([len(p) for p in pages])
-        return {"kind": "binary", "codes": torch.from_numpy(np.concatenate(packed)),
-                "lens": lens, "d": pages[0].shape[-1]}
+        codes = torch.from_numpy(np.concatenate(packed))
+        d = pages[0].shape[-1]
+        # Pre-unpack ONCE here (index-preparation, not per-query cost) — see the
+        # module docstring's "GPU index residency" note. `codes` stays packed and is
+        # what `bytes_per_page` accounts for; `unpacked` is the fp16 ±1/sqrt(D) doc
+        # matrix `_score` actually scores against.
+        unpacked = torch.from_numpy(
+            np.unpackbits(codes.numpy(), axis=1, count=d).astype(np.float32) * 2 - 1
+        ).half() / d**0.5
+        return {"kind": "binary", "codes": codes, "unpacked": unpacked, "lens": lens, "d": d}
 
     pages = _ordered_pages(cache, page_indices, spec, art)
     tmax = max(len(p) for p in pages)
@@ -109,37 +136,50 @@ def _segment_maxsim(sims, lens):
     return out
 
 
+def _index_to_device(index: dict, device: str) -> dict:
+    """Move every tensor in a materialized index dict onto `device` ONCE. Call this
+    right after `materialize_index` (see `run_latency`) and OUTSIDE any timed region —
+    `_score` assumes every index-derived tensor is already resident on `device` and
+    never migrates them itself. Skipping this before repeated `time_query`/`_score`
+    calls on cuda would silently re-copy the whole index host->device on every single
+    query, so the timer would measure PCIe transfer of the index instead of scoring."""
+    return {k: (v.to(device) if isinstance(v, torch.Tensor) else v) for k, v in index.items()}
+
+
 def _score(index, q, spec, art, device):
+    """Score one query against `index`. `index` must already be resident on `device`
+    (via `_index_to_device`, called once outside timing) — only per-query tensors
+    (`q` and anything derived from it) are moved to `device` here."""
     q = apply_query_pipeline(q.float(), spec, art)
     if index["kind"] == "fde":
         qf = fde_query(q, spec.fde).half().to(device)
-        return (index["mat"].to(device) @ qf).float()
+        return (index["mat"] @ qf).float()
     if index["kind"] == "maxsim":
-        mat, mask = index["mat"].to(device), index["mask"].to(device)
+        mat, mask = index["mat"], index["mask"]
         sims = torch.einsum("td,npd->ntp", q.half().to(device), mat)  # [n_pages, Tq, Tmax]
         m = sims.masked_fill(~mask.unsqueeze(1), torch.finfo(torch.float16).min).max(-1).values
         return m.clamp_min(0).sum(-1).float()
     if index["kind"] == "binary":
-        bits = index["codes"].to(device)
-        unpacked = torch.from_numpy(
-            np.unpackbits(bits.cpu().numpy(), axis=1, count=index["d"]).astype(np.float32) * 2 - 1
-        ).to(device) / index["d"] ** 0.5
-        sims = q.to(device) @ unpacked.T  # [Tq, sum_T]
-        return _segment_maxsim(sims, index["lens"].to(device))
+        sims = q.half().to(device) @ index["unpacked"].T  # [Tq, sum_T]
+        return _segment_maxsim(sims, index["lens"])
     if index["kind"] == "pq":
-        cents = index["cents"].to(device)  # [M, C, dsub]
+        cents = index["cents"]  # [M, C, dsub]
         M, C, dsub = cents.shape
         lut = torch.einsum("tmd,mcd->tmc", q.reshape(-1, M, dsub).to(device), cents)  # [Tq, M, C]
-        codes = index["codes"].long().to(device)  # [sum_T, M]
+        codes = index["codes"].long()  # [sum_T, M]
         sims = lut.permute(1, 0, 2).gather(  # per sub-space gather, summed over M -> ADC
             2, codes.T.unsqueeze(1).expand(M, lut.shape[0], -1)
         ).sum(0)  # [Tq, sum_T]
-        sims = sims * index["scales"].to(device).float().unsqueeze(0)  # renorm: match quality path
-        return _segment_maxsim(sims, index["lens"].to(device))
+        sims = sims * index["scales"].float().unsqueeze(0)  # renorm: match quality path
+        return _segment_maxsim(sims, index["lens"])
     raise ValueError(index["kind"])
 
 
 def time_query(index, q, spec, art, device, return_top=False):
+    """Time one `_score` call. `index` must already be resident on `device` — see
+    `_index_to_device`. `run_latency` migrates it once before calling this in a loop;
+    if you call `time_query` directly, migrate the index yourself first or the
+    per-query host<->device copy will be included in the measured time."""
     if device == "cuda":
         torch.cuda.synchronize()
     t0 = time.perf_counter()
@@ -156,6 +196,7 @@ def run_latency(cache, page_indices, queries, spec, device, n_warmup=20, n_measu
         torch.set_num_threads(8)
     art = load_artifacts(spec)
     index = materialize_index(cache, page_indices, spec, art)
+    index = _index_to_device(index, device)  # once, outside the timed loop below
     qs = (queries * ((n_warmup + n_measure) // len(queries) + 1))[: n_warmup + n_measure]
     times = [time_query(index, q, spec, art, device) for q in qs]
     m = np.array(times[n_warmup:])

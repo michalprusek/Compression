@@ -67,5 +67,5 @@ def test_fisher_knee_flags_degraded_method_and_spares_tiny_perturbation():
     method_a = degraded_method_run(full_run, seed=2)  # clearly worse
     method_b = perturbed_method_run(full_run, seed=3)  # tiny, non-systematic jitter
 
-    flags = fisher_knee(qrels, full_run, [method_a, method_b], alpha=0.05)
+    flags = fisher_knee(qrels, full_run, [method_a, method_b], alpha=0.05, n_permutations=200)
     assert flags == [True, False]

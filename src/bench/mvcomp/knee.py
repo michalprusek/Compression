@@ -45,6 +45,7 @@ def fisher_knee(
     full_run_dict: dict,
     method_run_dicts: list[dict],
     alpha: float = 0.05,
+    n_permutations: int = 10_000,
 ) -> list[bool]:
     """Per-method "significantly below full" flag on ndcg@10.
 
@@ -57,6 +58,14 @@ def fisher_knee(
     passed to always get the true p-value back out of `report.comparisons`, and Holm
     correction is applied ourselves across the family of `method_run_dicts` (one
     hypothesis test per method, all against the same `full` control run).
+
+    `n_permutations` (default 10,000, pre-registered — see design spec §2) is the
+    number of random sign-flips ranx's Fisher randomization test draws per pairwise
+    comparison; ranx.compare's own default (1,000) trades resolution for speed, but
+    with Holm correction shrinking the effective per-test alpha as the method family
+    grows, 1,000 permutations can't even in principle produce a p-value small enough
+    to survive correction (min attainable p is 1/(n_permutations+1)) — so this is
+    raised to a value fixed BEFORE looking at the data, not tuned post hoc.
 
     A method is flagged True only if it is BOTH Holm-significant AND has a lower mean
     ndcg@10 than full (the two-sided Fisher test alone can't tell direction, and a
@@ -72,6 +81,7 @@ def fisher_knee(
         [full_run, *method_runs],
         metrics=["ndcg@10"],
         stat_test="fisher",
+        n_permutations=n_permutations,
         max_p=1.0,
         make_comparable=True,
     )
