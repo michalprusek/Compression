@@ -1,4 +1,6 @@
+import numpy as np
 import torch
+from sklearn.cluster import KMeans
 
 from bench.mvcomp.cache_index import CorpusCache
 from bench.mvcomp.fde import FDEConfig
@@ -20,11 +22,20 @@ def test_latency_protocol_returns_stats(tmp_path, rng):
 
 def test_materialized_scorers_agree_with_offline(tmp_path, rng):
     """Latency-path scorers must produce the same top-1 as the quality path."""
-    src, _ = _make_cache(tmp_path, "a", [8])
+    src, pages = _make_cache(tmp_path, "a", [8])
     cc = CorpusCache([src])
     q = unit_rows(4, 16, rng)
+    # small fitted PQ codebook so the pq spec exercises real ADC (incl. the per-token
+    # renorm scale that makes ADC rank-identical to pq_reconstruct's quality path)
+    rows = torch.cat(pages).numpy()
+    M, C, dsub = 4, 8, 4
+    cents = np.stack([KMeans(C, n_init=3, random_state=0)
+                      .fit(rows[:, m * dsub:(m + 1) * dsub]).cluster_centers_
+                      for m in range(M)]).astype(np.float32)
+    np.savez(tmp_path / "pq.npz", centroids=cents)
     for spec in [MethodSpec(name="full"), MethodSpec(name="bin", binary=True),
-                 MethodSpec(name="fde", fde=FDEConfig(reps=8, ksim=3, dproj=None))]:
+                 MethodSpec(name="fde", fde=FDEConfig(reps=8, ksim=3, dproj=None)),
+                 MethodSpec(name="pq", pq_path=str(tmp_path / "pq.npz"))]:
         art = load_artifacts(spec)
         idx_ref = offline_search(cc, list(range(8)), [q], spec, top_k=8)[1][0]
         index = materialize_index(cc, list(range(8)), spec, art)

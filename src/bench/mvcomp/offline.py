@@ -172,9 +172,10 @@ def bytes_per_page(spec: MethodSpec, avg_tokens: float, d_native: int) -> float:
     for r in spec.pool_ratios:
         toks *= r
     d = spec.pca_dim or d_native
-    if spec.pq_path:  # centroids [M, C, dsub] -> M bytes/patch
+    if spec.pq_path:  # centroids [M, C, dsub]
         m = _load_npz(spec.pq_path)["centroids"].shape[0]
-        return toks * m
+        # M code bytes + fp16 renorm scale per token (deployable ADC needs it — see latency.py)
+        return toks * (m + 2)
     if spec.binary:
         return toks * d / 8
     return toks * d  # int8

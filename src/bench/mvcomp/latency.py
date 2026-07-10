@@ -10,9 +10,14 @@ of dense fp32 MaxSim, mirroring what a real deployment would store:
   - plain (no pq/binary/fde): padded fp16 [N, Tmax, D] + bool mask -> fp16 MaxSim.
   - binary: packed uint8 [sum_T, D/8] bit-sign codes -> asymmetric fp query x
     unpacked ±1/sqrt(D) doc matmul, then segment MaxSim.
-  - pq: uint8 codes [sum_T, M] (one centroid index per subspace) -> real ADC:
-    a per-query-token [M, C] LUT is built once, then scored by gathering
-    lut[token, subspace, code] and summing over subspaces (no reconstruction).
+  - pq: uint8 codes [sum_T, M] (one centroid index per subspace) + fp16 per-token
+    renorm scale [sum_T] -> real ADC: a per-query-token [M, C] LUT is built once,
+    then scored by gathering lut[token, subspace, code], summing over subspaces
+    (no reconstruction) and multiplying by the token's scale. The scale carries
+    pq_reconstruct's per-token L2-renormalization — which the quality path scores
+    against (it removes PQ norm bias) — into ADC exactly:
+    s_t * sum_m lut[t, m, code] == <q_t, renorm(rec_t)>. Deployable cost is
+    M code bytes + 2 scale bytes per token (bytes_per_page accounts M + 2).
   - fde: single fp16 vector per page -> one matvec, no MaxSim needed.
 """
 
@@ -56,12 +61,21 @@ def materialize_index(cache, page_indices, spec, art) -> dict:
         # straight from the pre-renorm vector keeps them identical by construction.
         pre_spec = replace(spec, pq_path=None, binary=False)
         pages = _ordered_pages(cache, page_indices, pre_spec, art)
-        codes = []
+        codes, scales = [], []
         for p in pages:
             x = p.reshape(len(p), M, dsub)
             d2 = (cents**2).sum(-1) - 2 * torch.einsum("nmd,mcd->nmc", x, cents)
-            codes.append(d2.argmin(-1).to(torch.uint8))
-        return {"kind": "pq", "codes": torch.cat(codes),
+            code = d2.argmin(-1)  # [N, M]
+            codes.append(code.to(torch.uint8))
+            # Per-token renorm scale s_t = 1/||rec_t||: the quality path scores against
+            # pq_reconstruct's L2-renormalized reconstruction, and s_t * sum_m lut equals
+            # <q_t, renorm(rec_t)> exactly — without it the ADC ranks a different (worse)
+            # function than the one whose quality was measured.
+            m_idx = torch.arange(M).unsqueeze(0).expand(len(p), M)
+            rec = cents[m_idx, code].reshape(len(p), -1)
+            rn = rec.norm(dim=-1)
+            scales.append(torch.where(rn > 0, 1.0 / rn, torch.zeros_like(rn)).half())
+        return {"kind": "pq", "codes": torch.cat(codes), "scales": torch.cat(scales),
                 "lens": torch.tensor([len(p) for p in pages]), "cents": cents}
 
     if spec.binary:
@@ -120,6 +134,7 @@ def _score(index, q, spec, art, device):
         sims = lut.permute(1, 0, 2).gather(  # per sub-space gather, summed over M -> ADC
             2, codes.T.unsqueeze(1).expand(M, lut.shape[0], -1)
         ).sum(0)  # [Tq, sum_T]
+        sims = sims * index["scales"].to(device).float().unsqueeze(0)  # renorm: match quality path
         return _segment_maxsim(sims, index["lens"].to(device))
     raise ValueError(index["kind"])
 

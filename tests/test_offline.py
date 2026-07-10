@@ -63,12 +63,16 @@ def test_fde_spec_runs_and_rescore_matches_exact_top1(tmp_path, rng):
         assert int(idx[qi][0]) == ref_top1  # full-depth exact rescore == exact ranking
 
 
-def test_bytes_per_page_formulas():
+def test_bytes_per_page_formulas(tmp_path):
     assert bytes_per_page(MethodSpec(name="full"), avg_tokens=100, d_native=128) == 100 * 128
     assert bytes_per_page(MethodSpec(name="b", binary=True), 100, 128) == 100 * 16
     assert bytes_per_page(MethodSpec(name="p", pool_ratios=(0.5,)), 100, 128) == 50 * 128
     spec = MethodSpec(name="f", fde=FDEConfig(reps=8, ksim=4, dproj=32))
     assert bytes_per_page(spec, 100, 128) == 8 * 16 * 32 * 2
+    M = 8
+    np.savez(tmp_path / "pq.npz", centroids=np.zeros((M, 4, 16), dtype=np.float32))
+    spec = MethodSpec(name="q", pq_path=str(tmp_path / "pq.npz"))
+    assert bytes_per_page(spec, 100, 128) == 100 * (M + 2)  # M code bytes + fp16 renorm scale
 
 
 def test_write_run_layout(tmp_path):
