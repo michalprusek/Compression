@@ -26,8 +26,13 @@ from bench.mvcomp.offline import MethodSpec, bytes_per_page, offline_search, wri
 
 
 def _fit(fit_tag: str, kind: str, arg) -> str:
-    """Artifact path convention: data/index/_r1_fits/<fit_tag>/<kind><arg>.npz"""
-    return f"data/index/_r1_fits/{fit_tag}/{kind}{arg}.npz"
+    """Artifact path convention: <INDEX_DIR>/_r1_fits/<fit_tag>/<kind><arg>.npz
+
+    Absolute, rooted at paths.INDEX_DIR (= BENCH_DATA_ROOT/index): offline._load_npz
+    resolves relative strings against REPO_ROOT, which diverges from DATA_ROOT on
+    kajman (BENCH_DATA_ROOT=/data) — a repo-relative path would FileNotFoundError
+    there for every fit-dependent spec."""
+    return str(paths.INDEX_DIR / "_r1_fits" / fit_tag / f"{kind}{arg}.npz")
 
 
 def _pool_tag(ratios) -> str:
@@ -137,9 +142,11 @@ def run_grid(
     top_k: int = 100, device: str = "cpu", batch_pages: int = 256, ts: str | None = None,
 ) -> list[dict]:
     """Evaluate every spec on one resolved (cache, subset, queries) point and write a run
-    dir per spec. Resumable: any spec whose run dir already exists (any timestamp) is
-    skipped. Returns one summary dict per NEWLY written run. ``page_indices`` and
-    ``doc_ids`` are position-aligned (doc_ids[i] is the doc at page_indices[i])."""
+    dir per spec. Resumable: any spec with a COMPLETED run dir (any timestamp,
+    meta.json present — write_run writes it last) is skipped; a partial dir from a
+    crashed run is re-run under a fresh timestamp, so no collision. Returns one summary
+    dict per NEWLY written run. ``page_indices`` and ``doc_ids`` are position-aligned
+    (doc_ids[i] is the doc at page_indices[i])."""
     ts = ts or datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
     runs_dir = Path(runs_dir)
     runs_dir.mkdir(parents=True, exist_ok=True)
@@ -147,7 +154,10 @@ def run_grid(
 
     for spec in specs:
         tag = f"r1_{point}_{seed}_{spec.name}"
-        existing = list(runs_dir.glob(f"*_{model}_{dataset}_image_{tag}"))
+        # only a COMPLETED run counts: meta.json is written last by write_run, so a
+        # partial dir left by a crash between mkdir and the writes must not block a rerun
+        existing = [d for d in runs_dir.glob(f"*_{model}_{dataset}_image_{tag}")
+                    if (d / "meta.json").exists()]
         if existing:
             print(f"[skip] {spec.name}: run dir exists ({existing[0].name})")
             continue

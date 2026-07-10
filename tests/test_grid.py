@@ -1,7 +1,9 @@
 import json
+from pathlib import Path
 
 import yaml
 
+from bench import paths
 from bench.mvcomp.cache_index import CorpusCache
 from bench.mvcomp.offline import MethodSpec
 from scripts.r1_grid import expand_grid, run_grid
@@ -29,6 +31,21 @@ def test_expand_grid_128_family_unique_and_fit_tag_threaded():
     pca_specs = [s for s in specs if s.pca_path]
     assert pca_specs and all("vidore2000" in s.pca_path for s in pca_specs)
     assert any(s.pq_path and "vidore2000" in s.pq_path for s in specs)
+
+
+def test_expand_grid_fit_paths_resolve_via_index_dir():
+    # offline._load_npz resolves relative strings against REPO_ROOT, but on kajman
+    # DATA_ROOT (BENCH_DATA_ROOT=/data) diverges from the repo — fit artifact paths
+    # must therefore be absolute and rooted at paths.INDEX_DIR.
+    grid = yaml.safe_load(open("configs/r1_grid.yaml"))
+    for family in ("4096", "128"):
+        specs = expand_grid(grid, family=family, fit_tag="sujb")
+        art_paths = [p for s in specs for p in (s.pca_path, s.pq_path) if p]
+        assert art_paths
+        for p in art_paths:
+            assert Path(p).is_absolute()
+            assert p.startswith(str(paths.INDEX_DIR))
+            assert "_r1_fits/sujb" in p
 
 
 def test_run_grid_writes_runs_meta_and_skips_on_rerun(tmp_path, rng):
@@ -73,3 +90,13 @@ def test_run_grid_writes_runs_meta_and_skips_on_rerun(tmp_path, rng):
     res2 = run_grid(ts="20260202-000000", **common)
     assert res2 == []
     assert len(list(runs.iterdir())) == 3
+
+    # a PARTIAL dir (crash between mkdir and writes -> no meta.json) must NOT be skipped:
+    # simulate by dropping bin's meta.json; the rerun redoes ONLY bin, under a fresh
+    # timestamp (write_run makes a new dir, so no collision with the partial one)
+    (runs / "20260101-000000_m_d_image_r1_all_s0_bin" / "meta.json").unlink()
+    res3 = run_grid(ts="20260303-000000", **common)
+    assert [r["method"] for r in res3] == ["bin"]
+    fresh = runs / "20260303-000000_m_d_image_r1_all_s0_bin"
+    assert (fresh / "meta.json").exists() and (fresh / "run.parquet").exists()
+    assert len(list(runs.iterdir())) == 4  # partial dir left in place + fresh completed one
