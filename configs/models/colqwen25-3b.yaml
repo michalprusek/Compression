@@ -1,0 +1,16 @@
+# vidore/colqwen2.5-v0.2 — 3B, native 128-d multi-vectors (non-commercial adapter license;
+# research benchmark arm only). Canonical colpali load via the colnomic adapter.
+name: colqwen25-3b
+adapter: colnomic
+hf_id: vidore/colqwen2.5-v0.2
+scoring: maxsim
+dtype: bfloat16
+attn_implementation: sdpa
+batch_size_text: 16
+batch_size_image: 4
+max_pixels: null
+extra:
+  processor_max_pixels: 1806336
+  chunk_size: 64
+  score_query_batch: 8
+  cache_multivector: true
