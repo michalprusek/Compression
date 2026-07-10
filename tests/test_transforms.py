@@ -65,3 +65,21 @@ def test_binarize_list_input(rng):
     ts = [unit_rows(3, 32, rng), unit_rows(5, 32, rng)]
     outs = binarize_multivectors(ts)
     assert [o.shape for o in outs] == [(3, 32), (5, 32)]
+
+
+def test_hierarchical_pooling_compounds(rng):
+    from bench.mvcomp.transforms import pool_tokens_hierarchical
+
+    t = unit_rows(64, 16, rng).unsqueeze(0)
+    out = pool_tokens_hierarchical(t, (0.5, 0.5))
+    real = out[0][out[0].norm(dim=-1) > 0]
+    assert 1 <= len(real) <= 16 + 1  # ~64*0.25, ceil slack per level
+    assert torch.allclose(real.norm(dim=-1), torch.ones(len(real)), atol=1e-5)
+
+
+def test_hierarchical_single_level_equals_flat(rng):
+    from bench.mvcomp.transforms import pool_tokens, pool_tokens_hierarchical
+
+    t = unit_rows(40, 16, rng).unsqueeze(0)
+    a, b = pool_tokens(t, 0.5), pool_tokens_hierarchical(t, (0.5,))
+    assert torch.allclose(a, b)

@@ -128,3 +128,14 @@ def binarize_multivectors(embs, renorm: bool = True):
     if isinstance(embs, torch.Tensor):
         return fix(embs)
     return [fix(t) for t in embs]
+
+
+def pool_tokens_hierarchical(embs, ratios):
+    """Multi-level token pooling: each level runs agglomerative pooling on the previous
+    level's centroids. (0.5, 0.5) ~= 25% of tokens, but linkage cost per level is
+    quadratic in the *current* count and coarse merges act on already-denoised
+    centroids — the hierarchical variant of the R1 grid. No-op on empty/falsy ratios."""
+    out = embs
+    for r in ratios or ():
+        out = pool_tokens(out, r)
+    return out
