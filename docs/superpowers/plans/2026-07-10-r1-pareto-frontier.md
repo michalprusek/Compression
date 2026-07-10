@@ -375,7 +375,10 @@ def test_fde_dot_correlates_with_chamfer(rng):
     cents = unit_rows(8, d, rng)  # 8 topic directions
 
     def make(n, c):
-        x = cents[c] + 0.35 * torch.from_numpy(rng.standard_normal((n, d)).astype("float32"))
+        # noise scale 0.1/dim: noise norm ~0.8 vs unit centroid -> same-cluster cosine
+        # ~0.78, realistic same-topic geometry (0.35 made noise dominate 2.8:1 and the
+        # oracle ceiling sat exactly at the 0.8 threshold; measured 2026-07-10)
+        x = cents[c] + 0.1 * torch.from_numpy(rng.standard_normal((n, d)).astype("float32"))
         return x / x.norm(dim=-1, keepdim=True)
 
     q = make(8, 0)
