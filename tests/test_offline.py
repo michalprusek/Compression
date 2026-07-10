@@ -1,0 +1,86 @@
+import json
+
+import numpy as np
+import torch
+
+from bench.mvcomp.cache_index import CorpusCache
+from bench.mvcomp.fde import FDEConfig
+from bench.mvcomp.offline import (
+    MethodSpec,
+    bytes_per_page,
+    load_artifacts,
+    offline_search,
+    write_run,
+)
+from tests.conftest import unit_rows
+from tests.test_cache_index import _make_cache
+
+
+def _queries(rng, n=4, d=16):
+    return [unit_rows(5, d, rng) for _ in range(n)]
+
+
+def exact_maxsim(q, pages, pad_floor=True):
+    out = []
+    for p in pages:
+        sims = q @ p.T
+        m = sims.max(dim=1).values
+        if pad_floor:
+            m = m.clamp_min(0)
+        out.append(m.sum())
+    return torch.stack(out)
+
+
+def test_identity_spec_matches_exact_maxsim(tmp_path, rng):
+    src, pages = _make_cache(tmp_path, "a", [4, 3])
+    cc = CorpusCache([src])
+    qs = _queries(rng)
+    scores, idx = offline_search(cc, list(range(7)), qs, MethodSpec(name="full"), top_k=7)
+    for qi, q in enumerate(qs):
+        ref = exact_maxsim(q, pages)
+        order = torch.argsort(ref, descending=True)
+        assert list(idx[qi]) == [int(o) for o in order][:7] or torch.allclose(
+            torch.as_tensor(scores[qi]), ref[order][:7], atol=0.05
+        )
+
+
+def test_page_subset_restricts_candidates(tmp_path, rng):
+    src, _ = _make_cache(tmp_path, "a", [4, 3])
+    cc = CorpusCache([src])
+    subset = [1, 3, 5]
+    _, idx = offline_search(cc, subset, _queries(rng), MethodSpec(name="full"), top_k=3)
+    assert set(np.unique(idx)) <= {0, 1, 2}  # positions into `subset`
+
+
+def test_fde_spec_runs_and_rescore_matches_exact_top1(tmp_path, rng):
+    src, pages = _make_cache(tmp_path, "a", [8])
+    cc = CorpusCache([src])
+    qs = _queries(rng, n=2)
+    spec = MethodSpec(name="fde", fde=FDEConfig(reps=8, ksim=3, dproj=None), fde_rescore=8)
+    scores, idx = offline_search(cc, list(range(8)), qs, spec, top_k=8)
+    for qi, q in enumerate(qs):
+        ref_top1 = int(torch.argmax(exact_maxsim(q, pages)))
+        assert int(idx[qi][0]) == ref_top1  # full-depth exact rescore == exact ranking
+
+
+def test_bytes_per_page_formulas():
+    assert bytes_per_page(MethodSpec(name="full"), avg_tokens=100, d_native=128) == 100 * 128
+    assert bytes_per_page(MethodSpec(name="b", binary=True), 100, 128) == 100 * 16
+    assert bytes_per_page(MethodSpec(name="p", pool_ratios=(0.5,)), 100, 128) == 50 * 128
+    spec = MethodSpec(name="f", fde=FDEConfig(reps=8, ksim=4, dproj=32))
+    assert bytes_per_page(spec, 100, 128) == 8 * 16 * 32 * 2
+
+
+def test_write_run_layout(tmp_path):
+    out = write_run(
+        tmp_path, "20260710-000000_m_d_image_tag",
+        query_uids=["q1"], doc_ids=["p1", "p2"],
+        scores=np.array([[2.0, 1.0]]), idx=np.array([[1, 0]]),
+        qrels_dict={"q1": {"p2": 1}}, meta={"method": "full"},
+    )
+    import pandas as pd
+
+    df = pd.read_parquet(out / "run.parquet")
+    assert list(df.columns) == ["query_uid", "doc_id", "rank", "score"]
+    assert df.iloc[0].doc_id == "p2" and df.iloc[0]["rank"] == 1
+    assert json.loads((out / "qrels.json").read_text()) == {"q1": {"p2": 1}}
