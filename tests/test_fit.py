@@ -6,7 +6,7 @@ import pytest
 
 from bench.mvcomp.cache_index import CorpusCache
 from bench.mvcomp.offline import MethodSpec, offline_search
-from scripts.r1_fit import fit_all, resolve_ladder_pages
+from scripts.r1_fit import build_parser, fit_all, parse_pq_arg, resolve_ladder_pages
 from tests.conftest import unit_rows
 from tests.test_cache_index import _make_cache
 
@@ -74,6 +74,26 @@ def test_fit_all_page_subset_restricts_the_fit(tmp_path):
     comp_sub = np.load(out_sub / "pca.npz")["components"]
     assert comp_full.shape == comp_sub.shape
     assert not np.allclose(comp_full, comp_sub, atol=1e-3)  # different pages -> different basis
+
+
+def test_cli_pq_accepts_multiple_groups_per_flag():
+    # The module docstring's usage example must be runnable verbatim: --pq takes
+    # several "K:M1,M2" groups after ONE flag (nargs="+"), and the flag is also
+    # repeatable (action="extend").
+    a = build_parser().parse_args([
+        "--cache-dir", "/tmp/cache", "--fit-tag", "sujb-colembed",
+        "--pca-dims", "512", "256", "128",
+        "--pq", "256:128,64", "128:32",
+    ])
+    assert a.pq == ["256:128,64", "128:32"]
+    assert [parse_pq_arg(s) for s in a.pq] == [(256, [128, 64]), (128, [32])]
+
+    # repeated-flag form still works and extends
+    b = build_parser().parse_args([
+        "--cache-dir", "/tmp/cache", "--fit-tag", "t",
+        "--pq", "256:128,64", "--pq", "128:32",
+    ])
+    assert b.pq == ["256:128,64", "128:32"]
 
 
 def test_resolve_ladder_pages_maps_doc_ids_to_row_positions():

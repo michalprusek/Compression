@@ -171,7 +171,7 @@ def fit_all(
     return {"pca": str(pca_path), "pq": pq_paths}
 
 
-def main() -> None:
+def build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--cache-dir", action="append", required=True,
                     help="mv_*.npz cache dir (repeatable; concatenated like CorpusCache)")
@@ -179,8 +179,9 @@ def main() -> None:
                     help="artifact dir name under <INDEX_DIR>/_r1_fits/ -- must encode the model "
                          "family, e.g. sujb-colembed, vidore2000s0-colnomic")
     ap.add_argument("--pca-dims", type=int, nargs="+", default=[512, 256, 128])
-    ap.add_argument("--pq", action="append", default=[],
-                    help='"K:M1,M2" (repeatable), e.g. "256:128,64" "128:32"')
+    ap.add_argument("--pq", nargs="+", action="extend", default=[],
+                    help='"K:M1,M2" groups, e.g. --pq "256:128,64" "128:32"; the flag itself is '
+                         "also repeatable (each occurrence extends the list)")
     ap.add_argument("--dataset", default=None, help="required with --pages-json to map doc_ids -> row positions")
     ap.add_argument("--pages-json", default=None,
                     help="ladder manifest (r1_build_ladder.py output); restricts the fit to one point's pages")
@@ -190,7 +191,11 @@ def main() -> None:
     ap.add_argument("--ncentroids", type=int, default=256,
                     help="PQ codebook size per sub-vector (256 in production; lower only for fast tests -- "
                          "MiniBatchKMeans needs more samples than clusters)")
-    a = ap.parse_args()
+    return ap
+
+
+def main() -> None:
+    a = build_parser().parse_args()
 
     if a.pages_json and not (a.dataset and a.point):
         raise SystemExit("--pages-json requires --dataset and --point")
