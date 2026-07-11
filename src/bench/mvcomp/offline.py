@@ -75,26 +75,35 @@ def apply_query_pipeline(q, spec: MethodSpec, art: dict):
 
 
 def _maxsim(queries: list, doc_batch: list, pad_floor: bool):
-    """queries: list of [Tq, D]; doc_batch: list of [Td, D] -> [nq, nd] float32."""
+    """queries: list of [Tq, D]; doc_batch: list of [Td, D] -> [nq, nd] float32 (CPU).
+
+    doc_batch may be on any device (e.g. cuda pages straight from cache.iter_pages);
+    queries are produced CPU-side by offline_search. Computation happens explicitly
+    on doc_batch's device (queries are moved there) rather than relying on implicit
+    cross-device copies, so mixed cpu-query x cuda-doc inputs can't crash; the result
+    is always moved back to CPU so callers (which build CPU accumulators) don't have
+    to know which device scoring ran on."""
     import torch
 
+    dev = doc_batch[0].device
     nd = len(doc_batch)
     tmax = max(d.shape[0] for d in doc_batch)
-    dpad = torch.zeros(nd, tmax, doc_batch[0].shape[-1])
-    mask = torch.zeros(nd, tmax, dtype=torch.bool)
+    dpad = torch.zeros(nd, tmax, doc_batch[0].shape[-1], device=dev)
+    mask = torch.zeros(nd, tmax, dtype=torch.bool, device=dev)
     for i, d in enumerate(doc_batch):
+        d = d.to(dev)
         dpad[i, : d.shape[0]] = d
         mask[i, : d.shape[0]] = True
-    out = torch.empty(len(queries), nd)
+    out = torch.empty(len(queries), nd, device=dev)
     neg = torch.finfo(torch.float32).min
     for qi, q in enumerate(queries):
-        sims = torch.einsum("td,npd->ntp", q.float(), dpad)  # [nd, Tq, Tp]
+        sims = torch.einsum("td,npd->ntp", q.float().to(dev), dpad)  # [nd, Tq, Tp]
         sims = sims.masked_fill(~mask.unsqueeze(1), neg)
         m = sims.max(dim=-1).values  # [nd, Tq]
         if pad_floor:
             m = m.clamp_min(0)
         out[qi] = m.sum(dim=-1)
-    return out
+    return out.cpu()
 
 
 def offline_search(
@@ -110,32 +119,44 @@ def offline_search(
     k = min(top_k, len(page_indices))
 
     if spec.fde is not None:
-        qf = torch.stack([fde_query(q, spec.fde) for q in qs])  # [nq, dim]
+        # cache.iter_pages(..., device=device) puts doc pages (and everything
+        # derived from them by apply_doc_pipeline/fde_doc) on `device`, while `qs`
+        # are always CPU (see apply_query_pipeline above) -> without an explicit
+        # common device, `qf @ dmat.T` crashes as soon as device="cuda". Pin every
+        # FDE-branch tensor to `target_device` instead of trusting per-transform
+        # device preservation.
+        target_device = torch.device(device)
+        qf = torch.stack([fde_query(q, spec.fde) for q in qs]).to(target_device)  # [nq, dim]
         docs_f, order = [], []
         kept_pages = {} if spec.fde_rescore else None
         for gi, page in cache.iter_pages(page_indices, device=device):
             page = apply_doc_pipeline(page, spec, art) if (spec.pca_path or spec.pool_ratios) else page
-            docs_f.append(fde_doc(page, spec.fde))
+            docs_f.append(fde_doc(page, spec.fde).to(target_device))
             order.append(pos_of[gi])
             if kept_pages is not None:
                 kept_pages[pos_of[gi]] = page
-        dmat = torch.stack(docs_f)  # [np, dim]
+        dmat = torch.stack(docs_f)  # [np, dim], target_device
         scores = qf @ dmat.T  # [nq, np]
-        full = torch.full((len(qs), len(page_indices)), torch.finfo(torch.float32).min)
-        full[:, torch.as_tensor(order)] = scores
+        full = torch.full(
+            (len(qs), len(page_indices)), torch.finfo(torch.float32).min, device=target_device,
+        )
+        full[:, torch.as_tensor(order, device=target_device)] = scores
         if spec.fde_rescore:
             r = min(spec.fde_rescore, full.shape[1])
-            cand = full.topk(r, dim=1).indices  # [nq, r]
+            # page positions only (small [nq, r]) -> settle on CPU so the rescore
+            # loop below never has to reason about target_device again; kept_pages
+            # values stay on target_device and _maxsim handles that mix internally.
+            cand = full.topk(r, dim=1).indices.cpu()  # [nq, r]
             out_s = torch.empty(len(qs), min(k, r))
             out_i = torch.empty(len(qs), min(k, r), dtype=torch.int64)
             for qi, q in enumerate(qs):
                 pages = [kept_pages[int(c)] for c in cand[qi]]
-                ms = _maxsim([q], pages, pad_floor)[0]
+                ms = _maxsim([q], pages, pad_floor)[0]  # CPU
                 s, o = ms.topk(min(k, r))
                 out_s[qi], out_i[qi] = s, cand[qi][o]
             return out_s.numpy(), out_i.numpy()
         s, i = full.topk(k, dim=1)
-        return s.numpy(), i.numpy()
+        return s.cpu().numpy(), i.cpu().numpy()
 
     run_s = torch.full((len(qs), 0), torch.finfo(torch.float32).min)
     run_i = torch.zeros((len(qs), 0), dtype=torch.int64)

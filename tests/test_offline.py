@@ -1,6 +1,7 @@
 import json
 
 import numpy as np
+import pytest
 import torch
 
 from bench.mvcomp.cache_index import CorpusCache
@@ -61,6 +62,39 @@ def test_fde_spec_runs_and_rescore_matches_exact_top1(tmp_path, rng):
     for qi, q in enumerate(qs):
         ref_top1 = int(torch.argmax(exact_maxsim(q, pages)))
         assert int(idx[qi][0]) == ref_top1  # full-depth exact rescore == exact ranking
+
+
+@pytest.mark.parametrize(
+    "device", ["cpu"] + (["cuda"] if torch.cuda.is_available() else [])
+)
+def test_offline_search_device_robust_fde_and_full(tmp_path, rng, device):
+    """offline_search(..., device=...) must not crash when doc pages land on
+    `device` (e.g. cuda) while queries are built CPU-side: regression test for
+    the FDE branch's `qf @ dmat.T` device mismatch (qf stayed CPU, dmat followed
+    the doc pages onto `device`). Runs both the FDE (with fde_rescore, which
+    round-trips through `_maxsim` with cuda pages) and the plain MaxSim ("full")
+    paths, parametrized over cpu (+ cuda when available, e.g. on the GPU server)."""
+    src, pages = _make_cache(tmp_path, "a", [8])
+    cc = CorpusCache([src])
+    qs = _queries(rng, n=2)
+
+    fde_spec = MethodSpec(name="fde", fde=FDEConfig(reps=4, ksim=3, dproj=None), fde_rescore=4)
+    scores, idx = offline_search(cc, list(range(8)), qs, fde_spec, top_k=4, device=device)
+    assert scores.shape == (2, 4)
+    assert idx.shape == (2, 4)
+
+    fde_spec_full = MethodSpec(name="fde_full", fde=FDEConfig(reps=4, ksim=3, dproj=None))
+    scores_f, idx_f = offline_search(cc, list(range(8)), qs, fde_spec_full, top_k=4, device=device)
+    assert scores_f.shape == (2, 4)
+    assert idx_f.shape == (2, 4)
+
+    full_spec = MethodSpec(name="full")
+    scores2, idx2 = offline_search(cc, list(range(8)), qs, full_spec, top_k=4, device=device)
+    assert scores2.shape == (2, 4)
+    assert idx2.shape == (2, 4)
+    for qi, q in enumerate(qs):
+        ref_top1 = int(torch.argmax(exact_maxsim(q, pages)))
+        assert int(idx2[qi][0]) == ref_top1
 
 
 def test_bytes_per_page_formulas(tmp_path):
