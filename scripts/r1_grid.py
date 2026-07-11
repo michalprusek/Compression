@@ -9,7 +9,9 @@ corpus point via the offline engine. Resumable: existing run dirs are skipped.
 A "point" is a scale-ladder size (e.g. "2000") resolved via the dataset's
 data/index/<dataset>/_r1_ladder.json manifest, or "all" for the full corpus (no ladder).
 --fit-tag selects which corpus's PCA/PQ artifacts to load, so a foreign fit-tag runs the
-fit-transfer ablation. Run dirs are named <ts>_<model>_<dataset>_image_r1_<point>_<seed>_<method>.
+fit-transfer ablation. Run dirs are named <ts>_<model>_<dataset>_image_r1_<point>_<seed>_<method>,
+or with --tag-suffix set: ..._<method>_<suffix> — use it for fit-transfer runs so they don't
+collide with the base run's skip-glob (same point/seed/method, foreign --fit-tag).
 """
 
 import argparse
@@ -140,13 +142,19 @@ def run_grid(
     *, cache, page_indices, doc_ids, uids, q_embs, specs, qrels_dict, runs_dir,
     model, dataset, point, seed, fit_tag, d_native, avg_tokens,
     top_k: int = 100, device: str = "cpu", batch_pages: int = 256, ts: str | None = None,
+    tag_suffix: str = "",
 ) -> list[dict]:
     """Evaluate every spec on one resolved (cache, subset, queries) point and write a run
     dir per spec. Resumable: any spec with a COMPLETED run dir (any timestamp,
     meta.json present — write_run writes it last) is skipped; a partial dir from a
     crashed run is re-run under a fresh timestamp, so no collision. Returns one summary
     dict per NEWLY written run. ``page_indices`` and ``doc_ids`` are position-aligned
-    (doc_ids[i] is the doc at page_indices[i])."""
+    (doc_ids[i] is the doc at page_indices[i]).
+
+    ``tag_suffix``: fit-transfer ablation runs share (point, seed, method) with the base
+    run but load a FOREIGN --fit-tag; without a distinguishing suffix their tag collides
+    with the base run's skip-glob and gets silently skipped. Set to append
+    ``_{tag_suffix}`` to the tag (and thus the run-dir name), keeping the two disjoint."""
     ts = ts or datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
     runs_dir = Path(runs_dir)
     runs_dir.mkdir(parents=True, exist_ok=True)
@@ -154,6 +162,8 @@ def run_grid(
 
     for spec in specs:
         tag = f"r1_{point}_{seed}_{spec.name}"
+        if tag_suffix:
+            tag = f"{tag}_{tag_suffix}"
         # only a COMPLETED run counts: meta.json is written last by write_run, so a
         # partial dir left by a crash between mkdir and the writes must not block a rerun
         existing = [d for d in runs_dir.glob(f"*_{model}_{dataset}_image_{tag}")
@@ -169,6 +179,7 @@ def run_grid(
         bpp = bytes_per_page(spec, avg_tokens, d_native)
         meta = {
             "method": spec.name, "point": point, "seed": seed, "fit_tag": fit_tag,
+            "tag_suffix": tag_suffix,
             "bytes_per_page": bpp, "avg_tokens": avg_tokens,
             "model": model, "dataset": dataset,
             "d_native": d_native, "n_pages": len(page_indices), "n_queries": len(uids),
@@ -218,6 +229,10 @@ def main() -> None:
     ap.add_argument("--point", required=True, help="ladder size (e.g. '2000') or 'all'")
     ap.add_argument("--seed", default="s0")
     ap.add_argument("--fit-tag", required=True, help="which corpus's PCA/PQ fits to load")
+    ap.add_argument("--tag-suffix", default="",
+                    help="appended to the run-dir tag (r1_<point>_<seed>_<method>_<suffix>); "
+                         "set this for fit-transfer ablation runs (foreign --fit-tag) so they "
+                         "don't collide with the base run's skip-glob")
     ap.add_argument("--only", default=None, help="comma-separated method-name filter")
     ap.add_argument("--device", default="cpu")
     ap.add_argument("--top-k", type=int, default=100)
@@ -292,6 +307,7 @@ def main() -> None:
         specs=specs, qrels_dict=qrels_dict, runs_dir=paths.RUNS_DIR,
         model=model_name, dataset=a.dataset, point=a.point, seed=a.seed, fit_tag=a.fit_tag,
         d_native=d_native, avg_tokens=avg_tokens, top_k=a.top_k, device=a.device,
+        tag_suffix=a.tag_suffix,
     )
     print(f"done: {len(results)} new run(s), {len(specs) - len(results)} skipped")
 

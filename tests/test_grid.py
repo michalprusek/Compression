@@ -100,3 +100,56 @@ def test_run_grid_writes_runs_meta_and_skips_on_rerun(tmp_path, rng):
     fresh = runs / "20260303-000000_m_d_image_r1_all_s0_bin"
     assert (fresh / "meta.json").exists() and (fresh / "run.parquet").exists()
     assert len(list(runs.iterdir())) == 4  # partial dir left in place + fresh completed one
+
+
+def test_run_grid_tag_suffix_avoids_skip_glob_collision(tmp_path, rng):
+    # fit-transfer ablation: same (point, seed, method) as an existing base run but a
+    # FOREIGN --fit-tag. Without --tag-suffix these would collide with the base run's
+    # skip-glob and get silently skipped; --tag-suffix must keep them disjoint.
+    src, _pages = _make_cache(tmp_path, "corp", [5, 5], d=16)
+    cache = CorpusCache([src])
+    n = cache.n_pages
+    doc_ids = [f"p{i}" for i in range(n)]
+    page_indices = list(range(n))
+    uids = ["q0", "q1"]
+    q_embs = [unit_rows(4, 16, rng) for _ in uids]
+    qrels_dict = {"q0": {"p0": 1, "p1": 1}, "q1": {"p7": 1}}
+    specs = [MethodSpec(name="full"), MethodSpec(name="bin", binary=True)]
+    runs = tmp_path / "runs"
+    common = dict(
+        cache=cache, page_indices=page_indices, doc_ids=doc_ids, uids=uids, q_embs=q_embs,
+        specs=specs, qrels_dict=qrels_dict, runs_dir=runs, model="m", dataset="d",
+        point="all", seed="s0", d_native=16, avg_tokens=6.0, top_k=n,
+    )
+
+    # base run, native fit-tag
+    base = run_grid(ts="20260101-000000", fit_tag="d", **common)
+    assert len(base) == 2
+    assert {d.name for d in runs.iterdir()} == {
+        "20260101-000000_m_d_image_r1_all_s0_full",
+        "20260101-000000_m_d_image_r1_all_s0_bin",
+    }
+
+    # fit-transfer run, foreign fit-tag + tag_suffix: must NOT skip against the base run
+    transfer = run_grid(ts="20260202-000000", fit_tag="foreign", tag_suffix="foreign", **common)
+    assert len(transfer) == 2
+    assert {r["method"] for r in transfer} == {"full", "bin"}
+
+    expected_dirs = {
+        "20260101-000000_m_d_image_r1_all_s0_full",
+        "20260101-000000_m_d_image_r1_all_s0_bin",
+        "20260202-000000_m_d_image_r1_all_s0_full_foreign",
+        "20260202-000000_m_d_image_r1_all_s0_bin_foreign",
+    }
+    assert {d.name for d in runs.iterdir()} == expected_dirs
+
+    for name in ("20260202-000000_m_d_image_r1_all_s0_full_foreign",
+                 "20260202-000000_m_d_image_r1_all_s0_bin_foreign"):
+        meta = json.loads((runs / name / "meta.json").read_text())
+        assert meta["fit_tag"] == "foreign"
+        assert meta["tag_suffix"] == "foreign"
+
+    # a further rerun with the same tag_suffix must skip (resumability preserved)
+    rerun = run_grid(ts="20260303-000000", fit_tag="foreign", tag_suffix="foreign", **common)
+    assert rerun == []
+    assert len(list(runs.iterdir())) == 4
