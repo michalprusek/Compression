@@ -69,7 +69,13 @@ def test_collect_runs_produces_expected_columns_and_metrics(tmp_path):
     _build_family(tmp_path)
     df = collect_runs(tmp_path)
 
-    required = set(CSV_COLUMNS) - {"sig_below_full", "median_ms_gpu", "median_ms_cpu"}
+    # collect_runs produces the base metric columns; significance columns
+    # (sig_below_full, noninferior, mean_diff, mde) are added later by mark_significance
+    # and latency columns by join_latency, so they are excluded here.
+    required = set(CSV_COLUMNS) - {
+        "sig_below_full", "noninferior", "mean_diff", "mde",
+        "median_ms_gpu", "median_ms_cpu",
+    }
     assert required <= set(df.columns)
     assert set(df["method"]) == {"full", "degraded", "close"}
     assert (df["model"] == "modelA").all()
@@ -91,6 +97,15 @@ def test_mark_significance_flags_degraded_true_and_close_false(tmp_path):
     assert flags["full"] is False or flags["full"] == False  # noqa: E712 (numpy bool)
     assert flags["degraded"] == True  # noqa: E712
     assert flags["close"] == False  # noqa: E712
+
+    # review-driven columns: the close (lossy-but-parity) method is certified
+    # non-inferior; the degraded method is not; every compared row carries an MDE.
+    by_method = df.set_index("method")
+    assert by_method.loc["close", "noninferior"] == True  # noqa: E712
+    assert by_method.loc["degraded", "noninferior"] == False  # noqa: E712
+    assert by_method.loc["degraded", "mean_diff"] > by_method.loc["close", "mean_diff"]
+    assert by_method.loc["close", "mde"] > 0
+    assert by_method.loc["degraded", "mde"] > 0
 
 
 def test_pareto_front_drops_dominated_points():

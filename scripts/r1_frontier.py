@@ -28,11 +28,19 @@ the JSON for anyone doing latency-specific analysis directly on `r1_latency/*.js
 
 Output: `runs/r1_frontier.csv` with columns
     model, dataset, point, seed, method, bytes_page, ndcg10, recall10, mrr10,
-    sig_below_full, median_ms_gpu, median_ms_cpu
+    sig_below_full, noninferior, mean_diff, mde, median_ms_gpu, median_ms_cpu
 
-`sig_below_full` is computed per (model, dataset, point, seed) family against that
-family's own `method == "full"` row via `bench.mvcomp.knee.fisher_knee` (paired Fisher
-randomization + Holm correction across the whole family at once — see knee.py).
+All four significance columns are computed per (model, dataset, point, seed) family
+against that family's own `method == "full"` row (see `mark_significance`):
+  - sig_below_full (legacy) — paired Fisher randomization superiority screen + Holm
+    correction across the whole family at once; True = significantly BELOW full.
+  - noninferior (primary, review-driven) — paired one-sided NON-INFERIORITY permutation
+    test at margin 0.01 nDCG@10, NO Holm (per-method deployment decision); True =
+    positive evidence the method is no worse than full by more than the margin.
+  - mean_diff — full − method mean nDCG@10 (positive = degradation).
+  - mde — paired minimum-detectable-effect, so every n.s./inconclusive call carries the
+    effect size it was powered to catch.
+See `bench.mvcomp.knee` for both permutation schemes.
 
 Figures (matplotlib only, no seaborn; see `dataviz` skill for the color/mark rules
 followed here — this is a static, print-oriented figure set for an ECIR submission, so
@@ -50,10 +58,13 @@ only a light/white-background variant is produced, not a light+dark pair):
   - r1_frontier_latency.pdf  identical layout, x = median_ms_cpu. Skipped (with a
                              printed note) if no run has latency data at all.
   - r1_knee_vs_scale.pdf     x = point size (log2), y = max compression ratio
-                             (full_bytes_page / method_bytes_page) among methods with
-                             sig_below_full == False, one line per (model, dataset)
-                             pair, max'd over seeds. Non-numeric points (e.g. "all")
-                             are excluded with a printed note.
+                             (full_bytes_page / method_bytes_page) among methods
+                             certified NON-INFERIOR to full (noninferior == True —
+                             positive evidence of safety), one line per (model, dataset)
+                             pair, max'd over seeds. Falls back to the legacy
+                             `sig_below_full == False` criterion (with a note) if the
+                             noninferior column is absent. Non-numeric points (e.g.
+                             "all") are excluded with a printed note.
 
 If no `*_r1_*` run dirs are found under --runs-dir, prints a message and exits 0 (this
 script is meant to run against real data on kajman; an empty local `runs/` is normal).
@@ -71,13 +82,18 @@ matplotlib.use("Agg")  # headless: this script only ever writes PDFs, never show
 import matplotlib.pyplot as plt  # noqa: E402  (backend must be selected before this import)
 
 from bench import paths
-from bench.mvcomp.knee import fisher_knee
+from bench.mvcomp.knee import fisher_knee, noninferiority, per_query_ndcg, summarize_power
 
 RUN_GLOB = "*_r1_*"
 
+# Non-inferiority margin for the deployment decision: 0.01 nDCG@10, ~3x the ~0.003
+# parity-gate noise floor (see bench.mvcomp.knee.noninferiority for the justification).
+NONINF_MARGIN = 0.01
+
 CSV_COLUMNS = [
     "model", "dataset", "point", "seed", "method", "bytes_page",
-    "ndcg10", "recall10", "mrr10", "sig_below_full",
+    "ndcg10", "recall10", "mrr10",
+    "sig_below_full", "noninferior", "mean_diff", "mde",
     "median_ms_gpu", "median_ms_cpu",
 ]
 
@@ -182,20 +198,41 @@ def collect_runs(runs_dir) -> pd.DataFrame:
 def mark_significance(
     df: pd.DataFrame, runs_dir, alpha: float = 0.05, n_permutations: int = 10_000
 ) -> pd.DataFrame:
-    """Add `sig_below_full`: per (model, dataset, point, seed) family, True iff that
-    row's run is significantly below the family's `method == "full"` run (paired
-    Fisher randomization + Holm correction across the WHOLE family at once, via
-    `bench.mvcomp.knee.fisher_knee`). Families with no `full` row, or with nothing
-    else to compare, get False for every row (nothing to flag / no reference) AND a
-    warning naming the family is printed — a silently-empty `full` comparison would
-    otherwise look identical to "everything is n.s.", which is a real degradation
-    mode if a run dir is missing/corrupt rather than the family genuinely lacking a
-    baseline. Requires the `run_dir` column produced by `collect_runs` to reload
-    run.parquet.
+    """Add BOTH knee criteria per (model, dataset, point, seed) family, plus an MDE.
+
+    `sig_below_full` (legacy, kept for continuity): True iff that row's run is
+    significantly BELOW the family's `method == "full"` run -- a two-sided Fisher
+    randomization superiority test read as a degradation flag, Holm-corrected across the
+    WHOLE family at once (via `bench.mvcomp.knee.fisher_knee`). This is the criterion the
+    reviewer objected to (failure-to-reject used as equivalence); we still report it so
+    the two knees can be compared, but it is no longer the primary basis for the
+    knee-vs-scale figure.
+
+    `noninferior` (primary, review-driven): True iff that row's run passes a PAIRED
+    ONE-SIDED NON-INFERIORITY test against `full` at margin=0.01 nDCG@10 (positive
+    evidence that the method's deficit is smaller than the margin; see
+    `bench.mvcomp.knee.noninferiority`). Holm correction is deliberately NOT applied to
+    this column: non-inferiority is a per-method DEPLOYMENT decision ("is *this* method
+    safe to ship?"), not one hypothesis in a family being screened for any effect, so
+    each method is tested at its own alpha rather than sharing a family-wise budget that
+    would make certification harder simply because more methods were evaluated. (The
+    superiority screen `sig_below_full` keeps Holm, because there the family IS the unit
+    of inference.) `mean_diff` (full - method mean nDCG@10) and `mde` (the paired MDE
+    from `summarize_power`, so every non-inferior/inconclusive call carries the effect
+    size it was powered to detect) are stored alongside.
+
+    Families with no `full` row, or nothing else to compare, get the safe defaults
+    (sig_below_full/noninferior False, mean_diff/mde NaN) for every row AND a warning
+    naming the family -- a silently-empty comparison would otherwise be
+    indistinguishable from a genuine "all n.s.", a real degradation mode when a run dir
+    is missing/corrupt. Requires the `run_dir` column from `collect_runs`.
     """
     runs_dir = Path(runs_dir)
     df = df.copy()
     df["sig_below_full"] = False
+    df["noninferior"] = False
+    df["mean_diff"] = np.nan
+    df["mde"] = np.nan
 
     for key, group in df.groupby(["model", "dataset", "point", "seed"], sort=False):
         full_rows = group[group["method"] == "full"]
@@ -205,8 +242,8 @@ def mark_significance(
             reason = "no 'full' run" if full_rows.empty else "no non-'full' methods to compare"
             print(
                 f"[warn] mark_significance: family (model={model}, dataset={dataset}, "
-                f"point={point}, seed={seed}) has {reason} -- sig_below_full left False "
-                "for every row in this family"
+                f"point={point}, seed={seed}) has {reason} -- sig_below_full/noninferior "
+                "left False for every row in this family"
             )
             continue
         full_dir = runs_dir / full_rows.iloc[0]["run_dir"]
@@ -215,10 +252,22 @@ def mark_significance(
         method_run_dicts = [
             _run_dict_from_parquet(runs_dir / rd / "run.parquet") for rd in others["run_dir"]
         ]
+        # legacy Holm-corrected "significantly below full" screen
         flags = fisher_knee(
             qrels_dict, full_run_dict, method_run_dicts, alpha=alpha, n_permutations=n_permutations
         )
         df.loc[others.index, "sig_below_full"] = flags
+
+        # primary per-method non-inferiority + MDE (no Holm; see docstring)
+        full_pq = per_query_ndcg(qrels_dict, full_run_dict)
+        for idx, run_dict in zip(others.index, method_run_dicts):
+            method_pq = per_query_ndcg(qrels_dict, run_dict)
+            ni = noninferiority(
+                full_pq, method_pq, margin=NONINF_MARGIN, n_permutations=n_permutations
+            )
+            df.loc[idx, "noninferior"] = ni["noninferior"]
+            df.loc[idx, "mean_diff"] = ni["mean_diff"]
+            df.loc[idx, "mde"] = summarize_power(full_pq, method_pq)["mde"]
     return df
 
 
@@ -385,8 +434,26 @@ def _model_dataset_colors(pairs) -> dict:
 
 def plot_knee_vs_scale(df: pd.DataFrame, out_path: Path) -> bool:
     """x = point size (log2 scale), y = max compression ratio (full_bytes_page /
-    method_bytes_page) among methods with sig_below_full == False, one line per
-    (model, dataset) pair, max'd over seeds. Non-numeric points ("all") excluded."""
+    method_bytes_page) at the knee, one line per (model, dataset) pair, max'd over seeds.
+    Non-numeric points ("all") excluded.
+
+    The knee is the LARGEST compression that is still certified NON-INFERIOR to full
+    (positive evidence of safety, `noninferior == True`) -- this is the review-driven
+    criterion. If the `noninferior` column is absent (older CSV / df without
+    `mark_significance`'s new columns), it falls back to the legacy criterion (methods
+    not significantly below full, `sig_below_full == False`) with a printed note, so old
+    frontier CSVs still render."""
+    use_noninf = "noninferior" in df.columns
+    if use_noninf:
+        keeper_mask = df["noninferior"].astype(bool)
+        ylabel = "max compression ratio, non-inferior to full"
+    else:
+        print("[note] r1_knee_vs_scale: 'noninferior' column missing -- "
+              "falling back to legacy 'not sig_below_full' knee criterion")
+        keeper_mask = ~df["sig_below_full"].astype(bool)
+        ylabel = "max compression ratio, n.s. vs full"
+    df = df.assign(_keeper=keeper_mask)
+
     rows = []
     skipped_non_numeric = set()
     for (model, dataset, point, seed), g in df.groupby(["model", "dataset", "point", "seed"], sort=False):
@@ -405,7 +472,7 @@ def plot_knee_vs_scale(df: pd.DataFrame, out_path: Path) -> bool:
         if pd.isna(full.iloc[0]["bytes_page"]) or full.iloc[0]["bytes_page"] <= 0:
             continue
         full_bytes = float(full.iloc[0]["bytes_page"])
-        keepers = g[(g["method"] != "full") & (~g["sig_below_full"].astype(bool))]
+        keepers = g[(g["method"] != "full") & g["_keeper"]]
         keepers = keepers.dropna(subset=["bytes_page"])
         keepers = keepers[keepers["bytes_page"] > 0]
         if keepers.empty:
@@ -433,7 +500,7 @@ def plot_knee_vs_scale(df: pd.DataFrame, out_path: Path) -> bool:
     ax.set_yscale("log")
     _style_axes(ax)
     ax.set_xlabel("corpus points (pages, log₂)", color=INK, fontsize=9)
-    ax.set_ylabel("max compression ratio, n.s. vs full", color=INK, fontsize=9)
+    ax.set_ylabel(ylabel, color=INK, fontsize=9)
     ax.set_title("Knee vs. corpus scale", color=INK, fontsize=11)
     ax.legend(fontsize=7, frameon=False, loc="best")
     fig.tight_layout()
