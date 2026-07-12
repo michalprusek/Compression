@@ -142,7 +142,7 @@ def run_grid(
     *, cache, page_indices, doc_ids, uids, q_embs, specs, qrels_dict, runs_dir,
     model, dataset, point, seed, fit_tag, d_native, avg_tokens,
     top_k: int = 100, device: str = "cpu", batch_pages: int = 256, ts: str | None = None,
-    tag_suffix: str = "",
+    tag_suffix: str = "", transform_workers: int = 0,
 ) -> list[dict]:
     """Evaluate every spec on one resolved (cache, subset, queries) point and write a run
     dir per spec. Resumable: any spec with a COMPLETED run dir (any timestamp,
@@ -174,7 +174,8 @@ def run_grid(
 
         run_name = f"{ts}_{model}_{dataset}_image_{tag}"
         scores, idx = offline_search(
-            cache, page_indices, q_embs, spec, top_k=top_k, batch_pages=batch_pages, device=device
+            cache, page_indices, q_embs, spec, top_k=top_k, batch_pages=batch_pages,
+            device=device, transform_workers=transform_workers,
         )
         bpp = bytes_per_page(spec, avg_tokens, d_native)
         meta = {
@@ -235,6 +236,9 @@ def main() -> None:
                          "don't collide with the base run's skip-glob")
     ap.add_argument("--only", default=None, help="comma-separated method-name filter")
     ap.add_argument("--device", default="cpu")
+    ap.add_argument("--transform-workers", type=int, default=0,
+                    help="process-parallel doc-side transform workers for pool/stack specs "
+                         "(scipy pooling is single-threaded and CPU-bound); 0 = serial")
     ap.add_argument("--top-k", type=int, default=100)
     ap.add_argument("--queries-npz", default=None, help="explicit query dump; else auto-derived")
     ap.add_argument("--cache-dir", action="append", default=None,
@@ -307,7 +311,7 @@ def main() -> None:
         specs=specs, qrels_dict=qrels_dict, runs_dir=paths.RUNS_DIR,
         model=model_name, dataset=a.dataset, point=a.point, seed=a.seed, fit_tag=a.fit_tag,
         d_native=d_native, avg_tokens=avg_tokens, top_k=a.top_k, device=a.device,
-        tag_suffix=a.tag_suffix,
+        tag_suffix=a.tag_suffix, transform_workers=a.transform_workers,
     )
     print(f"done: {len(results)} new run(s), {len(specs) - len(results)} skipped")
 

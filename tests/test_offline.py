@@ -21,6 +21,15 @@ def _queries(rng, n=4, d=16):
     return [unit_rows(5, d, rng) for _ in range(n)]
 
 
+def _write_pca(path, d=16, seed=1):
+    """Minimal PCA fit npz (mean [d], components [d, d]) for load_artifacts; the offline
+    engine slices components[:, :pca_dim] itself."""
+    r = np.random.default_rng(seed)
+    comp, _ = np.linalg.qr(r.standard_normal((d, d)))
+    np.savez(path, mean=r.standard_normal(d).astype(np.float32), components=comp.astype(np.float32))
+    return str(path)
+
+
 def exact_maxsim(q, pages, pad_floor=True):
     out = []
     for p in pages:
@@ -129,6 +138,33 @@ def test_fde_rescore_keeps_pages_off_device_until_needed(tmp_path, rng, monkeypa
     scores, idx = offline_search(cc, list(range(n_pages)), qs, spec, top_k=4, device="cpu")
     assert scores.shape == (2, 4)
     assert calls["n"] >= n_pages  # one `.cpu()` per kept page, at minimum
+
+
+@pytest.mark.parametrize("spec_kind", ["pool", "stack"])
+def test_transform_workers_identical_to_serial(tmp_path, rng, spec_kind):
+    """Process-parallel doc-side transforms (transform_workers>0) must produce
+    byte-for-byte identical scores/idx to the serial path — same apply_doc_pipeline
+    on the same CPU inputs, deterministic scipy linkage. Covers a plain pool spec and
+    a stack (PCA -> pool -> binary, which also round-trips the PCA artifact tensors
+    through the spawn ProcessPool's initializer). Uses a small batch_pages so multiple
+    batches flush, checking that stream order (hence top-k tie-breaking) is preserved.
+    Runs the spawn context (default on macOS)."""
+    src, _ = _make_cache(tmp_path, "a", [12, 9])  # 21 pages -> real pooling + multi-batch
+    cc = CorpusCache([src])
+    qs = _queries(rng, n=3)
+    n = cc.n_pages
+    if spec_kind == "pool":
+        spec = MethodSpec(name="pool50", pool_ratios=(0.5,))
+    else:
+        spec = MethodSpec(
+            name="stack", pool_ratios=(0.5,),
+            pca_path=_write_pca(tmp_path / "pca.npz"), pca_dim=8, binary=True,
+        )
+
+    s0, i0 = offline_search(cc, list(range(n)), qs, spec, top_k=n, batch_pages=4, transform_workers=0)
+    s2, i2 = offline_search(cc, list(range(n)), qs, spec, top_k=n, batch_pages=4, transform_workers=2)
+    assert np.array_equal(i0, i2), "parallel transform changed the ranking order"
+    assert np.array_equal(s0, s2), "parallel transform changed the scores"
 
 
 def test_bytes_per_page_formulas(tmp_path):

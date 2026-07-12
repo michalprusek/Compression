@@ -74,6 +74,72 @@ def apply_query_pipeline(q, spec: MethodSpec, art: dict):
     return q
 
 
+# --- process-parallel doc-side transforms -----------------------------------
+# Pooling (pool_tokens -> scipy `linkage`) is the only CPU-bound, single-threaded
+# doc transform, and it dominates indexing on large corpora (19k pages x
+# 773-2291 tokens, O(T^2)+ per page) while the GPU sits idle. offline_search(
+# ..., transform_workers>0) fans apply_doc_pipeline out across a spawn ProcessPool
+# for pool specs. Each worker is initialized ONCE with (spec, art) so those aren't
+# re-pickled per page, and pins torch to a single thread (scipy/numpy already
+# release the GIL — extra threads only oversubscribe). Results are numerically
+# identical to the serial path: same apply_doc_pipeline on the same CPU inputs, and
+# scipy's linkage is deterministic.
+_WORKER_STATE: dict = {}
+
+
+def _transform_worker_init(spec: MethodSpec, art: dict) -> None:
+    import torch
+
+    torch.set_num_threads(1)
+    _WORKER_STATE["spec"] = spec
+    _WORKER_STATE["art"] = art
+
+
+def _transform_worker(page):
+    return apply_doc_pipeline(page, _WORKER_STATE["spec"], _WORKER_STATE["art"])
+
+
+def _iter_doc_pipeline(cache, page_indices, pos_of, spec: MethodSpec, art, device, transform_workers):
+    """Yield (position, apply_doc_pipeline(page) on `device`) in cache.iter_pages order.
+
+    Serial by default — identical to the old inline loop. With ``transform_workers > 0``
+    AND a pool spec (the only expensive transform), the per-page pipeline is fanned out
+    across a spawn ``ProcessPoolExecutor``: pages are loaded and submitted on CPU,
+    transformed in workers, and each result is moved back to ``device`` for scoring —
+    the same CPU -> transform -> device flow the serial path takes, so scores match
+    bit-for-bit. Stream order is preserved (futures drained oldest-first), so the
+    downstream top-k merge and tie-breaking are byte-for-byte unchanged."""
+    import torch
+
+    if not (transform_workers and transform_workers > 0 and spec.pool_ratios):
+        for gi, page in cache.iter_pages(page_indices, device=device):
+            yield pos_of[gi], apply_doc_pipeline(page, spec, art)
+        return
+
+    import multiprocessing as mp
+    from collections import deque
+    from concurrent.futures import ProcessPoolExecutor
+
+    dev = torch.device(device)
+    ctx = mp.get_context("spawn")  # fork + torch is unsafe
+    max_inflight = 2 * transform_workers  # bound memory; don't buffer the whole corpus
+    with ProcessPoolExecutor(
+        max_workers=transform_workers, mp_context=ctx,
+        initializer=_transform_worker_init, initargs=(spec, art),
+    ) as ex:
+        pending: deque = deque()  # (position, future); submission order == stream order
+        # Load/submit on CPU (device="cpu"): workers are separate CPU processes and the
+        # expensive pool step is CPU/numpy anyway; results are moved to `device` on drain.
+        for gi, page in cache.iter_pages(page_indices, device="cpu"):
+            pending.append((pos_of[gi], ex.submit(_transform_worker, page)))
+            if len(pending) >= max_inflight:
+                pos, fut = pending.popleft()
+                yield pos, fut.result().to(dev)
+        while pending:
+            pos, fut = pending.popleft()
+            yield pos, fut.result().to(dev)
+
+
 def _maxsim(queries: list, doc_batch: list, pad_floor: bool):
     """queries: list of [Tq, D]; doc_batch: list of [Td, D] -> [nq, nd] float32 (CPU).
 
@@ -109,8 +175,13 @@ def _maxsim(queries: list, doc_batch: list, pad_floor: bool):
 def offline_search(
     cache, page_indices, query_embs, spec: MethodSpec,
     top_k: int = 100, batch_pages: int = 256, pad_floor: bool = True, device: str = "cpu",
+    transform_workers: int = 0,
 ):
-    """Returns (scores [nq, k], idx [nq, k]); idx are positions into page_indices."""
+    """Returns (scores [nq, k], idx [nq, k]); idx are positions into page_indices.
+
+    ``transform_workers > 0`` fans the CPU-bound doc-side transform (only pooling is
+    expensive) across a spawn ProcessPool via ``_iter_doc_pipeline`` — see its docstring;
+    results are numerically identical to the serial (``transform_workers=0``) path."""
     import torch
 
     art = load_artifacts(spec)
@@ -129,10 +200,14 @@ def offline_search(
         qf = torch.stack([fde_query(q, spec.fde) for q in qs]).to(target_device)  # [nq, dim]
         docs_f, order = [], []
         kept_pages = {} if spec.fde_rescore else None
-        for gi, page in cache.iter_pages(page_indices, device=device):
-            page = apply_doc_pipeline(page, spec, art) if (spec.pca_path or spec.pool_ratios) else page
+        # Route the pipeline through the shared helper so the FDE branch also gets
+        # process-parallelism when pool_ratios is set (apply_doc_pipeline is a no-op for
+        # an untransformed FDE spec, so this matches the old `... else page` guard).
+        for pos_of_gi, page in _iter_doc_pipeline(
+            cache, page_indices, pos_of, spec, art, device, transform_workers
+        ):
             docs_f.append(fde_doc(page, spec.fde).to(target_device))
-            order.append(pos_of[gi])
+            order.append(pos_of_gi)
             if kept_pages is not None:
                 # Keep the full-precision page on CPU, not `target_device`. This dict
                 # accumulates ALL pages in the corpus (needed later to rescore whichever
@@ -141,7 +216,7 @@ def offline_search(
                 # and OOM (see cache_index.py's `torch.from_numpy(x).to(device)`, which
                 # fails once the device fills up). Only ~fde_rescore pages per query are
                 # ever needed on-device at once, so we move them back just-in-time below.
-                kept_pages[pos_of[gi]] = page.cpu()
+                kept_pages[pos_of_gi] = page.cpu()
         dmat = torch.stack(docs_f)  # [np, dim], target_device
         scores = qf @ dmat.T  # [nq, np]
         full = torch.full(
@@ -183,9 +258,11 @@ def offline_search(
             run_i = torch.gather(run_i, 1, keep)
         batch, batch_pos = [], []
 
-    for gi, page in cache.iter_pages(page_indices, device=device):
-        batch.append(apply_doc_pipeline(page, spec, art))
-        batch_pos.append(pos_of[gi])
+    for pos, page in _iter_doc_pipeline(
+        cache, page_indices, pos_of, spec, art, device, transform_workers
+    ):
+        batch.append(page)
+        batch_pos.append(pos)
         if len(batch) >= batch_pages:
             flush()
     flush()
