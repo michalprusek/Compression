@@ -134,7 +134,14 @@ def offline_search(
             docs_f.append(fde_doc(page, spec.fde).to(target_device))
             order.append(pos_of[gi])
             if kept_pages is not None:
-                kept_pages[pos_of[gi]] = page
+                # Keep the full-precision page on CPU, not `target_device`. This dict
+                # accumulates ALL pages in the corpus (needed later to rescore whichever
+                # ones land in the FDE top-k per query), so on cuda with a large corpus
+                # (e.g. 8000 pages of [773, 4096] fp32) it would retain ~100GB of VRAM
+                # and OOM (see cache_index.py's `torch.from_numpy(x).to(device)`, which
+                # fails once the device fills up). Only ~fde_rescore pages per query are
+                # ever needed on-device at once, so we move them back just-in-time below.
+                kept_pages[pos_of[gi]] = page.cpu()
         dmat = torch.stack(docs_f)  # [np, dim], target_device
         scores = qf @ dmat.T  # [nq, np]
         full = torch.full(
@@ -144,13 +151,15 @@ def offline_search(
         if spec.fde_rescore:
             r = min(spec.fde_rescore, full.shape[1])
             # page positions only (small [nq, r]) -> settle on CPU so the rescore
-            # loop below never has to reason about target_device again; kept_pages
-            # values stay on target_device and _maxsim handles that mix internally.
+            # loop below never has to reason about target_device again.
             cand = full.topk(r, dim=1).indices.cpu()  # [nq, r]
             out_s = torch.empty(len(qs), min(k, r))
             out_i = torch.empty(len(qs), min(k, r), dtype=torch.int64)
             for qi, q in enumerate(qs):
-                pages = [kept_pages[int(c)] for c in cand[qi]]
+                # kept_pages holds CPU tensors (see accumulation loop above); move only
+                # this query's ~fde_rescore candidates to target_device so cuda runs
+                # still rescore on-device instead of falling back to CPU maxsim.
+                pages = [kept_pages[int(c)].to(target_device) for c in cand[qi]]
                 ms = _maxsim([q], pages, pad_floor)[0]  # CPU
                 s, o = ms.topk(min(k, r))
                 out_s[qi], out_i[qi] = s, cand[qi][o]

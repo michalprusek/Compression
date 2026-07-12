@@ -97,6 +97,40 @@ def test_offline_search_device_robust_fde_and_full(tmp_path, rng, device):
         assert int(idx2[qi][0]) == ref_top1
 
 
+def test_fde_rescore_keeps_pages_off_device_until_needed(tmp_path, rng, monkeypatch):
+    """Regression test for a cuda OOM: the FDE+rescore branch used to store
+    every corpus page directly in `kept_pages` on the compute device, so an
+    8000-page cuda corpus of full-precision [T, D] token tensors would retain
+    ~100GB of VRAM at once (see cache_index.py's `torch.from_numpy(x).to(device)`,
+    which crashed once memory filled up). The fix stores kept pages via
+    `.cpu()` and only moves each query's small `fde_rescore` candidate set
+    back to the compute device right before `_maxsim`.
+
+    We can't reproduce the OOM itself on a CPU-only test box, so instead
+    assert the code path that prevents it actually runs: `Tensor.cpu()` must
+    be called at least once per accumulated corpus page. Without the fix
+    (`kept_pages[...] = page`, no `.cpu()`), the call count drops well below
+    this floor (down to just the handful of unrelated `.cpu()` calls already
+    made on queries/indices/scores elsewhere in `offline_search`/`_maxsim`)."""
+    n_pages = 8
+    src, _ = _make_cache(tmp_path, "a", [n_pages])
+    cc = CorpusCache([src])
+    qs = _queries(rng, n=2)
+    spec = MethodSpec(name="fde", fde=FDEConfig(reps=4, ksim=3, dproj=None), fde_rescore=4)
+
+    calls = {"n": 0}
+    orig_cpu = torch.Tensor.cpu
+
+    def counting_cpu(self, *a, **kw):
+        calls["n"] += 1
+        return orig_cpu(self, *a, **kw)
+
+    monkeypatch.setattr(torch.Tensor, "cpu", counting_cpu)
+    scores, idx = offline_search(cc, list(range(n_pages)), qs, spec, top_k=4, device="cpu")
+    assert scores.shape == (2, 4)
+    assert calls["n"] >= n_pages  # one `.cpu()` per kept page, at minimum
+
+
 def test_bytes_per_page_formulas(tmp_path):
     assert bytes_per_page(MethodSpec(name="full"), avg_tokens=100, d_native=128) == 100 * 128
     assert bytes_per_page(MethodSpec(name="b", binary=True), 100, 128) == 100 * 16
