@@ -29,7 +29,7 @@ run_point () {
       --point "$size" --seed "$seed" --fit-tag "$tag" \
       --pca-dims 512 256 128 --pq "256:128,64" "128:32"
   fi
-  CUDA_VISIBLE_DEVICES=0 .venv/bin/python -u scripts/r1_grid.py \
+  CUDA_VISIBLE_DEVICES=0 .venv/bin/python -u scripts/r1_grid.py --transform-workers 16 \
     --model $MODEL --dataset vidore_v3 --point "$size" --seed "$seed" \
     --fit-tag "$tag" --device cuda --queries-npz "$QNPZ" "${CACHE_ARGS[@]}"
 }
@@ -40,11 +40,11 @@ run_point 8000 s0
 run_point 19000 s0
 
 # 4. fit-transfer ablation (RQ5a): foreign fits on the 19k point
-CUDA_VISIBLE_DEVICES=0 .venv/bin/python -u scripts/r1_grid.py \
+CUDA_VISIBLE_DEVICES=0 .venv/bin/python -u scripts/r1_grid.py --transform-workers 16 \
   --model $MODEL --dataset vidore_v3 --point 19000 --seed s0 \
   --fit-tag sujb-colembed --device cuda --queries-npz "$QNPZ" "${CACHE_ARGS[@]}" \
   --only pca512,pca256,pca128,pcapq256m128,pcapq256m64,pcapq128m32 --tag-suffix ft-sujb
-CUDA_VISIBLE_DEVICES=0 .venv/bin/python -u scripts/r1_grid.py \
+CUDA_VISIBLE_DEVICES=0 .venv/bin/python -u scripts/r1_grid.py --transform-workers 16 \
   --model $MODEL --dataset vidore_v3 --point 19000 --seed s0 \
   --fit-tag vidore500s0-colembed --device cuda --queries-npz "$QNPZ" "${CACHE_ARGS[@]}" \
   --only pca512,pca256,pca128,pcapq256m128,pcapq256m64,pcapq128m32 --tag-suffix ft-vid500
