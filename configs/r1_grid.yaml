@@ -17,7 +17,8 @@ families:
       - {reps: 8,  ksim: 4, dproj: 32}      # 4096-dim FDE
       - {reps: 16, ksim: 5, dproj: 32}      # 16384
       - {reps: 16, ksim: 5, dproj: 64}      # 32768
-    fde_rescore: [0, 20]
+      - {reps: 32, ksim: 6, dproj: 64}      # 131072 — budget-scaling control (review W4)
+    fde_rescore: [0, 20, 100]
   "128":
     pca_dims: [64, 32, 16]
     pq: [{pca: 64, m: 32}, {pca: 64, m: 16}, {pca: 32, m: 8}]
@@ -30,4 +31,5 @@ families:
     fde:
       - {reps: 8,  ksim: 4, dproj: null}    # 128*16*8 = 16384
       - {reps: 4,  ksim: 4, dproj: null}
-    fde_rescore: [0, 20]
+      - {reps: 16, ksim: 6, dproj: null}    # 131072 — budget-scaling control (review W4)
+    fde_rescore: [0, 20, 100]

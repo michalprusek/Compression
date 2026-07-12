@@ -36,8 +36,8 @@ run_point () {
 
 run_point 500 s0;  run_point 500 s1;  run_point 500 s2
 run_point 2000 s0; run_point 2000 s1; run_point 2000 s2
-run_point 8000 s0
-run_point 19000 s0
+run_point 8000 s0;  run_point 8000 s1;  run_point 8000 s2
+run_point 19000 s0; run_point 19000 s1; run_point 19000 s2
 
 # 4. fit-transfer ablation (RQ5a): foreign fits on the 19k point
 CUDA_VISIBLE_DEVICES=0 .venv/bin/python -u scripts/r1_grid.py --transform-workers 16 \
