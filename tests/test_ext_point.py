@@ -58,3 +58,68 @@ def test_offset_respected_when_cache_larger_than_ladder():
 
     assert page_indices == [1, 4, 6, 7]
     assert doc_ids == ["v1", "v4", "dist/d0", "dist/d1"]
+
+
+def test_dist_count_zero_means_all():
+    # default (0) keeps today's behavior: every distractor row is selected
+    vidore = _vidore(4)
+    dist = pd.DataFrame({"doc_id": [f"d{i}" for i in range(6)]})
+    ladder = ["v0", "v3"]
+
+    page_indices, doc_ids = build_ext_indices(vidore, ladder, len(vidore), dist, dist_count=0)
+
+    assert page_indices == [0, 3, 4, 5, 6, 7, 8, 9]
+    assert doc_ids == ["v0", "v3", "dist/d0", "dist/d1", "dist/d2", "dist/d3", "dist/d4", "dist/d5"]
+
+
+def test_dist_count_selects_first_n_rows_in_manifest_order():
+    # --dist-count N: only the FIRST N rows of dist_corpus_df, in manifest order, become
+    # distractors -- but they still land at cache rows n_vidore_cache_pages.., exactly as
+    # if the cache only held those N pages (the full cache is untouched, only the selection
+    # shrinks).
+    vidore = _vidore(4)
+    dist = pd.DataFrame({"doc_id": [f"d{i}" for i in range(6)]})
+    ladder = ["v0", "v3"]
+    n_vidore_cache = len(vidore)
+
+    page_indices, doc_ids = build_ext_indices(vidore, ladder, n_vidore_cache, dist, dist_count=3)
+
+    # sizes: ladder pages + N distractors (not the full 6)
+    assert len(page_indices) == len(doc_ids) == len(ladder) + 3
+    # vidore block unaffected
+    assert page_indices[:2] == [0, 3]
+    assert doc_ids[:2] == ["v0", "v3"]
+    # distractor block: only the first 3 rows (d0, d1, d2), contiguous from the cache offset
+    assert page_indices[2:] == [4, 5, 6]
+    assert doc_ids[2:] == ["dist/d0", "dist/d1", "dist/d2"]
+
+
+def test_dist_count_doc_ids_subset_of_full_selection():
+    # nesting property: the doc_ids picked with a smaller --dist-count are a strict prefix
+    # (hence a subset) of the doc_ids picked with a larger one / with dist_count=0 (all)
+    vidore = _vidore(4)
+    dist = pd.DataFrame({"doc_id": [f"d{i}" for i in range(8)]})
+    ladder = ["v1"]
+    n_vidore_cache = len(vidore)
+
+    _, doc_ids_all = build_ext_indices(vidore, ladder, n_vidore_cache, dist, dist_count=0)
+    _, doc_ids_partial = build_ext_indices(vidore, ladder, n_vidore_cache, dist, dist_count=5)
+
+    dist_ids_all = doc_ids_all[len(ladder):]
+    dist_ids_partial = doc_ids_partial[len(ladder):]
+    assert len(dist_ids_partial) == 5
+    assert dist_ids_partial == dist_ids_all[:5]  # strict prefix, not just a subset
+    assert set(dist_ids_partial).issubset(set(doc_ids_all))
+
+
+def test_dist_count_larger_than_corpus_clamps_to_all():
+    # pandas .head(n) with n beyond the frame length just returns everything -- N larger
+    # than the distractor corpus should behave the same as dist_count=0 (all pages).
+    vidore = _vidore(2)
+    dist = pd.DataFrame({"doc_id": ["d0", "d1", "d2"]})
+    ladder = ["v0"]
+
+    page_indices, doc_ids = build_ext_indices(vidore, ladder, len(vidore), dist, dist_count=1000)
+
+    assert len(doc_ids) == len(ladder) + 3
+    assert doc_ids[1:] == ["dist/d0", "dist/d1", "dist/d2"]
