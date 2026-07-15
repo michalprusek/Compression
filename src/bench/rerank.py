@@ -6,6 +6,7 @@ original order, scored below the reranked block.
 
 import json
 import logging
+import time
 
 import pandas as pd
 
@@ -13,6 +14,38 @@ from bench import paths
 from bench.schema import load_corpus, load_ocr_texts, load_qrels, load_queries
 
 log = logging.getLogger(__name__)
+
+
+def load_reranker(hf_id: str = "Qwen/Qwen3-VL-Reranker-8B", gpu_util: float = 0.85):
+    """Load the Qwen3-VL cross-encoder reranker via vLLM (official model-card recipe:
+    pooling runner + yes/no classifier head) and return (llm, chat_template). Factored
+    out of ``rerank_run`` so other harnesses (e.g. scripts/r1_rerank_ladder.py) reuse the
+    exact same vLLM configuration instead of re-deriving it."""
+    from vllm import LLM
+
+    log.info("loading reranker %s via vLLM", hf_id)
+    template = (paths.REPO_ROOT / "scripts" / "qwen3_vl_reranker.jinja").read_text()
+    llm = LLM(
+        model=hf_id,
+        runner="pooling",
+        dtype="bfloat16",
+        trust_remote_code=True,
+        gpu_memory_utilization=gpu_util,
+        max_model_len=8192,
+        limit_mm_per_prompt={"image": 1},
+        allowed_local_media_path=str(paths.DATA_ROOT),
+        hf_overrides={
+            "architectures": ["Qwen3VLForSequenceClassification"],
+            "classifier_from_token": ["no", "yes"],
+            "is_original_qwen3_reranker": True,
+        },
+    )
+    return llm, template
+
+
+def image_payload(path) -> dict:
+    """vLLM ScoreMultiModalParam for a page IMAGE: {"content": [openai-style parts]}."""
+    return {"content": [{"type": "image_url", "image_url": {"url": f"file://{path}"}}]}
 
 
 def rerank_run(
@@ -51,36 +84,18 @@ def rerank_run(
             page_text = load_ocr_texts(dataset, arm.removeprefix("text-"))
 
     def doc_payload(doc_id: str) -> dict:
-        # vLLM ScoreMultiModalParam: {"content": [openai-style content parts]}
         if arm == "image":
-            path = (ds_dir / corpus.loc[doc_id, "image_path"]).resolve()
-            return {"content": [{"type": "image_url", "image_url": {"url": f"file://{path}"}}]}
+            return image_payload((ds_dir / corpus.loc[doc_id, "image_path"]).resolve())
         text = (page_text.get(doc_id) or " ").strip() or " "
         return {"content": [{"type": "text", "text": text}]}
 
     # official vLLM recipe from the model card: pooling runner + yes/no classifier head
-    from vllm import LLM
-
-    log.info("loading reranker %s via vLLM", hf_id)
-    template = (paths.REPO_ROOT / "scripts" / "qwen3_vl_reranker.jinja").read_text()
-    llm = LLM(
-        model=hf_id,
-        runner="pooling",
-        dtype="bfloat16",
-        trust_remote_code=True,
-        gpu_memory_utilization=gpu_util,
-        max_model_len=8192,
-        limit_mm_per_prompt={"image": 1},
-        allowed_local_media_path=str(paths.DATA_ROOT),
-        hf_overrides={
-            "architectures": ["Qwen3VLForSequenceClassification"],
-            "classifier_from_token": ["no", "yes"],
-            "is_original_qwen3_reranker": True,
-        },
-    )
-
+    _t_load0 = time.time()
+    llm, template = load_reranker(hf_id, gpu_util)
+    t_load = time.time() - _t_load0
     run_dict: dict[str, dict[str, float]] = {}
     todo = list(queries["query_uid"])
+    _t_score0 = time.time()
     for qi, quid in enumerate(todo):
         g = by_query[quid]
         head = g.head(depth)
@@ -97,6 +112,10 @@ def rerank_run(
         run_dict[quid] = new_scores
         if (qi + 1) % 100 == 0:
             log.info("reranked %d/%d queries", qi + 1, len(todo))
+    t_score = time.time() - _t_score0
+    n = max(1, len(todo))
+    log.info("rerank scoring: %.1fs, %.1f ms/query, %.2f ms/pair (depth %d, arm %s)",
+             t_score, 1000 * t_score / n, 1000 * t_score / (n * depth), depth, arm)
 
     return save_run(
         ["rerank", model_name, dataset, f"see-{arm}", f"d{depth}"],
@@ -106,5 +125,8 @@ def rerank_run(
         {"model": f"{base_meta['model']}+{model_name}", "dataset": dataset,
          "arm": f"{base_meta['arm']}>rerank({arm})", "scope": base_meta.get("scope"),
          "languages": languages or base_meta.get("languages"), "top_k": base_meta.get("top_k"),
-         "smoke": False, "scoring": "cross-encoder", "base_run": base_run, "rerank_depth": depth},
+         "smoke": False, "scoring": "cross-encoder", "base_run": base_run, "rerank_depth": depth,
+         "duration_load_s": round(t_load, 1), "duration_rerank_s": round(t_score, 2),
+         "rerank_ms_per_query": round(1000 * t_score / n, 1),
+         "rerank_ms_per_pair": round(1000 * t_score / (n * depth), 2)},
     )
