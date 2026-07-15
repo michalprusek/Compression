@@ -32,6 +32,15 @@ the claim). vid19k = deep 92-query ladder at 19k pages.
 | **ColNomic-7b ⭐** (Apache-2.0) | 0.866 / 0.662 | **token-pool-50%** (2×) · binary (8×) | 0.860 / 0.663 · 0.844 / 0.649 | 142 · 36 | 1.46 GB · 364 MB | 0.65 / 93 · 11 / 37 |
 | ColEmbed v2 8B (CC-BY-NC) | 0.848 / 0.703 | **binary** (8×) · PCA-256→PQ-64 (62×) | 0.844 / 0.698 · 0.839 / 0.680 | 386 · 50 | 3.96 GB · 510 MB | 29 / 224 · 61 / 2416 |
 | ColQwen2.5-3B (non-comm) | 0.769 / 0.653 | **token-pool-50%** (2×) | 0.759 / 0.656 | 142 | 1.46 GB | 0.66 / 84 |
+| Qwen3-VL-Embedding-8B dense (Apache-2.0) | 0.749 / 0.645 | — (single 4096-d fp16 vector) | 0.749 / 0.645 | 8 | 80 MB | 0.27 / 3.4 |
+| + Qwen3-VL-Reranker-8B d20 (Apache-2.0) | 0.824 / 0.705 | — (quality ceiling reference) | 0.824 / 0.705 | 8 (+~350 imgs)¹ | 80 MB¹ | ~4 700 / —² |
+
+¹ Reranking needs the page renders available at query time (+~350 KB/page for PNGs, or
+re-render from source PDFs on demand); the vector index itself stays 8 KB/page.
+² ~4.7 s/query = dense scan + 20 pairs × 234 ms/pair through the 8B reranker on an L40S;
+no CPU path (8B cross-encoder per pair is impractical on CPU). Dense/rerank latencies were
+measured with the same protocol as the compression rows (median over 100 queries, warm,
+batch=1, index resident); dense nDCG/latency at vid19k uses the identical 92-query ladder set.
 
 **Production pick: ColNomic-7b.** It is the only **Apache-2.0** late-interaction model, and
 at full precision it is the **strongest retriever in the study** — 0.866 nDCG@10 on SÚJB,
