@@ -145,19 +145,28 @@ Full findings report for the R1 experiment (ECIR 2027 target): the {index bytes,
 latency} × nDCG@10 Pareto frontier for ColPali-family late interaction, with **corpus scale
 swept 500→150k** and composed recipes (pool × PCA × PQ × binary × FDE) on 3 models. Headlines:
 
-- **Conventional compression is scale-invariant** (500→150k): no method has a Fisher-detectable
-  positive scale×compression slope; pool50's slope is significantly *negative* (denoises more at
-  scale). Kills the "high compressibility is a small-corpus artifact" worry.
+- **Conventional compression is scale-invariant** (500→150k): no method has a robust
+  positive scale×compression slope. pool50's lone significant permutation p is a
+  nested-dependence artifact — n.s. once the query is the unit of inference (t p=0.13); the
+  claim is scale-*invariance*, not "improves with scale". Kills the "high compressibility is a
+  small-corpus artifact" worry.
 - **Production pick = ColNomic-7b (Apache-2.0)**: full 0.866 SÚJB beats ColEmbed (0.848) and
-  dense+reranker (0.824); token-pool-50% free (2×, lossless), binary 8× (−2.2pt). Native-128-d
-  models have little headroom below 8× (RQ5b); 4096-d ColEmbed certifies **binary 8× non-inferior
-  on SÚJB *and* MMDocIR**, PCA-256→PQ-64 near-lossless at 62×.
+  dense+reranker (0.824) *on the domain corpus* (ColEmbed leads on generic ViDoRe); token-pool-50%
+  free (2×, lossless), binary 8× (−2.2pt). Native-128-d models have little headroom below 8×
+  (RQ5b); 4096-d ColEmbed certifies **binary 8× non-inferior on SÚJB, MMDocIR *and* ViDoRe-wide
+  (2419q)**, and at wide (2419q) power **pool50 2× certifies on both encoders** (CN @19k/40k/150k);
+  PCA-256→PQ-64 near-lossless at 62×.
 - **FDE/MUVERA collapses under exact scan at scale, model-dependently** (CE 0.82→0.07@19k
-  catastrophic; CN 0.86→0.60@150k graceful); bigger budgets don't rescue it — negative result.
-- **Compression basis is a backbone-family property**: cross-corpus fit −0.2..−0.7pt, 1000
-  patches (≈2 pages) saturates the fit, cross-model ColNomic↔ColQwen transfer −0.4/−1.1pt → ship
-  the basis with the checkpoint.
+  catastrophic; CN 0.86→0.60@150k graceful); bigger budgets don't rescue the reps/ksim axis —
+  but **CN FDE→deep-rescore-100 is near-lossless across the ladder incl. 99.6%@150k**, so FDE is
+  a viable candidate generator for 128-d models at the cost of 100 exact rescores. Negative for
+  high-token-dim (4096-d) encoders only.
+- **Compression basis is encoder-intrinsic / corpus-invariant**: cross-corpus fit −0.2..−0.7pt,
+  1000 patches (≈1.3 pages) saturates the fit → ship the basis with the checkpoint. Cross-model
+  ColNomic↔ColQwen transfer (−0.4/−1.1pt) is *preliminary* evidence of backbone-family transfer
+  (n=2 sibling fine-tunes), a hypothesis not yet a law.
 - **Domain flip vs ViDoRe**: SÚJB single-stage CN (0.866) > dense+reranker (0.824); ViDoRe
-  dense+reranker (0.705) ≥ full ColEmbed (0.703) — LI matches reranker quality at ~1000× speed.
+  dense+reranker (0.7045) ties full ColEmbed (0.7034, Δ0.001, MDE 2–3pt) — LI matches reranker
+  quality at ~670–4700× (two-to-three orders) less latency.
 - **Validity**: transformers-5.x silently voids ColNomic/ColQwen LoRA (fix 1acca07, upstream
   unfixed → community numbers on that stack suspect); offline engine parity-gated (0.8482 vs 0.849).

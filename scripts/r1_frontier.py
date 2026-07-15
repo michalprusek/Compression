@@ -27,8 +27,13 @@ record's `median_ms` lands in; `p95_ms` is read but not carried into the CSV (ke
 the JSON for anyone doing latency-specific analysis directly on `r1_latency/*.json`).
 
 Output: `runs/r1_frontier.csv` with columns
-    model, dataset, point, seed, method, bytes_page, ndcg10, recall10, mrr10,
-    sig_below_full, noninferior, mean_diff, mde, median_ms_gpu, median_ms_cpu
+    model, dataset, point, seed, method, fit_tag, tag_suffix, bytes_page, ndcg10,
+    recall10, mrr10, sig_below_full, noninferior, mean_diff, mde,
+    median_ms_gpu, median_ms_cpu
+
+(`fit_tag`/`tag_suffix` carried from meta.json so cross-fit / sample-size / cross-model
+variants sharing a (model,dataset,point,method) key stay distinguishable — the report's
+"native fit" cells are `tag_suffix` empty; see collect_runs.)
 
 All four significance columns are computed per (model, dataset, point, seed) family
 against that family's own `method == "full"` row (see `mark_significance`):
@@ -91,8 +96,8 @@ RUN_GLOB = "*_r1_*"
 NONINF_MARGIN = 0.01
 
 CSV_COLUMNS = [
-    "model", "dataset", "point", "seed", "method", "bytes_page",
-    "ndcg10", "recall10", "mrr10",
+    "model", "dataset", "point", "seed", "method", "fit_tag", "tag_suffix",
+    "bytes_page", "ndcg10", "recall10", "mrr10",
     "sig_below_full", "noninferior", "mean_diff", "mde",
     "median_ms_gpu", "median_ms_cpu",
 ]
@@ -157,8 +162,15 @@ def collect_runs(runs_dir) -> pd.DataFrame:
     nDCG@10 / recall@10 / MRR@10 from each run.parquet + qrels.json via ranx.
 
     Returns one row per run dir with columns: run_dir (internal join key, dropped
-    before the final CSV), model, dataset, point, seed, method, bytes_page, ndcg10,
-    recall10, mrr10.
+    before the final CSV), model, dataset, point, seed, method, fit_tag, tag_suffix,
+    bytes_page, ndcg10, recall10, mrr10.
+
+    `fit_tag` (which corpus/model the PCA/PQ basis was fit on) and `tag_suffix` (the
+    cross-fit / sample-size / cross-model variant label, empty for the native run) are
+    carried straight from `meta.json` so that rows sharing a
+    `(model, dataset, point, method)` key -- e.g. the five ColEmbed SÚJB `pcapq256m64`
+    fits spanning 0.83-0.84 -- stay machine-distinguishable and the report's "native
+    fit" cell is selectable (`tag_suffix` empty/NaN) rather than collapsing to a mean.
     """
     from ranx import Qrels, Run, evaluate
 
@@ -185,13 +197,15 @@ def collect_runs(runs_dir) -> pd.DataFrame:
             "point": str(meta.get("point")),
             "seed": meta.get("seed"),
             "method": meta.get("method"),
+            "fit_tag": meta.get("fit_tag"),
+            "tag_suffix": meta.get("tag_suffix"),
             "bytes_page": meta.get("bytes_per_page"),
             "ndcg10": float(scores["ndcg@10"]),
             "recall10": float(scores["recall@10"]),
             "mrr10": float(scores["mrr@10"]),
         })
     cols = ["run_dir", "model", "dataset", "point", "seed", "method",
-            "bytes_page", "ndcg10", "recall10", "mrr10"]
+            "fit_tag", "tag_suffix", "bytes_page", "ndcg10", "recall10", "mrr10"]
     return pd.DataFrame(rows, columns=cols)
 
 
