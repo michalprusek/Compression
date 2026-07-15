@@ -48,9 +48,10 @@ Empirically tested on ViDoRe v3 finance_en (2942 pages, 1854 EN-multilingual que
 on identical pages, newest tool versions: Docling 2.102.1, MinerU 3.3.1, Unstructured 0.23.1).
 nDCG@10, Qwen3-VL text mode, Fisher significance.
 
-> **Status:** finance_en results below are final. A **full-corpus (8-subset) unstructured run is in
-> progress** (~20h; unstructured hi_res ≈0.15 pages/sec) to confirm whether its lead holds beyond
-> the finance domain. This section updates with the full-corpus macro nDCG@10 when that completes.
+> **Status (full-corpus run complete, 2026-06-14):** the finance_en lead does **NOT** generalize.
+> On the full 8-subset / 6-language corpus NV-Ingest reclaims best-text-parser and unstructured drops
+> to a (Fisher-significant) 2nd. The finance_en numbers below are kept for the record; the full-corpus
+> comparison is in §3c.
 
 | text parser config | nDCG@10 | Recall@10 | notes |
 |---|---|---|---|
@@ -77,17 +78,52 @@ Practical caveat: unstructured hi_res is SLOW (~0.15 pages/sec, ~35h for full Vi
 ~1.5 pages/sec) — best quality but highest cost. For the production text arm: **Unstructured hi_res
 if extraction latency is acceptable, else Docling (FAST mode is fine — no quality loss vs ACCURATE).**
 
+## 3c. Parser comparison — FULL CORPUS (all 8 subsets, 6 languages)
+
+The §3b finance_en winner was re-run over the entire ViDoRe v3 corpus (~19k pages, 2419 queries/lang),
+embedded with Qwen3-VL text mode, official MTEB subset-macro aggregation, vs the existing full-corpus
+text arms. Parse took ~8.5h across 2× L40S shards (faster than the 0.15 pages/s estimate). Fisher
+significance from `bench compare`.
+
+| text parser (full corpus) | macro nDCG@10 | overall nDCG@10 | pairwise (Fisher) |
+|---|---|---|---|
+| NV-Ingest (text-provided) | **0.538** | 0.532 | **best text parser** — sig. > unstructured |
+| **unstructured (hi_res)** | **0.530** | 0.524 | sig. < NV-Ingest, sig. > docling-accurate |
+| docling-accurate | 0.509 | 0.502 | sig. < unstructured |
+| mineru-hybrid | 0.466 | 0.459 | worst (from REPORT.md) |
+| *image (reference, not a parser)* | *0.585* | *0.580* | above all text |
+
+**Revised verdict:** unstructured's finance_en lead was **domain-specific**. At corpus scale the order
+is **NV-Ingest > unstructured > docling > mineru**, each gap Fisher-significant for the tested pairs
+(NV-Ingest > unstructured; unstructured > docling-accurate). Unstructured stays the best parser *you
+run yourself* (+2.1 macro over docling, significant) but no longer beats the dataset-provided NV-Ingest
+extraction, and it is by far the slowest. Production text-arm guidance is unchanged (unstructured
+hi_res if latency allows, else docling-fast); every text arm still sits well below image (0.585).
+
 ## 4. Generation eval (agent reads the retrieved context)
 
-Qwen3.5-35B-A3B-FP8, fixed top-5 context from VL-image retrieval, 401 EN queries, graded vs
-ViDoRe v3 reference answers (0/1/2):
+Qwen3.5-35B-A3B-FP8, fixed top-5 context from the SAME retrieval run (ColEmbed-v2 image) — every arm
+sees identical pages — EN queries, graded vs ViDoRe v3 reference answers (0/1/2) by a reference-anchored
+LLM judge; paired sign-flip permutation test (20k).
 
 | context representation | mean grade | ~context tokens |
 |---|---|---|
-| **text (NV-Ingest markdown)** | **1.287** | ~3.2k |
+| **hybrid (page images + NV-Ingest text)** | **1.348** | ~11k |
+| text (NV-Ingest markdown) | 1.287 | ~3.2k |
 | page images (1.5 Mpx) | 1.182 | ~7.8k |
 
-Text beats images for the agent (p=0.022) — mirror of retrieval. 2.4x cheaper.
+Pairwise (n=399–401 common queries):
+- **text > image: +0.105, p=0.022** (significant) — the headline result.
+- **hybrid > image: +0.165, p<0.0001** (significant).
+- **hybrid > text: +0.058, p=0.066** (NOT significant) — adding images on top of text gives only a
+  small, non-significant bump at ~3.5x the token cost.
+
+Takeaway: text and hybrid both significantly beat images; hybrid is numerically best but does **not**
+significantly beat text-only. **Production stays text-only for generation** — the marginal hybrid gain
+doesn't justify ~3.5x more tokens. This matches the literature (OHR-Bench, ViDoRe v3 also find hybrid
+best); our edge of hybrid over text is just smaller and below significance. 2 of 401 hybrid queries
+failed (400 Bad Request — over-length prompts on dense pages) and were excluded. Text > image is 2.4x
+cheaper. (Hybrid arm added 2026-06-14: `bench generate --context hybrid`.)
 
 ## Production pipeline recommendation
 
@@ -96,6 +132,32 @@ visual retrieval (VL-image, Apache-2.0)
   → rerank top-20 over PARSED TEXT (Qwen3-VL-Reranker, +5.4 nDCG, cheap)
   → feed parsed TEXT context to the agent (Qwen3.5-35B-A3B; better answers + 2.4x cheaper)
 ```
-Every stage favors: image for *retrieval*, text for *reranking & generation*.
-Parser for the text arms: Docling (NV-Ingest-class, no hallucination). No BM25, no sub-page chunking
-(except long-page corpora: +2.1 on MMDocIR). ColEmbed only if CC-BY-NC is acceptable (not production).
+Every stage favors: image for *retrieval*, text for *reranking & generation*. Hybrid (image+text) at
+generation is numerically best (1.348) but **not** significantly > text-only (p=0.066) at ~3.5x tokens —
+not worth it (§4). Parser for the text arms: **unstructured hi_res** if extraction latency is acceptable,
+else **docling-fast** (FAST==ACCURATE); NV-Ingest scores best but is the dataset-provided baseline (§3c).
+No BM25, no sub-page chunking (except long-page corpora: +2.1 on MMDocIR). ColEmbed only if CC-BY-NC is
+acceptable (not production).
+
+## 5. R1 study — late-interaction compression × latency × scale frontier → `runs/R1_REPORT.md`
+
+Full findings report for the R1 experiment (ECIR 2027 target): the {index bytes, query
+latency} × nDCG@10 Pareto frontier for ColPali-family late interaction, with **corpus scale
+swept 500→150k** and composed recipes (pool × PCA × PQ × binary × FDE) on 3 models. Headlines:
+
+- **Conventional compression is scale-invariant** (500→150k): no method has a Fisher-detectable
+  positive scale×compression slope; pool50's slope is significantly *negative* (denoises more at
+  scale). Kills the "high compressibility is a small-corpus artifact" worry.
+- **Production pick = ColNomic-7b (Apache-2.0)**: full 0.866 SÚJB beats ColEmbed (0.848) and
+  dense+reranker (0.824); token-pool-50% free (2×, lossless), binary 8× (−2.2pt). Native-128-d
+  models have little headroom below 8× (RQ5b); 4096-d ColEmbed certifies **binary 8× non-inferior
+  on SÚJB *and* MMDocIR**, PCA-256→PQ-64 near-lossless at 62×.
+- **FDE/MUVERA collapses under exact scan at scale, model-dependently** (CE 0.82→0.07@19k
+  catastrophic; CN 0.86→0.60@150k graceful); bigger budgets don't rescue it — negative result.
+- **Compression basis is a backbone-family property**: cross-corpus fit −0.2..−0.7pt, 1000
+  patches (≈2 pages) saturates the fit, cross-model ColNomic↔ColQwen transfer −0.4/−1.1pt → ship
+  the basis with the checkpoint.
+- **Domain flip vs ViDoRe**: SÚJB single-stage CN (0.866) > dense+reranker (0.824); ViDoRe
+  dense+reranker (0.705) ≥ full ColEmbed (0.703) — LI matches reranker quality at ~1000× speed.
+- **Validity**: transformers-5.x silently voids ColNomic/ColQwen LoRA (fix 1acca07, upstream
+  unfixed → community numbers on that stack suspect); offline engine parity-gated (0.8482 vs 0.849).
