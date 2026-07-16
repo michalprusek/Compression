@@ -1,0 +1,17 @@
+# CC-BY-NC-4.0 — research/benchmark use only. Unsupervised dim-reduction ablation:
+# whitened uncentered PCA (components / singular value), projected to 128-d (+ L2-renorm).
+name: nemotron-colembed-v2-8b-white128
+adapter: nemotron_colembed
+hf_id: nvidia/nemotron-colembed-vl-8b-v2
+scoring: maxsim
+dtype: bfloat16
+attn_implementation: flash_attention_2
+batch_size_text: 16
+batch_size_image: 8
+max_pixels: null
+embedding_dim: 128
+extra:
+  chunk_size: 128
+  chunk_size_text: 32
+  score_query_batch: 16
+  pca_path: data/index/sujb/_pca/pca_white_nc.npz

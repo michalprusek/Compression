@@ -1,0 +1,445 @@
+#!/usr/bin/env python3
+"""Generate ECIR-paper figures (PDF) and booktabs tables (.tex) from runs/r1_frontier.csv.
+
+Everything data-driven comes from the frontier ledger; the few values that were
+computed by analysis scripts on kajman (interaction slopes, permutation p-values,
+19k-point latency) are carried as constants annotated with their R1_REPORT section.
+
+Usage: .venv/bin/python scripts/r1_paper_assets.py
+Outputs: paper/figures/*.pdf, paper/tables/*.tex
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import matplotlib as mpl
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+CSV = ROOT / "runs" / "r1_frontier.csv"
+FIGS = ROOT / "paper" / "figures"
+TABS = ROOT / "paper" / "tables"
+FIGS.mkdir(parents=True, exist_ok=True)
+TABS.mkdir(parents=True, exist_ok=True)
+
+# ---- style: LNCS text width is ~12.2 cm = 4.80 in; colorblind-safe Okabe-Ito ----
+mpl.rcParams.update({
+    "font.size": 8,
+    "axes.titlesize": 8,
+    "axes.labelsize": 8,
+    "legend.fontsize": 7,
+    "xtick.labelsize": 7,
+    "ytick.labelsize": 7,
+    "pdf.fonttype": 42,
+    "axes.spines.top": False,
+    "axes.spines.right": False,
+    "axes.grid": True,
+    "grid.color": "#dddddd",
+    "grid.linewidth": 0.5,
+    "lines.linewidth": 1.4,
+    "lines.markersize": 4.5,
+})
+C_MODEL = {"colnomic-multimodal-7b": "#0072B2",
+           "nemotron-colembed-v2-8b": "#D55E00",
+           "colqwen25-3b": "#009E73"}
+LBL_MODEL = {"colnomic-multimodal-7b": "ColNomic (128-d)",
+             "nemotron-colembed-v2-8b": "ColEmbed (4096-d)",
+             "colqwen25-3b": "ColQwen (128-d)"}
+C_METHOD = {"full": "#000000", "pool50": "#0072B2", "bin": "#D55E00",
+            "fde": "#CC79A7", "fde-rs20": "#E69F00", "fde-rs100": "#009E73"}
+M_METHOD = {"full": "o", "pool50": "s", "bin": "^",
+            "fde": "v", "fde-rs20": "D", "fde-rs100": "P"}
+
+df = pd.read_csv(CSV)
+df = df[df["tag_suffix"].isna() | (df["tag_suffix"] == "")]  # native fits only
+
+DEEP_POINTS = [500, 2000, 8000, 19000, 39600, 75000, 150000]
+
+
+def deep(model: str, method: str) -> pd.DataFrame:
+    """Seed-mean nDCG@10 on the vidore_v3 deep ladder for one model+method."""
+    sub = df[(df.dataset == "vidore_v3") & (df.model == model) & (df.method == method)
+             & df.point.isin([str(p) for p in DEEP_POINTS])]
+    g = sub.groupby(sub.point.astype(int))
+    out = g.agg(ndcg=("ndcg10", "mean"), lo=("ndcg10", "min"), hi=("ndcg10", "max"),
+                n=("ndcg10", "size")).reset_index().sort_values("point")
+    return out
+
+
+def sujb(model: str, method: str) -> pd.Series:
+    sub = df[(df.dataset == "sujb") & (df.model == model) & (df.method == method)]
+    assert len(sub) == 1, (model, method, len(sub))
+    return sub.iloc[0]
+
+
+def row_at(model: str, method: str, ds: str, pt: str) -> pd.Series | None:
+    sub = df[(df.dataset == ds) & (df.point == pt) & (df.model == model)
+             & (df.method == method)]
+    return None if sub.empty else sub.iloc[0]
+
+
+# ================================ Figure 1: frontier =================================
+def fig_frontier():
+    fig, ax0 = plt.subplots(1, 1, figsize=(3.9, 1.75))
+    axes = [ax0, None]
+    annots = {  # (model, method) -> label offset per panel
+        ("colnomic-multimodal-7b", "bin"): ("binary", (-10, 6), (4, -9)),
+        ("colnomic-multimodal-7b", "pcapq64m32"): ("PCA64$\\to$PQ32", (4, -10), (4, -10)),
+        ("nemotron-colembed-v2-8b", "bin"): ("binary", (5, 5), (5, 7)),
+        ("nemotron-colembed-v2-8b", "pcapq256m64"): ("PCA256$\\to$PQ64", (-20, -11), (-60, -10)),
+    }
+    for pi, (ax, xcol, xlabel) in enumerate([
+        (axes[0], "kb_page", "index size (KB/page, log)"),
+    ]):
+        for model in ["colnomic-multimodal-7b", "nemotron-colembed-v2-8b"]:
+            sub = df[(df.dataset == "mmdocir") & (df.model == model)
+                     & ~df.method.str.startswith(("fde", "dense"))].copy()
+            sub["kb_page"] = sub.bytes_page / 1024.0
+            sub = sub.dropna(subset=[xcol])
+            sub = sub[sub[xcol] > 0]
+            ax.scatter(sub[xcol], sub.ndcg10, s=9, color=C_MODEL[model], alpha=0.45,
+                       linewidths=0, label=None)
+            if pi == 0:
+                # Pareto front only for bytes (latency constants are impl.-bound)
+                pts = sub[[xcol, "ndcg10"]].sort_values(xcol).values
+                ys_from_right = np.maximum.accumulate(pts[::-1, 1])[::-1]
+                mask = pts[:, 1] >= ys_from_right - 1e-12
+                ax.plot(pts[mask, 0], pts[mask, 1], color=C_MODEL[model], lw=1.2,
+                        label=LBL_MODEL[model])
+            fr = row_at(model, "full", "mmdocir", "all")
+            fx = fr.bytes_page / 1024.0 if xcol == "kb_page" else fr[xcol]
+            ax.scatter([fx], [fr.ndcg10], marker="*", s=48, color=C_MODEL[model],
+                       edgecolors="white", linewidths=0.4, zorder=5,
+                       label=LBL_MODEL[model] if pi == 1 else None)
+            for (am, meth), (lbl, off0, off1) in annots.items():
+                if am != model:
+                    continue
+                r = row_at(model, meth, "mmdocir", "all")
+                if r is None:
+                    continue
+                x = r.bytes_page / 1024.0 if xcol == "kb_page" else r[xcol]
+                if not np.isfinite(x) or x <= 0:
+                    continue
+                ax.annotate(lbl, (x, r.ndcg10), textcoords="offset points",
+                            xytext=off0 if pi == 0 else off1, fontsize=6,
+                            color=C_MODEL[model])
+        ax.set_xscale("log")
+        ax.set_xlabel(xlabel)
+        ax.set_ylim(0.58, 0.73)
+    axes[0].set_ylabel("nDCG@10")
+    axes[0].legend(loc="lower right", frameon=False, fontsize=6.5)
+    fig.tight_layout(pad=0.4)
+    fig.savefig(FIGS / "fig_frontier.pdf")
+    plt.close(fig)
+
+
+# ============================ Figure 2: scale trajectories ============================
+def fig_scale():
+    fig, axes = plt.subplots(1, 2, figsize=(4.8, 1.95), sharey=True)
+    panels = [("colnomic-multimodal-7b", axes[0]), ("nemotron-colembed-v2-8b", axes[1])]
+    for model, ax in panels:
+        for meth, lbl in [("full", "full"), ("pool50", "pool50 (2x)"), ("bin", "binary (8x)")]:
+            d = deep(model, meth)
+            ax.plot(d.point, d.ndcg, color=C_METHOD[meth], marker=M_METHOD[meth],
+                    label=lbl, markerfacecolor="white", markeredgewidth=1.0)
+            ax.fill_between(d.point, d.lo, d.hi, color=C_METHOD[meth], alpha=0.15,
+                            linewidth=0)
+        ax.set_xscale("log")
+        ax.set_title(LBL_MODEL[model], fontsize=8)
+        ax.set_xlabel("corpus size (pages, log)")
+        ax.set_xticks([500, 2000, 8000, 19000, 40000, 150000])
+        ax.set_xticklabels(["0.5k", "2k", "8k", "19k", "40k", "150k"])
+        ax.tick_params(axis="x", which="minor", bottom=False)
+    axes[0].set_ylabel("nDCG@10")
+    axes[0].legend(frameon=False, loc="lower left")
+    fig.tight_layout(pad=0.4)
+    fig.savefig(FIGS / "fig_scale.pdf")
+    plt.close(fig)
+
+
+# ============================== Figure 3: FDE collapse ===============================
+def fig_fde():
+    fig, axes = plt.subplots(1, 2, figsize=(4.8, 1.95), sharey=True)
+    cfg = {"nemotron-colembed-v2-8b": "fde-r16k5p64", "colnomic-multimodal-7b": "fde-r8k4p0"}
+    for model, ax in [("nemotron-colembed-v2-8b", axes[0]), ("colnomic-multimodal-7b", axes[1])]:
+        base = cfg[model]
+        d = deep(model, "full")
+        ax.plot(d.point, d.ndcg, color="#000000", ls="--", lw=1.0, label="full (ref.)")
+        for suff, key, lbl in [("", "fde", "FDE only"),
+                               ("-rs20", "fde-rs20", "FDE→rescore-20"),
+                               ("-rs100", "fde-rs100", "FDE→rescore-100")]:
+            d = deep(model, base + suff)
+            if d.empty:
+                continue
+            ax.plot(d.point, d.ndcg, color=C_METHOD[key], marker=M_METHOD[key],
+                    label=lbl, markerfacecolor="white", markeredgewidth=1.0)
+            ax.fill_between(d.point, d.lo, d.hi, color=C_METHOD[key], alpha=0.15,
+                            linewidth=0)
+        ax.set_xscale("log")
+        ax.set_title(LBL_MODEL[model], fontsize=8)
+        ax.set_xlabel("corpus size (pages, log)")
+        ax.set_xticks([500, 2000, 8000, 19000, 150000])
+        ax.set_xticklabels(["0.5k", "2k", "8k", "19k", "150k"])
+        ax.tick_params(axis="x", which="minor", bottom=False)
+        ax.set_ylim(0, 0.95)
+    axes[0].set_ylabel("nDCG@10")
+    axes[0].legend(frameon=False, loc="lower left", fontsize=6.5)
+    fig.tight_layout(pad=0.4)
+    fig.savefig(FIGS / "fig_fde.pdf")
+    plt.close(fig)
+
+
+
+# ==================== Figure 2 (merged): scale + FDE trajectories ====================
+def fig_trajectories():
+    fig, axes = plt.subplots(2, 2, figsize=(4.8, 3.15))
+    for model, ax in [("colnomic-multimodal-7b", axes[0][0]), ("nemotron-colembed-v2-8b", axes[0][1])]:
+        for meth, lbl in [("full", "full"), ("pool50", "pool50 (2x)"), ("bin", "binary (8x)")]:
+            d = deep(model, meth)
+            ax.plot(d.point, d.ndcg, color=C_METHOD[meth], marker=M_METHOD[meth],
+                    label=lbl, markerfacecolor="white", markeredgewidth=1.0, markersize=3.8)
+            ax.fill_between(d.point, d.lo, d.hi, color=C_METHOD[meth], alpha=0.15, linewidth=0)
+        ax.set_title(LBL_MODEL[model], fontsize=8)
+    cfg = {"nemotron-colembed-v2-8b": "fde-r16k5p64", "colnomic-multimodal-7b": "fde-r8k4p0"}
+    for model, ax in [("nemotron-colembed-v2-8b", axes[1][0]), ("colnomic-multimodal-7b", axes[1][1])]:
+        base = cfg[model]
+        d = deep(model, "full")
+        ax.plot(d.point, d.ndcg, color="#000000", ls="--", lw=1.0, label="full (ref.)")
+        for suff, key, lbl in [("", "fde", "FDE only"), ("-rs20", "fde-rs20", "FDE$\\to$rs20"),
+                               ("-rs100", "fde-rs100", "FDE$\\to$rs100")]:
+            d = deep(model, base + suff)
+            if d.empty:
+                continue
+            ax.plot(d.point, d.ndcg, color=C_METHOD[key], marker=M_METHOD[key],
+                    label=lbl, markerfacecolor="white", markeredgewidth=1.0, markersize=3.8)
+            ax.fill_between(d.point, d.lo, d.hi, color=C_METHOD[key], alpha=0.15, linewidth=0)
+        ax.set_title(LBL_MODEL[model], fontsize=8)
+        ax.set_ylim(0, 0.95)
+        ax.set_xlabel("corpus size (pages, log)")
+    for ax in axes.flat:
+        ax.set_xscale("log")
+        ax.set_xticks([500, 2000, 8000, 19000, 40000, 150000])
+        ax.set_xticklabels(["0.5k", "2k", "8k", "19k", "40k", "150k"], fontsize=6.2)
+        ax.tick_params(axis="x", which="minor", bottom=False)
+    axes[0][0].set_ylabel("nDCG@10")
+    axes[1][0].set_ylabel("nDCG@10")
+    axes[0][0].legend(frameon=False, loc="lower left", fontsize=6.2)
+    axes[1][0].legend(frameon=False, loc="upper right", fontsize=6.2)
+    fig.tight_layout(pad=0.35)
+    fig.savefig(FIGS / "fig_trajectories.pdf")
+    plt.close(fig)
+
+# ================================ Tables =================================
+def fmt(x, p=3):
+    return f"{x:.{p}f}"
+
+
+def tab_production():
+    """Money table: per model, full vs recommended recipes on the PUBLIC corpora
+    (ViDoRe wide 2,419-q tier at 19k and deep 92-q ladder at 19k). Latency columns
+    are measured on the public 500-page ViDoRe index (vid500) when available; the
+    ledger's sujb-index timings are used as fallback until the vid500 rows land."""
+    rows = []
+    spec = [
+        ("colnomic-multimodal-7b", "ColNomic-7B (Apache-2.0)",
+         [("full", "full", 1), ("pool50", "pool50 (2$\\times$)", 2), ("bin", "binary (8$\\times$)", 8)]),
+        ("nemotron-colembed-v2-8b", "ColEmbed-8B (CC-BY-NC)",
+         [("full", "full", 1), ("bin", "binary (8$\\times$)", 8),
+          ("pcapq256m64", "PCA256$\\to$PQ64 (62$\\times$)", 62),
+          ("stack-pool50-pca256-m64", "full stack (124$\\times$)", 124)]),
+        ("colqwen25-3b", "ColQwen-3B (non-comm.)",
+         [("full", "full", 1), ("pool50", "pool50 (2$\\times$)", 2)]),
+    ]
+    import glob as _glob
+    lat = {}  # (model, method, device) -> median_ms from vid500 latency JSONs
+    for f in _glob.glob(str(ROOT / "runs" / "r1_latency" / "*_vidore_v3_500_s0_*.json")):
+        for rec in json.load(open(f)):
+            lat[(rec["model"], rec["method"], rec["device"])] = rec["median_ms"]
+    for model, mlabel, methods in spec:
+        for i, (meth, rlabel, ratio) in enumerate(methods):
+            wide = row_at(model, meth, "vidore_v3", "all")
+            v = deep(model, meth)
+            v19 = v[v.point == 19000].ndcg.iloc[0] if not v.empty else float("nan")
+            v500 = row_at(model, meth, "vidore_v3", "500")
+            kb = sujb(model, meth).bytes_page / 1024.0
+            wtxt = f"{wide.ndcg10:.3f}" if wide is not None else "--"
+            vtxt = f"{v19:.3f}" if np.isfinite(v19) else "--"
+            src = sujb(model, meth)  # in-domain 517-page timings (consistent across models)
+            gpu = f"{src.median_ms_gpu:.1f}" if np.isfinite(src.median_ms_gpu) else "--"
+            cpu = f"{src.median_ms_cpu:,.0f}" if np.isfinite(src.median_ms_cpu) else "--"
+            first = f"\\multirow{{{len(methods)}}}{{*}}{{{mlabel}}}" if i == 0 else ""
+            rows.append(f"{first} & {rlabel} & {wtxt} & {vtxt} & {kb:,.0f} & {gpu} & {cpu} \\\\")
+        rows.append("\\midrule")
+    body = "\n".join(rows[:-1])
+    (TABS / "production.tex").write_text(
+        "\\begin{tabular}{@{}llccrrr@{}}\n\\toprule\n"
+        "Model (license) & Recipe (ratio) & \\multicolumn{2}{c}{nDCG@10} & KB/page & "
+        "\\multicolumn{2}{c}{ms/query} \\\\\n"
+        "\\cmidrule(lr){3-4}\\cmidrule(lr){6-7}\n"
+        " & & Wide-19k & Deep-19k & & GPU & CPU \\\\\n\\midrule\n"
+        + body + "\n\\bottomrule\n\\end{tabular}\n")
+
+
+def tab_cert():
+    """Largest certified non-inferior recipe per model x corpus, derived from ledger."""
+    nice = {"bin": "binary", "pca512": "PCA-512", "pool25": "pool25",
+            "pool50": "pool50", "pool50-50": "pool50-50", "pool33": "pool33"}
+    corpora = [("sujb", "all", "CzReg (1{,}010 q)"),
+               ("mmdocir", "all", "MMDocIR (1{,}658 q)"),
+               ("vidore_v3", "all", "ViDoRe wide, 19k (2{,}419 q)"),
+               ("vidore_v3", "wide40k", "ViDoRe wide, 40k (2{,}419 q)"),
+               ("vidore_v3", "wide150k", "ViDoRe wide, 150k (2{,}419 q)")]
+    models = [("nemotron-colembed-v2-8b", "ColEmbed"),
+              ("colnomic-multimodal-7b", "ColNomic"),
+              ("colqwen25-3b", "ColQwen")]
+    print("\n== certification derivation (check vs report §3) ==")
+    lines = []
+    for ds, pt, clabel in corpora:
+        cells = []
+        for model, mlabel in models:
+            sub = df[(df.dataset == ds) & (df.point == pt) & (df.model == model)
+                     & ~df.method.str.startswith(("fde", "dense"))]
+            if sub.empty or sub[sub.method == "full"].bytes_page.empty:
+                cells.append("--")
+                continue
+            fb = sub[sub.method == "full"].bytes_page.iloc[0]
+            cert = sub[(sub.noninferior == True) & (sub.method != "full")].copy()  # noqa: E712
+            cert["ratio"] = fb / cert.bytes_page
+            cert = cert.sort_values("ratio", ascending=False)
+            if cert.empty:
+                cells.append("none")
+            else:
+                best = cert.iloc[0]
+                n_extra = len(cert) - 1
+                cell = f"{nice.get(best.method, best.method)} ({best.ratio:.0f}$\\times$)"
+                if n_extra:
+                    cell += f" {{\\scriptsize(+{n_extra})}}"
+                cells.append(cell)
+            print(f"{clabel:28s} {mlabel:9s} certified: "
+                  + (", ".join(f"{r.method}({r.ratio:.0f}x)" for r in cert.head(4).itertuples())
+                     or "none"))
+        lines.append(f"{clabel} & " + " & ".join(cells) + " \\\\")
+    (TABS / "cert.tex").write_text(
+        "\\begin{tabular}{@{}llll@{}}\n\\toprule\n"
+        "Corpus (queries) & ColEmbed (4096-d) & ColNomic (128-d) & ColQwen (128-d) \\\\\n"
+        "\\midrule\n" + "\n".join(lines) + "\n\\bottomrule\n\\end{tabular}\n")
+
+
+def tab_interaction():
+    """Pre-registered scale x compression interaction slopes (R1_REPORT SS2 table —
+    computed by bench.mvcomp.knee scale_interaction on kajman; constants carried)."""
+    # upper95 = one-sided 95% t-upper bound on the per-query mean slope (full range),
+    # from scripts/r1_external_review.py (kajman, runs/external_review_analysis.log)
+    rows = [
+        ("ColNomic", "binary", "8", "+0.0001", "+0.0023", "0.91", "flat"),
+        ("ColNomic", "PCA-64", "2", "$-0.0001$", "+0.0023", "0.96", "flat"),
+        ("ColNomic", "PCA-64$\\to$PQ-32", "4", "$-0.0014$", "+0.0014", "0.12", "flat"),
+        ("ColNomic", "pool50", "2", "$-0.0016$", "+0.0003", "0.003\\tnote{a}", "flat (n.s.\\ at query level)"),
+        ("ColNomic", "pool50$\\to$PCA-64$\\to$PQ-16", "14", "+0.0019", "+0.0043", "0.079", "flat (n.s.)"),
+        ("ColEmbed", "binary", "8", "+0.0012", "+0.0032", "0.15", "flat"),
+        ("ColEmbed", "PCA-256$\\to$PQ-64", "62", "+0.0023", "+0.0058", "0.091", "flat (n.s.)"),
+        ("ColEmbed", "pool50", "2", "+0.0006", "+0.0013", "0.29", "flat"),
+        ("ColQwen", "binary", "8", "+0.0018", "+0.0064", "0.38", "flat\\tnote{b}"),
+    ]
+    body = "\n".join(f"{m} & {meth} & {r}$\\times$ & {s} & {u} & {p} & {v} \\\\"
+                     for m, meth, r, s, u, p, v in rows)
+    (TABS / "interaction.tex").write_text(
+        "\\begin{tabular}{@{}llrrrrl@{}}\n\\toprule\n"
+        "Model & Method & Ratio & Slope & Upper95 & $p$ (perm.) & Verdict \\\\\n\\midrule\n"
+        + body + "\n\\bottomrule\n\\end{tabular}\n")
+
+
+def tab_crossfit():
+    """Cross-fit matrix from ledger tag_suffix ft-* rows."""
+    full_df = pd.read_csv(CSV)
+    spec = [("nemotron-colembed-v2-8b", "pca256", "ColEmbed PCA-256"),
+            ("colnomic-multimodal-7b", "pca64", "ColNomic PCA-64")]
+    evals = [("sujb", "all", "CzReg"), ("vidore_v3", "19000", "ViDoRe-19k"),
+             ("mmdocir", "all", "MMDocIR")]
+    fits = [("ft-sujb", "CzReg fit"), ("ft-vid19k", "ViDoRe fit"), ("ft-mmdocir", "MMDocIR fit")]
+    lines = []
+    print("\n== cross-fit derivation (check vs report §6a) ==")
+    for model, meth, mlabel in spec:
+        native = {}
+        for ds, pt, dlabel in evals:
+            sub = full_df[(full_df.dataset == ds) & (full_df.point == pt)
+                          & (full_df.model == model) & (full_df.method == meth)
+                          & (full_df.tag_suffix.isna() | (full_df.tag_suffix == ""))]
+            if ds == "vidore_v3":
+                sub = sub[sub.seed == "s0"]
+            native[dlabel] = sub.ndcg10.mean() if not sub.empty else np.nan
+        row = [f"{mlabel} (native)"] + [fmt(native[d]) if np.isfinite(native[d]) else "--"
+                                        for _, _, d in evals]
+        lines.append(" & ".join(row) + " \\\\")
+        for ft, flabel in fits:
+            cells = []
+            for ds, pt, dlabel in evals:
+                sub = full_df[(full_df.dataset == ds) & (full_df.point == pt)
+                              & (full_df.model == model) & (full_df.method == meth)
+                              & (full_df.tag_suffix == ft)]
+                if sub.empty or not np.isfinite(native[dlabel]):
+                    cells.append("--")
+                else:
+                    delta = sub.ndcg10.mean() - native[dlabel]
+                    cells.append(f"${delta:+.3f}$" if abs(delta) > 5e-4 else "$\\pm 0.000$")
+            lines.append(f"\\quad {flabel} & " + " & ".join(cells) + " \\\\")
+            print(mlabel, flabel, cells)
+        lines.append("\\midrule")
+    body = "\n".join(lines[:-1])
+    (TABS / "crossfit.tex").write_text(
+        "\\begin{tabular}{@{}lccc@{}}\n\\toprule\n"
+        "Basis & CzReg & ViDoRe-19k & MMDocIR \\\\\n\\midrule\n"
+        + body + "\n\\bottomrule\n\\end{tabular}\n")
+
+
+def tab_numbers():
+    """Per-number macros for load-bearing prose numbers. CSV-derived where possible;
+    constants carry provenance comments. Rendered digits are identical to the prior
+    hand-typed values, so substituting the macros does not change layout."""
+    def g(model, method, ds='sujb', pt='all'):
+        sub = df[(df.dataset == ds) & (df.point == pt) & (df.model == model)
+                 & (df.method == method)]
+        return float(sub.ndcg10.mean())
+
+    cn_full = g("colnomic-multimodal-7b", "full")
+    ce_full = g("nemotron-colembed-v2-8b", "full")
+    ce_stack = g("nemotron-colembed-v2-8b", "stack-pool50-pca256-m64")
+    cn150_full = deep("colnomic-multimodal-7b", "full")
+    cn150_rs = deep("colnomic-multimodal-7b", "fde-r8k4p0-rs100")
+    macros = {
+        "cnFullCz": f"{cn_full:.3f}",
+        "ceFullCz": f"{ce_full:.3f}",
+        "cnPoolCz": f"{g('colnomic-multimodal-7b', 'pool50'):.3f}",
+        "cnBinCz": f"{g('colnomic-multimodal-7b', 'bin'):.3f}",
+        "cePqCz": f"{g('nemotron-colembed-v2-8b', 'pcapq256m64'):.3f}",
+        "ceStackCz": f"{ce_stack:.3f}",
+        "stackRet": f"{100*ce_stack/ce_full:.1f}",  # 98.8 (in-domain)
+        "stackRetVid": (lambda d_s, d_f: f"{100*d_s[d_s.point==19000].ndcg.iloc[0]/d_f[d_f.point==19000].ndcg.iloc[0]:.1f}")(
+            deep("nemotron-colembed-v2-8b", "stack-pool50-pca256-m64"), deep("nemotron-colembed-v2-8b", "full")),
+        "rerankVidK": f"{g('colnomic-multimodal-7b', 'dense_rerank', 'vidore_v3', '19000'):.4f}",
+        "denseVidK": f"{g('colnomic-multimodal-7b', 'dense', 'vidore_v3', '19000'):.3f}",
+        "ceFullVidKf": f"{g('nemotron-colembed-v2-8b', 'full', 'vidore_v3', '19000'):.4f}",
+        "cnRsRet": f"{100*cn150_rs[cn150_rs.point==150000].ndcg.iloc[0]/cn150_full[cn150_full.point==150000].ndcg.iloc[0]:.1f}",  # 99.6
+        # SUJB-study constants (runs/SUJB_REPORT.md; not in r1_frontier.csv):
+        "czRerank": "0.824",
+        "czDense": "0.749",
+    }
+    out = "".join(f"\\newcommand{{\\{k}}}{{{v}}}\n" for k, v in macros.items())
+    (TABS / "numbers.tex").write_text(out)
+    print("\n== numbers.tex ==\n" + out)
+
+
+if __name__ == "__main__":
+    fig_frontier()
+    fig_scale()
+    fig_fde()
+    fig_trajectories()
+    tab_production()
+    tab_cert()
+    tab_interaction()
+    tab_crossfit()
+    tab_numbers()
+    print("done ->", FIGS, TABS)

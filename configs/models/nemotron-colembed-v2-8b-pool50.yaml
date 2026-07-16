@@ -1,0 +1,15 @@
+# CC-BY-NC-4.0 — research/benchmark use only. Token pooling: keep ~50% of doc patch vectors (agglomerative).
+name: nemotron-colembed-v2-8b-pool50
+adapter: nemotron_colembed
+hf_id: nvidia/nemotron-colembed-vl-8b-v2
+scoring: maxsim
+dtype: bfloat16
+attn_implementation: flash_attention_2
+batch_size_text: 16
+batch_size_image: 8
+max_pixels: null
+extra:
+  chunk_size: 128
+  chunk_size_text: 32
+  score_query_batch: 16
+  pool_ratio: 0.5

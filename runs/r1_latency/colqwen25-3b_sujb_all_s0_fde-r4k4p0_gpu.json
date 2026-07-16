@@ -1,0 +1,1 @@
+[{"model": "colqwen25-3b", "dataset": "sujb", "point": "all", "seed": "s0", "method": "fde-r4k4p0", "device": "gpu", "median_ms": 0.6353530334308743, "p95_ms": 0.7088797516189516, "n_pages": 517, "n_warmup": 20, "n_measure": 100}]

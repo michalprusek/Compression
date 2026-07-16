@@ -1,0 +1,1 @@
+[{"model": "colqwen25-3b", "dataset": "vidore_v3", "point": "500", "seed": "s0", "method": "pool50", "device": "gpu", "median_ms": 0.4705804167315364, "p95_ms": 0.591481674928218, "n_pages": 500, "n_warmup": 20, "n_measure": 200}]

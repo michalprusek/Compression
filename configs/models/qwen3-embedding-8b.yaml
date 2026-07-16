@@ -1,0 +1,11 @@
+name: qwen3-embedding-8b
+adapter: st_text
+hf_id: Qwen/Qwen3-Embedding-8B
+scoring: cosine
+dtype: bfloat16
+attn_implementation: sdpa
+query_instruction: "Instruct: Given a question, retrieve document pages that answer the question\nQuery: "
+batch_size_text: 8
+embedding_dim: null
+extra:
+  max_seq_length: 4096
