@@ -1,0 +1,18 @@
+\begin{tabular}{@{}llccrrr@{}}
+\toprule
+Model (license) & Recipe (ratio) & \multicolumn{2}{c}{nDCG@10} & KB/page & \multicolumn{2}{c}{ms/query} \\
+\cmidrule(lr){3-4}\cmidrule(lr){6-7}
+ & & CzReg & ViDoRe-19k & & GPU & CPU \\
+\midrule
+\multirow{3}{*}{ColNomic-7B (Apache-2.0)} & full & 0.866 & 0.662 & 285 & 1.5 & 187 \\
+ & pool-50\% (2$\times$) & 0.860 & 0.663 & 142 & 0.7 & 93 \\
+ & binary (8$\times$) & 0.844 & 0.649 & 36 & 11.3 & 37 \\
+\midrule
+\multirow{3}{*}{ColEmbed v2 8B (CC-BY-NC)} & full & 0.848 & 0.703 & 3,092 & 10.6 & 2819 \\
+ & binary (8$\times$) & 0.844 & 0.698 & 386 & 29.2 & 224 \\
+ & PCA-256$\to$PQ-64 (62$\times$) & 0.839 & 0.683 & 50 & 61.2 & 2416 \\
+\midrule
+\multirow{2}{*}{ColQwen2.5-3B (non-comm.)} & full & 0.769 & 0.653 & 285 & 1.5 & 192 \\
+ & pool-50\% (2$\times$) & 0.759 & 0.656 & 142 & 0.7 & 84 \\
+\bottomrule
+\end{tabular}
