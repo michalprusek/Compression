@@ -1,0 +1,16 @@
+# Apache-2.0 — commercial / production deployment OK (unlike CC-BY-NC nemotron-colembed)
+name: colnomic-multimodal-7b
+adapter: colnomic
+hf_id: nomic-ai/colnomic-embed-multimodal-7b
+scoring: maxsim
+dtype: bfloat16
+attn_implementation: sdpa
+batch_size_text: 16
+batch_size_image: 2
+max_pixels: null
+extra:
+  base_model: nomic-ai/colqwen2.5-7B-base
+  processor_max_pixels: 1806336  # ~1.8M px (~2280 visual tokens) — match ColEmbed; default 602K blurs dense text
+  chunk_size: 64
+  score_query_batch: 8
+  cache_multivector: true

@@ -1,0 +1,1 @@
+[{"model": "colqwen25-3b", "dataset": "sujb", "point": "all", "seed": "s0", "method": "pca32", "device": "cpu", "median_ms": 47.34166793059558, "p95_ms": 59.94774811551906, "n_pages": 517, "n_warmup": 20, "n_measure": 100}]

@@ -81,6 +81,9 @@ def run(
     maxp: bool = typer.Option(
         False, help="chunk+MaxP ablation: split pages >~1k tokens into ~512-token chunks, page score = max over chunks"
     ),
+    render_query: bool = typer.Option(
+        False, help="render each query to a synthetic image and embed via the vision path (render-query ablation)"
+    ),
 ):
     """Index the dataset with the model and evaluate retrieval for one arm."""
     import numpy as np
@@ -152,7 +155,20 @@ def run(
     doc_ids = corpus["doc_id"].tolist()
     adapter = build_adapter(model_cfg)
     t0 = time.time()
-    q_emb = adapter.embed_texts(queries["text"].tolist(), is_query=True)
+    if render_query:
+        from bench.render.text_to_image import RENDER_DIR, render_query_image
+
+        qdir = RENDER_DIR / dataset / "_queries"
+        qdir.mkdir(parents=True, exist_ok=True)
+        qpaths = []
+        for uid, qt in zip(queries["query_uid"], queries["text"]):
+            fp = qdir / (uid.replace("/", "__") + ".png")
+            if not fp.exists():
+                render_query_image(qt, fp)
+            qpaths.append(str(fp))
+        q_emb = adapter.embed_images(qpaths)
+    else:
+        q_emb = adapter.embed_texts(queries["text"].tolist(), is_query=True)
     t_query = time.time() - t0
 
     run_dict: dict[str, dict[str, float]] = {}

@@ -77,11 +77,12 @@ def generate(
             .reset_index(drop=True)
         )
 
-    if context.startswith("text-"):
-        if context == "text-provided":
+    needs_text = context.startswith("text-") or context.startswith("hybrid")
+    if needs_text:
+        if context in ("text-provided", "hybrid", "hybrid-provided"):
             page_text = corpus["text_provided"].fillna("").to_dict()
         else:
-            page_text = load_ocr_texts(dataset, context.removeprefix("text-"))
+            page_text = load_ocr_texts(dataset, context.split("-", 1)[1])
     ds_dir = paths.dataset_dir(dataset)
 
     out_dir = paths.RUNS_DIR / f"gen_{run_name}_{context}_k{top_k}"
@@ -94,16 +95,20 @@ def generate(
     todo = queries[~queries["query_uid"].isin(done)]
     log.info("generation %s: %d queries to do (%d done)", out_dir.name, len(todo), len(done))
 
+    want_image = context == "image" or context.startswith("hybrid")
+    want_text = context.startswith("text-") or context.startswith("hybrid")
+
     def ask(row) -> dict:
         docs = topk[row.query_uid]
-        if context == "image":
-            content = [_b64_image(ds_dir / corpus.loc[d, "image_path"]) for d in docs]
-        else:
+        content: list[dict] = []
+        if want_image:
+            content += [_b64_image(ds_dir / corpus.loc[d, "image_path"]) for d in docs]
+        if want_text:
             joined = "\n\n".join(
                 f"=== Page {i + 1} ===\n{(page_text.get(d) or '').strip() or '(empty page)'}"
                 for i, d in enumerate(docs)
             )
-            content = [{"type": "text", "text": f"Document pages:\n\n{joined}"}]
+            content.append({"type": "text", "text": f"Document pages:\n\n{joined}"})
         content.append({"type": "text", "text": f"Question: {row.text}"})
         resp = requests.post(
             f"{endpoint}/chat/completions",

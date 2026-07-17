@@ -1,0 +1,33 @@
+{
+  "dataset": "arguana",
+  "n_docs": 8674,
+  "n_queries": 1406,
+  "doc_tokens_mean": 172.0079548074706,
+  "chamfer_ndcg10": 0.3292922899770907,
+  "fde": {
+    "r20k5p16(dim=10240)": {
+      "1-recall@10": 0.9886,
+      "1-recall@50": 0.9986,
+      "1-recall@100": 1.0,
+      "chamfer-top10-recall@100": 0.9375,
+      "fde_only_ndcg10": 0.2533,
+      "fde_rescore100_ndcg10": 0.3262
+    },
+    "r20k4p16(dim=5120)": {
+      "1-recall@10": 0.9808,
+      "1-recall@50": 0.9964,
+      "1-recall@100": 0.9979,
+      "chamfer-top10-recall@100": 0.9234,
+      "fde_only_ndcg10": 0.2347,
+      "fde_rescore100_ndcg10": 0.3215
+    },
+    "r16k5p32(dim=16384)": {
+      "1-recall@10": 0.9879,
+      "1-recall@50": 0.9979,
+      "1-recall@100": 0.9986,
+      "chamfer-top10-recall@100": 0.9441,
+      "fde_only_ndcg10": 0.2552,
+      "fde_rescore100_ndcg10": 0.3244
+    }
+  }
+}

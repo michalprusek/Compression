@@ -182,7 +182,7 @@ def main() -> None:
             qrels_dict = json.loads((dense_dir / "qrels.json").read_text())
             qrels_out = {u: qrels_dict[u] for u in run_dict if u in qrels_dict}
             run_name = (
-                f"{ts}_{frontier_model}_{a.dataset}_{a.arm}_r1_{point}_{a.seed}_dense_rerank"
+                f"{ts}_{frontier_model}_{a.dataset}_{a.arm}_r1_{point}_{a.seed}_dense_rerank" + (f"_d{a.depth}" if a.depth != 20 else "")
             )
             existing = [d for d in runs_dir.glob(f"*_{run_name.split('_', 1)[1]}")
                         if (d / "meta.json").exists()]
@@ -190,7 +190,7 @@ def main() -> None:
                 print(f"[skip] {run_name}: already exists ({existing[0].name})")
                 continue
             meta = {
-                "method": "dense_rerank", "point": point, "seed": a.seed,
+                "method": "dense_rerank" + (f"_d{a.depth}" if a.depth != 20 else ""), "point": point, "seed": a.seed,
                 "model": frontier_model, "dataset": a.dataset, "arm": a.arm,
                 "dense_model": dense_meta.get("dense_model"),
                 "reranker": a.reranker_name, "reranker_hf": a.reranker_hf,

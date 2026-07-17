@@ -206,6 +206,11 @@ def main() -> None:
     ms_a = _maxsim(qmats, dpages_fp32, pad_floor=False).numpy()
     ms_b = _maxsim(qmats, dpages_i8, pad_floor=False).numpy()
 
+    # --- binary (asymmetric fp-query x sign(doc)) scores: the reviewer's near-zero-
+    # crossing concern -- sign(int8) vs sign(fp32) doc side, identical query side
+    bin_a = _maxsim(qmats, [torch.sign(p) for p in dpages_fp32], pad_floor=False).numpy()
+    bin_b = _maxsim(qmats, [torch.sign(p) for p in dpages_i8], pad_floor=False).numpy()
+
     # --- FDE scores
     fcfg = FDEConfig(reps=a.fde_reps, ksim=a.fde_ksim, dproj=a.fde_dproj)
     fde_a = fde_scores(qmats, pages_fp32, fcfg, device)
@@ -220,6 +225,7 @@ def main() -> None:
                             "p99": float(np.percentile(rel_err, 99)),
                             "max": float(rel_err.max())},
         "maxsim": summarize("MaxSim", ms_a, ms_b, gold_cols, a.maxsim_threshold),
+        "binary_asym": summarize("BinaryAsym", bin_a, bin_b, gold_cols, a.fde_threshold),
         "fde": summarize("FDE", fde_a, fde_b, gold_cols, a.fde_threshold),
     }
     print("\n===== RESULTS =====")
@@ -231,6 +237,9 @@ def main() -> None:
     print(f"FDE    Spearman mean={results['fde']['spearman_mean']:.6f} "
           f"(>{a.fde_threshold}? {results['fde']['pass_mean']}) "
           f"min={results['fde']['spearman_min']:.6f}")
+    print(f"BINARY Spearman mean={results['binary_asym']['spearman_mean']:.6f} "
+          f"min={results['binary_asym']['spearman_min']:.6f} "
+          f"top10-overlap={results['binary_asym']['top10_overlap_mean']:.3f}")
 
     out_json = Path(a.out_json) if a.out_json else paths.RUNS_DIR / "r1_int8_check.json"
     out_json.parent.mkdir(parents=True, exist_ok=True)

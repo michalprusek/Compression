@@ -27,6 +27,8 @@ log = logging.getLogger(__name__)
 RENDER_DIR = DATA_ROOT / "render"
 W, H, MARGIN = 1240, 1486, 40
 FONT_CANDIDATES = [
+    "/usr/share/fonts/dejavu-sans-mono-fonts/DejaVuSansMono.ttf",
+    "/usr/share/fonts/dejavu-sans-mono-fonts/DejaVuSansMono-Bold.ttf",
     "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf",
     "/usr/share/fonts/dejavu/DejaVuSansMono.ttf",
     "/usr/share/fonts/TTF/DejaVuSansMono.ttf",
@@ -73,6 +75,39 @@ def render_text(text: str, path: Path) -> bool:
         y += line_h
     img.save(path, optimize=True)
     return truncated
+
+
+def render_query_image(text: str, path: Path) -> None:
+    """Render a (short) query string to a legible image — large font, square ~1 MP canvas.
+
+    Steelmans the "render-query" ablation: the query text fills the image at a readable size
+    rather than being lost as tiny text on a page canvas, so the vision path gets a fair shot.
+    """
+    text = text if (text and text.strip()) else " "
+    Wq, Hq, Mq = 1024, 1024, 64
+    font = _font(40)
+    line_h = 56
+    lines: list[str] = []
+    for size in (40, 34, 28, 22, 17):
+        font = _font(size)
+        bbox = font.getbbox("M")
+        char_w = max(1, bbox[2] - bbox[0])
+        line_h = int(size * 1.4)
+        chars_per_line = max(12, (Wq - 2 * Mq) // char_w)
+        max_lines = (Hq - 2 * Mq) // line_h
+        lines = []
+        for para in text.splitlines():
+            lines.extend(textwrap.wrap(para, width=chars_per_line) or [""])
+        if len(lines) <= max_lines:
+            break
+    lines = lines[: (Hq - 2 * Mq) // line_h]
+    img = Image.new("RGB", (Wq, Hq), "white")
+    draw = ImageDraw.Draw(img)
+    y = Mq
+    for line in lines:
+        draw.text((Mq, y), line, fill="black", font=font)
+        y += line_h
+    img.save(path, optimize=True)
 
 
 def prepare_render(dataset: str, source: str = "provided") -> None:
