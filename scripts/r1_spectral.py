@@ -96,6 +96,8 @@ def main() -> None:
                     help="comma-separated anisotropy-matched configs '<m>a<alpha*10>', e.g. 192a05,256a05")
     ap.add_argument("--xbm", default=None,
                     help="comma-separated orthogonal-tiled expansion widths in bits, e.g. 192,384")
+    ap.add_argument("--eq", default=None,
+                    help="comma-separated eigen-scaled Lloyd-Max bit widths, e.g. 1,2,3")
     ap.add_argument("--with-pool", action="store_true", help="include pool50->ss{h} compositions")
     ap.add_argument("--only", default=None, help="comma-separated method-name filter")
     ap.add_argument("--device", default="cpu")
@@ -127,6 +129,8 @@ def main() -> None:
 
     heads = [int(h) for h in a.heads.split(",") if h.strip()]
     specs = [MethodSpec(name=f"ss{h}", ss_path=str(ss_path), ss_head=h) for h in heads]
+    for b in (int(x) for x in a.eq.split(",") if x.strip()) if a.eq else []:
+        specs.append(MethodSpec(name=f"eq{b}", ss_path=str(ss_path), eq_bits=b))
     if a.with_xb:
         if not xb_path.exists():
             fit_expansion(d, 2 * d, xb_path)

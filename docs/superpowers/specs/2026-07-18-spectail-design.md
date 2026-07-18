@@ -61,3 +61,25 @@ h=32 → 48 B (2.7×) vs 130 B int8 full. Composes with pooling (pool50→ss16 �
 
 - Head int8 may not be the binary-loss locus (hypothesis could fail) → bake-off decides.
 - Page budget: adding a method to the paper costs ~12-15 lines; only pay if certified.
+
+
+## Bake-off verdicts (2026-07-18, CzReg/ColNomic; full 0.866)
+
+- Spectral head--tail (ss8/16/32): 0.852--0.857 — head-int8 loses to expansion at equal bytes.
+- Anisotropy-matched directions HURT (a05 0.796, a10 0.139): sign bits need uniform
+  angular coverage; orthogonal tiling is worth +1.8 pts over iid Gaussian.
+- xb2 (fit-free, 34 B/token, 3.8x): 0.857; corpus-stable deficit ~0.008
+  (CzReg/wide/MMDocIR 0.0085/0.0077/0.0080) — inside margin everywhere, certifies
+  nowhere (wide p=0.095). Pareto-dominates pool50 on MMDocIR, PCA-64 on CzReg.
+  Integrated into the paper as the design-space operator + §5.1 passage.
+
+## Round 2: eigen-scaled Lloyd--Max scalar quantization (eq family)
+
+eq{b} = b-bit Lloyd--Max per coordinate in the checkpoint eigenbasis, per-dim scale
+sqrt(lambda_i) (checkpoint-intrinsic, ships with the basis), decode renormalizes so
+NO per-token scale is stored: bytes = b*d/8 exactly.
+
+CzReg r1: eq1 (16 B = binary's exact budget) 0.853 vs binary 0.844 — STRICT WIN at
+equal bytes; eq2 (32 B) 0.857 = xb2 quality at fewer bytes; eq3 (48 B) 0.863,
+deficit 0.0031 < pool50's 0.0056 at 3x fewer... at 48 vs 66 B — DOMINATES pool50.
+Certification chain (wide19k + MMDocIR + 12 ladder points) running (eq_cert tmux).

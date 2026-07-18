@@ -158,6 +158,34 @@ def spectral_split_multivectors(embs, components, head: int):
     return [fix(t) for t in embs]
 
 
+def eigen_quantize_multivectors(embs, components, eigenvalues, bits: int = 2):
+    """Doc-side scalar quantization in the checkpoint's eigenbasis: rotate, divide each
+    coordinate by its spectral scale sqrt(lambda_i), quantize with the Lloyd--Max grid
+    for a unit Gaussian (2 bits: levels {+-0.4528, +-1.5104}), rescale, rotate back,
+    L2-renormalize. Keeps per-coordinate magnitudes that pure sign codes discard, at
+    the same budget (bits*D/8 + 2 bytes/patch). Zero/padding rows stay zero."""
+    import torch
+
+    grids = {1: [-0.7979, 0.7979],
+             2: [-1.5104, -0.4528, 0.4528, 1.5104],
+             3: [-2.1519, -1.3439, -0.7560, -0.2451, 0.2451, 0.7560, 1.3439, 2.1519]}
+    grid = torch.tensor(grids[bits])
+
+    def fix(t):
+        tt = t.to(torch.float32)
+        mask = tt.norm(dim=-1, keepdim=True) > 0
+        v = components.to(tt.device)
+        s = eigenvalues.clamp_min(1e-12).sqrt().to(tt.device)
+        y = (tt @ v) / s
+        g = grid.to(tt.device)
+        q = g[torch.argmin((y.unsqueeze(-1) - g).abs(), dim=-1)]
+        return _renorm((q * s) @ v.T) * mask
+
+    if isinstance(embs, torch.Tensor):
+        return fix(embs)
+    return [fix(t) for t in embs]
+
+
 def expand_binarize_multivectors(embs, expansion, decode=None, renorm: bool = True):
     """Doc-side expanded binarization: project each patch onto ``expansion`` ([D, m],
     m sign directions), keep sign bits, decode with ``decode`` ([D, m]; default

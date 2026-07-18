@@ -15,6 +15,7 @@ import numpy as np
 from bench.mvcomp.fde import FDEConfig, fde_doc, fde_query
 from bench.mvcomp.transforms import (
     binarize_multivectors,
+    eigen_quantize_multivectors,
     expand_binarize_multivectors,
     pool_tokens_hierarchical,
     pq_reconstruct,
@@ -38,6 +39,7 @@ class MethodSpec:
     ss_path: str | None = None  # spectral head--tail basis npz {components [D, D]}
     ss_head: int = 0            # int8 head dims; tail = sign bits
     xb_path: str | None = None  # expanded-binarization npz {expansion [D, m]}
+    eq_bits: int = 0            # eigen-scaled Lloyd--Max scalar quantization (needs ss_path)
 
 
 def _load_npz(path: str):
@@ -56,7 +58,10 @@ def load_artifacts(spec: MethodSpec) -> dict:
     if spec.pq_path:
         art["pq_centroids"] = torch.from_numpy(_load_npz(spec.pq_path)["centroids"]).float()
     if spec.ss_path:
-        art["ss_comp"] = torch.from_numpy(_load_npz(spec.ss_path)["components"]).float()
+        z = _load_npz(spec.ss_path)
+        art["ss_comp"] = torch.from_numpy(z["components"]).float()
+        if "eigenvalues" in z.files:
+            art["ss_eig"] = torch.from_numpy(z["eigenvalues"]).float()
     if spec.xb_path:
         z = _load_npz(spec.xb_path)
         art["xb_exp"] = torch.from_numpy(z["expansion"]).float()
@@ -74,6 +79,8 @@ def apply_doc_pipeline(page, spec: MethodSpec, art: dict):
         page = pq_reconstruct(page, art["pq_centroids"])
     elif spec.binary:
         page = binarize_multivectors(page)
+    elif spec.ss_path and spec.eq_bits:
+        page = eigen_quantize_multivectors(page, art["ss_comp"], art["ss_eig"], spec.eq_bits)
     elif spec.ss_path:
         page = spectral_split_multivectors(page, art["ss_comp"], spec.ss_head)
     elif spec.xb_path:
@@ -300,6 +307,8 @@ def bytes_per_page(spec: MethodSpec, avg_tokens: float, d_native: int) -> float:
         return toks * (m + 2)
     if spec.binary:
         return toks * d / 8
+    if spec.ss_path and spec.eq_bits:  # per-dim Lloyd--Max codes; scales are per-checkpoint
+        return toks * spec.eq_bits * d / 8
     if spec.ss_path:  # int8 head + sign-bit tail + two fp16 per-token scales
         return toks * (spec.ss_head + (d - spec.ss_head) / 8 + 4)
     if spec.xb_path:  # m sign bits + fp16 per-token scale
