@@ -311,9 +311,9 @@ def bytes_per_page(spec: MethodSpec, avg_tokens: float, d_native: int) -> float:
         return toks * spec.eq_bits * d / 8
     if spec.ss_path:  # int8 head + sign-bit tail + two fp16 per-token scales
         return toks * (spec.ss_head + (d - spec.ss_head) / 8 + 4)
-    if spec.xb_path:  # m sign bits + fp16 per-token scale
+    if spec.xb_path:  # m sign bits; decode renormalizes, no per-token scale stored
         m = _load_npz(spec.xb_path)["expansion"].shape[1]
-        return toks * (m / 8 + 2)
+        return toks * m / 8
     return toks * d  # int8
 
 

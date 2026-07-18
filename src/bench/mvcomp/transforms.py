@@ -163,7 +163,8 @@ def eigen_quantize_multivectors(embs, components, eigenvalues, bits: int = 2):
     coordinate by its spectral scale sqrt(lambda_i), quantize with the Lloyd--Max grid
     for a unit Gaussian (2 bits: levels {+-0.4528, +-1.5104}), rescale, rotate back,
     L2-renormalize. Keeps per-coordinate magnitudes that pure sign codes discard, at
-    the same budget (bits*D/8 + 2 bytes/patch). Zero/padding rows stay zero."""
+    the same budget (bits*D/8 bytes/patch; the decode renormalizes, so no per-token
+    scale is stored). Zero/padding rows stay zero."""
     import torch
 
     grids = {1: [-0.7979, 0.7979],

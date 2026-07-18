@@ -24,6 +24,32 @@ from pathlib import Path
 import numpy as np
 
 
+def fit_random_basis(cache, page_indices, d: int, out_path: Path, sample_pages: int = 200) -> None:
+    """Control for the spectral claim: a Haar-random orthogonal basis with per-dimension
+    variances measured in THAT basis on the same fit sample --- isolates 'multi-bit
+    scalar quantization after any decorrelating rotation' from 'quantization aligned
+    with the checkpoint's eigenspectrum'. Saves the same npz schema as the eigenbasis."""
+    import torch
+
+    rng = np.random.default_rng(1)
+    q, _r = np.linalg.qr(rng.standard_normal((d, d)))
+    v = torch.from_numpy(q.astype(np.float64))
+    take = list(np.random.default_rng(0).choice(page_indices,
+                size=min(sample_pages, len(page_indices)), replace=False))
+    ssq = torch.zeros(d, dtype=torch.float64)
+    n = 0
+    for _gi, page in cache.iter_pages(take, device="cpu"):
+        p = page.to(torch.float64)
+        p = p[p.norm(dim=-1) > 1e-6]
+        y = p @ v
+        ssq += (y * y).sum(dim=0)
+        n += len(p)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    np.savez(out_path, components=q.astype(np.float32),
+             eigenvalues=(ssq / max(n, 1)).to(torch.float32).numpy())
+    print(f"[fit] random orthogonal basis on {len(take)} pages ({n} tokens) -> {out_path}")
+
+
 def fit_spectral_basis(cache, page_indices, d: int, out_path: Path, sample_pages: int = 200) -> None:
     """Uncentered eigenbasis of the token second-moment matrix, descending eigenvalue
     order, fit on a deterministic page sample (RQ4: ~2 pages already saturate the fit;
@@ -98,6 +124,14 @@ def main() -> None:
                     help="comma-separated orthogonal-tiled expansion widths in bits, e.g. 192,384")
     ap.add_argument("--eq", default=None,
                     help="comma-separated eigen-scaled Lloyd-Max bit widths, e.g. 1,2,3")
+    ap.add_argument("--basis", default="spectral", choices=["spectral", "random"],
+                    help="quantization basis: checkpoint eigenbasis (eq*) or Haar-random control (rq*)")
+    ap.add_argument("--ss-basis", default=None,
+                    help="explicit basis npz (foreign-fit ablation); combine with --tag-suffix")
+    ap.add_argument("--tag-suffix", default="",
+                    help="run-dir tag suffix for fit-transfer runs (avoids skip-glob collision)")
+    ap.add_argument("--fit-pages", type=int, default=200,
+                    help="fit sample size in pages (fit-size ablation)")
     ap.add_argument("--with-pool", action="store_true", help="include pool50->ss{h} compositions")
     ap.add_argument("--only", default=None, help="comma-separated method-name filter")
     ap.add_argument("--device", default="cpu")
@@ -122,15 +156,24 @@ def main() -> None:
     page_indices, doc_ids, manifest_queries = _resolve_subset(a.point, a.seed, a.dataset, corpus)
 
     fits = paths.INDEX_DIR / a.dataset / model_name / "_r1_fits"
-    ss_path = fits / "ss_basis.npz"
-    if not ss_path.exists():
-        fit_spectral_basis(cache, page_indices, d, ss_path)
+    if a.ss_basis:
+        ss_path = Path(a.ss_basis)
+        assert ss_path.exists(), f"--ss-basis not found: {ss_path}"
+    elif a.basis == "random":
+        ss_path = fits / "rb_basis.npz"
+        if not ss_path.exists():
+            fit_random_basis(cache, page_indices, d, ss_path, sample_pages=a.fit_pages)
+    else:
+        ss_path = fits / ("ss_basis.npz" if a.fit_pages == 200 else f"ss_basis_fs{a.fit_pages}.npz")
+        if not ss_path.exists():
+            fit_spectral_basis(cache, page_indices, d, ss_path, sample_pages=a.fit_pages)
     xb_path = fits / f"xb_expansion_{2 * d}.npz"
 
     heads = [int(h) for h in a.heads.split(",") if h.strip()]
     specs = [MethodSpec(name=f"ss{h}", ss_path=str(ss_path), ss_head=h) for h in heads]
+    eq_prefix = "rq" if a.basis == "random" else "eq"
     for b in (int(x) for x in a.eq.split(",") if x.strip()) if a.eq else []:
-        specs.append(MethodSpec(name=f"eq{b}", ss_path=str(ss_path), eq_bits=b))
+        specs.append(MethodSpec(name=f"{eq_prefix}{b}", ss_path=str(ss_path), eq_bits=b))
     if a.with_xb:
         if not xb_path.exists():
             fit_expansion(d, 2 * d, xb_path)
@@ -184,6 +227,7 @@ def main() -> None:
         model=model_name, dataset=a.dataset, point=point_label, seed=a.seed,
         fit_tag=f"{a.dataset}-spectail", d_native=d, avg_tokens=avg_tokens,
         top_k=a.top_k, device=a.device, transform_workers=a.transform_workers,
+        tag_suffix=a.tag_suffix,
     )
     for r in results:
         print(json.dumps(r))
