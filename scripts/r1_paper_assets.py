@@ -27,12 +27,12 @@ TABS.mkdir(parents=True, exist_ok=True)
 
 # ---- style: LNCS text width is ~12.2 cm = 4.80 in; colorblind-safe Okabe-Ito ----
 mpl.rcParams.update({
-    "font.size": 8,
-    "axes.titlesize": 8,
-    "axes.labelsize": 8,
-    "legend.fontsize": 7,
-    "xtick.labelsize": 7,
-    "ytick.labelsize": 7,
+    "font.size": 10,
+    "axes.titlesize": 10,
+    "axes.labelsize": 10,
+    "legend.fontsize": 8.5,
+    "xtick.labelsize": 8.5,
+    "ytick.labelsize": 8.5,
     "pdf.fonttype": 42,
     "axes.spines.top": False,
     "axes.spines.right": False,
@@ -49,8 +49,10 @@ LBL_MODEL = {"colnomic-multimodal-7b": "ColNomic (128-d)",
              "nemotron-colembed-v2-8b": "ColEmbed (4096-d)",
              "colqwen25-3b": "ColQwen (128-d)"}
 C_METHOD = {"full": "#000000", "pool50": "#0072B2", "bin": "#D55E00",
+            "eq3": "#009E73",
             "fde": "#CC79A7", "fde-rs20": "#E69F00", "fde-rs100": "#009E73"}
 M_METHOD = {"full": "o", "pool50": "s", "bin": "^",
+            "eq3": "X",
             "fde": "v", "fde-rs20": "D", "fde-rs100": "P"}
 
 df = pd.read_csv(CSV)
@@ -83,10 +85,11 @@ def row_at(model: str, method: str, ds: str, pt: str) -> pd.Series | None:
 
 # ================================ Figure 1: frontier =================================
 def fig_frontier():
-    fig, ax0 = plt.subplots(1, 1, figsize=(3.9, 1.75))
+    fig, ax0 = plt.subplots(1, 1, figsize=(3.4, 1.65))
     axes = [ax0, None]
     annots = {  # (model, method) -> label offset per panel
         ("colnomic-multimodal-7b", "bin"): ("binary", (-10, 6), (4, -9)),
+        ("colnomic-multimodal-7b", "eq3"): ("eq-3", (0, 6), (0, 6)),
         ("colnomic-multimodal-7b", "pcapq64m32"): ("PCA64$\\to$PQ32", (4, -10), (4, -10)),
         ("nemotron-colembed-v2-8b", "bin"): ("binary", (5, 5), (5, 7)),
         ("nemotron-colembed-v2-8b", "pcapq256m64"): ("PCA256$\\to$PQ64", (-20, -11), (-60, -10)),
@@ -124,13 +127,13 @@ def fig_frontier():
                 if not np.isfinite(x) or x <= 0:
                     continue
                 ax.annotate(lbl, (x, r.ndcg10), textcoords="offset points",
-                            xytext=off0 if pi == 0 else off1, fontsize=6,
+                            xytext=off0 if pi == 0 else off1, fontsize=7.5,
                             color=C_MODEL[model])
         ax.set_xscale("log")
         ax.set_xlabel(xlabel)
         ax.set_ylim(0.58, 0.73)
     axes[0].set_ylabel("nDCG@10")
-    axes[0].legend(loc="lower right", frameon=False, fontsize=6.5)
+    axes[0].legend(loc="lower right", frameon=False, fontsize=8)
     fig.tight_layout(pad=0.4)
     fig.savefig(FIGS / "fig_frontier.pdf")
     plt.close(fig)
@@ -148,7 +151,7 @@ def fig_scale():
             ax.fill_between(d.point, d.lo, d.hi, color=C_METHOD[meth], alpha=0.15,
                             linewidth=0)
         ax.set_xscale("log")
-        ax.set_title(LBL_MODEL[model], fontsize=8)
+        ax.set_title(LBL_MODEL[model], fontsize=10)
         ax.set_xlabel("corpus size (pages, log)")
         ax.set_xticks([500, 2000, 8000, 19000, 40000, 150000])
         ax.set_xticklabels(["0.5k", "2k", "8k", "19k", "40k", "150k"])
@@ -179,7 +182,7 @@ def fig_fde():
             ax.fill_between(d.point, d.lo, d.hi, color=C_METHOD[key], alpha=0.15,
                             linewidth=0)
         ax.set_xscale("log")
-        ax.set_title(LBL_MODEL[model], fontsize=8)
+        ax.set_title(LBL_MODEL[model], fontsize=10)
         ax.set_xlabel("corpus size (pages, log)")
         ax.set_xticks([500, 2000, 8000, 19000, 150000])
         ax.set_xticklabels(["0.5k", "2k", "8k", "19k", "150k"])
@@ -195,14 +198,19 @@ def fig_fde():
 
 # ==================== Figure 2 (merged): scale + FDE trajectories ====================
 def fig_trajectories():
-    fig, axes = plt.subplots(2, 2, figsize=(4.8, 3.15))
+    fig, axes = plt.subplots(2, 2, figsize=(4.5, 3.0))
     for model, ax in [("colnomic-multimodal-7b", axes[0][0]), ("nemotron-colembed-v2-8b", axes[0][1])]:
-        for meth, lbl in [("full", "full"), ("pool50", "pool50 (2x)"), ("bin", "binary (8x)")]:
+        meths = [("full", "full"), ("pool50", "pool50 (2x)"), ("bin", "binary (8x)")]
+        if model == "colnomic-multimodal-7b":
+            meths.append(("eq3", "eq-3 (2.7x)"))
+        for meth, lbl in meths:
             d = deep(model, meth)
+            if d.empty:
+                continue
             ax.plot(d.point, d.ndcg, color=C_METHOD[meth], marker=M_METHOD[meth],
                     label=lbl, markerfacecolor="white", markeredgewidth=1.0, markersize=3.8)
             ax.fill_between(d.point, d.lo, d.hi, color=C_METHOD[meth], alpha=0.15, linewidth=0)
-        ax.set_title(LBL_MODEL[model], fontsize=8)
+        ax.set_title(LBL_MODEL[model], fontsize=10)
     cfg = {"nemotron-colembed-v2-8b": "fde-r16k5p64", "colnomic-multimodal-7b": "fde-r8k4p0"}
     for model, ax in [("nemotron-colembed-v2-8b", axes[1][0]), ("colnomic-multimodal-7b", axes[1][1])]:
         base = cfg[model]
@@ -216,18 +224,18 @@ def fig_trajectories():
             ax.plot(d.point, d.ndcg, color=C_METHOD[key], marker=M_METHOD[key],
                     label=lbl, markerfacecolor="white", markeredgewidth=1.0, markersize=3.8)
             ax.fill_between(d.point, d.lo, d.hi, color=C_METHOD[key], alpha=0.15, linewidth=0)
-        ax.set_title(LBL_MODEL[model], fontsize=8)
+        ax.set_title(LBL_MODEL[model], fontsize=10)
         ax.set_ylim(0, 0.95)
         ax.set_xlabel("corpus size (pages, log)")
     for ax in axes.flat:
         ax.set_xscale("log")
         ax.set_xticks([500, 2000, 8000, 19000, 40000, 150000])
-        ax.set_xticklabels(["0.5k", "2k", "8k", "19k", "40k", "150k"], fontsize=6.2)
+        ax.set_xticklabels(["0.5k", "2k", "8k", "19k", "40k", "150k"], fontsize=8)
         ax.tick_params(axis="x", which="minor", bottom=False)
     axes[0][0].set_ylabel("nDCG@10")
     axes[1][0].set_ylabel("nDCG@10")
-    axes[0][0].legend(frameon=False, loc="lower left", fontsize=6.2)
-    axes[1][0].legend(frameon=False, loc="upper right", fontsize=6.2)
+    axes[0][0].legend(frameon=False, loc="lower left", fontsize=7.5)
+    axes[1][0].legend(frameon=False, loc="upper right", fontsize=7.5)
     fig.tight_layout(pad=0.35)
     fig.savefig(FIGS / "fig_trajectories.pdf")
     plt.close(fig)

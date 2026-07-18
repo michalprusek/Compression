@@ -75,6 +75,9 @@ def expand_grid(grid: dict, family: str, fit_tag: str = "FIT") -> list[MethodSpe
             pca_path=_fit(fit_tag, "pca", "") if b["pca"] else None, pca_dim=b["pca"],
         ))
 
+    for b in f.get("eq", []):
+        specs.append(MethodSpec(name=f"eq{b}", ss_path=_fit(fit_tag, "ss", ""), eq_bits=b))
+
     for ratios in f["pools"]:
         specs.append(MethodSpec(name=_pool_tag(ratios), pool_ratios=tuple(ratios)))
 
