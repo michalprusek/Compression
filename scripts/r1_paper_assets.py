@@ -11,6 +11,8 @@ Outputs: paper/figures/*.pdf, paper/tables/*.tex
 from __future__ import annotations
 
 import json
+import os
+import tempfile
 from pathlib import Path
 
 import matplotlib as mpl
@@ -22,10 +24,12 @@ ROOT = Path(__file__).resolve().parents[1]
 CSV = ROOT / "runs" / "r1_frontier.csv"
 FIGS = ROOT / "paper" / "figures"
 TABS = ROOT / "paper" / "tables"
-SCRATCH = Path("/private/tmp/claude-501/-Users-michalprusek-PycharmProjects-SUJBOT-benchmarks/b20425c8-da1c-4c11-aa28-34586c98e951/scratchpad")
+# Throwaway PNGs rendered at the exact on-page size, for eyeballing legibility.
+# Never a paper asset, so it lives outside the repo; override with R1_FIG_PREVIEW_DIR.
+PREVIEW = Path(os.environ.get("R1_FIG_PREVIEW_DIR", tempfile.gettempdir())) / "r1_fig_preview"
 FIGS.mkdir(parents=True, exist_ok=True)
 TABS.mkdir(parents=True, exist_ok=True)
-SCRATCH.mkdir(parents=True, exist_ok=True)
+PREVIEW.mkdir(parents=True, exist_ok=True)
 
 # ---- style: LNCS text width is ~12.2 cm = 4.80 in; colorblind-safe Okabe-Ito ----
 mpl.rcParams.update({
@@ -85,9 +89,15 @@ def row_at(model: str, method: str, ds: str, pt: str) -> pd.Series | None:
     return None if sub.empty else sub.iloc[0]
 
 
-# ================================ Figure 1: frontier =================================
-# Designed for \includegraphics[width=0.98\linewidth] in LNCS (4.8 in text block):
-# 7.0 in wide -> displayed at ~0.67x, so 9 pt ticks render at ~6 pt, 11 pt labels ~7.4 pt.
+# ---------------------------- shared figure geometry ----------------------------
+# Geometry contract with paper/main.tex: both figures are included at
+# \includegraphics[width=0.95\linewidth] inside a plain `figure`, and llncs.cls sets
+# \textwidth = 12.2 cm = 4.803 in, so they display 4.563 in wide. A 7.0 in canvas is
+# therefore downscaled 0.652x on the page:
+#     9 pt ticks -> 5.9 pt, 10.5 pt titles -> 6.8 pt, 11 pt labels -> 7.2 pt.
+# Those are AT the legibility floor. Do not shrink figsize or the font sizes
+# independently -- what the reader sees is (pt * 4.563 / figsize_width_in). If main.tex
+# changes the 0.95, update this block and PREVIEW_DPI together.
 FIG_RC = {
     "font.size": 10,
     "axes.titlesize": 10.5,
@@ -97,7 +107,9 @@ FIG_RC = {
     "legend.fontsize": 9,
     "lines.linewidth": 1.5,
 }
-PREVIEW_DPI = 101  # 150 dpi at the final displayed width (4.70/7.0 * 150)
+# Renders the preview PNG at the same pixel size the PDF occupies on the page
+# (4.563/7.0 * 150 dpi), so the preview is a faithful legibility check, not a flattering one.
+PREVIEW_DPI = 98
 
 # method-family styling: colour (Okabe-Ito) AND marker shape vary -> B&W-safe
 FAMILIES = [  # (key, legend label, colour, marker)
@@ -131,8 +143,21 @@ def _family(method: str) -> str:
 
 
 def _save(fig, stem: str):
+    """Write the paper asset (PDF, versioned) and a throwaway legibility preview (PNG)."""
     fig.savefig(FIGS / f"{stem}.pdf")
-    fig.savefig(SCRATCH / f"{stem}_final_size.png", dpi=PREVIEW_DPI)
+    fig.savefig(PREVIEW / f"{stem}_final_size.png", dpi=PREVIEW_DPI)
+
+
+def _assert_on_canvas(ax, pts, off_frame_n=0):
+    """A point outside the fixed limits is drawn but invisible, and an invisible point
+    is indistinguishable from a run that was never made. Fail loudly instead."""
+    (x0, x1), (y0, y1) = ax.get_xlim(), ax.get_ylim()
+    off = [(kb, y, m) for kb, y, m in pts if not (x0 <= kb <= x1 and y0 <= y <= y1)]
+    if len(off) != off_frame_n:
+        raise AssertionError(
+            f"{ax.get_title()}: {len(off)} point(s) outside the axes, expected "
+            f"{off_frame_n}. Off-canvas: {off}. Either widen the limits or add the "
+            f"recipe to OFF_FRAME with a reason.")
 
 
 def fig_frontier():
@@ -144,35 +169,51 @@ def fig_frontier():
         ("nemotron-colembed-v2-8b", "bin"): ("binary", (-4, 8), "right"),
         ("nemotron-colembed-v2-8b", "pcapq256m64"): ("PCA256$\\to$PQ64", (2, 9), "center"),
     }
+    # Recipes knowingly left off-canvas by the zoom below, with the reason.
+    OFF_FRAME = {("colnomic-multimodal-7b", "pca16")}  # nDCG 0.441: collapses the y-range
     with plt.rc_context(FIG_RC):
         fig, axes = plt.subplots(1, 2, figsize=(7.0, 2.35), sharey=True)
+        drawn = {}
         for ax, model in zip(axes, ["colnomic-multimodal-7b", "nemotron-colembed-v2-8b"]):
             sub = df[(df.dataset == "mmdocir") & (df.model == model)
                      & ~df.method.str.startswith(("fde", "dense"))].copy()
             sub["kb"] = sub.bytes_page / 1024.0
             sub = sub[np.isfinite(sub.kb) & (sub.kb > 0)]
-            # Pareto front (over all plotted recipes) as light backdrop
-            pts = sub[["kb", "ndcg10"]].sort_values("kb").values
-            ys_from_right = np.maximum.accumulate(pts[::-1, 1])[::-1]
-            mask = pts[:, 1] >= ys_from_right - 1e-12
+            # Cost-quality Pareto front as a light backdrop: cheaper is better, so a
+            # recipe is on the front iff nothing CHEAPER scores higher -- i.e. a running
+            # max swept left to right. (Sweeping from the right instead keeps only the
+            # points no dearer recipe beats, which is the frontier for maximising bytes:
+            # it degenerates to the single most expensive point on the ColEmbed panel.)
+            pts = sub[["kb", "ndcg10"]].sort_values(["kb", "ndcg10"]).values
+            mask = pts[:, 1] >= np.maximum.accumulate(pts[:, 1]) - 1e-12
             ax.plot(pts[mask, 0], pts[mask, 1], color="#bbbbbb", lw=1.3, zorder=1)
-            fam_z = {"full": 6, "eq": 5.5, "sign": 5, "pool": 4.8, "pcapq": 4.4,
-                     "pca": 4, "rq": 3}
+            # rq-b is the Haar-random control for eq-b and the two land almost on top of
+            # each other. Draw it hollow and ON TOP: it must stay readable exactly where
+            # it beats eq (MMDocIR 19.4 KB/page: rq2 0.673 vs eq2 0.669), which is the
+            # comparison the control exists to make.
+            fam_z = {"full": 6, "rq": 5.8, "eq": 5.5, "sign": 5, "pool": 4.8,
+                     "pcapq": 4.4, "pca": 4}
             for _, r in sub.iterrows():
                 fam = _family(r.method)
                 col, mk = FAM_STYLE[fam]
                 # pca diamonds drawn a bit larger: their corners stay visible under
                 # coincident markers (ColEmbed binary vs PCA-512 differ by 0.001)
-                size = {"full": 170, "rq": 40, "pca": 66}.get(fam, 52)
-                ax.scatter([r.kb], [r.ndcg10], marker=mk, s=size,
-                           color=col, edgecolors="white", linewidths=0.7,
-                           zorder=fam_z.get(fam, 4))
+                size = {"full": 170, "rq": 78, "pca": 66}.get(fam, 52)
+                if fam == "rq":
+                    ax.scatter([r.kb], [r.ndcg10], marker=mk, s=size, facecolors="none",
+                               edgecolors=col, linewidths=1.3, zorder=fam_z["rq"])
+                else:
+                    ax.scatter([r.kb], [r.ndcg10], marker=mk, s=size,
+                               color=col, edgecolors="white", linewidths=0.7,
+                               zorder=fam_z.get(fam, 4))
                 key = (model, r.method)
                 if key in annots:
                     lbl, off, ha = annots[key]
                     ax.annotate(lbl, (r.kb, r.ndcg10), textcoords="offset points",
                                 xytext=off, ha=ha, va="center", fontsize=9,
                                 color="#333333", zorder=7)
+            drawn[ax] = ([(r.kb, r.ndcg10, r.method) for _, r in sub.iterrows()],
+                         sum((model, r.method) in OFF_FRAME for _, r in sub.iterrows()))
             ax.set_xscale("log")
             ax.set_title(LBL_MODEL[model])
             ax.set_ylim(0.578, 0.732)
@@ -186,8 +227,13 @@ def fig_frontier():
         for ax in axes:
             ax.tick_params(axis="x", which="minor", bottom=False)
         axes[0].set_ylabel("nDCG@10")
-        handles = [mpl.lines.Line2D([], [], ls="", marker=m, color=c, markersize=9 if k == "full" else 6.5,
-                                    markeredgecolor="white", markeredgewidth=0.7, label=lbl)
+        for ax, (pts_ax, n_off) in drawn.items():
+            _assert_on_canvas(ax, pts_ax, n_off)
+        handles = [mpl.lines.Line2D([], [], ls="", marker=m, color=c,
+                                    markersize=9 if k == "full" else 6.5,
+                                    markerfacecolor="none" if k == "rq" else c,
+                                    markeredgecolor=c if k == "rq" else "white",
+                                    markeredgewidth=1.3 if k == "rq" else 0.7, label=lbl)
                    for k, lbl, c, m in FAMILIES]
         axes[1].legend(handles=handles, loc="lower right", frameon=False, ncol=2,
                        borderpad=0.1, handletextpad=0.15, columnspacing=0.7,
@@ -255,10 +301,12 @@ def fig_fde():
 
 
 
-# ==================== Figure 2 (merged): scale + FDE trajectories ====================
+# ==================== Figure 2: scale + FDE trajectories ====================
 def fig_trajectories():
-    """1x4 row (was 2x2): conventional-recipe ladders (a,b), then FDE ladders (c,d).
-    Wide+short so it can be included at 0.98\\linewidth with minimal vertical cost."""
+    """Deep-ladder trajectories, 1x4: conventional recipes for ColNomic (a) and ColEmbed
+    (b), then FDE for ColEmbed (c) and ColNomic (d) -- note the model order flips between
+    the pairs, matching the caption in main.tex. Wide and short so the row costs little
+    vertical space at 0.95\\linewidth."""
     with plt.rc_context(FIG_RC):
         fig, axes = plt.subplots(1, 4, figsize=(7.0, 2.4))
         ax1, ax2, ax3, ax4 = axes
@@ -312,10 +360,13 @@ def fig_trajectories():
         ax1.set_ylabel("nDCG@10")
         leg_kw = dict(frameon=False, fontsize=8.5, borderpad=0.1, handlelength=1.5,
                       handletextpad=0.3, labelspacing=0.25, borderaxespad=0.15)
-        # legends go in the panels with guaranteed whitespace: ColEmbed's curves stay
-        # >= 0.69 (bottom of ax2 free); ColNomic-FDE's stay >= 0.45 (bottom of ax4 free)
-        ax2.legend(*ax1.get_legend_handles_labels(), loc="lower left", **leg_kw)
-        ax4.legend(*ax3.get_legend_handles_labels(), loc="lower left", **leg_kw)
+        # Each legend lists ONLY its own panel's series. ax1 carries eq-3 and ax2 does not
+        # (ColEmbed has no eq3 rows), so borrowing ax1's handles for ax2 would advertise a
+        # curve that panel lacks -- and imply eq was run on the 4096-d encoder.
+        # Both hosts have whitespace at the bottom: ColNomic's curves stay >= 0.65 and
+        # ColNomic-FDE's >= 0.45. Re-check if the ladder data changes.
+        ax1.legend(loc="lower left", **leg_kw)
+        ax4.legend(loc="lower left", **leg_kw)
         fig.supxlabel("corpus size (pages, log scale)", fontsize=11, y=0.02)
         fig.tight_layout(pad=0.35, rect=(0, 0.06, 1, 1))
         _save(fig, "fig_trajectories")
