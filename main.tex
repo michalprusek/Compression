@@ -23,9 +23,19 @@
 \title{Compression Tolerance Belongs to the Checkpoint, Not to the Corpus}
 \titlerunning{Compression Tolerance Belongs to the Checkpoint}
 
-\author{Anonymous Author(s)}
-\authorrunning{Anonymous}
-\institute{Anonymous Institution\\ \email{anonymous@example.org}}
+% ANONYMIZE-BEFORE-SUBMISSION: ECIR reviews double-blind. Replace this whole block with
+%   \author{Anonymous Author(s)}
+%   \authorrunning{Anonymous}
+%   \institute{Anonymous Institution\\ \email{anonymous@example.org}}
+% and check that no acknowledgements, repository URLs or CzReg provenance notes de-anonymize.
+\author{Michal Pr\r{u}\v{s}ek\inst{1,2} \and
+Maty\'a\v{s} Vesel\'y\inst{1} \and
+Ji\v{r}\'i Franc\inst{1}}
+\authorrunning{M. Pr\r{u}\v{s}ek et al.}
+\institute{Faculty of Nuclear Sciences and Physical Engineering,\\
+Czech Technical University in Prague, Prague, Czech Republic \and
+Institute of Information Theory and Automation,\\
+Czech Academy of Sciences, Prague, Czech Republic}
 
 \maketitle
 
@@ -62,8 +72,13 @@ Index compression \and Non-inferiority testing.}
 Suppose you have to make a few hundred thousand scanned pages searchable, and you have
 picked a late-interaction retrieval model because it is the most accurate single-stage option
 available. You now face a storage bill that is 36--386 times what a conventional embedding
-index would cost, and the standard remedy is to compress the stored vectors. Two questions
-follow immediately, and the literature answers neither cleanly. How far can you compress
+index would cost. In absolute terms, at the 150{,}000 pages that end this study's corpus
+sweep, an uncompressed index of the page embeddings would occupy 43\,GB for a 128-dimensional
+encoder and 460\,GB for a 4{,}096-dimensional one, against roughly 1.2\,GB for a single-vector
+dense baseline over the same pages. That is the difference between an index that sits beside
+the application on one workstation-class disk and one that needs storage provisioned for it
+alone, and the standard remedy is to compress the stored vectors. Two questions follow
+immediately, and the literature answers neither cleanly. How far can you compress
 before search quality suffers? And --- the question this paper is about --- once you have
 measured that on your data today, what is the answer still worth tomorrow, on a different
 document collection, or when the collection has grown tenfold?
@@ -85,35 +100,53 @@ A cross-encoder reranker must run a forward pass over each candidate \emph{page 
 query time. Late interaction encodes each page exactly once, offline, and thereafter touches
 only stored vectors. Reranking therefore does not optimize the cost of retrieval; it moves
 per-page encoding from index time to query time, where nothing amortizes it. A page carries
-of order $10^3$ visual tokens, so reranking to depth $k$ costs roughly $10^3 k$ tokens of
-prefill \emph{per query} --- 36{,}000 at $k=20$, 90{,}000 at $k=50$ --- and that cost is
-paid again for every query forever.
+of order $10^3$ visual tokens --- between 500 and 2{,}300 across the encoders we test --- so
+reranking to depth $k$ prefills of order $10^3k$ tokens for every query, and pays that cost
+again for the next one. Index-time work is divided by the number of queries an index will
+ever serve; query-time work is multiplied by it. Reranking also leaves the stored index
+untouched: a reranking deployment still holds whatever index its first stage retrieves from,
+so a second stage is not an alternative to compression but a cost layered on top of it.
 
 The two architectures are therefore bounded by different resources, and that is what makes
 the exclusion robust to hardware. Reranking to depth $k$ is bounded by \emph{compute}: $k$
 forward passes of a vision--language model, a quantity no index-side choice can reduce.
 Late-interaction scoring is bounded by \emph{memory traffic}: one pass over the stored
-vectors, a quantity compression reduces directly and proportionally. This is also why
-compression is not a storage convenience in this setting but a latency mechanism, which is
-the practical reason the rest of this paper is about compression at all.
+vectors, a quantity compression reduces directly and proportionally.
 
-The arithmetic decides the case for the deployments we target: a small organization serving
-$10^2$--$10^5$ pages from one workstation-class device, under an interactive budget of about
-a second per query. On the L40S used for every latency figure below, an 8B reranker costs
-356\,ms per candidate pair, so depth 20 costs 7.1\,s per query and depth 50 about 18\,s,
-independent of corpus size --- an order of magnitude over budget on an accelerator faster
-than the target hardware, and one that no amount of index compression touches. The
-late-interaction side has room by comparison: exhaustive scoring costs 47.6\,ms at 19{,}000
-pages on the same device, and a compressed index at $10^5$ pages amounts to a few gigabytes
-of sequential traffic, within reach of both a unified-memory accelerator in the
-250--300\,GB/s class and a server CPU with an adequate kernel.
+The measured arithmetic decides the case for the deployments we target: a small organization
+serving $10^2$--$10^5$ pages from one workstation-class device, under an interactive budget of
+about a second per query. On the L40S used for every latency figure below, the 8B Qwen3-VL
+cross-encoder costs 357\,ms per (query, page-image) pair, so depth 20 costs 7.1\,s per query
+and depth 50 about 18\,s, independent of corpus size --- an order of magnitude over budget on
+an accelerator faster than the target hardware, and one that no amount of index compression
+touches. The late-interaction side has room by comparison: an exhaustive scan of 19{,}000
+pages costs 47.6\,ms on the same device, and a compressed index at $10^5$ pages amounts to a
+few gigabytes of sequential traffic, within reach of both a unified-memory accelerator in the
+250--300\,GB/s class and a server CPU with an adequate kernel. We therefore do not deploy a
+reranker in this regime and do not expect to: the quantity that is over budget scales with the
+number of queries served, not with the hardware generation, so a faster accelerator buys a
+little more depth rather than a different conclusion.
 
-We state this as a scope, not a verdict. Where seconds per query are affordable, reranking is
-the stronger option and the literature reports it so; a smaller reranker, aggressive batching
+That verdict is scoped, and the scope is worth stating precisely. Where seconds per query are
+affordable, reranking is the stronger option and the literature reports it so; a smaller
+reranker, aggressive batching
 and a datacentre accelerator can bring shallow reranking within reach of a looser budget. Our
 point is narrower: in the regime just described, the quality-versus-storage question is
 entirely a late-interaction question. That is why every encoder in this study is a
 late-interaction encoder, and why the storage problem it creates deserves a paper of its own.
+
+\paragraph{What compression is for, and what we ask of it.}
+That storage problem is the one compression solves here, and saying so plainly matters,
+because these same operators are often motivated by speed instead. The index is the thing
+that has to fit: the 43\,GB and 460\,GB quoted above fall to 5.4\,GB and 3.8\,GB under the
+recipes we end up recommending. The constraint binds even inside this study, whose
+4{,}096-dimensional ladder stops at 40{,}000 pages where the uncompressed cache reaches
+124\,GB, ended by the storage budget rather than by any scientific choice (\cref{tab:models}).
+Query latency then enters as a \emph{constraint} rather than as the goal. What we ask of a
+recipe is that it save disk without costing query time, measured over the work a query
+actually triggers --- encoding the query, then scoring it against the index --- and never over
+the corpus-side indexing that a deployment pays once and offline. \Cref{sec:production}
+reports where that holds and where our own kernels fail it.
 
 \paragraph{The measurement problem.} Answering the question at all requires being careful
 about what counts as evidence that compression is harmless. The usual practice is to compare
@@ -462,12 +495,27 @@ that carries every beyond-40k claim ($\rho = 0.99996$), but reaches only $\rho =
 ColEmbed. ColEmbed's certificate is therefore scoped to the int8 substrate: transfer to fp16
 is plausible but not certified, and we repeat that caveat wherever the number appears.
 
-\paragraph{Latency, deliberately scoped.}
-Our scorers are not equally engineered --- the packed-binary kernel especially --- so we claim
-within-device orderings, not a benchmark. Each full-scans a 517-page index (batch 1, warm,
-resident) on an L40S GPU and its host CPU; a public 500-page re-run reproduces the orderings
-though constants shift by up to 30\%. Unmeasured figures are labelled projections. Latency is
-reported as context for the recipes in \cref{sec:production}, not as a contribution.
+\paragraph{What we time, and what we deliberately do not.}
+The latency a deployment is judged on is what a user waits for after submitting a query, and
+under late interaction it has exactly two terms: encoding the query into its token vectors
+with one forward pass of the encoder, and scoring that query against the index by
+\cref{eq:maxsim}. Everything on the corpus side --- embedding every page, fitting the
+principal-component or eigen-basis, learning product-quantizer codebooks, and writing the
+compressed codes --- is offline: it is paid once per corpus instead of once per query, and it
+is therefore excluded from every latency figure we report. That exclusion is the same
+amortization argument we used to exclude reranking in \cref{sec:intro}, applied consistently
+to ourselves. A recipe that made indexing slower while leaving querying untouched would cost a
+deployment nothing it notices; one that saved indexing time while adding milliseconds per query
+would charge it on every query forever.
+
+Of those two query-time terms, only the second is ours to move. Query encoding runs the same
+forward pass whatever the documents are stored as, so it is identical across every recipe
+including uncompressed, and it sets a floor no index-side choice can lower. We report the
+scoring term as a within-device ordering rather than as a benchmark, because our scorers are
+not equally engineered --- the packed-binary kernel especially. Each full-scans a 517-page
+index (batch 1, warm, resident) on an L40S GPU and its host CPU, with a 19{,}000-page GPU
+point where scan cost is the question; a public 500-page re-run reproduces the orderings
+though constants shift by up to 30\%. Unmeasured figures are labelled projections.
 
 \paragraph{An implementation trap worth publishing.}
 ColNomic and ColQwen are LoRA adapters over Qwen2.5-VL saved under \texttt{transformers}~4.49,
@@ -706,14 +754,40 @@ scoring fails for both encoders, and deep rescoring survives only on 128-dimensi
 \begin{table}[t]
 \centering
 \caption{Production recipes (``full stack'' = pool50$\to$PCA256$\to$PQ64) at 19k pages, wide
-2{,}419-query tier. Latency is a within-device ordering against an int8 reference, not a
-benchmark (\cref{sec:setup}): quantized scoring pays a per-token decode, so full precision
-wins on GPU while small indexes win on the memory-bound CPU, and the packed-binary kernel is
-unoptimized.}
+2{,}419-query tier. KB/page is the index footprint at rest, the resource compression is here to
+reduce. The ms/query columns time \emph{query-side scoring only} on a 517-page index; the
+fixed query-encoding forward pass, identical across recipes, and all corpus-side indexing work
+are excluded (\cref{sec:setup}). They are a within-device ordering against an int8 reference,
+not a benchmark: scoring on codes pays a per-token decode, so full precision wins on GPU while
+small indexes win on the memory-bound CPU, and the packed-binary kernel is unoptimized.}
 \label{tab:production}
 \scriptsize\setlength{\tabcolsep}{1.3pt}
 \input{tables/production}
 \end{table}
+
+\paragraph{Compression is close to free at query time.}
+Since the point of compressing is to reclaim disk, the question that decides whether a recipe
+is deployable is not how much faster it makes search but whether it makes search slower. For
+the recipes we recommend it does not, and for one it is faster. Eigen-quantized ColNomic scores
+a query against the 517-page index in 1.48\,ms at both $2.7\times$ and $8\times$ compression,
+against 1.47\,ms uncompressed --- a difference inside run-to-run spread, with 95th percentiles
+of 2.05 and 2.24\,ms against 2.03\,ms. Pooling is not merely as fast but faster, and its
+advantage grows with the corpus, because halving the stored token count halves the traffic a
+scan must read: at 19{,}000 pages pool50 scans in 22.7\,ms against 47.6\,ms. Both differences
+shrink further as a share of the query budget once the fixed query-encoding forward pass is
+added, which every recipe pays identically.
+
+Two of our kernels do charge query time, and we report that rather than quietly recommending
+around it. Scoring directly on codes requires a per-token decode our implementations handle
+poorly: product-quantized asymmetric distance computation costs 74.4\,ms at 517 pages against
+1.47\,ms, and the packed-binary kernel costs 588\,ms at 19{,}000 pages against 47.6\,ms on
+GPU, while beating full precision on the memory-bound CPU (37\,ms against 187\,ms at 517
+pages). These are implementation limits, not properties of the operators. One further
+clarification belongs here, because it bounds what the eigen-quantized recipes save: their
+codes are what the index holds \emph{at rest}, and our scorer decodes them into a resident
+dense block once per index rather than once per query, so what they buy is disk footprint at
+unchanged working-set size. Disk is the resource this paper set out to reduce, and the
+measurement above is the evidence that reducing it is not paid for at query time.
 
 \paragraph{Operating rules.}
 The results condense into five rules. \emph{Certify per checkpoint, then ship the recipe with
