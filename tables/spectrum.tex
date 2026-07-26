@@ -1,0 +1,18 @@
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Checkpoint & $d$ & $k_{90}$ & Usable width \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Native checkpoints}}\\
+ColEmbed & 4096 & 1641 & 40.1\% \\
+ColPali v1.3 & 128 & 88 & 69.3\% \\
+ColQwen & 128 & 96 & 75.6\% \\
+ColNomic & 128 & 102 & 80.3\% \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{ColEmbed prefix-truncated}}\\
+\quad to 2048 & 2048 & 1027 & 50.2\% \\
+\quad to 1024 & 1024 & 605 & 59.1\% \\
+\quad to 512 & 512 & 341 & 66.7\% \\
+\quad to 256 & 256 & 186 & 72.9\% \\
+\quad to 128 & 128 & 100 & 78.7\% \\
+\bottomrule
+\end{tabular}

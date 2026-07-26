@@ -134,8 +134,9 @@ base, and we name the observations that would falsify it (\cref{sec:scale}).
 \textbf{(1)}~We sweep corpus size for visual multi-vector compression, to our knowledge for
 the first time, under a test that can positively certify rather than merely fail to reject
 (\cref{sec:scale}). \textbf{(2)}~We certify a compression frontier on two encoders and two
-public corpora, with a third encoder on the ViDoRe axis only (\cref{sec:frontier}), replacing
-the usual ``knee'' found by failure-to-reject.
+public corpora, with a third encoder on the ViDoRe axis only, and identify the checkpoint
+property it tracks: the fraction of nominal token width an encoder actually spends, measurable
+from cached embeddings alone (\cref{sec:frontier}).
 \textbf{(3)}~We show the unsupervised fit compression depends on is a property of the
 checkpoint: it transfers between corpora and saturates after a couple of pages
 (\cref{sec:basis}). \textbf{(4)}~We show that the one method abandoning the token set entirely
@@ -502,7 +503,38 @@ the same bytes costs 0.011 and fails; and beyond the certified point ColEmbed st
 encoder cannot reach at any ratio (\cref{tab:production}). Under the same four operators those
 encoders certify nothing beyond pooling, and nothing beyond $2\times$ at wide power. That gap
 is the positive half of this paper's contrast, and every subsequent subsection asks whether
-anything other than the encoder can move it. \Cref{tab:cert} reports the largest ratio our test
+anything other than the encoder can move it. \begin{table}[t]
+\centering
+\caption{Token-spectrum descriptors, measured on 200 ViDoRe pages per checkpoint. $k_{90}$ is
+the number of eigendirections of the uncentered token second moment carrying 90\% of token
+energy, excluding the top direction (these are moments of $\ell_2$-normalized tokens, so a
+shared mean direction dominates $\lambda_1$ and would otherwise swamp the comparison across
+widths). Usable width is $k_{90}/(d-1)$: the fraction of nominal width the encoder actually
+spends. It needs no corpus labels, no queries and no retrieval run --- only cached embeddings.}
+\label{tab:spectrum}
+\footnotesize\setlength{\tabcolsep}{6pt}
+\input{tables/spectrum}
+\end{table}
+
+\paragraph{What the encoder-level difference actually is.}
+Token width is a proxy. The quantity that moves with it is how much of that width an encoder
+spends, and it can be read off the checkpoint alone. \Cref{tab:spectrum} reports, per encoder,
+the fraction of nominal dimensions carrying 90\% of token energy. The 4{,}096-dimensional
+ColEmbed spends 40.1\% of its width; the three 128-dimensional checkpoints spend 69--80\%. An
+encoder already near its effective rank has nothing to give a dimensionality-reducing operator,
+which is why the same four operators behave so differently on the two groups.
+
+That this is a property of \emph{width} rather than of provenance can be tested without
+training anything, by prefix-truncating ColEmbed and re-measuring. Usable width then rises
+monotonically as the encoder narrows --- 40.1\% at 4096, 50.2\% at 2048, 66.7\% at 512, 78.7\%
+at 128 --- so ColEmbed truncated to 128 dimensions lands inside the band its native
+128-dimensional competitors occupy, and next to ColNomic's 80.3\%. The same weights, the same
+training data and the same architecture yield a 128-dimensional spectral fingerprint as soon as
+the width is 128. Compressibility follows the spectrum, and the spectrum is shippable with the
+checkpoint: it costs one pass over a couple of hundred cached pages to measure, which is the
+same order of work as fitting the basis itself (\cref{sec:basis}).
+
+\Cref{tab:cert} reports the largest ratio our test
 certifies per encoder and corpus: ColEmbed's $8\times$ binarization certifies on every
 high-power test set at the $p$-floor of $10^{-4}$, with the int8-substrate caveat of
 \cref{sec:setup} attached, since ColEmbed is the one encoder that failed the fp16 parity check.
