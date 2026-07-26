@@ -75,6 +75,46 @@ the model's author can measure it once and ship the recipe alongside the weights
 deployment ever repeats the work. The difference is not a matter of a few percentage points;
 it decides who does the work and how often.
 
+\paragraph{The deployment regime, and why the study is single-stage.}
+Everything below concerns \emph{single-stage} retrieval: a query is scored against the whole
+index and the ranking it produces is the answer. The obvious alternative --- retrieve
+cheaply, then rerank the top candidates with a cross-encoder --- is excluded, and the reason
+is structural rather than a matter of tuning.
+
+A cross-encoder reranker must run a forward pass over each candidate \emph{page image} at
+query time. Late interaction encodes each page exactly once, offline, and thereafter touches
+only stored vectors. Reranking therefore does not optimize the cost of retrieval; it moves
+per-page encoding from index time to query time, where nothing amortizes it. A page carries
+of order $10^3$ visual tokens, so reranking to depth $k$ costs roughly $10^3 k$ tokens of
+prefill \emph{per query} --- 36{,}000 at $k=20$, 90{,}000 at $k=50$ --- and that cost is
+paid again for every query forever.
+
+The two architectures are therefore bounded by different resources, and that is what makes
+the exclusion robust to hardware. Reranking to depth $k$ is bounded by \emph{compute}: $k$
+forward passes of a vision--language model, a quantity no index-side choice can reduce.
+Late-interaction scoring is bounded by \emph{memory traffic}: one pass over the stored
+vectors, a quantity compression reduces directly and proportionally. This is also why
+compression is not a storage convenience in this setting but a latency mechanism, which is
+the practical reason the rest of this paper is about compression at all.
+
+The arithmetic decides the case for the deployments we target: a small organization serving
+$10^2$--$10^5$ pages from one workstation-class device, under an interactive budget of about
+a second per query. On the L40S used for every latency figure below, an 8B reranker costs
+356\,ms per candidate pair, so depth 20 costs 7.1\,s per query and depth 50 about 18\,s,
+independent of corpus size --- an order of magnitude over budget on an accelerator faster
+than the target hardware, and one that no amount of index compression touches. The
+late-interaction side has room by comparison: exhaustive scoring costs 47.6\,ms at 19{,}000
+pages on the same device, and a compressed index at $10^5$ pages amounts to a few gigabytes
+of sequential traffic, within reach of both a unified-memory accelerator in the
+250--300\,GB/s class and a server CPU with an adequate kernel.
+
+We state this as a scope, not a verdict. Where seconds per query are affordable, reranking is
+the stronger option and the literature reports it so; a smaller reranker, aggressive batching
+and a datacentre accelerator can bring shallow reranking within reach of a looser budget. Our
+point is narrower: in the regime just described, the quality-versus-storage question is
+entirely a late-interaction question. That is why every encoder in this study is a
+late-interaction encoder, and why the storage problem it creates deserves a paper of its own.
+
 \paragraph{The measurement problem.} Answering the question at all requires being careful
 about what counts as evidence that compression is harmless. The usual practice is to compare
 compressed against uncompressed quality, run a significance test, and --- finding no
