@@ -241,7 +241,13 @@ quantization~\cite{jegou2011pq,santhanam2022colbertv2}, and
 binarization~\cite{caspari2026corect} are each established individually, but none
 systematically on visual multi-vector indexes. RaBitQ-family rotated scalar quantizers carry
 per-vector guarantees for Euclidean and inner-product approximate
-search~\cite{gao2024rabitq,gao2025extrabitq};
+search~\cite{gao2024rabitq,gao2025extrabitq}, and the underlying design point --- rotate, then
+spend scalar bits per coordinate --- is near-optimal in distortion and admits an unbiased
+inner-product estimator~\cite{turboquant2025}, which is the quantity MaxSim needs. Vector
+databases already apply rotated scalar quantization to multi-vector indexes, but for candidate
+generation only, decompressing before the MaxSim itself~\cite{weaviaterq2026}, so the scored
+index stays uncompressed --- which is the resource this paper is about. We instead score
+directly on the codes;
 we transplant that design to MaxSim token sets as a probe in \cref{sec:frontier}. Only
 HPC-ColPali reports storage, quality, and latency jointly, and on one fixed
 corpus~\cite{hpccolpali2025}. MUVERA's fixed dimensional encoding carries approximation
@@ -573,9 +579,13 @@ Two controls locate the mechanism, and both cut against the operator's own name.
 alone are not enough: xb2, spending the same bytes on more sign bits instead of magnitude bits,
 plateaus at a corpus-stable 0.008 deficit and certifies at no wide-tier size. Nor is the eigenbasis the
 active ingredient: the Haar-random-basis control certifies wherever eq-$b$ does, within 0.005
-points. What breaks the wall is magnitude bits after \emph{any} decorrelating rotation ---
-extended RaBitQ's design point~\cite{gao2024rabitq,gao2025extrabitq}, vindicated on MaxSim token
-sets --- and we keep the eigenbasis only because the checkpoint ships it anyway. One disclosure:
+points. That is what the quantization literature predicts rather than a surprise: any
+sufficiently mixing rotation drives each coordinate's marginal towards a
+Gaussian~\cite{rht2026}, and a Gaussian marginal is the only thing the Lloyd--Max grid needs.
+What breaks the wall is therefore magnitude bits after \emph{any} decorrelating rotation ---
+the extended-RaBitQ and TurboQuant design point~\cite{gao2024rabitq,gao2025extrabitq,turboquant2025},
+here on MaxSim token sets --- and we keep the eigenbasis only because the checkpoint ships it
+anyway, not because it is doing the work. One disclosure:
 eq-$b$ postdates our data and won a 17-candidate search on that same development data, so the
 protocol was pre-registered but that comparison was not; the certificates reported here are on
 corpora disjoint from the search, and only they are confirmatory.
