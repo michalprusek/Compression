@@ -41,7 +41,7 @@ Czech Academy of Sciences, Prague, Czech Republic}
 
 \begin{abstract}
 Late-interaction retrievers store one embedding per image patch, leading single-stage visual
-document retrieval in quality while inflating the index by 36--386$\times$ over a single-vector
+document retrieval in quality while inflating the index by 36--381$\times$ over a single-vector
 baseline, so the index is routinely compressed before deployment. The practical question is
 what a compression ratio measured in one place is worth somewhere else: on another corpus, on a
 corpus ten times larger, on a different encoder. We answer it with an instrument the literature
@@ -67,7 +67,7 @@ Index compression \and Non-inferiority testing.}
 
 Suppose you have to make a few hundred thousand scanned pages searchable, and you have picked
 a late-interaction retrieval model because it is the most accurate single-stage option
-available. You now face a storage bill 36--386 times what a conventional embedding index would
+available. You now face a storage bill 36--381 times what a conventional embedding index would
 cost: at the 150{,}000 pages that end this study's sweep, 43\,GB for a 128-dimensional encoder
 and 460\,GB for a 4{,}096-dimensional one, against roughly 1.2\,GB for a single-vector dense
 baseline. That is the difference between an index that sits beside the application on one
@@ -166,7 +166,7 @@ single vector is that a query term can align with the one region of the page car
 instead of being averaged into a page-level summary; the cost is that the whole point set must
 be stored. A page occupies $n_d \cdot d \cdot b$ bytes for $n_d$ patches of $d$ dimensions at
 $b$ bytes each: 0.3--3\,MB per page against roughly 8\,KB for a dense bi-encoder, a
-36--386$\times$ increase. Each factor is a lever a compression operator can pull, and
+36--381$\times$ increase. Each factor is a lever a compression operator can pull, and
 \cref{sec:design} takes them in turn.
 
 Quality is nDCG@10 throughout. The property that matters most below is that it \emph{only
@@ -204,10 +204,10 @@ Where seconds per query are affordable it is the stronger option, as the literat
 \paragraph{What compression is for.}
 It is for disk footprint, and saying so plainly matters, because these operators are often
 motivated by speed instead. The index is what has to fit: at 150{,}000 pages the 43\,GB and
-460\,GB above fall to 16\,GB and 58\,GB under the recipes this paper certifies, and to 5.4\,GB
+460\,GB above fall to 16\,GB and 57\,GB under the recipes this paper certifies, and to 5.3\,GB
 and 3.8\,GB under the most aggressive recipes it measures at ${\approx}98\%$ of full quality.
 The constraint binds even inside this study, whose 4{,}096-dimensional ladder stops at 40{,}000
-pages where the uncompressed cache reaches 124\,GB, ended by the storage budget rather than by
+pages where the uncompressed cache reaches 122\,GB, ended by the storage budget rather than by
 any scientific choice (\cref{tab:models}). Query latency then enters as a \emph{constraint}
 rather than the goal: we ask that a recipe save disk without costing query time, measured over
 the work a query triggers --- encoding the query, then scoring it --- and never over
@@ -362,7 +362,9 @@ and we then applied it to every nominal positive in either direction.
 \label{sec:setup}
 
 \paragraph{Corpora.}
-Every number in this paper is measured on public data. English \emph{ViDoRe~v3}~\cite{vidore3}
+Every certificate and every reported score is measured on public data; where a design choice or
+a supporting observation rests on separate development data instead, we say so at that point.
+English \emph{ViDoRe~v3}~\cite{vidore3}
 supplies the scale sweep, and \emph{MMDocIR}~\cite{mmdocir2025} adds a second corpus of
 20{,}395 pages and 1{,}658 queries.
 
@@ -478,7 +480,8 @@ The first and largest effect in the study is that token width predicts compressi
 4{,}096-dimensional ColEmbed sheds two orders of magnitude of storage before quality moves
 appreciably, retaining \stackRetVid{}\% of full precision at $124\times$ on ViDoRe
 (\cref{tab:production}), while encoders trained at
-128 dimensions certify nothing beyond $2\times$ pooling under the same four operators. That gap
+128 dimensions certify nothing beyond pooling under the same four operators, and nothing at all
+beyond $2\times$ at wide power. That gap
 is the positive half of this paper's contrast, and every subsequent subsection asks whether
 anything other than the encoder can move it. \Cref{tab:cert} reports the largest ratio our test
 certifies per encoder and corpus: ColEmbed's $8\times$ binarization certifies on every
@@ -514,7 +517,7 @@ contrast survives the objection rather than dissolving under it.
 
 Two controls locate the mechanism, and both cut against the operator's own name. Sign codes
 alone are not enough: xb2, spending the same bytes on more sign bits instead of magnitude bits,
-plateaus at a corpus-stable 0.008 deficit and certifies nowhere. Nor is the eigenbasis the
+plateaus at a corpus-stable 0.008 deficit and certifies at no wide-tier size. Nor is the eigenbasis the
 active ingredient: the Haar-random-basis control certifies wherever eq-$b$ does, within 0.005
 points. What breaks the wall is magnitude bits after \emph{any} decorrelating rotation ---
 extended RaBitQ's design point~\cite{gao2024rabitq,gao2025extrabitq}, vindicated on MaxSim token
@@ -525,15 +528,13 @@ corpora disjoint from the search, and only they are confirmatory.
 
 \paragraph{Which operator wins is itself checkpoint-specific.}
 At an identical byte budget, eq-1 and binarization spend their bits differently, and which wins
-does not generalize. On ColNomic eq-1 leads on every corpus compared, by half a point at both
-wide-tier sizes on ViDoRe; on ColQwen, a sibling LoRA
-fine-tune of the same backbone with the same patches per page, the ordering reverses, binarization
-scoring 0.571 against eq-1's 0.548 at 19k ViDoRe pages. Two checkpoints differing only in
-fine-tuning disagree about which of two equal-cost operators to use --- the contrast of
-\cref{sec:intro} one level down, and the strongest practical argument for certifying rather than
-reasoning. On the 92-query deep ladder power binds rather than effect size: only pool50 and eq-3
-certify, so eq-3 holds a certificate at every power tier while the others rest on point estimates
-certified elsewhere. Throughout, compression is recall-neutral; what it costs is rank precision.
+and the ordering is not obviously transferable. On ColNomic eq-1 leads binarization at all
+three wide-tier sizes on ViDoRe, by about half a point each time. Whether that survives a change
+of fine-tune we cannot say: the eq operators were never run on ColQwen, so the one comparison
+that would hold backbone and token width fixed while varying only the checkpoint is missing.
+We flag it as the most informative experiment this study does not contain. On the 92-query deep
+ladder power binds rather than effect size, and eq-3 is the only recipe holding a certificate at
+every power tier, the others resting on point estimates certified at wide power. Throughout, compression is recall-neutral; what it costs is rank precision.
 
 \paragraph{Composition rules.}
 Five rules shape the frontier. All were fixed on separate development data, disjoint from both
@@ -615,8 +616,10 @@ in the uninteresting direction. Three lines of evidence say it is not.
 
 \emph{First, fitting on a foreign corpus costs essentially nothing.} Across two encoders and
 both ordered pairs of our corpora, a PCA basis fitted on one and applied to the other lands
-within $-0.004$ to $+0.002$ of its in-domain counterpart, and the eq basis within $\pm0.005$:
-a basis fitted on ViDoRe works on MMDocIR and back.
+within $-0.004$ to $+0.002$ of its in-domain counterpart: a basis fitted on ViDoRe works on
+MMDocIR and back. The eq basis behaves the same way where we measured it, within $\pm0.005$,
+though those runs pair a public corpus with our development collection rather than the two
+public corpora with each other.
 
 \emph{Second, the fit saturates almost immediately.} ColEmbed's PCA-256 yields the same score
 whether fitted on 150k, 10k or 1{,}000 patches, and eq-3 refitted on two pages matches
