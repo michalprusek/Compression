@@ -1,17 +1,12 @@
-\newcommand{\cnFullCz}{0.866}
-\newcommand{\ceFullCz}{0.848}
-\newcommand{\cnPoolCz}{0.860}
-\newcommand{\cnBinCz}{0.844}
-\newcommand{\cePqCz}{0.839}
-\newcommand{\ceStackCz}{0.838}
-\newcommand{\stackRet}{98.8}
-\newcommand{\stackRetVid}{97.5}
-\newcommand{\rerankVidK}{0.705}
-\newcommand{\denseVidK}{0.645}
-\newcommand{\ceFullVidKf}{0.703}
-\newcommand{\denseWide}{0.590}
-\newcommand{\rerankWide}{0.650}
-\newcommand{\ceFullWide}{0.635}
-\newcommand{\cnRsRet}{99.5}
-\newcommand{\czRerank}{0.824}
-\newcommand{\czDense}{0.749}
+% Per-number macros so no result is hand-typed into the prose.
+% The proprietary-corpus macros (cnFullCz/ceFullCz/cnPoolCz/cnBinCz/cePqCz/ceStackCz/
+% stackRet/czRerank/czDense) were deleted when that corpus was removed from the paper.
+% Do not reintroduce them: every number below must be sourceable from a public run.
+\newcommand{\stackRetVid}{97.5}   % ColEmbed 124x stack, % of full precision, ViDoRe
+\newcommand{\cnRsRet}{99.5}       % ColNomic FDE rs100 at 150k, % of full precision
+\newcommand{\rerankWide}{0.650}   % rerank d20, ViDoRe wide 19k, 2419 q
+\newcommand{\ceFullWide}{0.635}   % ColEmbed full precision, same tier
+\newcommand{\denseWide}{0.590}    % dense bi-encoder, same tier (currently unused in prose)
+\newcommand{\rerankVidK}{0.705}   % rerank d20, 92-q deep ladder (currently unused)
+\newcommand{\denseVidK}{0.645}    % dense, 92-q deep ladder (currently unused)
+\newcommand{\ceFullVidKf}{0.703}  % ColEmbed full, 92-q deep ladder (currently unused)

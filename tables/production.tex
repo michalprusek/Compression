@@ -4,15 +4,15 @@ Model (license) & Recipe (ratio) & \multicolumn{2}{c}{nDCG@10} & KB/page & \mult
 \cmidrule(lr){3-4}\cmidrule(lr){6-7}
  & & Wide (2419q) & Deep (92q) & & GPU & CPU \\
 \midrule
-\multirow{5}{*}{ColNomic-7B (Apache-2.0)} & full & 0.611 & 0.662 & 285 & 1.5 & 187 \\
- & pool50 (2$\times$) & 0.607 & 0.663 & 142 & 0.7 & 93 \\
- & eq-3 (2.7$\times$) & 0.610 & 0.663 & 107 & 1.5 & 183 \\
- & eq-1 (8$\times$) & 0.605 & 0.658 & 36 & 1.5 & 180 \\
- & binary (8$\times$) & 0.599 & 0.649 & 36 & 11.3 & 37 \\
+\multirow{5}{*}{ColNomic-7B (Apache-2.0)} & full & 0.611 & 0.662 & 285 & 1.1 & 169 \\
+ & pool50 (2$\times$) & 0.607 & 0.663 & 142 & 0.5 & 83 \\
+ & eq-3 (2.7$\times$) & 0.610 & 0.663 & 107 & -- & -- \\
+ & eq-1 (8$\times$) & 0.605 & 0.658 & 36 & -- & -- \\
+ & binary (8$\times$) & 0.599 & 0.649 & 36 & 11.5 & 27 \\
 \midrule
-\multirow{4}{*}{ColEmbed-8B (CC-BY-NC)} & full & 0.635 & 0.703 & 3,092 & 10.6 & 2,819 \\
- & binary (8$\times$) & 0.636 & 0.698 & 386 & 29.2 & 224 \\
- & PCA256$\to$PQ64 (62$\times$) & 0.625 & 0.683 & 50 & 61.2 & 2,416 \\
- & full stack (124$\times$) & 0.623 & 0.686 & 25 & 23.4 & 902 \\
+\multirow{4}{*}{ColEmbed-8B (CC-BY-NC)} & full & 0.635 & 0.703 & 3,092 & -- & -- \\
+ & binary (8$\times$) & 0.636 & 0.698 & 386 & -- & -- \\
+ & PCA256$\to$PQ64 (62$\times$) & 0.625 & 0.683 & 50 & -- & -- \\
+ & full stack (124$\times$) & 0.623 & 0.686 & 25 & -- & -- \\
 \bottomrule
 \end{tabular}

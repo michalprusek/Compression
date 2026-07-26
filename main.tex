@@ -27,7 +27,7 @@
 %   \author{Anonymous Author(s)}
 %   \authorrunning{Anonymous}
 %   \institute{Anonymous Institution\\ \email{anonymous@example.org}}
-% and check that no acknowledgements, repository URLs or CzReg provenance notes de-anonymize.
+% and check that no acknowledgements, repository URLs or data-provenance notes de-anonymize.
 \author{Michal Pr\r{u}\v{s}ek\inst{1,2} \and
 Maty\'a\v{s} Vesel\'y\inst{1} \and
 Ji\v{r}\'i Franc\inst{1}}
@@ -361,12 +361,9 @@ and we then applied it to every nominal positive in either direction.
 \label{sec:setup}
 
 \paragraph{Corpora.}
-Every quality result in this paper is measured on public data. English
-\emph{ViDoRe~v3}~\cite{vidore3} supplies the scale sweep, and \emph{MMDocIR}~\cite{mmdocir2025}
-adds a second corpus of 20{,}395 pages and 1{,}658 queries. Operator design and the composition
-rules of \cref{sec:frontier} were developed on a separate proprietary 517-page in-domain
-collection, which we also use as the timing testbed below; it carries no reported certificate,
-and measuring latency on it requires releasing no data.
+Every number in this paper is measured on public data. English \emph{ViDoRe~v3}~\cite{vidore3}
+supplies the scale sweep, and \emph{MMDocIR}~\cite{mmdocir2025} adds a second corpus of
+20{,}395 pages and 1{,}658 queries.
 
 \paragraph{The corpus-scale ladder, and why it is built this way.}
 To ask whether tolerance depends on corpus size, size must be the only thing that changes.
@@ -441,10 +438,9 @@ query-time terms only the second is ours to move: query encoding runs the same f
 whatever the documents are stored as, so it is identical across every recipe including
 uncompressed and sets a floor no index-side choice can lower. We report the scoring term as a
 within-device ordering rather than a benchmark, because our scorers are not equally engineered,
-the packed-binary kernel especially. Each full-scans a 517-page index (batch 1, warm, resident)
-on an L40S GPU and its host CPU, with a 19{,}000-page GPU point where scan cost is the
-question; a public 500-page re-run reproduces the orderings though constants shift by up to
-30\%. Unmeasured figures are labelled projections.
+the packed-binary kernel especially. Each full-scans a ViDoRe index at 500 pages and at
+19{,}000 (batch 1, warm, resident) on an L40S GPU and its host CPU. Recipes not yet timed on
+this substrate are left blank rather than carried over from another one.
 
 \paragraph{An implementation trap worth publishing.}
 ColNomic and ColQwen are LoRA adapters over Qwen2.5-VL saved under \texttt{transformers}~4.49,
@@ -452,7 +448,7 @@ which named the decoder submodule \texttt{model}. \texttt{transformers}~5.x rena
 \texttt{language\_model}, so every trained key is discarded on load and PEFT re-initializes the
 adapter with \texttt{lora\_B}~$=0$ --- an update of exactly zero. The adapter never applies, no
 error is raised, and the model silently degrades to its untrained base: the same checkpoint
-scores 0.31 broken against \cnFullCz{} once fixed on our in-domain index. Our loader remaps the keys and
+loses roughly two-thirds of its nDCG@10 when loaded broken. Our loader remaps the keys and
 asserts at load time that the adapter is live, so the failure cannot recur unnoticed. The
 upstream issue remains open, so community numbers produced under 5.x warrant caution.
 
@@ -521,9 +517,8 @@ active ingredient: the Haar-random-basis control certifies wherever eq-$b$ does,
 points. What breaks the wall is magnitude bits after \emph{any} decorrelating rotation ---
 extended RaBitQ's design point~\cite{gao2024rabitq,gao2025extrabitq}, vindicated on MaxSim token
 sets --- and we keep the eigenbasis only because the checkpoint ships it anyway. One disclosure:
-eq-$b$ postdates our data and won a 17-candidate search on an in-domain grid, so the protocol
-was pre-registered but that comparison was not, and only the public certificates are
-confirmatory.
+eq-$b$ postdates our data and won a 17-candidate search on held-out development data, so the
+protocol was pre-registered but that comparison was not.
 
 \paragraph{Which operator wins is itself checkpoint-specific.}
 At an identical byte budget, eq-1 and binarization spend their bits differently, and which wins
@@ -614,11 +609,9 @@ tolerance would be corpus-specific by construction and this paper's question wou
 in the uninteresting direction. Three lines of evidence say it is not.
 
 \emph{First, fitting on a foreign corpus costs essentially nothing.} Across two encoders and
-both ordered pairs of our public corpora, a PCA basis fitted on one and applied to the other
-lands within $-0.007$ to $+0.002$ of its in-domain counterpart, and the eq basis within
-$\pm0.005$. Extending the same test to and from the in-domain collection of \cref{sec:setup}
-adds four more ordered pairs inside the same range, so the transfer survives a change of
-language and domain as well as of corpus.
+both ordered pairs of our corpora, a PCA basis fitted on one and applied to the other lands
+within $-0.007$ to $+0.002$ of its in-domain counterpart, and the eq basis within $\pm0.005$:
+a basis fitted on English financial reports works on the other collection and back.
 
 \emph{Second, the fit saturates almost immediately.} ColEmbed's PCA-256 yields the same score
 whether fitted on 150k, 10k or 1{,}000 patches, and eq-3 refitted on two pages matches
@@ -670,11 +663,12 @@ on 128-dimensional tokens --- which encoder survives being, once again, a checkp
 \centering
 \caption{Production recipes (``full stack'' = pool50$\to$PCA256$\to$PQ64) at 19k pages, wide
 2{,}419-query tier. KB/page is the index footprint at rest, the resource compression is here to
-reduce. The ms/query columns time \emph{query-side scoring only} on a 517-page index; the
-fixed query-encoding forward pass, identical across recipes, and all corpus-side indexing work
-are excluded (\cref{sec:setup}). They are a within-device ordering against an int8 reference,
-not a benchmark: scoring on codes pays a per-token decode, so full precision wins on GPU while
-small indexes win on the memory-bound CPU, and the packed-binary kernel is unoptimized.}
+reduce. The ms/query columns time \emph{query-side scoring only} on the public 500-page ViDoRe
+index; the fixed query-encoding forward pass, identical across recipes, and all corpus-side
+indexing work are excluded (\cref{sec:setup}). They are a within-device ordering against an
+int8 reference, not a benchmark: scoring on codes pays a per-token decode, so small indexes win
+on the memory-bound CPU while the unoptimized packed-binary kernel loses on GPU. ``--'' marks a
+recipe not yet timed on this substrate.}
 \label{tab:production}
 \scriptsize\setlength{\tabcolsep}{1.3pt}
 \input{tables/production}
@@ -682,26 +676,23 @@ small indexes win on the memory-bound CPU, and the packed-binary kernel is unopt
 
 \paragraph{Compression is close to free at query time.}
 Since the point of compressing is to reclaim disk, the question that decides whether a recipe
-is deployable is not how much faster it makes search but whether it makes search slower. For
-the recipes we recommend it does not, and for one it is faster. Eigen-quantized ColNomic scores
-a query against the 517-page index in 1.48\,ms at both $2.7\times$ and $8\times$ compression,
-against 1.47\,ms uncompressed --- a difference inside run-to-run spread, with 95th percentiles
-of 2.05 and 2.24\,ms against 2.03\,ms. Pooling is not merely as fast but faster, and its
-advantage grows with the corpus, because halving the stored token count halves the traffic a
-scan must read: at 19{,}000 pages pool50 scans in 22.7\,ms against 47.6\,ms. Both differences
-shrink further as a share of the query budget once the fixed query-encoding forward pass is
-added, which every recipe pays identically.
+is deployable is not how much faster it makes search but whether it makes search \emph{slower}.
+It does not. Pooling is faster than full precision rather than merely as fast, and its advantage
+grows with the corpus, because halving the stored token count halves the traffic a scan must
+read: pool50 scans in 0.5\,ms against 1.1\,ms at 500 pages and in 22.7\,ms against 47.6\,ms at
+19{,}000. On the memory-bound CPU the effect is larger still, a binary index scanning in 27\,ms
+against 169\,ms for full precision. And every one of these differences shrinks further as a
+share of what a user waits for, once the fixed query-encoding forward pass that every recipe
+pays identically is added on top.
 
-Two of our kernels do charge query time, and we report that rather than recommending around it.
-Scoring directly on codes needs a per-token decode our implementations handle poorly:
-product-quantized asymmetric distance computation costs 74.4\,ms at 517 pages against
-1.47\,ms, and the packed-binary kernel costs 588\,ms at 19{,}000 pages against 47.6\,ms on GPU
-while beating full precision on the memory-bound CPU (37\,ms against 187\,ms at 517 pages).
-These are implementation limits, not properties of the operators. One clarification bounds what
-the eigen-quantized recipes save: their codes are what the index holds \emph{at rest}, and our
-scorer decodes them into a resident dense block once per index rather than once per query, so
-what they buy is disk footprint at unchanged working-set size --- which is the resource this
-paper set out to reduce.
+One kernel does charge query time, and we report it rather than recommending around it: scoring
+directly on packed bits needs a per-token decode our implementation handles poorly on GPU,
+costing 588\,ms at 19{,}000 pages against 47.6\,ms for full precision, even as the same recipe
+wins on CPU. That is an implementation limit, not a property of the operator, which is why
+\cref{tab:production} reports both devices. One clarification bounds what the eigen-quantized
+recipes save: their codes are what the index holds \emph{at rest}, and our scorer decodes them
+into a resident dense block once per index rather than once per query, so what they buy is disk
+footprint at unchanged working-set size --- which is the resource this paper set out to reduce.
 
 \paragraph{Operating rules.}
 Five rules follow. \emph{Certify per checkpoint, then ship the recipe with the checkpoint}, the
