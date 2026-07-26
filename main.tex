@@ -407,7 +407,9 @@ ColQwen (3B) & {\scriptsize\texttt{vidore/colqwen2.5-v0.2}} & 128 & non-comm. & 
 
 \paragraph{Encoders.}
 Three checkpoints contrast in token width and licensing (\cref{tab:models}). ColNomic is to
-our knowledge the only Apache-2.0 \emph{visual} late-interaction model; ColQwen joins as its
+our knowledge the only permissively licensed \emph{visual} late-interaction model at this
+capability level when these experiments were run; the 250M-parameter ColModernVBERT has since
+been released under an MIT licence~\cite{modernvbert2025}. ColQwen joins as its
 backbone sibling --- both are LoRA fine-tunes of Qwen2.5-VL~\cite{qwen25vl} --- which lets us
 ask whether a compression fit transfers between siblings (\cref{sec:basis}). Three checkpoints
 from two model families is the entire base of our generalization, and cache budgets cap the
@@ -570,7 +572,9 @@ paired degradation against $\log_2$ corpus size, and no recipe drifts robustly f
 Rather than rest on that failure to reject --- the very inference this paper set out to avoid
 --- we convert each slope into a one-sided 95\% upper bound and multiply it by the doublings
 the sweep spans, yielding a ceiling on total scale-attributable drift: at most 3.7 nDCG points
-for the most aggressive recipe, 1.9--2.0 for binarization, 0.3 for pooling. These ceilings are
+for the most aggressive recipe, 1.9--3.4 for binarization and 0.3--0.8 for pooling across the
+three encoders, the loosest binarization ceiling being ColQwen's because its ladder is the
+shortest and its slope therefore the least constrained. These ceilings are
 the weaker instrument and are not equivalent to the margin; they cap only the
 scale-attributable component, which is what 92 paired trajectories can support. Where power
 permits, the stronger standard holds at scale too (\cref{tab:cert}), so invariance never rests
@@ -653,8 +657,11 @@ projection poisons the candidate set within a few thousand pages, where ColNomic
 native 128 intact. Nor is this an implementation artifact: cliff-edge means are hash-seed luck,
 but from 19k onward all seeds agree, and on MUVERA's own terrain --- ColBERTv2 on ArguAna ---
 our implementation keeps the exact top result in-window for every query and retains 99.1\% of
-exact nDCG@10 after rescoring. None of this indicts MUVERA's approximate-search-at-scale
-regime, which our ladder never reaches. The narrow verdict is that under exhaustive scoring up
+exact nDCG@10 after rescoring. That the collapse is not merely an artifact of our setting is supported from theory: the
+dimension a single vector needs to approximate all pairwise maximum-inner-product values to
+additive $\epsilon$ is now bounded near-optimally from below, and the bound applies to Chamfer
+similarity because our queries are singletons~\cite{jayaram2026lowerbound}. None of this
+indicts MUVERA's approximate-search-at-scale regime, which our ladder never reaches. The narrow verdict is that under exhaustive scoring up
 to 150k pages, encoding-only scoring fails for both encoders and deep rescoring survives only
 on 128-dimensional tokens --- which encoder survives being, once again, a checkpoint property.
 
