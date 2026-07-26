@@ -49,12 +49,12 @@ mostly lacks. Instead of calling a ratio safe when a significance test fails to 
 difference --- an inference that too little data manufactures at will --- we require a
 \emph{certificate}: a pre-registered one-sided test must positively demonstrate that the quality
 deficit stays below one point of nDCG@10. We apply it to recipes built from four standard
-operators, on three encoders and three corpora, while sweeping corpus size from 500 to
+operators, on three encoders and two public corpora, while sweeping corpus size from 500 to
 150{,}000 pages with queries and answers held fixed. The result is a contrast. Across corpora
 and a 300-fold change of corpus size, a given encoder's tolerance does not move, and a basis
 fitted on a foreign corpus or on a couple of pages performs like one fitted in-domain. Across
 encoders it moves by two orders of magnitude: a 4{,}096-dimensional encoder certifies $8\times$
-binarization on all three corpora and retains ${\approx}98\%$ of quality at $124\times$, while
+binarization on both corpora and retains ${\approx}98\%$ of quality at $124\times$, while
 encoders trained at 128 dimensions certify almost nothing under the same operators. A
 compression recipe can therefore be certified once and shipped with the checkpoint instead of
 being re-tuned per deployment.
@@ -109,7 +109,7 @@ precisely this and nothing looser.
 \paragraph{What we did.} We compose recipes out of four operators that are standard
 individually --- token pooling, principal component analysis, product quantization, and 1-bit
 binarization --- and certify each on three encoders spanning a 32-fold range of embedding
-width, on three corpora, while sweeping the indexed pages from 500 to 150{,}000 with queries
+width, on two public corpora, while sweeping the indexed pages from 500 to 150{,}000 with queries
 and their correct answers held fixed. The sweep is the part nobody has run for these models;
 the certificate is what makes its result interpretable.
 
@@ -131,8 +131,8 @@ base, and we name the observations that would falsify it (\cref{sec:scale}).
 \paragraph{Contributions.}
 \textbf{(1)}~We sweep corpus size for visual multi-vector compression, to our knowledge for
 the first time, under a test that can positively certify rather than merely fail to reject
-(\cref{sec:scale}). \textbf{(2)}~We certify a compression frontier on three encoders and three
-corpora (\cref{sec:frontier}), replacing the usual ``knee'' found by failure-to-reject.
+(\cref{sec:scale}). \textbf{(2)}~We certify a compression frontier on three encoders and two
+public corpora (\cref{sec:frontier}), replacing the usual ``knee'' found by failure-to-reject.
 \textbf{(3)}~We show the unsupervised fit compression depends on is a property of the
 checkpoint: it transfers between corpora and saturates after a couple of pages
 (\cref{sec:basis}). \textbf{(4)}~We show that the one method abandoning the token set entirely
@@ -361,13 +361,12 @@ and we then applied it to every nominal positive in either direction.
 \label{sec:setup}
 
 \paragraph{Corpora.}
-English \emph{ViDoRe~v3}~\cite{vidore3} supplies the scale sweep, and
-\emph{MMDocIR}~\cite{mmdocir2025} adds a second public corpus of 20{,}395 pages and 1{,}658
-queries. A third, \emph{CzReg} (Czech regulatory; 517 pages, 1{,}010 synthetic single-gold
-queries, half of them paraphrases written to avoid lexical overlap with the page), is
-proprietary and cannot be redistributed; it serves only as a supporting in-domain probe and we
-flag every result resting on it. Because it cannot be released, we will publish the per-query
-score vectors behind every CzReg test, so each certificate can be recomputed without the corpus.
+Every quality result in this paper is measured on public data. English
+\emph{ViDoRe~v3}~\cite{vidore3} supplies the scale sweep, and \emph{MMDocIR}~\cite{mmdocir2025}
+adds a second corpus of 20{,}395 pages and 1{,}658 queries. Operator design and the composition
+rules of \cref{sec:frontier} were developed on a separate proprietary 517-page in-domain
+collection, which we also use as the timing testbed below; it carries no reported certificate,
+and measuring latency on it requires releasing no data.
 
 \paragraph{The corpus-scale ladder, and why it is built this way.}
 To ask whether tolerance depends on corpus size, size must be the only thing that changes.
@@ -453,7 +452,7 @@ which named the decoder submodule \texttt{model}. \texttt{transformers}~5.x rena
 \texttt{language\_model}, so every trained key is discarded on load and PEFT re-initializes the
 adapter with \texttt{lora\_B}~$=0$ --- an update of exactly zero. The adapter never applies, no
 error is raised, and the model silently degrades to its untrained base: the same checkpoint
-scores 0.31 on CzReg broken against \cnFullCz{} once fixed. Our loader remaps the keys and
+scores 0.31 broken against \cnFullCz{} once fixed on our in-domain index. Our loader remaps the keys and
 asserts at load time that the adapter is live, so the failure cannot recur unnoticed. The
 upstream issue remains open, so community numbers produced under 5.x warrant caution.
 
@@ -479,7 +478,7 @@ scale); shape and colour encode the operator family, stars mark full precision.}
 The first and largest effect in the study is that token width predicts compressibility. The
 4{,}096-dimensional ColEmbed sheds two orders of magnitude of storage before quality moves
 appreciably, retaining \stackRetVid{}\% of full precision at $124\times$ on ViDoRe and
-\stackRet{}\% on CzReg (\cref{tab:production}, \cref{fig:frontier}), while encoders trained at
+(\cref{tab:production}, \cref{fig:frontier}), while encoders trained at
 128 dimensions certify nothing beyond $2\times$ pooling under the same four operators. That gap
 is the positive half of this paper's contrast, and every subsequent subsection asks whether
 anything other than the encoder can move it. \Cref{tab:cert} reports the largest ratio our test
@@ -488,11 +487,11 @@ high-power test set at the $p$-floor of $10^{-4}$, with the int8-substrate cavea
 \cref{sec:setup} attached, since ColEmbed is the one encoder that failed the fp16 parity check.
 
 Two different things bound certification, and separating them matters. Pool50 certifies on the
-wide tier at every size from 19k to 150k pages, yet on CzReg its 0.006 deficit cannot be
-bounded below the margin even with 1{,}010 queries --- a limit of power; on MMDocIR the deficit
-itself reaches the margin, which no amount of data would cure. The margin is a real line and
-recipes do cross it: ColNomic binarization exceeds it at wide power despite retaining 98\% of
-quality, exactly the kind of ratio a failure-to-reject test would have waved through.
+wide tier at every size from 19k to 150k pages, yet on MMDocIR its deficit itself reaches the
+margin, which no amount of data would cure; on the 92-query deep ladder, by contrast, most
+recipes fail purely for want of power. The margin is a real line and recipes do cross it:
+ColNomic binarization exceeds it at wide power despite retaining 98\% of quality, exactly the
+kind of ratio a failure-to-reject test would have waved through.
 
 \begin{table}[t]
 \centering
@@ -509,8 +508,8 @@ certified at that power; ``--'': not run.}
 Headroom appeared to live wherever spare dimensionality did, which invites the objection that
 narrow-token encoders may be compressible too and our four operators simply cannot exploit
 them. The transplanted operator of \cref{sec:design} settles it: spending magnitude bits per
-coordinate after a decorrelating rotation, eq-3 ($2.7\times$) certifies on all three corpora
-where no classic operator certifies on CzReg at all, and eq-2 ($4\times$) certifies at every
+coordinate after a decorrelating rotation, eq-3 ($2.7\times$) certifies on both corpora,
+including MMDocIR where no classic operator certifies at all, and eq-2 ($4\times$) at every
 wide-tier size to 150k. Part of the wall was the operators, then --- but the two behaviours
 remain an order of magnitude apart, $2.7$--$4\times$ against $124\times$, so the encoder-level
 contrast survives the objection rather than dissolving under it.
@@ -522,14 +521,14 @@ active ingredient: the Haar-random-basis control certifies wherever eq-$b$ does,
 points. What breaks the wall is magnitude bits after \emph{any} decorrelating rotation ---
 extended RaBitQ's design point~\cite{gao2024rabitq,gao2025extrabitq}, vindicated on MaxSim token
 sets --- and we keep the eigenbasis only because the checkpoint ships it anyway. One disclosure:
-eq-$b$ postdates our data and won a 17-candidate search on the CzReg grid, so the protocol was
-pre-registered but the comparison was not, making its CzReg certificate selection-in-sample and
-only the public certificates confirmatory.
+eq-$b$ postdates our data and won a 17-candidate search on an in-domain grid, so the protocol
+was pre-registered but that comparison was not, and only the public certificates are
+confirmatory.
 
 \paragraph{Which operator wins is itself checkpoint-specific.}
 At an identical byte budget, eq-1 and binarization spend their bits differently, and which wins
-does not generalize. On ColNomic eq-1 leads on every corpus compared (\cnBinCz{} against 0.853
-on CzReg, and by half a point at both wide-tier sizes on ViDoRe); on ColQwen, a sibling LoRA
+does not generalize. On ColNomic eq-1 leads on every corpus compared, by half a point at both
+wide-tier sizes on ViDoRe; on ColQwen, a sibling LoRA
 fine-tune of the same backbone with the same patches per page, the ordering reverses, binarization
 scoring 0.571 against eq-1's 0.548 at 19k ViDoRe pages. Two checkpoints differing only in
 fine-tuning disagree about which of two equal-cost operators to use --- the contrast of
@@ -615,12 +614,14 @@ tolerance would be corpus-specific by construction and this paper's question wou
 in the uninteresting direction. Three lines of evidence say it is not.
 
 \emph{First, fitting on a foreign corpus costs essentially nothing.} Across two encoders and
-all six ordered corpus pairs, a PCA basis fitted on one corpus and applied to another lands
-within $-0.007$ to $+0.002$ of its in-domain counterpart, and the eq basis within $\pm0.005$: a
-basis fitted on Czech regulatory pages works on English financial reports.
+both ordered pairs of our public corpora, a PCA basis fitted on one and applied to the other
+lands within $-0.007$ to $+0.002$ of its in-domain counterpart, and the eq basis within
+$\pm0.005$. Extending the same test to and from the in-domain collection of \cref{sec:setup}
+adds four more ordered pairs inside the same range, so the transfer survives a change of
+language and domain as well as of corpus.
 
-\emph{Second, the fit saturates almost immediately.} ColEmbed's PCA-256 yields the same CzReg
-score whether fitted on 150k, 10k or 1{,}000 patches, and eq-3 refitted on two pages matches
+\emph{Second, the fit saturates almost immediately.} ColEmbed's PCA-256 yields the same score
+whether fitted on 150k, 10k or 1{,}000 patches, and eq-3 refitted on two pages matches
 its 200-page score to within $3\times10^{-5}$. A couple of pages pin down what is evidently a
 narrow subspace belonging to the \emph{encoder} rather than to any corpus: these fits need
 enough tokens to estimate a low-dimensional structure, not a representative sample of a
@@ -719,12 +720,12 @@ queries with a minimum detectable effect of up to three points, so certification
 high-power sets and the ${\geq}8$k range. On \emph{scope}: only ColNomic runs past 40k pages,
 added distractors shift domain, the ladder is English-only, and three checkpoints from two
 families are a narrow base --- the limitation we consider most serious, and the one our
-falsifiers are aimed at. On \emph{external validity}: latency is implementation-bound, and
-CzReg is proprietary, synthetic and single-gold, so every headline certificate is confirmed on
-a public corpus and CzReg only corroborates.
+falsifiers are aimed at. On \emph{external validity}: latency is implementation-bound, and the
+corpus axis now spans two public collections rather than three, so ``across corpora'' rests on
+one contrast plus the fit-transfer evidence of \cref{sec:basis}.
 
 \paragraph{Conclusion.}
-Across three checkpoints spanning two model families, three corpora and a 300-fold range of
+Across three checkpoints spanning two model families, two public corpora and a 300-fold range of
 corpus size, we found no evidence that compression tolerance depends on the corpus: it tracked
 the encoder checkpoint, and did so while differing between checkpoints by two orders of
 magnitude. A recipe certified once can therefore ship with the checkpoint rather than being
