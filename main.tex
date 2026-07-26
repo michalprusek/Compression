@@ -138,8 +138,10 @@ late-interaction encoder, and why the storage problem it creates deserves a pape
 \paragraph{What compression is for, and what we ask of it.}
 That storage problem is the one compression solves here, and saying so plainly matters,
 because these same operators are often motivated by speed instead. The index is the thing
-that has to fit: the 43\,GB and 460\,GB quoted above fall to 5.4\,GB and 3.8\,GB under the
-recipes we end up recommending. The constraint binds even inside this study, whose
+that has to fit: the 43\,GB and 460\,GB quoted above fall to 16\,GB and 58\,GB under the
+recipes this paper certifies for the two encoders, and to 5.4\,GB and 3.8\,GB under the most
+aggressive recipes it measures at ${\approx}98\%$ of full quality. The constraint binds even
+inside this study, whose
 4{,}096-dimensional ladder stops at 40{,}000 pages where the uncompressed cache reaches
 124\,GB, ended by the storage budget rather than by any scientific choice (\cref{tab:models}).
 Query latency then enters as a \emph{constraint} rather than as the goal. What we ask of a
