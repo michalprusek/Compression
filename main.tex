@@ -131,8 +131,9 @@ base, and we name the observations that would falsify it (\cref{sec:scale}).
 \paragraph{Contributions.}
 \textbf{(1)}~We sweep corpus size for visual multi-vector compression, to our knowledge for
 the first time, under a test that can positively certify rather than merely fail to reject
-(\cref{sec:scale}). \textbf{(2)}~We certify a compression frontier on three encoders and two
-public corpora (\cref{sec:frontier}), replacing the usual ``knee'' found by failure-to-reject.
+(\cref{sec:scale}). \textbf{(2)}~We certify a compression frontier on two encoders and two
+public corpora, with a third encoder on the ViDoRe axis only (\cref{sec:frontier}), replacing
+the usual ``knee'' found by failure-to-reject.
 \textbf{(3)}~We show the unsupervised fit compression depends on is a property of the
 checkpoint: it transfers between corpora and saturates after a couple of pages
 (\cref{sec:basis}). \textbf{(4)}~We show that the one method abandoning the token set entirely
@@ -440,7 +441,7 @@ uncompressed and sets a floor no index-side choice can lower. We report the scor
 within-device ordering rather than a benchmark, because our scorers are not equally engineered,
 the packed-binary kernel especially. Each full-scans a ViDoRe index at 500 pages and at
 19{,}000 (batch 1, warm, resident) on an L40S GPU and its host CPU. Recipes not yet timed on
-this substrate are left blank rather than carried over from another one.
+this substrate are left blank.
 
 \paragraph{An implementation trap worth publishing.}
 ColNomic and ColQwen are LoRA adapters over Qwen2.5-VL saved under \texttt{transformers}~4.49,
@@ -473,8 +474,8 @@ scale); shape and colour encode the operator family, stars mark full precision.}
 
 The first and largest effect in the study is that token width predicts compressibility. The
 4{,}096-dimensional ColEmbed sheds two orders of magnitude of storage before quality moves
-appreciably, retaining \stackRetVid{}\% of full precision at $124\times$ on ViDoRe and
-(\cref{tab:production}, \cref{fig:frontier}), while encoders trained at
+appreciably, retaining \stackRetVid{}\% of full precision at $124\times$ on ViDoRe
+(\cref{tab:production}), while encoders trained at
 128 dimensions certify nothing beyond $2\times$ pooling under the same four operators. That gap
 is the positive half of this paper's contrast, and every subsequent subsection asks whether
 anything other than the encoder can move it. \Cref{tab:cert} reports the largest ratio our test
@@ -493,8 +494,7 @@ kind of ratio a failure-to-reject test would have waved through.
 \centering
 \caption{Largest ratio certified non-inferior to the int8 reference by the one-sided paired
 permutation test ($\delta=0.01$, $\alpha=0.05$, $10^4$ permutations; \cref{sec:design-stats}).
-``($+n$)'': $n$ further certified recipes, in the released artifacts; ``none'': nothing
-certified at that power; ``--'': not run.}
+``($+n$)'': $n$ further certified recipes; ``--'': not run.}
 \label{tab:cert}
 \footnotesize\setlength{\tabcolsep}{2pt}
 \input{tables/cert}
@@ -517,8 +517,9 @@ active ingredient: the Haar-random-basis control certifies wherever eq-$b$ does,
 points. What breaks the wall is magnitude bits after \emph{any} decorrelating rotation ---
 extended RaBitQ's design point~\cite{gao2024rabitq,gao2025extrabitq}, vindicated on MaxSim token
 sets --- and we keep the eigenbasis only because the checkpoint ships it anyway. One disclosure:
-eq-$b$ postdates our data and won a 17-candidate search on held-out development data, so the
-protocol was pre-registered but that comparison was not.
+eq-$b$ postdates our data and won a 17-candidate search on that same development data, so the
+protocol was pre-registered but that comparison was not; the certificates reported here are on
+corpora disjoint from the search, and only they are confirmatory.
 
 \paragraph{Which operator wins is itself checkpoint-specific.}
 At an identical byte budget, eq-1 and binarization spend their bits differently, and which wins
@@ -533,8 +534,8 @@ certify, so eq-3 holds a certificate at every power tier while the others rest o
 certified elsewhere. Throughout, compression is recall-neutral; what it costs is rank precision.
 
 \paragraph{Composition rules.}
-Five rules shape the frontier, established on the in-domain grid where an exhaustive sweep was
-affordable and applied unchanged to every public run. Two are load-bearing: fit PCA
+Five rules shape the frontier. All were fixed on separate development data, disjoint from both
+corpora we certify on, and applied unchanged to every reported run. Two are load-bearing: fit PCA
 \emph{uncentered}, since centering discards the signal-bearing shared mean (up to ten points),
 and decode and re-normalize PQ, without which scoring collapses from 0.841 to 0.341. The other
 three --- quantize after PCA, on which OPQ~\cite{ge2014opq} improves nothing; pool once; score
@@ -610,8 +611,8 @@ in the uninteresting direction. Three lines of evidence say it is not.
 
 \emph{First, fitting on a foreign corpus costs essentially nothing.} Across two encoders and
 both ordered pairs of our corpora, a PCA basis fitted on one and applied to the other lands
-within $-0.007$ to $+0.002$ of its in-domain counterpart, and the eq basis within $\pm0.005$:
-a basis fitted on English financial reports works on the other collection and back.
+within $-0.004$ to $+0.002$ of its in-domain counterpart, and the eq basis within $\pm0.005$:
+a basis fitted on ViDoRe works on MMDocIR and back.
 
 \emph{Second, the fit saturates almost immediately.} ColEmbed's PCA-256 yields the same score
 whether fitted on 150k, 10k or 1{,}000 patches, and eq-3 refitted on two pages matches
@@ -712,8 +713,8 @@ high-power sets and the ${\geq}8$k range. On \emph{scope}: only ColNomic runs pa
 added distractors shift domain, the ladder is English-only, and three checkpoints from two
 families are a narrow base --- the limitation we consider most serious, and the one our
 falsifiers are aimed at. On \emph{external validity}: latency is implementation-bound, and the
-corpus axis now spans two public collections rather than three, so ``across corpora'' rests on
-one contrast plus the fit-transfer evidence of \cref{sec:basis}.
+corpus axis spans two public collections, so ``across corpora'' rests on one contrast plus the
+fit-transfer evidence of \cref{sec:basis}.
 
 \paragraph{Conclusion.}
 Across three checkpoints spanning two model families, two public corpora and a 300-fold range of
