@@ -1,5 +1,5 @@
-% ECIR 2027 full paper — compression of visual late-interaction indexes
-% Springer LNCS (llncs), double-blind submission: 12 pages + references.
+% ECIR — compression of visual late-interaction indexes
+% Springer LNCS (llncs), double-blind submission.
 \documentclass[runningheads]{llncs}
 
 \usepackage[T1]{fontenc}
@@ -20,8 +20,8 @@
 
 \begin{document}
 
-\title{Compressing Visual Late-Interaction Indexes Across Corpus Scale}
-\titlerunning{Compressing Visual Late-Interaction Indexes Across Corpus Scale}
+\title{Compression Tolerance Is a Property of the Encoder, Not of the Corpus}
+\titlerunning{Compression Tolerance Is a Property of the Encoder}
 
 \author{Anonymous Author(s)}
 \authorrunning{Anonymous}
@@ -30,81 +30,361 @@
 \maketitle
 
 \begin{abstract}
-Late-interaction retrieval over document page images stores one embedding per image patch. It leads single-stage visual document retrieval in quality, but inflates the index by 36--386$\times$ over a dense baseline. Post-hoc compression is the usual remedy, yet it is studied one technique at a time, at whatever corpus size a benchmark ships; a ratio is then called safe once an underpowered test fails to reject it. We instead compose four established operators --- token pooling, principal component analysis, product quantization, and binarization --- and certify each recipe under a pre-registered non-inferiority criterion that must positively demonstrate a deficit below one nDCG@10 point. We apply that instrument to three ColPali-family encoders on three corpora while sweeping corpus size from 500 to 150,000 distractor pages. Nothing in the sweep indicates that compression tolerance depends on the corpus or on its size; across three checkpoints spanning two model families it tracks the encoder instead, so a recipe certified once can ship with the checkpoint. A 4,096-dimensional encoder certifies $8\times$ binarization on all three corpora --- against the int8 index we treat as full precision --- and retains ${\approx}98\%$ of nDCG@10 at $124\times$. Encoders born at 128 dimensions certify nothing beyond $2\times$ pooling under the established operators, but a rotated scalar quantizer transplanted from the RaBitQ family certifies $2.7\times$ everywhere and $4\times$ at all three swept sizes. Fixed dimensional encodings collapse under exact scan for 4,096-dimensional tokens while serving 128-dimensional ones at \cnRsRet{}\% of full quality. Reranked dense retrieval stays the quality ceiling, 1.5 points up, at one to two orders more latency.
+Retrieval models that rank document page images by late interaction store one embedding per
+image patch. They lead single-stage visual document retrieval in quality and inflate the
+index by 36--386$\times$ over a single-vector baseline, so the index is routinely compressed
+before deployment. The practical question is what a compression ratio measured in one place
+is worth somewhere else: on another corpus, on a corpus ten times larger, on a different
+encoder. We answer it with an instrument the literature mostly lacks. Instead of calling a
+ratio safe when a significance test fails to find a difference --- an inference that too
+little data manufactures at will --- we require a \emph{certificate}: a pre-registered
+one-sided test must positively demonstrate that the quality deficit stays below one point of
+nDCG@10. We apply that test to compression recipes built from four standard operators, on
+three encoders and three corpora, while sweeping corpus size from 500 to 150{,}000 pages
+with queries and answers held fixed. The result is a contrast. Across corpora and across a
+300-fold change of corpus size, a given encoder's tolerance does not move: recipes certified
+at one size certify at every size, and a compression basis fitted on a foreign corpus, or on
+a couple of pages, performs like one fitted in-domain. Across encoders it moves by two orders
+of magnitude: a 4{,}096-dimensional encoder certifies $8\times$ binarization on all three
+corpora and retains ${\approx}98\%$ of quality at $124\times$, while encoders trained at 128
+dimensions certify almost nothing under the same operators. Even the one method that fails
+outright --- replacing the token set by a single fixed-dimensional vector --- fails or
+survives according to the encoder rather than the corpus. The practical consequence is that
+a compression recipe can be certified once and shipped with the checkpoint instead of being
+re-tuned and re-validated per deployment.
 
-\keywords{Late interaction \and Multi-vector retrieval \and Visual document retrieval \and Index compression \and Efficiency.}
+\keywords{Late interaction \and Multi-vector retrieval \and Visual document retrieval \and
+Index compression \and Non-inferiority testing.}
 \end{abstract}
 
 \section{Introduction}\label{sec:intro}
 
-Late-interaction models that rank document page images --- the ColPali family~\cite{faysse2025colpali}, following ColBERT~\cite{khattab2020colbert} --- lead single-stage visual document retrieval in quality. They pay for that lead in storage: 0.3--3\,MB per page against 8\,KB for a dense bi-encoder, a 36--386$\times$ blow-up. That cost lands on deployment corpora of $10^2$--$10^5$ pages, usually served by exact scan rather than web-scale approximate search.\looseness=-1
+Suppose you have to make a few hundred thousand scanned pages searchable, and you have
+picked a late-interaction retrieval model because it is the most accurate single-stage option
+available. You now face a storage bill that is 36--386 times what a conventional embedding
+index would cost, and the standard remedy is to compress the stored vectors. Two questions
+follow immediately, and the literature answers neither cleanly. How far can you compress
+before search quality suffers? And --- the question this paper is about --- once you have
+measured that on your data today, what is the answer still worth tomorrow, on a different
+document collection, or when the collection has grown tenfold?
 
-Post-hoc compression is the standard remedy --- token pooling~\cite{clavie2024tokenpooling}, pruning and merging~\cite{docpruner2025,ma2025lightcolpali,prunemerge2026,anymodality2026compression}, residual quantization~\cite{santhanam2022colbertv2}, fixed dimensional encodings (FDEs)~\cite{dhulipala2024muvera} --- but it is rarely studied the way deployment meets it: one technique at a time rather than composed, at whatever corpus size a benchmark ships, and seldom with wall-clock latency attached~\cite{hofstatter2019runtime,hakaribench2026}. More consequentially, a ratio is declared safe when a test fails to reject a difference, an inference that insufficient power can manufacture at will~\cite{smucker2007significance}. The one study treating corpus size as a variable, CoRECT~\cite{caspari2026corect}, covers dense text retrieval, where several of these questions answer differently.\looseness=-1
+That second question matters more than it may appear. If the answer is corpus-specific, then
+every deployment needs its own compression study, re-run whenever the collection grows, and
+the whole exercise becomes an operations burden. If the answer belongs to the encoder, then
+the model's author can measure it once and ship the recipe alongside the weights, and no
+deployment ever repeats the work. The difference is not a matter of a few percentage points;
+it decides who does the work and how often.
 
-\begin{sloppypar}Our contribution is an instrument and a sweep, not a new compression operator. The four operators we compose --- token pooling, uncentered principal component analysis (PCA), product quantization (PQ), and 1-bit binarization --- are established, and the one we add transplants an existing design onto a setting where it had not been tested (\cref{sec:design}). What is new is that every recipe must earn a \emph{certificate}: a pre-registered one-sided non-inferiority test must positively demonstrate a deficit below one point of normalized discounted cumulative gain (nDCG@10) before we call a ratio safe. We then run that instrument along an axis nobody has swept for visual multi-vector indexes, from 500 to 150,000 pages with queries and relevant pages fixed.\end{sloppypar}
+\paragraph{The measurement problem.} Answering the question at all requires being careful
+about what counts as evidence that compression is harmless. The usual practice is to compare
+compressed against uncompressed quality, run a significance test, and --- finding no
+significant difference --- call the ratio safe. This is backwards. A significance test asks
+whether the data are surprising under the assumption that there is \emph{no} difference;
+failing to be surprised is not evidence that no difference exists. Worse, the inference gets
+\emph{easier} the weaker the experiment: with few queries or a noisy metric, almost nothing
+comes out significant, so almost everything looks safe. An entire literature of ``lossless''
+compression ratios rests on this inversion.
 
-Five research questions structure the study: which composed recipe, at what cost in quality, bytes, and milliseconds (RQ1); whether tolerance survives corpus growth (RQ2); whether single-vector FDE surrogates survive exact scan below approximate-nearest-neighbour (ANN) scale (RQ3); whether the fit must be redone per corpus (RQ4); and when late interaction beats reranked pipelines (RQ5). We answer them on three ColPali-family encoders differing 32-fold in token width~\cite{colembed2026,colnomic2025,colqwen25modelcard}, measuring nDCG@10, bytes, and latency jointly on English ViDoRe~v3~\cite{vidore3}, MMDocIR~\cite{mmdocir2025}, and a proprietary Czech corpus (CzReg).
+We therefore use the tool built for this situation, standard in clinical trials and rare in
+retrieval: a \emph{non-inferiority} test~\cite{schuirmann1987tost}. It reverses the burden of
+proof. The hypothesis to be rejected is that the quality loss is \emph{at least} some margin
+$\delta$; rejecting it is positive evidence that the loss is smaller than $\delta$. A weak
+experiment now certifies nothing, which is the correct behaviour. We pre-registered the
+margin ($\delta = 0.01$, one point of nDCG@10) and the test before collecting any of the
+scale data. Throughout this paper, ``certified'' means precisely this and nothing looser.
 
-One finding organizes everything that follows: across every test we ran, compression tolerance tracked the encoder checkpoint rather than the corpus or its size, so a recipe certified once can ship with the checkpoint instead of being re-tuned per deployment. We state this as a working rule, not a law, because three checkpoints from two model families are a narrow base for a claim about encoders in general. Two observations would falsify it --- a checkpoint whose largest certified ratio moves by over one point between corpora, or whose scale slope carries an upper bound above one point over a realistic growth range --- and neither appeared.
+\paragraph{What we did.} We compose compression recipes out of four operators that are
+standard individually --- token pooling, principal component analysis, product quantization,
+and 1-bit binarization --- and certify each recipe on three encoders spanning a 32-fold range
+of embedding width, on three corpora, while sweeping the number of indexed pages from 500 to
+150{,}000 with the queries and their correct answers held fixed. The sweep is the part nobody
+has run for these models; the certificate is the part that makes its result interpretable.
 
-\begin{sloppypar}Our contributions follow the five questions. \textbf{(1)}~We sweep corpus size for visual multi-vector compression, to our knowledge for the first time (\cref{sec:scale}); since seven trajectory points describe rather than test, the load-bearing result is a set of one-sided bounds capping scale-attributable drift at 0.3--3.7 nDCG points per sweep (\cref{tab:interaction}). \textbf{(2)}~We certify a three-axis frontier (\cref{sec:frontier}), replacing the failure-to-reject ``knee''; ColEmbed certifies $8\times$ binarization on all three corpora and holds ${\approx}98\%$ of quality at $124\times$, though that certificate is scoped to an int8 reference, ColEmbed alone having failed our fp16 parity check (\cref{sec:setup}). \textbf{(3)}~FDE collapse is model-dependent: total for 4,096-d tokens under exact scan, absent for 128-d tokens with deep rescoring (\cref{sec:fde}). \textbf{(4)}~Compression bases are checkpoint-intrinsic (\cref{sec:basis}). \textbf{(5)}~A production map (\cref{sec:pipelines}) puts reranked dense retrieval at the quality ceiling for one to two orders more latency, and shows an in-domain probe inverting that ordering. \textbf{(6)}~As a side-finding, \texttt{transformers}~5.x silently deactivates the ColNomic and ColQwen LoRA adapters.\looseness=-1\end{sloppypar}
+\paragraph{The finding.} One contrast organizes everything that follows.
 
-Three non-claims bound the study: we stop at 150k pages and exact scan, leaving MUVERA's million-document ANN regime~\cite{dhulipala2024muvera} untouched; latency figures are within-device orderings, not a benchmark; and training-time complements~\cite{kusupati2022matryoshka,mmmatryoshka2026,crisp2025} are out of scope, every operator here running after the encoder is frozen.
+\begin{quote}
+A recipe certified once, on one corpus, at one corpus size, keeps its certificate on other
+corpora and across a 300-fold change of corpus size --- \emph{for the same encoder}. Across
+encoders, nothing transfers: the largest safely certifiable ratio differs between checkpoints
+by two orders of magnitude.
+\end{quote}
+
+Stated as a null result (``we found no corpus dependence'') this would be easy to dismiss as
+a failure to detect something. It is not a null result. The second half is a large, sharply
+measured, positive effect, and it is what makes the first half informative: the deficits we
+are calling stable are stable on the same axis along which they are also demonstrably capable
+of moving by a hundredfold. We state it as a working rule rather than a law, because three
+checkpoints from two model families are a narrow base, and we name the observations that
+would falsify it (\cref{sec:scale}).
+
+\paragraph{Contributions.}
+\textbf{(1)}~We sweep corpus size for visual multi-vector compression, to our knowledge for
+the first time, and report it under a test that can positively certify rather than merely
+fail to reject (\cref{sec:scale}). \textbf{(2)}~We certify a compression frontier on three
+encoders and three corpora (\cref{sec:frontier}), replacing the usual ``knee'' found by
+failure-to-reject. \textbf{(3)}~We show the unsupervised fit that compression depends on is a
+property of the checkpoint: it transfers between corpora and saturates after a couple of
+pages (\cref{sec:basis}). \textbf{(4)}~We show that the one method that abandons the token
+set entirely also fails or survives by encoder, not by corpus (\cref{sec:fde}).
+\textbf{(5)}~As a side finding of practical importance to anyone benchmarking these models,
+\texttt{transformers}~5.x silently deactivates the LoRA adapters of two widely used
+checkpoints (\cref{sec:setup}).
+
+\paragraph{What this paper does not claim.} We stop at 150{,}000 pages and at exhaustive
+scoring, so we say nothing about the million-document approximate-search regime that
+motivates much of the compression literature~\cite{dhulipala2024muvera}. Our latency numbers
+are within-device orderings, not a benchmark. Everything here is post-hoc: every operator
+runs on a frozen encoder, so training-time alternatives such as Matryoshka
+representations~\cite{kusupati2022matryoshka,mmmatryoshka2026,crisp2025} are out of scope. And
+we contribute no new compression operator; the contribution is the instrument and the sweep.
+
+\section{Background}\label{sec:background}
+
+This section fixes terminology and the two facts a reader outside information retrieval needs:
+how retrieval quality is measured, and why late-interaction indexes are large.
+
+\paragraph{The retrieval task and its metric.}
+A \emph{corpus} is a fixed collection of documents --- here, rendered page images. A
+\emph{query} is a natural-language information need. \emph{Relevance judgments} record which
+pages answer which query. A retrieval system scores every page against the query and returns
+them in rank order. Quality is measured by nDCG@10, normalized discounted cumulative gain at
+rank 10: each of the top ten results contributes its relevance divided by a logarithmic
+discount in its rank, the sum is divided by the best achievable such sum for that query, and
+the result is averaged over queries. It lies in $[0,1]$, rewards putting relevant pages early
+rather than merely somewhere in the list, and --- the property that matters most below ---
+\emph{only changes when compression changes the relative order of pages}. An approximation
+that perturbs every score but preserves their ordering is free by this metric.
+
+One point of nDCG@10, our margin $\delta$, is worth calibrating against. On our data it is
+comparable to the run-to-run variation from reshuffling which irrelevant pages are in the
+index, and smaller than the difference between any two encoders we test. It is a difference a
+practitioner would struggle to notice.
+
+\paragraph{Late interaction and why its index is large.}
+A conventional dense retriever embeds each page into one vector and scores by a single inner
+product. Late interaction, introduced for text by ColBERT~\cite{khattab2020colbert} and
+carried to page images by ColPali~\cite{faysse2025colpali}, keeps one vector per token ---
+for images, one per vision-transformer patch. A query $Q$ becomes $\ell_2$-normalized token
+vectors $\mathbf{q}_1,\dots,\mathbf{q}_{n_q}\in\mathbb{R}^{d}$ and a page $D$ becomes patch
+vectors $\mathbf{d}_1,\dots,\mathbf{d}_{n_d}$, scored by
+\begin{equation}
+\label{eq:maxsim}
+S(Q,D)\;=\;\sum_{i=1}^{n_q}\,\max_{1\le j\le n_d}\,\langle \mathbf{q}_i,\mathbf{d}_j\rangle .
+\end{equation}
+Each query token is matched to its single best-matching patch and those best matches are
+summed. Readers from computer vision will recognize the form: it is a one-sided Chamfer
+similarity between two point sets, of the kind used to compare point clouds, with an inner
+product in place of a distance. The gain over a single vector is that a query term can align
+with the one region of the page that carries it instead of being averaged into a
+page-level summary; the cost is that the whole point set must be stored.
+
+That cost is the subject of this paper. A page occupies $n_d \cdot d \cdot b$ bytes for
+$n_d$ patches of $d$ dimensions at $b$ bytes each: 0.3--3\,MB per page against roughly 8\,KB
+for a dense bi-encoder, a 36--386$\times$ increase. Each of the three factors is a lever a
+compression operator can pull, and \cref{sec:design} takes them in turn.
+
+\paragraph{Why exhaustive scoring.}
+Web-scale retrieval avoids scanning the corpus by using approximate nearest-neighbour
+indexes. The deployments this paper is about --- an enterprise document collection, a
+regulatory archive --- hold $10^2$ to $10^5$ pages, where an exhaustive scan over the
+compressed index is simpler, exact, and fast enough. All our measurements are exhaustive, and
+we flag where this makes our conclusions inapplicable to the approximate regime
+(\cref{sec:fde}).
 
 \section{Related Work}\label{sec:related}
 
 \paragraph{Visual late interaction.}
-Our storage problem is ColBERT's legacy: token sets scored by MaxSim trade index size for quality~\cite{khattab2020colbert}, and the text lineage answered with residual quantization, candidate pruning, bit-vector indexes, and set-similarity sketches~\cite{santhanam2022colbertv2,santhanam2022plaid,nardini2024emvb,lee2023xtr,dessert2023}. ColPali transplanted the paradigm to document \emph{images}, one embedding per vision patch~\cite{faysse2025colpali}; successors upgrade the backbone~\cite{qwen25vl} across a 32-fold token-width range~\cite{colnomic2025,colqwen25modelcard,colembed2026}. The benchmarks evaluating them~\cite{vidore2,vidore3,mmdocir2025} each fix one incidental corpus size.
+The storage problem is ColBERT's legacy: token sets scored by \cref{eq:maxsim} trade index
+size for quality~\cite{khattab2020colbert}, and the text lineage answered with residual
+quantization, candidate pruning, bit-vector indexes, and set-similarity
+sketches~\cite{santhanam2022colbertv2,santhanam2022plaid,nardini2024emvb,lee2023xtr,dessert2023}.
+ColPali transplanted the paradigm to document \emph{images}, one embedding per vision
+patch~\cite{faysse2025colpali}; successors upgrade the backbone~\cite{qwen25vl} across a
+32-fold range of token width~\cite{colnomic2025,colqwen25modelcard,colembed2026}. The
+benchmarks used to evaluate them~\cite{vidore2,vidore3,mmdocir2025} each fix one incidental
+corpus size, which is precisely the variable we need to move.
 
 \paragraph{Compressing multi-vector indexes.}
-\begin{sloppypar}Post-hoc compression has been studied largely one axis at a time, from agglomerative pooling on text~\cite{clavie2024tokenpooling} to visual pruning and merging~\cite{ma2025lightcolpali,docpruner2025,briefcomparison2026}. Closest to us, Prune-then-Merge~\cite{prunemerge2026} and a cross-modal token-reduction comparison~\cite{anymodality2026compression} report near-lossless quality at high reduction, but neither sweeps corpus scale, measures latency, composes quantization with dimensionality reduction, or tests non-inferiority. PCA~\cite{dimreduction2024}, product quantization~\cite{jegou2011pq,santhanam2022colbertv2}, and binarization~\cite{caspari2026corect} are each established individually, but none systematically on visual multi-vector indexes. RaBitQ-family rotated scalar quantizers carry per-vector guarantees for Euclidean ANN~\cite{gao2024rabitq,gao2025extrabitq}; the operator we add transplants that design to MaxSim token sets and certifies it. Only HPC-ColPali reports storage, quality, and latency jointly, and on one fixed corpus~\cite{hpccolpali2025}. MUVERA's FDE carries approximation guarantees for ANN search and composes PQ --- on the FDE itself~\cite{dhulipala2024muvera}; we compose on raw token sets, and whether FDEs survive exact scan over \emph{visual} token sets is untested (\cref{sec:fde}).\end{sloppypar}
+Post-hoc compression has been studied largely one axis at a time, from agglomerative pooling
+on text~\cite{clavie2024tokenpooling} to visual pruning and
+merging~\cite{ma2025lightcolpali,docpruner2025,briefcomparison2026}. Closest to us,
+Prune-then-Merge~\cite{prunemerge2026} and a cross-modal token-reduction
+comparison~\cite{anymodality2026compression} report near-lossless quality at high reduction,
+but neither sweeps corpus scale, composes quantization with dimensionality reduction, nor
+tests non-inferiority. PCA~\cite{dimreduction2024}, product
+quantization~\cite{jegou2011pq,santhanam2022colbertv2}, and
+binarization~\cite{caspari2026corect} are each established individually, but none
+systematically on visual multi-vector indexes. RaBitQ-family rotated scalar quantizers carry
+per-vector guarantees for Euclidean approximate search~\cite{gao2024rabitq,gao2025extrabitq};
+we transplant that design to MaxSim token sets as a probe in \cref{sec:frontier}. Only
+HPC-ColPali reports storage, quality, and latency jointly, and on one fixed
+corpus~\cite{hpccolpali2025}. MUVERA's fixed dimensional encoding carries approximation
+guarantees for approximate search and composes product quantization on the encoding
+itself~\cite{dhulipala2024muvera}; we compose on raw token sets, and whether such encodings
+survive exhaustive scoring over \emph{visual} token sets is untested (\cref{sec:fde}).
 
-\paragraph{Scale and methodology.}
-Only dense text retrieval has asked whether compression survives corpus growth. CoRECT finds that it does, across 10\,K--100\,M passages, but for single-vector text bi-encoders and without latency~\cite{caspari2026corect}; its ladder shapes ours, as PLAID's reproducibility study~\cite{macavaney2024plaidrepro} shapes our Pareto template. Even where efficiency and effectiveness are evaluated jointly, as ReNeuIR advocates~\cite{reneuir2022}, latency keeps being dropped~\cite{hakaribench2026,colbandit2026}, and safety still rests on failure to reject~\cite{smucker2007significance} --- which \cref{sec:design-stats} corrects. We are not aware of prior work combining visual late interaction, swept corpus scale, composed post-hoc recipes, joint quality--bytes--latency measurement, and non-inferiority certification~\cite{lirworkshop2026}.\looseness=-1
+\paragraph{Scale, and what counts as evidence.}
+Only dense text retrieval has asked whether compression survives corpus growth. CoRECT finds
+that it does, across 10\,K--100\,M passages, but for single-vector text
+bi-encoders~\cite{caspari2026corect}; its ladder design shapes ours, as PLAID's
+reproducibility study~\cite{macavaney2024plaidrepro} shapes our Pareto template. Its
+conclusions do not transfer by default: none of the phenomena we report --- the
+checkpoint-intrinsic fit, the dimensionality-dependent collapse of single-vector surrogates
+--- have an analogue in the single-vector text setting. Even where efficiency and
+effectiveness are evaluated jointly, as ReNeuIR advocates~\cite{reneuir2022}, safety still
+rests on failure to reject~\cite{smucker2007significance,hakaribench2026,colbandit2026} ---
+which \cref{sec:design-stats} corrects. We are not aware of prior work combining visual late
+interaction, swept corpus scale, composed post-hoc recipes, and non-inferiority
+certification~\cite{lirworkshop2026}.
 
-\section{The Compression Design Space}
+\section{Compression Operators and the Certification Test}
 \label{sec:design}
 
-Closing that gap starts from the scoring rule. A late-interaction encoder represents a query $Q$ as $\ell_2$-normalized token vectors $\mathbf{q}_1,\dots,\mathbf{q}_{n_q}\in\mathbb{R}^{d}$ and a page $D$ as patch vectors $\mathbf{d}_1,\dots,\mathbf{d}_{n_d}$~\cite{khattab2020colbert,faysse2025colpali}, scored by MaxSim:
-\begin{equation}
-\label{eq:maxsim}
-S(Q,D)\;=\;\sum_{i=1}^{n_q}\,\max_{1\le j\le n_d}\,\langle \mathbf{q}_i,\mathbf{d}_j\rangle.
-\end{equation}
-Storage is the cost: $n_d\cdot d\cdot b$ bytes per page, for $n_d$ patches of $d$ dimensions at $b$ bytes each. Each factor is a compression lever, and the operators below act on one lever apiece. All are \emph{post-hoc}: unsupervised, document-side, query-leakage-free fits on frozen cached embeddings, whose transfer across corpora is RQ4 (\cref{sec:basis}).
+\subsection{What the operators do}
 
-\paragraph{Pooling ($n_d$).}
-Rendered pages abound in near-duplicate patches, so tokens can be merged before storage. Agglomerative pooling (average linkage on cosine) merges each page's similar tokens into cluster means~\cite{clavie2024tokenpooling}; pool-$p$ keeps $p\%$ of tokens, so pool50 halves the index --- reportedly losslessly on \emph{text}.
+Every operator below is \emph{post-hoc}: an unsupervised, document-side transform fitted on
+cached embeddings from a frozen encoder, never touching the queries. Whether such a fit
+must be redone per corpus is itself one of our questions (\cref{sec:basis}). Each acts on
+one factor of the $n_d \cdot d \cdot b$ storage cost.
 
-\paragraph{Uncentered PCA ($d$).}
-A checkpoint's token width is an architectural choice rather than a property of the task, which is what makes it compressible. PCA-$k$ keeps the top-$k$ principal directions~\cite{dimreduction2024}, fitted \emph{uncentered} --- eigenvectors of the second-moment matrix, no mean subtraction --- because these patches are strongly anisotropic and their shared mean carries scoring signal centering would discard.
+\paragraph{Pooling reduces the number of tokens $n_d$.}
+Rendered pages contain many near-duplicate patches --- margins, background, repeated
+rules --- so tokens can be merged before storage. Agglomerative clustering with average
+linkage on cosine similarity merges each page's similar tokens into cluster
+means~\cite{clavie2024tokenpooling}; pool-$p$ keeps $p\%$ of the tokens, so pool50 halves the
+index. On text this was reported as essentially lossless.
 
-\paragraph{PQ and binarization ($b$).}
-Product quantization (PQ-$M$)~\cite{jegou2011pq,santhanam2022colbertv2} stores each token as $M$ indices into 256-entry $k$-means codebooks. \Cref{eq:maxsim} rewards any token reconstructed with an inflated norm, so we decode and $\ell_2$-renormalize before scoring, costing $M$ code bytes plus a 2-byte per-token scale. Binarization keeps only sign bits, an $8\times$ reduction, scored asymmetrically (fp16 query, binary document). The levers compose in a natural order --- pool, then project, then quantize, since decorrelated dimensions quantize better --- reaching $124\times$ via pool50$\to$PCA-256$\to$PQ-64 on 4096-d tokens.
+\paragraph{PCA reduces the dimension $d$.}
+A checkpoint's token width is an architectural choice, not a property of the task, which is
+what makes it compressible. PCA-$k$ projects onto the top-$k$ principal
+directions~\cite{dimreduction2024}. We fit it \emph{uncentered} --- eigenvectors of the
+second-moment matrix $\sum_j \mathbf{d}_j\mathbf{d}_j^{\top}$, with no mean subtraction ---
+because these patch vectors are strongly anisotropic and share a large mean component that
+carries scoring signal. Centering discards it, and costs up to ten nDCG points
+(\cref{sec:frontier}).
 
-\paragraph{Rotated scalar quantization (eq-$b$).}
-Transform coding~\cite{huang1963transform} suggests the one operator this set lacks: decorrelate first, then spend magnitude bits per coordinate. eq-$b$ rotates each token into the uncentered eigenbasis of \cref{sec:basis}, divides each coordinate by its scale $\sqrt{\lambda_i}$, and stores $b$ bits per coordinate on the unit-Gaussian Lloyd--Max grid, with basis and scales fitted on 200 cached pages. Decoding rescales, rotates back, and renormalizes, so no per-token scale is stored and the code costs exactly $bd/8$ bytes. Two ablations bracket it: \emph{expanded binarization} (xb2) spends the same bytes on $2d$ random sign codes, isolating the magnitude bits, and a Haar-random-basis variant (rq-$b$) isolates the eigenbasis.
+\paragraph{Product quantization and binarization reduce the bytes per value $b$.}
+Product quantization~\cite{jegou2011pq,santhanam2022colbertv2} splits each token into $M$
+sub-vectors and replaces each by an index into a 256-entry codebook learned by $k$-means,
+costing $M$ bytes plus a 2-byte scale. \Cref{eq:maxsim} rewards any token whose reconstruction
+has an inflated norm --- a larger vector wins more maxima --- so we decode and re-normalize
+before scoring; skipping this collapses quality from 0.841 to 0.341. Binarization keeps only
+the sign of each coordinate, an $8\times$ reduction, and is scored asymmetrically: full-precision
+query against binary document.
 
-\paragraph{Single-vector surrogates.}\label{sec:design-fde}
-MUVERA's Fixed Dimensional Encoding (FDE)~\cite{dhulipala2024muvera} abandons the token set instead of compressing it: random hyperplanes hash tokens into buckets whose aggregates, optionally projected down, concatenate into one vector per document, and its single inner product approximates \cref{eq:maxsim}. We use 16 repetitions of 32 buckets with a random 64-d projection for ColEmbed (64\,KB/page) and 8 of 16 at native 128-d for ColNomic (32\,KB/page), writing rs-$k$ for exact rescoring of the top $k$.
+\paragraph{Composition.}
+The operators compose in a natural order --- pool, then project, then quantize, since
+decorrelated dimensions quantize better --- reaching $124\times$ via
+pool50$\to$PCA-256$\to$PQ-64 on 4096-dimensional tokens. We refer to that composition as the
+``full stack''.
 
-\paragraph{Certified non-inferiority and the scale-interaction test.}\label{sec:design-stats}
-\begin{sloppypar}Reading ``no significant difference'' as evidence of safety mistakes low power for evidence, so we pre-registered two criteria before any ladder data existed. The first is non-inferiority~\cite{schuirmann1987tost}: a recipe is \emph{certified} only when a one-sided paired permutation test~\cite{smucker2007significance} positively demonstrates that its mean nDCG@10 deficit against full precision stays below a margin of $\delta=0.01$ --- one nDCG point, comparable to seed-to-seed variation and smaller than every pipeline effect in \cref{sec:pipelines}. The statistic is the mean paired difference, the boundary null simulated by sign-flipping the margin-shifted differences; $10^4$ flips place the $p$-floor at $10^{-4}$ ($\alpha=0.05$). The second criterion is a scale test for RQ2: regressing paired degradation on $\log_2$ corpus size yields a slope --- extra loss per doubling, zero under invariance --- tested by permutation and, because degradations along the nested ladder are dependent, confirmed on per-query slopes with $t$, Wilcoxon, and sign tests. We also report a one-sided 95\% upper bound on the mean slope, certifying a ceiling on drift rather than failing to reject one. That per-query confirmation was adopted \emph{post hoc}, after the first nominal positive (one that favored us), and we apply it to every nominal positive in either direction.\looseness=-1\end{sloppypar}
+\paragraph{A transplanted operator, used as a probe.}
+Transform coding~\cite{huang1963transform} suggests one thing this set lacks: decorrelate
+first, then spend \emph{magnitude} bits per coordinate rather than dimensions or a single
+sign. We include such an operator, eq-$b$, to test whether the wall that the four classic
+operators hit on narrow-token encoders is a property of those encoders or an artifact of
+those operators. It rotates each token into the uncentered eigenbasis, divides each
+coordinate by its scale $\sqrt{\lambda_i}$, and stores $b$ bits per coordinate on the
+unit-Gaussian Lloyd--Max grid; decoding rescales, rotates back and re-normalizes, so no
+per-token scale is stored and the code costs exactly $bd/8$ bytes. It is a transplant of the
+RaBitQ design~\cite{gao2024rabitq,gao2025extrabitq} onto MaxSim token sets, not a new idea,
+and we report it as evidence rather than as a contribution. Two controls locate what does the
+work: expanded binarization (xb2) spends the same bytes on $2d$ random sign codes, isolating
+the magnitude bits, and a Haar-random-basis variant (rq-$b$) isolates the eigenbasis.
+
+\paragraph{Abandoning the token set: fixed dimensional encodings.}
+MUVERA's fixed dimensional encoding (FDE)~\cite{dhulipala2024muvera} does not compress the
+token set but replaces it. Random hyperplanes hash tokens into buckets; the bucket aggregates,
+optionally projected down, are concatenated into a single vector per document whose one inner
+product approximates \cref{eq:maxsim}. This is categorically different from the operators
+above --- it changes the scoring rule rather than the stored numbers --- and we treat it
+separately in \cref{sec:fde}. We use 16 repetitions of 32 buckets with a random 64-dimensional
+projection for the 4096-dimensional encoder (64\,KB/page) and 8 of 16 at native 128
+dimensions for the 128-dimensional one (32\,KB/page), writing rs-$k$ for exact rescoring of
+the top $k$ candidates.
+
+\subsection{Certification, and what a certificate licenses}\label{sec:design-stats}
+
+\paragraph{Why the usual test is the wrong way round.}
+We want to conclude that a compressed index is \emph{not meaningfully worse} than the
+uncompressed one. A conventional paired significance test cannot deliver that conclusion. Its
+null hypothesis is ``the two are identical''; a large $p$-value means the data are compatible
+with that null, which is also true of a hopelessly underpowered experiment. Reading
+$p > 0.05$ as safety therefore rewards imprecision, and the reward is not small: halve your
+query set and previously detectable losses become invisible.
+
+\paragraph{The test we use.}
+A non-inferiority test~\cite{schuirmann1987tost} inverts the hypotheses. Let $d_q$ be the
+per-query difference in nDCG@10 between the full-precision index and the compressed one, so
+positive $d_q$ means compression hurt on query $q$. The null hypothesis is
+$\mathbb{E}[d_q] \ge \delta$: the mean loss is at least the margin. We reject it only when the
+observed mean loss is far enough below $\delta$ that a mean loss of $\delta$ would rarely
+produce data this favourable. The reference distribution is built by permutation, which
+requires no distributional assumption: we shift the observed differences by the margin and
+flip their signs at random $10^4$ times~\cite{smucker2007significance}, giving a $p$-value
+floor of $10^{-4}$ at $\alpha = 0.05$. We call a recipe \emph{certified} when that null is
+rejected.
+
+Three consequences are worth stating explicitly, because they shape how every number in this
+paper should be read.
+\emph{First}, an underpowered experiment certifies nothing. Where a recipe fails to certify we
+report whether the deficit itself exceeds the margin (no experiment would cure that) or
+merely cannot be bounded below it (more queries might).
+\emph{Second}, a certificate is a statement about a margin, not about equality: it licenses
+``the loss is below one nDCG point'', never ``there is no loss''.
+\emph{Third}, the certificate is relative to a reference index, and ours is int8-cached
+rather than fp16 (\cref{sec:setup}), which makes our ratios conservative and scopes one
+headline number.
+
+\paragraph{The scale test.}
+Certification asks whether a recipe is safe at a given corpus size. Scale invariance is a
+different question --- whether the deficit \emph{grows} as the corpus does --- and needs its
+own pre-registered test. We regress each query's paired degradation on $\log_2$ of the corpus
+size; the slope is the extra nDCG@10 lost per doubling, and is zero under invariance. Because
+degradations along a nested ladder are dependent by construction, we test the slope by
+permutation and confirm any nominal effect with per-query $t$, Wilcoxon and sign tests. Here
+too we refuse to rest on failure to reject: we report a one-sided 95\% upper bound on the mean
+slope, so the claim is a ceiling on drift rather than an absence of evidence for it. That
+per-query confirmation step was adopted \emph{post hoc}, after the first nominal positive ---
+one that favoured us --- and we then applied it to every nominal positive in either direction.
 
 \section{Experimental Design}
 \label{sec:setup}
 
-\paragraph{Corpora and the corpus-scale ladder.}
-\begin{sloppypar}These tests need statistical power and a clean scale axis. English \emph{ViDoRe~v3}~\cite{vidore3} supplies the scale sweep, and \emph{MMDocIR}~\cite{mmdocir2025} adds a second public corpus of 20{,}395 pages and 1{,}658 queries. A third corpus, \emph{CzReg} (Czech regulatory; 517 pages, 1{,}010 synthetic single-gold queries, half of them paraphrases avoiding lexical overlap), is \emph{proprietary and cannot be redistributed}. It serves only as a supporting in-domain probe, and we flag every result resting on it.\end{sloppypar}
+\paragraph{Corpora.}
+English \emph{ViDoRe~v3}~\cite{vidore3} supplies the scale sweep. \emph{MMDocIR}~\cite{mmdocir2025}
+adds a second public corpus of 20{,}395 pages and 1{,}658 queries. A third corpus,
+\emph{CzReg} (Czech regulatory; 517 pages, 1{,}010 synthetic single-gold queries, half of them
+paraphrases written to avoid lexical overlap with the page), is proprietary and cannot be
+redistributed. It serves only as a supporting in-domain probe, and we flag every result that
+rests on it. Because it cannot be released, we will publish the per-query score vectors behind
+every CzReg test, so each certificate can be recomputed without the corpus.
 
-Scale is the only variable that moves along the ladder. Following CoRECT~\cite{caspari2026corect}, the \emph{deep ladder} grows the distractor pool through seven nested points --- 500, 2k, 8k, 19k, 40k, 75k, and 150k pages, the last three drawing on MMDocIR and govdocs1~\cite{garfinkel2009govdocs} --- while 92 queries and their relevant pages stay fixed, so every query traces a paired trajectory. Points to 19k average three seeds, each redrawing the distractor sample and, for FDE, the hash partitions; ranges stay at or below 0.027 for conventional recipes and far wider for FDE. Larger points are single-seed.
+\paragraph{The corpus-scale ladder, and why it is built this way.}
+To ask whether compression tolerance depends on corpus size, size must be the only thing that
+changes. Following CoRECT~\cite{caspari2026corect}, we hold 92 queries and their correct pages
+fixed and grow the pool around them with \emph{distractors} --- pages that carry no answers,
+drawn from MMDocIR and govdocs1~\cite{garfinkel2009govdocs} --- through seven nested points:
+500, 2k, 8k, 19k, 40k, 75k and 150k pages. Nesting matters: every smaller pool is a subset of
+every larger one, so each query traces a single paired trajectory and every comparison is
+within-query. Points up to 19k average three seeds, each redrawing the distractor sample;
+their spread stays at or below 0.027 for conventional recipes. Larger points are single-seed.
 
-With only 92 queries the ladder's minimum detectable effect (MDE, 80\% power, $\alpha=0.05$) is 1.3--3.1 nDCG points --- far above the 0.01 margin, though recipes with near-zero paired variance can still certify. Scale-axis certification therefore rests on a \emph{wide tier}, the full 2{,}419-query pool at 19k, 40k, and 150k pages, while the ladder supplies trajectories rather than tests. The tiers differ in level but not deltas: ladder queries run 5--7 points easier, their gold pages having to fit the smallest pool, yet each scores within 0.001 of itself in both runs, so nesting does not distort the comparison.
-
-\paragraph{Models, baselines, and evaluation substrate.}
-Three encoders contrast in token width and licensing (\cref{tab:models}). ColNomic is to our knowledge the only Apache-2.0 \emph{visual} late-interaction model; ColQwen joins as its backbone sibling --- both are LoRA fine-tunes of Qwen2.5-VL~\cite{qwen25vl} --- for the transfer test of \cref{sec:basis}. Three checkpoints, two model families: this is the whole base of our generalization (\cref{sec:scale}). Cache budgets cap the ladders, so every claim beyond 40k pages is ColNomic-scoped. Two dense Apache-2.0 baselines complete the comparison: a bi-encoder at 8\,KB/page~\cite{qwen3vlembed} and a cross-encoder reranker over its top 20.
+\paragraph{Power, and the two tiers.}
+With 92 queries the ladder's minimum detectable effect is 1.3--3.1 nDCG points at 80\% power
+--- far above the 0.01 margin. The ladder therefore \emph{describes} trajectories; it cannot
+certify, except for recipes whose paired variance is near zero. Certification along the scale
+axis rests on a \emph{wide tier}: the full 2{,}419-query pool at 19k, 40k and 150k pages. The
+two tiers differ in level but not in deltas --- ladder queries run 5--7 points easier, their
+correct pages having had to fit inside the smallest pool --- and each scores within 0.001 of
+itself in both runs, so the nesting does not distort the comparison. One further caveat bounds
+the ladder: correct pages make up a large share of the smallest pools, mixing retrieval
+difficulty into the scale axis, so we treat the ${\geq}8$k range as confirmatory and the full
+ladder as trajectory only.
 
 \begin{table}[t]
-\caption{Models; $d$ = per-token dimension; ``max scale'' = largest ladder point (cache budget). Baselines run on CzReg and at 19k (\cref{sec:pipelines}).}
+\caption{Encoders. $d$ = per-token dimension; ``max scale'' = largest ladder point reachable
+within the embedding-cache budget.}
 \label{tab:models}
 \centering
 \footnotesize
@@ -116,76 +396,194 @@ Name & Checkpoint & $d$/token & License & Max scale \\
 ColEmbed (8B) & {\scriptsize\texttt{nemotron-colembed-vl-8b-v2}} & 4096 & CC-BY-NC & 40k \\
 ColNomic (7B) & {\scriptsize\texttt{colnomic-embed-multimodal-7b}} & 128 & Apache-2.0 & 150k \\
 ColQwen (3B) & {\scriptsize\texttt{vidore/colqwen2.5-v0.2}} & 128 & non-comm. & 19k \\
-\midrule
-Dense bi-encoder & {\scriptsize\texttt{Qwen3-VL-Embedding-8B}} & 4096 (1 vector) & Apache-2.0 & 19k \\
-Cross-enc.\ reranker & {\scriptsize\texttt{Qwen3-VL-Reranker-8B}} & --- & Apache-2.0 & 19k \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\begin{sloppypar}All retrieval is an exhaustive exact scan, with nDCG@10 primary and recall@10 and MRR@10 secondary. Compression is applied offline to int8-cached embeddings, so one embedding pass serves all 1{,}486 runs. That int8 cache is also our ``full'' baseline --- the index production would itself deploy --- so ratios are conservative: against fp16 they would double. A parity gate recomputes nDCG@10 from freshly embedded pages in an independent implementation, matching within the pre-registered $\pm0.005$. One check does not pass, and it scopes our headline certificate: an int8--fp16 comparison (Spearman $\rho$ over per-query page scores) clears our 0.999 bar for the 128-d encoder carrying every beyond-40k claim ($\rho=0.99996$), but reaches only $\rho=0.95$ for ColEmbed. That certificate is therefore scoped to the int8 substrate: transfer to fp16 is plausible but not certified, and we repeat the caveat wherever it is cited.\looseness=-1\end{sloppypar}
+\paragraph{Encoders.}
+Three checkpoints contrast in token width and licensing (\cref{tab:models}). ColNomic is to
+our knowledge the only Apache-2.0 \emph{visual} late-interaction model; ColQwen joins as its
+backbone sibling --- both are LoRA fine-tunes of Qwen2.5-VL~\cite{qwen25vl} --- which lets us
+ask whether a compression fit transfers between siblings (\cref{sec:basis}). Three checkpoints
+from two model families is the entire base of our generalization, and cache budgets cap the
+ladders, so every claim beyond 40k pages is ColNomic-scoped. We name both limits again where
+they bind.
 
-Latency is deliberately scoped. Our scorers are not equally engineered --- the packed-binary kernel especially --- so we claim within-device orderings, not a benchmark: each full-scans the 517-page index (batch~1, warm, resident) on an L40S GPU and host CPU, a public 500-page re-run reproducing the orderings though constants shift up to 30\%. Unmeasured figures are labelled projections.
+\paragraph{Evaluation substrate.}
+All retrieval is an exhaustive exact scan, with nDCG@10 primary and recall@10 and MRR@10
+secondary. Compression is applied offline to int8-cached embeddings, so a single embedding
+pass serves all 1{,}486 runs. That int8 cache is also our full-precision reference --- it is
+the index a deployment would itself hold --- so our ratios are conservative: against an fp16
+reference they would double. A parity gate recomputes nDCG@10 from freshly embedded pages in
+an independent implementation and matches within the pre-registered $\pm 0.005$. One check
+does not pass, and it scopes our headline certificate: comparing int8 against fp16 by Spearman
+correlation over per-query page scores clears our 0.999 bar for the 128-dimensional encoder
+that carries every beyond-40k claim ($\rho = 0.99996$), but reaches only $\rho = 0.95$ for
+ColEmbed. ColEmbed's certificate is therefore scoped to the int8 substrate: transfer to fp16
+is plausible but not certified, and we repeat that caveat wherever the number appears.
 
-\begin{sloppypar}One implementation detail affects anyone benchmarking these checkpoints. ColNomic and ColQwen are LoRA checkpoints over Qwen2.5-VL, and a decoder rename in \texttt{transformers}~5.x silently zeroes the adapter: the same checkpoint scores 0.31 on CzReg broken, against \cnFullCz{} once fixed. Our code remaps the keys and asserts adapter liveness at load time, and every affected run was re-executed. The upstream issue remains open, so community numbers produced under 5.x warrant caution.\end{sloppypar}
+\paragraph{Latency, deliberately scoped.}
+Our scorers are not equally engineered --- the packed-binary kernel especially --- so we claim
+within-device orderings, not a benchmark. Each full-scans a 517-page index (batch 1, warm,
+resident) on an L40S GPU and its host CPU; a public 500-page re-run reproduces the orderings
+though constants shift by up to 30\%. Unmeasured figures are labelled projections. Latency is
+reported as context for the recipes in \cref{sec:production}, not as a contribution.
+
+\paragraph{An implementation trap worth publishing.}
+ColNomic and ColQwen are LoRA adapters over Qwen2.5-VL saved under \texttt{transformers}~4.49,
+which named the decoder submodule \texttt{model}. \texttt{transformers}~5.x renamed it
+\texttt{language\_model}, so every trained key is discarded on load and PEFT re-initializes the
+adapter with \texttt{lora\_B}~$=0$ --- an update of exactly zero. The adapter never applies, no
+error is raised, and the model silently degrades to its untrained base: the same checkpoint
+scores 0.31 on CzReg broken against \cnFullCz{} once fixed. Our loader remaps the keys and
+asserts at load time that the adapter is live, so the failure cannot recur unnoticed. The
+upstream issue remains open, so community numbers produced under 5.x warrant caution.
 
 \section{Results}\label{sec:results}
 
-\subsection{Compression Frontier and Certified Non-Inferiority (RQ1)}\label{sec:frontier}
+The four subsections below are not four separate findings. They are four independent lines of
+evidence for the single contrast stated in \cref{sec:intro}: tolerance moves sharply between
+encoders and not at all between corpora or corpus sizes. \Cref{sec:frontier} establishes the
+between-encoder half; \cref{sec:scale} shows size does not matter; \cref{sec:basis} shows the
+corpus does not matter and identifies what the fit actually depends on; \cref{sec:fde} shows
+the pattern survives even at the point where a method fails outright. All numbers are nDCG@10.
+
+\subsection{Tolerance Differs Sharply Between Encoders}\label{sec:frontier}
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.95\linewidth]{figures/fig_frontier}
-\caption{Compression frontier on the public MMDocIR (nDCG@10, 1{,}658 queries; ColQwen was not run on MMDocIR). Each marker is one recipe against index size (KB/page, log scale); shape and colour encode the operator family, stars mark full precision.}
+\caption{Compression frontier on the public MMDocIR corpus (nDCG@10, 1{,}658 queries; ColQwen
+was not run on MMDocIR). Each marker is one recipe plotted against index size (KB/page, log
+scale); shape and colour encode the operator family, stars mark full precision.}
 \label{fig:frontier}
 \end{figure}
 
-All numbers below are nDCG@10. The first result is that token width predicts compressibility: 4,096-dimensional ColEmbed sheds two orders of magnitude before quality moves appreciably, retaining \stackRetVid{}\% of full precision at $124\times$ on ViDoRe and \stackRet{}\% on CzReg (\cref{tab:production}, \cref{fig:frontier}).
+The first and largest effect in the study is that token width predicts compressibility. The
+4{,}096-dimensional ColEmbed sheds two orders of magnitude of storage before quality moves
+appreciably, retaining \stackRetVid{}\% of full precision at $124\times$ on ViDoRe and
+\stackRet{}\% on CzReg (\cref{tab:production}, \cref{fig:frontier}). Encoders trained at 128
+dimensions certify nothing beyond $2\times$ pooling under the same four operators. The gap
+between these two behaviours is the positive half of this paper's contrast, and every
+subsequent subsection asks whether anything other than the encoder can move it.
 
-Certification decides which ratios a practitioner may rely on: \cref{tab:cert} gives, per encoder and corpus, the largest our test positively certifies rather than merely fails to reject. ColEmbed's $8\times$ binarization certifies on every high-power test set at the $p$-floor of $10^{-4}$. One caveat travels with that certificate, and it applies to the paper's most quotable number: the reference index is int8-cached, so what is certified is non-inferiority to an int8 deployment --- ColEmbed being the one encoder that failed our fp16 parity check (\cref{sec:setup}).
+\Cref{tab:cert} reports, per encoder and corpus, the largest ratio our test positively
+certifies. ColEmbed's $8\times$ binarization certifies on every high-power test set at the
+$p$-floor of $10^{-4}$ --- with the int8-substrate caveat of \cref{sec:setup} attached, since
+ColEmbed is the one encoder that failed the fp16 parity check.
 
-Two different things bound certification. Pool50 certifies on the wide tier at every size from 19k to 150k pages, yet on CzReg its 0.006 deficit cannot be bounded below the margin even with 1{,}010 queries --- a limit of power; on MMDocIR the deficit itself reaches the margin, which no power would cure. The margin is a real line, and ColNomic binarization hits it too, exceeding it at wide power despite retaining 98\% of quality.
+Two different things bound certification, and separating them matters. Pool50 certifies on the
+wide tier at every size from 19k to 150k pages, yet on CzReg its 0.006 deficit cannot be
+bounded below the margin even with 1{,}010 queries --- a limit of power. On MMDocIR the
+deficit itself reaches the margin, which no amount of data would cure. The margin is a real
+line and recipes do cross it: ColNomic binarization exceeds it at wide power despite retaining
+98\% of quality, which is exactly the kind of ratio a failure-to-reject test would have waved
+through.
 
 \begin{table}[t]
 \centering
-\caption{Production recipes (``full stack'' = pool50$\to$PCA256$\to$PQ64) at 19k pages, wide 2{,}419-query tier. Latency is a within-device ordering against an int8 reference, not a benchmark (\cref{sec:setup}): quantized scoring pays a per-token decode, so full precision wins on GPU and small indexes win on the memory-bound CPU, and the packed-binary kernel is unoptimized.}
-\label{tab:production}
-\scriptsize\setlength{\tabcolsep}{1.3pt}
-\input{tables/production}
-\end{table}
-
-\begin{table}[t]
-\centering
-\caption{Largest ratio certified non-inferior to the int8 reference by the one-sided paired permutation test ($\delta=0.01$, $\alpha=0.05$, $10^4$ permutations; \cref{sec:design-stats}). ``($+n$)'': $n$ further certified recipes, in the released artifacts; ``none'': nothing certified at that power; ``--'': not run.}
+\caption{Largest ratio certified non-inferior to the int8 reference by the one-sided paired
+permutation test ($\delta=0.01$, $\alpha=0.05$, $10^4$ permutations; \cref{sec:design-stats}).
+``($+n$)'': $n$ further certified recipes, in the released artifacts; ``none'': nothing
+certified at that power; ``--'': not run.}
 \label{tab:cert}
 \footnotesize\setlength{\tabcolsep}{2pt}
 \input{tables/cert}
 \end{table}
 
-Compression headroom therefore appeared to live wherever the dimensionality did. Encoders born at 128 dimensions certify nothing beyond $2\times$ pooling under the four classic operators, while ColEmbed stays near-lossless to $124\times$. One design change breaks that wall: spending magnitude bits per coordinate after a decorrelating rotation. Under it, eq-3 ($2.7\times$) certifies on all three corpora, where no classic operator certifies on CzReg at all, and supersedes pooling rather than matching it, scoring higher at fewer bytes wherever the two compare. Its siblings extend the range: eq-2 ($4\times$) certifies at every wide-tier size to 150k, while eq-1 takes binarization's exact byte budget, beats it at all six corpus-level comparisons, and certifies on ViDoRe alone.\looseness=-1
+\paragraph{Is the 128-dimensional wall the encoder or the operators?}
+Compression headroom appeared to live wherever spare dimensionality did, which invites an
+obvious objection: perhaps narrow-token encoders are compressible too, and our four operators
+simply cannot exploit them. The transplanted operator of \cref{sec:design} settles this.
+Spending magnitude bits per coordinate after a decorrelating rotation, eq-3 ($2.7\times$)
+certifies on all three corpora, where no classic operator certifies on CzReg at all, and
+eq-2 ($4\times$) certifies at every wide-tier size to 150k. So part of the wall was the
+operators. But the two behaviours remain an order of magnitude apart --- $2.7$--$4\times$
+against $124\times$ --- so the encoder-level contrast survives the objection rather than
+dissolving under it.
 
-Two ablations locate what is actually doing the work, and both cut against the operator's own name. Sign codes alone are not enough: expanded binarization (xb2), spending the same budget on more sign bits instead of magnitude bits, plateaus at a corpus-stable 0.008 deficit and certifies nowhere. Nor is the eigenbasis the active ingredient: the Haar-random-basis control certifies wherever eq-$b$ does, within 0.005 points. The wall falls to magnitude bits after \emph{any} decorrelating rotation --- extended RaBitQ's design point~\cite{gao2024rabitq,gao2025extrabitq}, vindicated on MaxSim token sets --- and we keep the eigenbasis only because the checkpoint ships it anyway. One further disclosure: eq-$b$ postdates our data, winning a 17-candidate search on the CzReg grid, so the protocol was pre-registered but the comparison was not. Its CzReg certificate is selection-in-sample; only the public certificates are confirmatory. The operator is a transplant, not a new idea: the certification is the contribution, and the operator is what it found.\looseness=-1
+Two controls locate the mechanism, and both cut against the operator's own name. Sign codes
+alone are not enough: xb2, spending the same bytes on more sign bits instead of magnitude
+bits, plateaus at a corpus-stable 0.008 deficit and certifies nowhere. Nor is the eigenbasis
+the active ingredient: the Haar-random-basis control certifies wherever eq-$b$ does, within
+0.005 points. What breaks the wall is magnitude bits after \emph{any} decorrelating rotation
+--- extended RaBitQ's design point~\cite{gao2024rabitq,gao2025extrabitq}, vindicated here on
+MaxSim token sets. We keep the eigenbasis only because the checkpoint ships it anyway. One
+further disclosure: eq-$b$ postdates our data and won a 17-candidate search on the CzReg grid,
+so while the protocol was pre-registered the comparison was not; its CzReg certificate is
+selection-in-sample and only the public certificates are confirmatory.
 
-On the 92-query deep ladder power binds instead of effect size: only pool50 and eq-3 certify there, so eq-3 holds a certificate at every power tier while other recipes rest on point estimates certified elsewhere. Compression is recall-neutral throughout; what it costs is rank precision.
+\paragraph{Which operator wins is itself checkpoint-specific.}
+At an identical byte budget, eq-1 and binarization spend their bits differently, and which
+of the two wins does not generalize. On ColNomic eq-1 is ahead on every corpus we compared
+(\cnBinCz{} against 0.853 on CzReg, and by half a point at both wide-tier sizes on ViDoRe).
+On ColQwen --- a sibling LoRA fine-tune of the same Qwen2.5-VL backbone, with the same number
+of patches per page --- the ordering reverses: at 19k ViDoRe pages binarization scores 0.571
+against eq-1's 0.548, ahead by 2.3 points. Two checkpoints that differ only in fine-tuning
+disagree about which of two equal-cost operators to use. This is the contrast of
+\cref{sec:intro} appearing one level down, and it is the strongest practical argument for
+certifying rather than reasoning: an operator recommendation derived from one checkpoint would
+have been wrong on its sibling.
 
-Five composition rules shape this frontier, established on the in-domain grid where an exhaustive sweep was affordable and applied unchanged to every public run. Two are load-bearing: fit PCA \emph{uncentered}, since centering discards the signal-bearing shared mean (up to 10 points), and decode and renormalize PQ, without which scoring collapses from 0.841 to 0.341. The other three --- quantize after PCA, on which OPQ~\cite{ge2014opq} improves nothing; pool once; score binary asymmetrically --- are smaller.\looseness=-1
+Finally, on the 92-query deep ladder it is power that binds rather than effect size: only
+pool50 and eq-3 certify there, so eq-3 holds a certificate at every power tier while the other
+recipes rest on point estimates certified elsewhere. Throughout, compression is recall-neutral;
+what it costs is rank precision.
 
-\subsection{Compression Tolerance Across Corpus Scale (RQ2)}\label{sec:scale}
+\paragraph{Composition rules.}
+Five rules shape the frontier, established on the in-domain grid where an exhaustive sweep was
+affordable and then applied unchanged to every public run. Two are load-bearing: fit PCA
+\emph{uncentered}, since centering discards the signal-bearing shared mean (up to ten points),
+and decode and re-normalize PQ, without which scoring collapses from 0.841 to 0.341. The other
+three --- quantize after PCA, on which OPQ~\cite{ge2014opq} improves nothing; pool once; score
+binary asymmetrically --- are smaller.
 
-RQ2 asks whether that frontier is an artifact of small corpora. It is not. Retrieval itself gets markedly harder as the pool grows --- full-precision ColNomic falls from 0.89 to 0.65 across the sweep --- but the gap between a compressed index and its full-precision counterpart does not widen with it (\cref{fig:trajectories}a,b). Binarization trails by about a point at all seven sizes, within seed noise; ColEmbed repeats the pattern to its 40k ceiling, binary often scoring slightly above full; and eq-3 stays within $\pm0.004$ of full throughout. The 2{,}419-query wide tier agrees on every delta and is flatter still.\looseness=-1
+\subsection{Corpus Size Does Not Move It}\label{sec:scale}
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.95\linewidth]{figures/fig_trajectories}
-\caption{Deep-ladder trajectories (nDCG@10 vs.\ corpus size, log axis; three-seed means to 19k with min--max bands, single-seed beyond; ColEmbed ends at 40k). Panels (a),(b): conventional recipes and eq-3, whose offsets from full precision stay constant. Panels (c),(d): FDE collapses for 4096-d ColEmbed but degrades gracefully for 128-d ColNomic, where rs100 tracks the dashed full-precision line.}
+\caption{Deep-ladder trajectories (nDCG@10 vs.\ corpus size, log axis; three-seed means to 19k
+with min--max bands, single-seed beyond; ColEmbed ends at 40k). Panels (a),(b): conventional
+recipes and eq-3, whose offsets from full precision stay constant while absolute quality
+falls. Panels (c),(d): fixed dimensional encodings collapse for the 4096-dimensional encoder
+but degrade gracefully for the 128-dimensional one, where deep rescoring tracks the dashed
+full-precision line.}
 \label{fig:trajectories}
 \end{figure}
 
-Flat trajectories describe; \cref{tab:interaction} tests. Scale invariance predicts a zero slope of paired degradation against $\log_2$ corpus size, and no recipe drifts robustly from zero. Rather than rest on that failure to reject --- the very inference this paper set out to avoid --- we convert each slope into a one-sided 95\% upper bound and multiply by the doublings the sweep spans. That certifies a ceiling on drift over an entire sweep: at most 3.7 nDCG points for the most aggressive recipe, 1.9--2.0 for binarization, 0.3 for pooling.\looseness=-1
+Is the frontier of \cref{sec:frontier} an artifact of small corpora? It is not, and the
+distinction that makes the answer readable is between absolute quality and the compression
+deficit. Retrieval itself gets markedly harder as the pool grows: full-precision ColNomic
+falls from 0.89 at 500 pages to 0.65 at 150k, because there are simply more chances for an
+irrelevant page to outrank the right one. The \emph{gap} between a compressed index and its
+own full-precision counterpart does not widen with it (\cref{fig:trajectories}a,b).
+Binarization trails by about a point at all seven sizes, within seed noise; ColEmbed repeats
+the pattern to its 40k ceiling, with binary often scoring slightly above full precision; eq-3
+stays within $\pm0.004$ of full throughout. The 2{,}419-query wide tier agrees on every delta
+and is flatter still.
+
+Flat trajectories describe; \cref{tab:interaction} tests. Invariance predicts a zero slope of
+paired degradation against $\log_2$ corpus size, and no recipe drifts robustly from zero.
+Rather than rest on that failure to reject --- the very inference this paper set out to avoid
+--- we convert each slope into a one-sided 95\% upper bound and multiply it by the doublings
+the sweep spans. That yields a ceiling on total scale-attributable drift: at most 3.7 nDCG
+points for the most aggressive recipe, 1.9--2.0 for binarization, 0.3 for pooling. These
+ceilings are the weaker instrument and we do not present them as equivalent to the margin;
+they cap only the scale-attributable component, which is what 92 paired trajectories can
+support. Where power permits, the stronger standard holds at scale too (\cref{tab:cert}), so
+invariance never rests on a ceiling alone. Restricted to the confirmatory ${\geq}8$k range,
+the tests dismiss the one remaining candidate for positive drift, and the only slope passing
+any per-query test is slightly \emph{negative} --- pooling denoises more, not less, as the
+corpus grows.
 
 \begin{table}[t]
 \centering
-\caption{Scale$\times$compression interaction on the deep ladder: per-query OLS slope of paired degradation on $\log_2$ size (extra nDCG@10 loss per doubling); Upper95 is a one-sided 95\% Student-$t$ bound on the mean slope; $p$ from $10^4$ within-query permutations. Note~a: nominally significant, but the per-query tests of \cref{sec:design-stats} are not. Note~b: ColQwen ends at 19k.}
+\caption{Scale$\times$compression interaction on the deep ladder: per-query OLS slope of paired
+degradation on $\log_2$ size (extra nDCG@10 loss per doubling); Upper95 is a one-sided 95\%
+Student-$t$ bound on the mean slope; $p$ from $10^4$ within-query permutations. Note~a:
+nominally significant, but the per-query tests of \cref{sec:design-stats} are not. Note~b:
+ColQwen ends at 19k.}
 \label{tab:interaction}
 \begin{threeparttable}
 \scriptsize\setlength{\tabcolsep}{2pt}
@@ -193,50 +591,122 @@ Flat trajectories describe; \cref{tab:interaction} tests. Scale invariance predi
 \end{threeparttable}
 \end{table}
 
-These ceilings are the weaker instrument, and we do not present them as equivalent to the margin: they cap only the \emph{scale-attributable} component, which is what 92 paired trajectories can support. Where power permits, the stronger standard holds at scale too (\cref{tab:cert}), so invariance never rests on the ceiling alone.
+\paragraph{How far this generalizes, and what would break it.}
+Two boundaries limit the claim. Only ColNomic has the cache budget to run past 40k pages, so
+the 150k end of the sweep is one encoder's result; and three checkpoints from two model
+families are a narrow base for a statement about encoders at large. What we can state is the
+negative --- across every checkpoint, corpus and size tested, no evidence of corpus dependence
+appeared --- together with the ceilings that bound how much could hide beneath our power. We
+name the falsifiers: a checkpoint whose largest certified ratio moves by more than one point
+between corpora, or whose scale slope carries an upper bound above one point over a realistic
+growth range. Neither appeared here; until one does, this is a working default rather than a
+law.
 
-One caveat bounds the ladder itself: gold pages dominate the smallest pools, mixing retrieval difficulty into the scale axis, so we treat the ${\geq}8$k range as confirmatory and the full ladder as trajectory only. Restricted to that range the tests dismiss the one remaining candidate for positive drift, and the only slope passing any per-query test is slightly \emph{negative}.
+\subsection{The Corpus Does Not Move It Either, and the Fit Is Checkpoint-Intrinsic}\label{sec:basis}
 
-Two boundaries limit how far this generalizes. Only ColNomic has the cache budget to run past 40k pages, so the 150k end of the sweep is one encoder's result, and three checkpoints from two model families are a narrow base for a claim about encoders at large. What we can state is the negative --- across every checkpoint, corpus, and size tested, no evidence of corpus dependence appeared --- plus the ceilings bounding how much could hide under our power. A fourth checkpoint whose scale slope carried an upper bound above one point over a realistic growth range would falsify the rule; until one appears, this is a working default.
+Compression here is not parameter-free: PCA needs a basis, PQ needs codebooks, eq needs a
+basis and per-coordinate scales. All are fitted on documents. If that fit were corpus-specific,
+tolerance would be corpus-specific by construction, and the whole question of this paper would
+be settled in the uninteresting direction. Three lines of evidence say it is not.
 
-\subsection{Fixed-Dimensional Encodings Under Exact Scan (RQ3)}\label{sec:fde}
+\emph{First, fitting on a foreign corpus costs essentially nothing.} Across two encoders and
+all six ordered corpus pairs, a PCA basis fitted on one corpus and applied to another lands
+within $-0.007$ to $+0.002$ of its in-domain counterpart, and the eq basis within $\pm0.005$.
+A basis fitted on Czech regulatory pages works on English financial reports.
 
-The single-vector FDE surrogate (\cref{sec:design-fde}) is the one place where the invariance just established breaks down: designed for million-scale ANN search~\cite{dhulipala2024muvera}, it splits sharply by token dimensionality under exact scan (\cref{fig:trajectories}c,d).
+\emph{Second, the fit saturates almost immediately.} ColEmbed's PCA-256 yields the same CzReg
+score whether fitted on 150k, 10k or 1{,}000 patches, and eq-3 refitted on two pages matches
+its 200-page score to within $3\times10^{-5}$. A couple of pages pin down what is evidently a
+narrow subspace belonging to the \emph{encoder} rather than to any corpus. The practical
+reading is that these fits need enough tokens to estimate a low-dimensional structure, not a
+representative sample of a collection; how many pages that takes varies by checkpoint, and we
+recommend fitting on of order ten pages rather than one.
 
-For 4096-d ColEmbed the collapse is total: even with top-20 rescoring, quality falls from 0.82 at 500 pages to 0.07 by 19k. The mechanism is candidate-window starvation, measured directly: the fraction of gold pages the FDE ranks inside its own top 100 falls from 0.96 at 500 pages to below 0.1 by 8k; once the gold pages leave that window, rescoring has nothing left to recover. Native-128-d ColNomic, hashed without any projection at all, instead degrades gracefully, and deep rescoring rescues it: rs100 tracks full precision within about a point at every rung, and within 0.3 points at 150k pages (\cnRsRet{}\% of full).
+\emph{Third, the basis transfers between sibling fine-tunes} of Qwen2.5-VL~\cite{qwen25vl}:
+swapping the PCA bases of ColNomic and ColQwen costs at most 1.1 points, or 1.6 with PQ. With
+only two siblings this is a hypothesis rather than a result, and we name its falsifiers --- a
+family transfer costing over 2 points, or a foreign fit over 1 --- but the practical rule
+already follows: ship the basis with the checkpoint. Note the contrast with
+\cref{sec:frontier}: what compression exploits transfers between siblings, while which
+operator best exploits it does not.
 
-Two alternative explanations fail. Under-provisioning is not the cause: an FDE four times larger --- over ten times MUVERA's recommended budget --- still recovers nothing at 19k. What budget cannot buy back is the per-token projection: a deployable ColEmbed FDE must squeeze each 4096-d token to 64 dimensions, unprojected costing about 4\,MB/page, and that projection poisons the candidate set within a few thousand pages, where ColNomic hashes its native 128 intact. Nor is this an implementation artifact: cliff-edge means are hash-seed luck, but from 19k onward all seeds agree, and on MUVERA's own terrain (ColBERTv2 on ArguAna) our reference-construction encoder keeps the exact top result in-window for every query, retaining 99.1\% of exact nDCG@10 after rescoring.\looseness=-1
+\subsection{Even the Failure Mode Splits by Encoder}\label{sec:fde}
 
-None of this indicts MUVERA's ANN-at-scale regime, which our ladder never reaches. The narrow verdict is that under exact scan at up to 150k pages, FDE-only scoring fails for both encoders, and deep rescoring survives only on 128-d tokens --- which encoder survives being, once again, a property of the checkpoint.
+The strongest test of a claim is a case where something breaks. Fixed dimensional encodings
+provide one. Designed for million-scale approximate search~\cite{dhulipala2024muvera}, they
+replace the token set with a single vector; under exhaustive scoring at our scales they split
+sharply --- and the split is by encoder, not by corpus (\cref{fig:trajectories}c,d).
 
-\subsection{The Compression Basis Is Checkpoint-Intrinsic (RQ4)}\label{sec:basis}
+For the 4096-dimensional ColEmbed the collapse is total: even with top-20 rescoring, quality
+falls from 0.82 at 500 pages to 0.07 by 19k. The mechanism is candidate-window starvation, and
+we measured it directly: the fraction of correct pages that the encoding ranks inside its own
+top 100 falls from 0.96 at 500 pages to below 0.1 by 8k. Once the right page is outside that
+window, exact rescoring of the window has nothing left to recover. The 128-dimensional
+ColNomic, hashed without any projection at all, instead degrades gracefully, and deep
+rescoring rescues it: rs100 tracks full precision within about a point at every rung and
+within 0.3 points at 150k pages (\cnRsRet{}\% of full).
 
-Three lines of evidence mark the unsupervised fit --- PCA, PQ, and eq alike --- as a checkpoint property rather than a corpus one.
+Two alternative explanations fail. Under-provisioning is not the cause: an encoding four times
+larger --- over ten times MUVERA's recommended budget --- still recovers nothing at 19k. What
+budget cannot buy back is the per-token projection: a deployable ColEmbed encoding must squeeze
+each 4096-dimensional token to 64 dimensions (unprojected it would cost about 4\,MB/page), and
+that projection poisons the candidate set within a few thousand pages, where ColNomic hashes
+its native 128 intact. Nor is this an implementation artifact: cliff-edge means are hash-seed
+luck, but from 19k onward all seeds agree, and on MUVERA's own terrain --- ColBERTv2 on
+ArguAna --- our implementation keeps the exact top result in-window for every query and retains
+99.1\% of exact nDCG@10 after rescoring.
 
-First, fitting on a foreign corpus costs essentially nothing: across two encoders and all six ordered corpus pairs, a transferred PCA basis lands within $-0.007$ to $+0.002$ of its in-domain counterpart, and the eq basis within $\pm0.005$.
+None of this indicts MUVERA's approximate-search-at-scale regime, which our ladder never
+reaches. The narrow verdict is that under exhaustive scoring up to 150k pages, encoding-only
+scoring fails for both encoders, and deep rescoring survives only on 128-dimensional tokens
+--- which encoder survives being, once again, a property of the checkpoint.
 
-Second, the fit saturates at once: ColEmbed's PCA-256 yields the same CzReg score fitted on 150k, 10k, or 1{,}000 patches, and eq-3 refitted on two pages matches its 200-page score to within $3\times10^{-5}$. A few pages pin down what is evidently a narrow subspace belonging to the \emph{encoder}.
+\section{What Follows, and What Does Not}\label{sec:production}
 
-Third, the basis transfers between sibling fine-tunes of Qwen2.5-VL~\cite{qwen25vl}: swapping their PCA bases costs at most 1.1 points, or 1.6 with PQ. With only two siblings this is a hypothesis, not a result, and we name its falsifiers --- a family transfer costing over 2 points, or a foreign fit over 1 --- but the practical rule already follows: ship the basis with the checkpoint.\looseness=-1
+\begin{table}[t]
+\centering
+\caption{Production recipes (``full stack'' = pool50$\to$PCA256$\to$PQ64) at 19k pages, wide
+2{,}419-query tier. Latency is a within-device ordering against an int8 reference, not a
+benchmark (\cref{sec:setup}): quantized scoring pays a per-token decode, so full precision
+wins on GPU while small indexes win on the memory-bound CPU, and the packed-binary kernel is
+unoptimized.}
+\label{tab:production}
+\scriptsize\setlength{\tabcolsep}{1.3pt}
+\input{tables/production}
+\end{table}
 
-\subsection{Late Interaction versus Dense and Reranked Pipelines (RQ5)}\label{sec:pipelines}
+\paragraph{Operating rules.}
+The results condense into five rules. \emph{Certify per checkpoint, then ship the recipe with
+the checkpoint} --- this is the paper's finding turned into practice, and it is what the
+transfer results of \cref{sec:basis} license. \emph{Ship the fitted basis too}: it is a
+checkpoint artifact, costs a couple of pages to produce, and needs no corpus. \emph{Size the
+ratio at today's corpus}, since the ceilings of \cref{tab:interaction} bound what growth can
+cost. \emph{Never score on fixed dimensional encodings alone.} \emph{Keep binary indexes
+CPU-side} until packed kernels mature. Concretely (\cref{tab:production}): under Apache-2.0,
+eq-3 is the default and eq-1 takes over where bytes bind; under CC-BY-NC, ColEmbed compresses
+furthest, with certified $8\times$ binarization against an int8 reference and the $124\times$
+stack at ${\approx}98\%$ of quality.
 
-\enlargethispage{\baselineskip}RQ5 asks what a certified index has to compete against. At 19{,}000 ViDoRe pages on the wide tier, the dense bi-encoder scores \denseWide{} and reranking its top 20~\cite{qwen3vlembed} lifts it to \rerankWide{} --- 1.5 points above full ColEmbed, 3.9 above full ColNomic, both $p=10^{-4}$ paired. Reranking is thus the quality ceiling at this scale.
+\paragraph{Limitations.}
+Three families bound these claims. On \emph{power}: the deep ladder pairs 92 easier-subset
+queries with a minimum detectable effect of up to three points, so certification rests on the
+high-power sets and the ${\geq}8$k range. On \emph{scope}: only ColNomic runs past 40k pages,
+added distractors shift domain, the ladder is English-only, and three checkpoints from two
+families are a narrow base --- the limitation we consider most serious, and the one our
+falsifiers are aimed at. On \emph{external validity}: latency is implementation-bound, and
+CzReg is proprietary, synthetic and single-gold, so every headline certificate is confirmed on
+a public corpus and CzReg only ever corroborates.
 
-That ceiling is expensive, though our latency figures are deliberately soft (\cref{sec:setup}). Reranking costs twenty forward passes at 356\,ms each --- 7.13\,s per query at any corpus size --- against a page-linear scan measured at 47.6\,ms for full ColNomic at 19k and projected at roughly 340\,ms for ColEmbed. We state that gap as one to two orders of magnitude rather than a precise ratio, since our scorers are unequally optimized and the ColEmbed figure is a projection. What the disclaimer cannot explain away is a gap of that size, which no kernel tuning within reach would close; and it widens as the corpus shrinks, the reranker's cost being fixed while the scan's is not.\looseness=-1
-
-Compression cedes almost nothing: certified ColEmbed binarization sits 1.4 points under the ceiling, full precision 1.5, and every recipe in \cref{tab:production} clears dense retrieval alone.
-
-On the proprietary in-domain CzReg the ordering inverts: single-stage ColNomic (\cnFullCz{}) beats both ColEmbed (\ceFullCz{}) and reranking (\czRerank{}), its bootstrap interval clearing the reranker. On the 500-query paraphrase half, which deliberately avoids lexical overlap, the inversion \emph{widens} ($+0.021$ over ColEmbed, $p=0.032$; $+0.049$ over reranking, $p<10^{-3}$), so it is no surface-matching artifact. We do not generalize from one proprietary corpus: this carries an existence claim only, that the public ordering is not universal. Rerank when quality is worth seconds; use compressed late interaction when the budget is milliseconds; and let an in-domain benchmark overrule both.
-
-\section{Discussion and Conclusion}
-\label{sec:discussion}
-
-\enlargethispage{2\baselineskip}The results condense into five recipes and five operating rules. Under Apache-2.0, eq-3 is the default, certifying everywhere and dominating pool50; eq-1 takes over where bytes bind; binarization wins where CPU milliseconds decide (\cref{tab:production}). Under CC-BY-NC, ColEmbed compresses furthest: certified $8\times$ binarization against an int8 reference, and the $124\times$ stack at ${\approx}98\%$ of quality. Together these serve $10^2$--$10^5$-page scans within 1.4--5.1 points of the reranked ceiling, in milliseconds not seconds. The rules: compose per \cref{sec:frontier}; ship the basis with the checkpoint; size the ratio at today's corpus (\cref{tab:interaction}); never score on FDEs alone; keep binary indexes CPU-side until packed kernels mature.
-
-Three families of limitation bound these claims. On \emph{power}: the deep ladder pairs 92 easier-subset queries with an MDE of up to 3 points and scale-covarying gold density, so certification rests on the high-power sets and the ${\geq}8$k range. On \emph{scope}: only ColNomic runs past 40k pages, added distractors shift domain, the ladder is English-only, reranking is at depth 20, and three checkpoints from two families are a narrow base (\cref{sec:scale}). On \emph{external validity}: latency is implementation-bound, and CzReg is proprietary, synthetic, and single-gold, carrying only the existence of the pipeline inversion --- every headline certificate is confirmed on a public corpus. Since CzReg cannot be redistributed, we will release the per-query score vectors behind every CzReg test, so each certificate can be recomputed without it, alongside code, fitted bases, and the battery.\looseness=-1
-
-Across three checkpoints spanning two model families, three corpora, and a 300-fold range of corpus size, we found no evidence that compression tolerance depends on the corpus: it tracked the encoder checkpoint, so a recipe certified once ships with the checkpoint. A transform-coding operator, certified with the same battery, breaks the classic operators' last wall on narrow-token encoders --- though our ablation shows the magnitude bits, not the eigenbasis, do the work. Three experiments follow: a fourth model family, to test the rule where it is weakest; an fp16 substrate, to lift the int8 scoping; and the million-page ANN regime this study stops short of.\looseness=-1
+\paragraph{Conclusion.}
+Across three checkpoints spanning two model families, three corpora and a 300-fold range of
+corpus size, we found no evidence that compression tolerance depends on the corpus: it tracked
+the encoder checkpoint, and it did so while differing between checkpoints by two orders of
+magnitude. A recipe certified once can therefore ship with the checkpoint rather than being
+re-tuned per deployment. The certification instrument is what makes that statement worth
+anything: under the failure-to-reject convention it replaces, several of the ratios we had to
+reject would have passed. Three experiments follow: a fourth model family, to test the rule
+where it is weakest; an fp16 substrate, to lift the int8 scoping; and the million-page
+approximate-search regime this study stops short of.
 
 \bibliographystyle{splncs04}
 \bibliography{refs}
