@@ -506,22 +506,22 @@ certified at that power; ``--'': not run.}
 \end{table}
 
 \paragraph{Is the 128-dimensional wall the encoder or the operators?}
-Headroom appeared to live wherever spare dimensionality did, which invites an obvious
-objection: perhaps narrow-token encoders are compressible too and our four operators simply
-cannot exploit them. The transplanted operator of \cref{sec:design} settles it. Spending
-magnitude bits per coordinate after a decorrelating rotation, eq-3 ($2.7\times$) certifies on
-all three corpora, where no classic operator certifies on CzReg at all, and eq-2 ($4\times$)
-certifies at every wide-tier size to 150k. So part of the wall was the operators --- but the
-two behaviours remain an order of magnitude apart, $2.7$--$4\times$ against $124\times$, so the
-encoder-level contrast survives the objection rather than dissolving under it.
+Headroom appeared to live wherever spare dimensionality did, which invites the objection that
+narrow-token encoders may be compressible too and our four operators simply cannot exploit
+them. The transplanted operator of \cref{sec:design} settles it: spending magnitude bits per
+coordinate after a decorrelating rotation, eq-3 ($2.7\times$) certifies on all three corpora
+where no classic operator certifies on CzReg at all, and eq-2 ($4\times$) certifies at every
+wide-tier size to 150k. Part of the wall was the operators, then --- but the two behaviours
+remain an order of magnitude apart, $2.7$--$4\times$ against $124\times$, so the encoder-level
+contrast survives the objection rather than dissolving under it.
 
 Two controls locate the mechanism, and both cut against the operator's own name. Sign codes
 alone are not enough: xb2, spending the same bytes on more sign bits instead of magnitude bits,
 plateaus at a corpus-stable 0.008 deficit and certifies nowhere. Nor is the eigenbasis the
 active ingredient: the Haar-random-basis control certifies wherever eq-$b$ does, within 0.005
 points. What breaks the wall is magnitude bits after \emph{any} decorrelating rotation ---
-extended RaBitQ's design point~\cite{gao2024rabitq,gao2025extrabitq}, vindicated here on MaxSim
-token sets. We keep the eigenbasis only because the checkpoint ships it anyway. One disclosure:
+extended RaBitQ's design point~\cite{gao2024rabitq,gao2025extrabitq}, vindicated on MaxSim token
+sets --- and we keep the eigenbasis only because the checkpoint ships it anyway. One disclosure:
 eq-$b$ postdates our data and won a 17-candidate search on the CzReg grid, so the protocol was
 pre-registered but the comparison was not, making its CzReg certificate selection-in-sample and
 only the public certificates confirmatory.
@@ -529,19 +529,18 @@ only the public certificates confirmatory.
 \paragraph{Which operator wins is itself checkpoint-specific.}
 At an identical byte budget, eq-1 and binarization spend their bits differently, and which wins
 does not generalize. On ColNomic eq-1 leads on every corpus compared (\cnBinCz{} against 0.853
-on CzReg, and by half a point at both wide-tier sizes on ViDoRe). On ColQwen --- a sibling LoRA
-fine-tune of the same Qwen2.5-VL backbone, with the same patches per page --- the ordering
-reverses: at 19k ViDoRe pages binarization scores 0.571 against eq-1's 0.548. Two checkpoints
-differing only in fine-tuning disagree about which of two equal-cost operators to use, which is
-the contrast of \cref{sec:intro} one level down and the strongest practical argument for
-certifying rather than reasoning. On the 92-query deep ladder it is power that binds rather
-than effect size: only pool50 and eq-3 certify there, so eq-3 holds a certificate at every
-power tier while the others rest on point estimates certified elsewhere. Throughout,
-compression is recall-neutral; what it costs is rank precision.
+on CzReg, and by half a point at both wide-tier sizes on ViDoRe); on ColQwen, a sibling LoRA
+fine-tune of the same backbone with the same patches per page, the ordering reverses, binarization
+scoring 0.571 against eq-1's 0.548 at 19k ViDoRe pages. Two checkpoints differing only in
+fine-tuning disagree about which of two equal-cost operators to use --- the contrast of
+\cref{sec:intro} one level down, and the strongest practical argument for certifying rather than
+reasoning. On the 92-query deep ladder power binds rather than effect size: only pool50 and eq-3
+certify, so eq-3 holds a certificate at every power tier while the others rest on point estimates
+certified elsewhere. Throughout, compression is recall-neutral; what it costs is rank precision.
 
 \paragraph{Composition rules.}
 Five rules shape the frontier, established on the in-domain grid where an exhaustive sweep was
-affordable and then applied unchanged to every public run. Two are load-bearing: fit PCA
+affordable and applied unchanged to every public run. Two are load-bearing: fit PCA
 \emph{uncentered}, since centering discards the signal-bearing shared mean (up to ten points),
 and decode and re-normalize PQ, without which scoring collapses from 0.841 to 0.341. The other
 three --- quantize after PCA, on which OPQ~\cite{ge2014opq} improves nothing; pool once; score
