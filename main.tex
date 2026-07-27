@@ -467,8 +467,10 @@ whatever the documents are stored as, so it is identical across every recipe inc
 uncompressed and sets a floor no index-side choice can lower. We report the scoring term as a
 within-device ordering rather than a benchmark, because our scorers are not equally engineered,
 the packed-binary kernel especially. Each full-scans a ViDoRe index at 500 pages and at
-19{,}000 (batch 1, warm, resident) on an L40S GPU and its host CPU. Recipes not yet timed on
-this substrate are left blank.
+19{,}000 (batch 1, warm, resident) on an L40S GPU and its host CPU. Query encoding is timed the
+same way, at batch 1 over 100 real queries after 20 warm-up calls, and we refuse to measure it on
+a contended device: an inflated encode time would make compression overhead look like a smaller
+share of the budget, which is the direction that would flatter us.
 
 \paragraph{An implementation trap worth publishing.}
 ColNomic and ColQwen are LoRA adapters over Qwen2.5-VL saved under \texttt{transformers}~4.49,
@@ -754,10 +756,9 @@ on 128-dimensional tokens --- which encoder survives being, once again, a checkp
 2{,}419-query tier. KB/page is the index footprint at rest, the resource compression is here to
 reduce. The ms/query columns time \emph{query-side scoring only} on the public 500-page ViDoRe
 index; the fixed query-encoding forward pass, identical across recipes, and all corpus-side
-indexing work are excluded (\cref{sec:setup}). They are a within-device ordering against an
-int8 reference, not a benchmark: scoring on codes pays a per-token decode, so small indexes win
-on the memory-bound CPU while the unoptimized packed-binary kernel loses on GPU. ``--'' marks a
-recipe not yet timed on this substrate.}
+indexing work are excluded (\cref{sec:setup}). They are a within-device ordering against an int8
+reference, not a benchmark: scoring on codes pays a per-token decode, so small indexes win on the
+memory-bound CPU while the unoptimized packed-binary kernel loses on GPU.}
 \label{tab:production}
 \scriptsize\setlength{\tabcolsep}{1.3pt}
 \input{tables/production}
@@ -766,19 +767,25 @@ recipe not yet timed on this substrate.}
 \paragraph{Compression is close to free at query time.}
 Since the point of compressing is to reclaim disk, the question that decides whether a recipe
 is deployable is not how much faster it makes search but whether it makes search \emph{slower}.
-It does not. Pooling is faster than full precision rather than merely as fast, and its advantage
-grows with the corpus, because halving the stored token count halves the traffic a scan must
-read: pool50 scans in 0.5\,ms against 1.1\,ms at 500 pages and in 22.7\,ms against 47.6\,ms at
-19{,}000. On the memory-bound CPU the effect is larger still, a binary index scanning in 27\,ms
-against 169\,ms for full precision. And every one of these differences shrinks further as a
-share of what a user waits for, once the fixed query-encoding forward pass that every recipe
-pays identically is added on top.
+It does not. The eigen-quantized recipes are free to within measurement noise: at 500 pages eq-3
+and eq-1 each scan in 1.08\,ms against full precision's 1.08\,ms, and at 19{,}000 pages both
+scan in 45.3\,ms against 47.6\,ms, marginally \emph{faster}. Pooling is faster still, and its
+advantage grows with the corpus because halving the stored token count halves the traffic a scan
+must read: 0.5\,ms against 1.1\,ms at 500 pages, 22.7\,ms against 47.6\,ms at 19{,}000. So an
+$8\times$ smaller index is bought at no query-time cost at all.
+
+The second term settles how much any of this matters. Encoding the query is a fixed forward pass
+every recipe pays identically, and it costs 32.8\,ms for the 4{,}096-dimensional encoder and
+26.4\,ms for a 128-dimensional one --- roughly thirty times the entire scan at 500 pages. A user
+therefore waits mostly for the encoder, and the choice of compression recipe moves well under a
+millisecond of that. Compression is not merely affordable at query time; at these corpus sizes it
+is invisible.
 
 One kernel does charge query time, and we report it rather than recommending around it: scoring
 directly on packed bits needs a per-token decode our implementation handles poorly on GPU,
 costing 588\,ms at 19{,}000 pages against 47.6\,ms for full precision, even as the same recipe
-wins on CPU. That is an implementation limit, not a property of the operator, which is why
-\cref{tab:production} reports both devices. One clarification bounds what the eigen-quantized
+wins on CPU by an order of magnitude (27\,ms against 169). That is an implementation limit, not
+a property of the operator, which is why \cref{tab:production} reports both devices. One clarification bounds what the eigen-quantized
 recipes save: their codes are what the index holds \emph{at rest}, and our scorer decodes them
 into a resident dense block once per index rather than once per query, so what they buy is disk
 footprint at unchanged working-set size --- which is the resource this paper set out to reduce.
