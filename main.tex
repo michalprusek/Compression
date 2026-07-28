@@ -176,8 +176,9 @@ inner-product estimator~\cite{turboquant2025}, which is the quantity
 MaxSim needs. Vector databases already apply rotated scalar quantization to multi-vector
 indexes, but for candidate generation only, decompressing before the MaxSim
 itself~\cite{weaviaterq2026}, so the scored index stays uncompressed, which is the resource this
-paper is about. We instead score directly on the codes. MUVERA's fixed dimensional encoding
-carries guarantees for approximate search~\cite{dhulipala2024muvera}, but whether
+paper is about. We instead score directly on the codes. A different line replaces the token
+set altogether rather than compressing it, with guarantees for approximate
+search~\cite{dhulipala2024muvera}; whether
 such encodings survive exhaustive scoring over \emph{visual} token sets has been probed only at
 a single small scale.
 
@@ -190,8 +191,8 @@ and its model-dependence is the single-vector text shadow of our contrast, which
 is why we regard our claim as an extension of theirs rather than a discovery against them. But
 CoRECT asks which method wins, not how far a given checkpoint can be pushed, and its safety
 verdict rests on a one-sided test returning no significant difference, the inference
-\cref{sec:design-stats} replaces. Neither the checkpoint-intrinsic fit nor the collapse of
-single-vector surrogates has an analogue there.
+\cref{sec:design-stats} replaces. Neither the checkpoint-intrinsic fit nor the split on the
+token axis has an analogue there.
 Elsewhere too, safety rests on failure to
 reject~\cite{reneuir2022,smucker2007significance,hakaribench2026,colbandit2026}, and we are not
 aware of prior work combining visual late interaction, swept corpus scale, composed post-hoc
@@ -234,15 +235,6 @@ It transplants the RaBitQ design~\cite{gao2024rabitq,gao2025extrabitq} onto MaxS
 sets, and we report it as evidence rather than as a contribution. Two controls locate what does
 the work: expanded binarization (xb2) spends the same bytes on $2d$ random sign codes, isolating
 the magnitude bits, and a Haar-random-basis variant (rq-$b$) isolates the eigenbasis.
-
-\paragraph{Abandoning the token set: fixed dimensional encodings.}
-MUVERA's fixed dimensional encoding (FDE)~\cite{dhulipala2024muvera} replaces the token set
-rather than compressing it, so \cref{sec:fde} treats it separately. Random hyperplanes hash
-tokens into buckets whose aggregates, optionally projected down, are concatenated into one
-vector per document approximating \cref{eq:maxsim}. We use 16 repetitions of 32
-buckets with a random 64-dimensional projection for the 4096-dimensional encoder (64\,KB/page)
-and 8 of 16 at native 128 dimensions for the 128-dimensional one (32\,KB/page), writing rs-$k$
-for exact rescoring of the top $k$ candidates.
 
 \subsection{Certification, and what a certificate licenses}\label{sec:design-stats}
 
@@ -566,39 +558,6 @@ at most 1.1 points, which is more than our own margin, so we still recommend shi
 per checkpoint rather than per family. What compression exploits therefore transfers between
 siblings, while which operator best exploits it does not (\cref{sec:frontier}).
 
-\subsection{Even the Failure Mode Splits by Encoder}\label{sec:fde}
-
-Fixed dimensional encodings are the case where something breaks, and the token-axis result of
-\cref{sec:frontier} makes their failure a corollary. Pooling a page all the way to one vector
-does not degrade retrieval but annihilates it: nDCG@10 falls to 0.010 for ColNomic and 0.157 for
-ColEmbed on ViDoRe, and to 0.006 and 0.132 on MMDocIR. A single vector per page is
-therefore a bad idea in general, and MUVERA's failure is one instance of it, splitting again by
-encoder rather than by corpus. For the 4096-dimensional ColEmbed
-the collapse under exhaustive scoring is total: even with top-20 rescoring, quality falls from
-0.82 at 500 pages to 0.07 by 19k. The mechanism is candidate-window starvation, measured directly: the fraction of correct
-pages the encoding ranks inside its own top 100 falls from 0.96 at 500 pages to below 0.1 by
-8k. Rescoring a window the right page has already left recovers nothing. The 128-dimensional
-ColNomic, hashed without any projection at all, degrades
-gracefully instead, and rs100 tracks full precision within 0.3 points
-at 150k pages (\cnRsRet{}\% of full). Against the mean-vector floor the construction earns its
-keep, reaching 0.519 on ColNomic at 19k, so the verdict is about its 32--64\,KB per page, not
-about whether it works.
-
-Two alternative explanations fail. Under-provisioning is not the cause: an encoding four times
-larger, over ten times the recommended budget, still recovers nothing at 19k. What budget
-cannot buy back is the per-token projection, which squeezes each 4096-dimensional ColEmbed token
-to 64 dimensions and poisons the candidate set within a few thousand pages, where ColNomic
-hashes its native 128 intact. Nor is this an implementation artifact: from 19k onward all hash seeds agree,
-and on MUVERA's own terrain, ColBERTv2 on ArguAna, our
-implementation keeps the exact top result in-window for every query and retains 99.1\% of exact
-nDCG@10 after rescoring. Theory agrees that the collapse is not peculiar to our setting: the
-dimension a single vector needs to approximate all pairwise maximum-inner-product values is
-bounded near-optimally from below, and the bound applies here because our queries are
-singletons~\cite{jayaram2026lowerbound}. None of this
-indicts MUVERA's approximate-search regime, which our ladder never reaches. The narrow
-verdict is that under exhaustive scoring to 150k pages, encoding-only scoring fails for both
-encoders and deep rescoring survives only on 128-dimensional tokens.
-
 \section{What Follows, and What Does Not}\label{sec:production}
 
 \begin{table}[tb]
@@ -628,8 +587,7 @@ and \emph{ship the fitted basis too}, since it costs a couple of pages to produc
 corpus. \emph{Re-certify
 if the corpus grows by more than about an order of magnitude}, since the ceilings of
 \cref{tab:interaction} bound scale-attributable drift at 1.9 points over the confirmatory range,
-above our margin. \emph{Never score on fixed
-dimensional encodings alone}, and \emph{keep binary indexes CPU-side} until packed kernels
+above our margin. \emph{Keep binary indexes CPU-side} until packed kernels
 mature. Concretely (\cref{tab:production}): under Apache-2.0, eq-3 is the default and eq-1 takes
 over where bytes bind, while under CC-BY-NC ColEmbed compresses furthest, with certified
 $8\times$ binarization against an int8 reference.
