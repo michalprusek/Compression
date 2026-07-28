@@ -4,10 +4,11 @@ Model (license) & Recipe (ratio) & \multicolumn{2}{c}{nDCG@10} & KB/page & \mult
 \cmidrule(lr){3-4}\cmidrule(lr){6-7}
  & & Wide (2419q) & Deep (92q) & & GPU & CPU \\
 \midrule
-\multirow{5}{*}{ColNomic-7B (Apache-2.0)} & full & 0.611 & 0.662 & 284 & 1.1 & 169 \\
+\multirow{6}{*}{ColNomic-7B (Apache-2.0)} & full & 0.611 & 0.662 & 284 & 1.1 & 169 \\
  & pool50 (2$\times$) & 0.607 & 0.663 & 142 & 0.5 & 83 \\
  & eq-3 (2.7$\times$) & 0.610 & 0.663 & 106 & 1.1 & 168 \\
- & eq-1 (8$\times$) & 0.605 & 0.658 & 35 & 1.1 & 171 \\
+ & eq-2 (4$\times$) & 0.608 & 0.653 & 71 & -- & -- \\
+ & eq-1 (8$\times$)\textsuperscript{n} & 0.605 & 0.658 & 35 & 1.1 & 171 \\
  & binary (8$\times$) & 0.599 & 0.649 & 35 & 11.5 & 27 \\
 \midrule
 \multirow{4}{*}{ColEmbed-8B (CC-BY-NC)} & full & 0.635 & 0.703 & 3{,}050 & 5.4 & 2{,}073 \\
