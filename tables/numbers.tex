@@ -1,12 +1,26 @@
 % Per-number macros so no result is hand-typed into the prose.
+% Every macro below is sourced from runs/r1_frontier.csv (1,720-row ledger); the comment on
+% each line names model / dataset / point / seed / method, so any value can be re-derived.
 % The proprietary-corpus macros (cnFullCz/ceFullCz/cnPoolCz/cnBinCz/cePqCz/ceStackCz/
 % stackRet/czRerank/czDense) were deleted when that corpus was removed from the paper.
 % Do not reintroduce them: every number below must be sourceable from a public run.
-\newcommand{\stackRetVid}{97.5}   % ColEmbed 124x stack, % of full precision, ViDoRe
-\newcommand{\cnRsRet}{99.5}       % ColNomic FDE rs100 at 150k, % of full precision
-\newcommand{\rerankWide}{0.650}   % rerank d20, ViDoRe wide 19k, 2419 q
-\newcommand{\ceFullWide}{0.635}   % ColEmbed full precision, same tier
-\newcommand{\denseWide}{0.590}    % dense bi-encoder, same tier (currently unused in prose)
-\newcommand{\rerankVidK}{0.705}   % rerank d20, 92-q deep ladder (currently unused)
-\newcommand{\denseVidK}{0.645}    % dense, 92-q deep ladder (currently unused)
-\newcommand{\ceFullVidKf}{0.703}  % ColEmbed full, 92-q deep ladder (currently unused)
+% ColEmbed 124x stack retention, deep ladder: nemotron-colembed-v2-8b/vidore_v3/19000,
+% stack-pool50-pca256-m64 vs full, 3-seed means 0.68605/0.70342 = 97.53%.
+% (The wide 2,419-query tier at 19k gives 98.07%: 0.6227/0.6349, point "all".)
+\newcommand{\stackRetVid}{97.5}
+% ColNomic FDE rs100 retention: colnomic-multimodal-7b/vidore_v3/150000/s0,
+% fde-r8k4p0-rs100 0.64471 vs full 0.64764 = 99.55%.
+\newcommand{\cnRsRet}{99.5}
+% qwen3-vl-embedding-8b/vidore_v3/wide19k/s0, dense_rerank (= depth 20) 0.64989.
+\newcommand{\rerankWide}{0.650}
+% nemotron-colembed-v2-8b/vidore_v3/all/s0, full 0.63492 (same wide 2,419-query tier).
+\newcommand{\ceFullWide}{0.635}
+% --- sourced and verified, but currently unused in the prose (kept, not deleted) ---
+% qwen3-vl-embedding-8b/vidore_v3/wide19k/s0, dense 0.59000.
+\newcommand{\denseWide}{0.590}
+% vidore_v3/19000/s0, dense_rerank 0.70448 (92-query deep ladder).
+\newcommand{\rerankVidK}{0.705}
+% vidore_v3/19000/s0, dense 0.64509 (92-query deep ladder).
+\newcommand{\denseVidK}{0.645}
+% nemotron-colembed-v2-8b/vidore_v3/19000, full, 3-seed mean 0.70342 (92-query deep ladder).
+\newcommand{\ceFullVidKf}{0.703}

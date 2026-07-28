@@ -1,10 +1,14 @@
-\begin{tabular}{@{}lll@{}}
+\begin{tabular}{@{}lllll@{}}
 \toprule
-Corpus (queries) & ColEmbed (4096-d) & ColNomic (128-d) \\
+ & MMDocIR & \multicolumn{3}{c@{}}{ViDoRe wide (2{,}419 q)} \\
+\cmidrule(lr){2-2}\cmidrule(l){3-5}
+Encoder & (1{,}658 q) & 19k & 40k & 150k \\
 \midrule
-MMDocIR (1{,}658 q) & binary (8$\times$) {\scriptsize(+1)} & eq-3 (2.7$\times$) \\
-ViDoRe wide, 19k (2{,}419 q) & binary (8$\times$) {\scriptsize(+1)} & eq-1\textsuperscript{n} (8$\times$) {\scriptsize(+3)} \\
-ViDoRe wide, 40k (2{,}419 q) & binary (8$\times$) {\scriptsize(+1)} & eq-1\textsuperscript{n} (8$\times$) {\scriptsize(+3)} \\
-ViDoRe wide, 150k (2{,}419 q) & -- & eq-2 (4$\times$) {\scriptsize(+2)} \\
+ColEmbed (4096-d) & binary 8$\times$ {\scriptsize(+3)} & binary 8$\times$ {\scriptsize(+3)} & binary 8$\times$ {\scriptsize(+1)} & binary 8$\times$ \\
+ColNomic (128-d) & eq-3 2.7$\times$ & eq-1\textsuperscript{n} 8$\times$ {\scriptsize(+3)} & eq-1\textsuperscript{n} 8$\times$ {\scriptsize(+3)} & eq-2 4$\times$ {\scriptsize(+2)} \\
+ColQwen (128-d) & -- & eq-2 4$\times$ {\scriptsize(+1)} & pool50 2$\times$ & pool50 2$\times$ \\
+ColPali (128-d) & -- & eq-2\textsuperscript{n} 4$\times$ {\scriptsize(+2)} & -- & -- \\
+ColEmbed-d128 & -- & eq-3\textsuperscript{n} 2.7$\times$ {\scriptsize(+1)} & -- & -- \\
 \bottomrule
+\multicolumn{5}{@{}l}{\scriptsize d128 = truncated ColEmbed; ColQwen runs eq-$b$ only at 19k, pool50 only at 40k/150k.}
 \end{tabular}

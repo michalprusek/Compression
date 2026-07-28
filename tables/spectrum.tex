@@ -1,18 +1,16 @@
-\begin{tabular}{@{}lrrr@{}}
+\begin{tabular}{@{}llrlcrr@{}}
 \toprule
-Checkpoint & $d$ & $k_{90}$ & Usable width \\
+Encoder & Checkpoint & $d$ & License & Max scale & $k_{90}$ & Usable \\
 \midrule
-\multicolumn{4}{@{}l}{\emph{Native checkpoints}}\\
-ColEmbed & 4096 & 1641 & 40.1\% \\
-ColPali v1.3 & 128 & 88 & 69.3\% \\
-ColQwen & 128 & 96 & 75.6\% \\
-ColNomic & 128 & 102 & 80.3\% \\
+ColEmbed (8B) & {\tiny\texttt{nemotron-colembed-vl-8b-v2}} & 4096 & CC-BY-NC & 40k/150k & 1641 & 40.1\% \\
+ColNomic (7B) & {\tiny\texttt{colnomic-embed-multimodal-7b}} & 128 & Apache-2.0 & 150k/150k & 102 & 80.3\% \\
+ColQwen (3B) & {\tiny\texttt{vidore/colqwen2.5-v0.2}} & 128 & non-comm. & 19k/150k & 96 & 75.6\% \\
+ColPali (3B) & {\tiny\texttt{vidore/colpali-v1.3}} & 128 & Gemma & --/19k & 88 & 69.3\% \\
 \midrule
-\multicolumn{4}{@{}l}{\emph{ColEmbed prefix-truncated}}\\
-\quad to 2048 & 2048 & 1027 & 50.2\% \\
-\quad to 1024 & 1024 & 605 & 59.1\% \\
-\quad to 512 & 512 & 341 & 66.7\% \\
-\quad to 256 & 256 & 186 & 72.9\% \\
-\quad to 128 & 128 & 100 & 78.7\% \\
+\multicolumn{2}{@{}l}{\emph{ColEmbed prefix-truncated}} & 2048 & & & 1027 & 50.2\% \\
+\multicolumn{2}{@{}l}{} & 1024 & & & 605 & 59.1\% \\
+\multicolumn{2}{@{}l}{} & 512 & & & 341 & 66.7\% \\
+\multicolumn{2}{@{}l}{} & 256 & & & 186 & 72.9\% \\
+\multicolumn{2}{@{}l}{\quad (ColEmbed-d128)} & 128 & & --/19k & 100 & 78.7\% \\
 \bottomrule
 \end{tabular}
