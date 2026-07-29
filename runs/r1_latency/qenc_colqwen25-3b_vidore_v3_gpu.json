@@ -1,0 +1,21 @@
+[
+  {
+    "model": "colqwen25-3b",
+    "dataset": "vidore_v3",
+    "stage": "query_encode",
+    "device": "gpu",
+    "median_ms": 26.392245665192604,
+    "p95_ms": 27.764249918982387,
+    "mean_ms": 26.561413477174938,
+    "std_ms": 0.525436857238706,
+    "mean_query_tokens": 33.89,
+    "n_warmup": 20,
+    "n_measure": 100,
+    "batch_size": 1,
+    "n_distinct_queries": 120,
+    "gpu_util_after": [
+      61
+    ],
+    "contended": false
+  }
+]

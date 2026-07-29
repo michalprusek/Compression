@@ -11,6 +11,7 @@ The cache key is the corpus order, so cache_dir must encode dataset/model/arm/sc
 """
 
 import logging
+import os
 from pathlib import Path
 
 import numpy as np
@@ -21,6 +22,24 @@ log = logging.getLogger(__name__)
 
 
 def _quantize(x: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Encode a token block for the on-disk cache as (codes, per-token scale).
+
+    Default is per-token absmax int8, which is what every cache built before 2026-07-26
+    contains. Setting ``BENCH_STORE_FP16=1`` stores float16 values with a unit scale instead,
+    so the cache holds the encoder's own output and any quantizer can be applied to it later
+    rather than being baked in at embedding time.
+
+    The fp16 path is deliberately expressed in the SAME (codes, scale) shape rather than a new
+    format, because every reader multiplies them back together --
+    ``z["q"].astype(np.float32) * z["scale"].astype(np.float32)`` in
+    ``bench.mvcomp.cache_index`` -- so a unit scale makes full-precision caches load through
+    the existing path with no reader change anywhere. Mixed int8 and fp16 caches can therefore
+    coexist and even be passed to one CorpusCache together.
+
+    Cost: fp16 is 2*d bytes per token against int8's d + 2, i.e. very close to 2x on disk.
+    """
+    if os.environ.get("BENCH_STORE_FP16") == "1":
+        return x.astype(np.float16), np.ones((*x.shape[:-1], 1), dtype=np.float16)
     scale = np.abs(x).max(axis=-1, keepdims=True).astype(np.float32) / 127.0
     scale[scale == 0] = 1.0
     return np.round(x / scale).astype(np.int8), scale.astype(np.float16)

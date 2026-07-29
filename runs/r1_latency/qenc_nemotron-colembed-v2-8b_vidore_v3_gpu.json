@@ -1,0 +1,21 @@
+[
+  {
+    "model": "nemotron-colembed-v2-8b",
+    "dataset": "vidore_v3",
+    "stage": "query_encode",
+    "device": "gpu",
+    "median_ms": 32.80370915308595,
+    "p95_ms": 33.328162459656596,
+    "mean_ms": 32.57134244777262,
+    "std_ms": 0.6570331188175025,
+    "mean_query_tokens": 35.7,
+    "n_warmup": 20,
+    "n_measure": 100,
+    "batch_size": 1,
+    "n_distinct_queries": 120,
+    "gpu_util_after": [
+      71
+    ],
+    "contended": false
+  }
+]

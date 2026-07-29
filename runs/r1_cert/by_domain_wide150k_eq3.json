@@ -1,0 +1,63 @@
+{
+ "by_group": {},
+ "heterogeneity": {
+  "_fs200r0": {
+   "groups": 8,
+   "n_queries": 2419,
+   "group_mean_deficits": {
+    "computer_science": -0.0037201878252001884,
+    "energy": 0.002658577614426726,
+    "finance_en": 0.006034883384536121,
+    "finance_fr": 0.0038072001117928633,
+    "hr": -0.00044494311661848624,
+    "industrial": -0.002829782186904102,
+    "pharmaceuticals": -0.002385950315891099,
+    "physics": 0.0009560839457600771
+   },
+   "spread": 0.009755071209736309,
+   "argmax": "finance_en",
+   "argmin": "computer_science",
+   "between_ss": 0.024689891945367578,
+   "p": 0.3113
+  }
+ },
+ "consistency": {
+  "fits": [
+   "_fs200r0"
+  ],
+  "groups": [
+   "computer_science",
+   "energy",
+   "finance_en",
+   "finance_fr",
+   "hr",
+   "industrial",
+   "pharmaceuticals",
+   "physics"
+  ],
+  "mean_pairwise_r": NaN,
+  "p": 0.0001,
+  "group_mean_deficit": {
+   "computer_science": -0.0037201878252001884,
+   "energy": 0.002658577614426726,
+   "finance_en": 0.006034883384536121,
+   "finance_fr": 0.0038072001117928633,
+   "hr": -0.00044494311661848624,
+   "industrial": -0.002829782186904102,
+   "pharmaceuticals": -0.002385950315891099,
+   "physics": 0.0009560839457600771
+  },
+  "group_sd_across_fits": {
+   "computer_science": NaN,
+   "energy": NaN,
+   "finance_en": NaN,
+   "finance_fr": NaN,
+   "hr": NaN,
+   "industrial": NaN,
+   "pharmaceuticals": NaN,
+   "physics": NaN
+  },
+  "max_spread_of_group_means": 0.009755071209736309,
+  "margin": 0.01
+ }
+}

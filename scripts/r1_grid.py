@@ -75,6 +75,9 @@ def expand_grid(grid: dict, family: str, fit_tag: str = "FIT") -> list[MethodSpe
             pca_path=_fit(fit_tag, "pca", "") if b["pca"] else None, pca_dim=b["pca"],
         ))
 
+    for b in f.get("eq", []):
+        specs.append(MethodSpec(name=f"eq{b}", ss_path=_fit(fit_tag, "ss", ""), eq_bits=b))
+
     for ratios in f["pools"]:
         specs.append(MethodSpec(name=_pool_tag(ratios), pool_ratios=tuple(ratios)))
 
@@ -206,6 +209,52 @@ def _resolve_queries_npz(explicit, index_dir, dataset, model_name) -> Path:
     )
 
 
+def corpus_block_order(corpus) -> list[str]:
+    """Subset first-appearance order in the corpus — the ONLY order in which per-subset
+    caches concatenate into a corpus-aligned page index. Empty for flat corpora."""
+    if "subset" not in getattr(corpus, "columns", ()):
+        return []
+    return list(dict.fromkeys(corpus["subset"].astype(str)))
+
+
+def resolve_cache_sources(cache_dirs, dataset, model_name, corpus) -> list[Path]:
+    """Cache dirs for (dataset, model), guaranteed to be a corpus-ALIGNED page index.
+
+    CorpusCache concatenates its sources in the order given and addresses pages purely by
+    global position; the chunk files carry no doc ids. So when a model's cache is split per
+    corpus subset (``mv_subset_<block>`` — ColEmbed on ViDoRe, which has no ``mv_pooled_all``),
+    those dirs must be concatenated in the corpus's own subset first-appearance order. Any
+    other order silently retrieves the WRONG document for every page whose block moved, and
+    that failure scores as a plausible mid-range number rather than raising: an alphabetical
+    shell glob over ``mv_subset_*`` cost this study four ColEmbed/ViDoRe pooling runs, where
+    five of the eight blocks were scrambled to nDCG@10 = 0.0000 and the three blocks that
+    happened to keep their offset carried the reported 0.2355 (against a true 0.6375).
+
+    Hence: build the list here when the caller gives none, and reject a mis-ordered one when
+    the caller does. Callers must never assemble subset dirs by globbing.
+    """
+    blocks = corpus_block_order(corpus)
+    base = paths.INDEX_DIR / dataset / model_name / "image"
+    if cache_dirs:
+        sources = [Path(c) for c in cache_dirs]
+        got = [p.name[len("mv_subset_"):] for p in sources if p.name.startswith("mv_subset_")]
+        if got and got != blocks:
+            raise SystemExit(
+                f"--cache-dir mv_subset_* order is not the {dataset} corpus block order.\n"
+                f"  got : {got}\n"
+                f"  want: {blocks}\n"
+                "CorpusCache addresses pages by POSITION, so a permuted or partial subset list "
+                "silently retrieves the wrong documents instead of failing. An alphabetical "
+                "shell glob is the usual cause — iterate the corpus block order instead."
+            )
+        return sources
+    pooled = base / "mv_pooled_all"
+    subset_dirs = [base / f"mv_subset_{b}" for b in blocks]
+    if not pooled.is_dir() and blocks and all(d.is_dir() for d in subset_dirs):
+        return subset_dirs
+    return [pooled]  # absent -> CorpusCache raises the usual "no mv_*.npz in ..."
+
+
 def _resolve_subset(point, seed, dataset, corpus):
     """(page_indices, doc_ids, manifest_query_uids|None) for a ladder point or 'all'."""
     corpus_doc_ids = corpus["doc_id"].astype(str).tolist()
@@ -242,7 +291,9 @@ def main() -> None:
     ap.add_argument("--top-k", type=int, default=100)
     ap.add_argument("--queries-npz", default=None, help="explicit query dump; else auto-derived")
     ap.add_argument("--cache-dir", action="append", default=None,
-                    help="mv cache dir (repeatable); default <index>/<dataset>/<model>/image/mv_pooled_all")
+                    help="mv cache dir (repeatable, IN corpus order); default "
+                         "<index>/<dataset>/<model>/image/mv_pooled_all, falling back to the "
+                         "per-subset mv_subset_* dirs in corpus block order")
     a = ap.parse_args()
 
     from bench.config import load_model_config
@@ -253,9 +304,17 @@ def main() -> None:
     cfg = load_model_config(a.model)
     model_name = cfg.name
 
-    sources = ([Path(c) for c in a.cache_dir] if a.cache_dir
-               else [paths.INDEX_DIR / a.dataset / model_name / "image" / "mv_pooled_all"])
+    corpus = load_corpus(a.dataset)
+    sources = resolve_cache_sources(a.cache_dir, a.dataset, model_name, corpus)
     cache = CorpusCache(sources)
+    # Page indices are corpus POSITIONS (see _resolve_subset), so a cache that does not span
+    # exactly the corpus is misaligned by construction — fail instead of scoring shifted docs.
+    if cache.n_pages != len(corpus):
+        raise SystemExit(
+            f"cache spans {cache.n_pages} pages but the {a.dataset} corpus has {len(corpus)}; "
+            f"page indices are corpus positions, so the two must match exactly.\n"
+            f"  sources: {[str(s) for s in sources]}"
+        )
 
     # native token dim from the first cached page -> which grid family to expand
     _, first_page = next(cache.iter_pages([0], device="cpu"))
@@ -274,7 +333,6 @@ def main() -> None:
             raise SystemExit(f"--only names not in grid: {sorted(missing)}")
     print(f"family={family} d_native={d_native} -> {len(specs)} method(s); cache n_pages={cache.n_pages}")
 
-    corpus = load_corpus(a.dataset)
     qrels = load_qrels(a.dataset)
     page_indices, doc_ids, manifest_queries = _resolve_subset(a.point, a.seed, a.dataset, corpus)
     subset_docs = set(doc_ids)

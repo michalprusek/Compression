@@ -1,0 +1,93 @@
+"""Build a prefix-truncated ColEmbed cache by slicing an existing one, not by re-embedding.
+
+Prefix truncation is a pure function of the stored vectors: keep the first k coordinates and
+re-normalise. Re-running the encoder to obtain that is ~1.75 h per width; slicing the cache is
+minutes, and it is the SAME operation the d128 config performs inside the adapter, so the
+result is comparable to the truncation control already in the paper.
+
+The cache stores int8 codes plus a per-token absmax scale. Truncation has to happen in the
+dequantized space -- slicing codes and keeping the old scale would silently rescale every
+vector, because the absmax of the first k coordinates is not the absmax of all d. So each
+shard is dequantized, sliced, re-normalised and re-quantized with a fresh scale.
+
+Validation: run with --width 128 against the d128 checkpoint's own cache and the spectra must
+agree; that is what makes the shortcut trustworthy for the widths that have no checkpoint.
+
+    python scripts/r1_make_trunc_cache.py --src-model nemotron-colembed-v2-8b \
+        --dataset vidore_v3 --width 1024
+"""
+import argparse
+import shutil
+from pathlib import Path
+
+import numpy as np
+
+
+def truncate_shard(path: Path, out: Path, width: int, store_fp16: bool) -> int:
+    z = np.load(path)
+    if "q" not in z.files:
+        shutil.copy2(path, out)
+        return 0
+    q, scale = z["q"], z["scale"]
+    x = q.astype(np.float32) * scale.astype(np.float32)      # dequantize
+    x = x[..., :width]                                        # prefix slice
+    n = np.linalg.norm(x, axis=-1, keepdims=True)
+    x = x / np.maximum(n, 1e-9)                               # L2 renormalise, as the adapter does
+    out_d = {k: z[k] for k in z.files if k not in ("q", "scale")}
+    if store_fp16:
+        out_d["q"] = x.astype(np.float16)
+        out_d["scale"] = np.ones((*x.shape[:-1], 1), dtype=np.float16)
+    else:
+        s = np.abs(x).max(axis=-1, keepdims=True).astype(np.float32) / 127.0
+        s[s == 0] = 1.0
+        out_d["q"] = np.round(x / s).astype(np.int8)
+        out_d["scale"] = s.astype(np.float16)
+    np.savez(out, **out_d)
+    return int(np.prod(x.shape[:-1]))
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--src-model", default="nemotron-colembed-v2-8b")
+    ap.add_argument("--dataset", default="vidore_v3")
+    ap.add_argument("--width", type=int, required=True)
+    ap.add_argument("--out-model", default=None, help="default: <src-model>-t<width>")
+    ap.add_argument("--fp16", action="store_true", help="store full precision instead of int8")
+    a = ap.parse_args()
+    out_model = a.out_model or f"{a.src_model}-t{a.width}"
+
+    src_root = Path("data/index") / a.dataset / a.src_model / "image"
+    dst_root = Path("data/index") / a.dataset / out_model / "image"
+    subdirs = sorted(p for p in src_root.iterdir() if p.is_dir() and p.name.startswith("mv_"))
+    if not subdirs:
+        raise SystemExit(f"no mv_* cache dirs under {src_root}")
+
+    total = 0
+    for sd in subdirs:
+        od = dst_root / sd.name
+        od.mkdir(parents=True, exist_ok=True)
+        shards = sorted(sd.glob("*.npz"))
+        for sh in shards:
+            total += truncate_shard(sh, od / sh.name, a.width, a.fp16)
+        for extra in sd.glob("*.json"):
+            shutil.copy2(extra, od / extra.name)
+        print(f"  {sd.name}: {len(shards)} shard(s)")
+    # query dumps are truncated the same way, or MaxSim would compare unequal widths
+    for qz in (Path("data/index") / a.dataset / a.src_model).glob("_queries_*.npz"):
+        z = np.load(qz, allow_pickle=True)
+        d = {k: z[k] for k in z.files}
+        for k in d:
+            if getattr(d[k], "ndim", 0) >= 2 and d[k].shape[-1] > a.width:
+                v = d[k].astype(np.float32)[..., :a.width]
+                v = v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-9)
+                d[k] = v.astype(np.float16)
+        out_q = Path("data/index") / a.dataset / out_model / qz.name
+        out_q.parent.mkdir(parents=True, exist_ok=True)
+        np.savez(out_q, **d)
+        print(f"  {qz.name} -> {out_q}")
+    print(f"wrote {out_model}: {total} pages at width {a.width}")
+
+
+if __name__ == "__main__":
+    main()

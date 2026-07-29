@@ -43,17 +43,24 @@ class ColNomicAdapter(EmbeddingAdapter):
         self._model = None
         self._proc = None
 
+    def _model_classes(self):
+        """(model_cls, processor_cls) from colpali-engine. Overridden by sibling adapters that
+        share this load path and LoRA guard but a different backbone (see colpali.py)."""
+        from colpali_engine.models import ColQwen2_5, ColQwen2_5_Processor
+
+        return ColQwen2_5, ColQwen2_5_Processor
+
     def _load(self):
         if self._model is None:
             import torch
-            from colpali_engine.models import ColQwen2_5, ColQwen2_5_Processor
 
+            model_cls, proc_cls = self._model_classes()
             base_id = self.cfg.extra.get("base_model")
             if base_id:
                 # ColNomic-style: trained LoRA adapter on a full colpali base — load the base,
                 # then load+activate the adapter.
                 log.info("loading base %s + adapter %s", base_id, self.cfg.hf_id)
-                self._model = ColQwen2_5.from_pretrained(
+                self._model = model_cls.from_pretrained(
                     base_id,
                     torch_dtype=getattr(torch, self.cfg.dtype),
                     device_map="cuda:0",
@@ -64,7 +71,7 @@ class ColNomicAdapter(EmbeddingAdapter):
                 # canonical colpali load (e.g. vidore/colqwen2.5-v0.2) — from_pretrained resolves
                 # the base + adapter internally.
                 log.info("loading %s (direct)", self.cfg.hf_id)
-                self._model = ColQwen2_5.from_pretrained(
+                self._model = model_cls.from_pretrained(
                     self.cfg.hf_id,
                     torch_dtype=getattr(torch, self.cfg.dtype),
                     device_map="cuda:0",
@@ -86,7 +93,7 @@ class ColNomicAdapter(EmbeddingAdapter):
                 log.info("LoRA native-ok (keys matched); sum|lora_B|=%.4f", lora_b_norm)
             assert lora_b_norm > 1.0, "LoRA adapter failed to apply (transformers version key mismatch?)"
 
-            self._proc = ColQwen2_5_Processor.from_pretrained(self.cfg.hf_id)
+            self._proc = proc_cls.from_pretrained(self.cfg.hf_id)
             # ColNomic's default 602K-px cap (~736 visual tokens) blurs dense document text;
             # bump it (ColEmbed uses ~1.8M px / ~1855 tokens) so the text stays legible.
             mp = self.cfg.extra.get("processor_max_pixels")
@@ -111,6 +118,15 @@ class ColNomicAdapter(EmbeddingAdapter):
                 total += p.detach().abs().sum().item()
         return total
 
+    def _lora_key_rewrites(self):
+        """(regex, replacement) pairs turning saved adapter keys into live module paths.
+
+        Backbone-specific: transformers 5.x renamed decoder submodules, but not identically
+        across architectures, so each backbone needs its own rule (ColPali overrides this).
+        The `copied == len(ckpt)` assert in _reinject_lora is what catches a wrong rule.
+        """
+        return [(r"^model\.layers", "language_model.layers")]
+
     def _reinject_lora(self):
         """Re-inject the trained LoRA weights with keys remapped to the transformers-5.x tree.
 
@@ -132,7 +148,8 @@ class ColNomicAdapter(EmbeddingAdapter):
         copied = 0
         for k, v in ckpt.items():
             pk = k.replace("base_model.model.", "", 1)
-            pk = re.sub(r"^model\.layers", "language_model.layers", pk)
+            for pattern, repl in self._lora_key_rewrites():
+                pk = re.sub(pattern, repl, pk)
             pk = pk.replace(".lora_A.weight", ".lora_A.default.weight").replace(
                 ".lora_B.weight", ".lora_B.default.weight"
             )

@@ -1,0 +1,4 @@
+name: sujb
+hf_ids: []
+languages: [czech, czech_paraphrase]
+arms: [image]

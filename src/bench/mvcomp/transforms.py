@@ -130,6 +130,87 @@ def binarize_multivectors(embs, renorm: bool = True):
     return [fix(t) for t in embs]
 
 
+def spectral_split_multivectors(embs, components, head: int):
+    """Doc-side spectral head--tail quantization: rotate each patch into the
+    checkpoint's uncentered eigenbasis ``components`` ([D, D], descending eigenvalue
+    order), keep the top-``head`` coordinates at int8 (per-token absmax scale) and
+    only the sign of the rest (per-token mean-|tail| scale), rotate back and
+    L2-renormalize. Fp emulation of the storage format --- deployable size =
+    head + (D-head)/8 + 4 bytes/patch (two fp16 scales). Spends bits where the
+    anisotropic spectrum carries scoring signal (the same signal uncentered PCA
+    preserves and plain sign-binarization destroys). Zero/padding rows stay zero."""
+    import torch
+
+    def fix(t):
+        tt = t.to(torch.float32)
+        mask = tt.norm(dim=-1, keepdim=True) > 0
+        v = components.to(tt.device)
+        y = tt @ v
+        yh, yt = y[..., :head], y[..., head:]
+        s_h = yh.abs().amax(dim=-1, keepdim=True).clamp_min(1e-12) / 127.0
+        qh = torch.round(yh / s_h).clamp(-127, 127) * s_h
+        s_t = yt.abs().mean(dim=-1, keepdim=True)
+        qt = torch.where(yt >= 0, 1.0, -1.0) * s_t
+        return _renorm(torch.cat([qh, qt], dim=-1) @ v.T) * mask
+
+    if isinstance(embs, torch.Tensor):
+        return fix(embs)
+    return [fix(t) for t in embs]
+
+
+def eigen_quantize_multivectors(embs, components, eigenvalues, bits: int = 2):
+    """Doc-side scalar quantization in the checkpoint's eigenbasis: rotate, divide each
+    coordinate by its spectral scale sqrt(lambda_i), quantize with the Lloyd--Max grid
+    for a unit Gaussian (2 bits: levels {+-0.4528, +-1.5104}), rescale, rotate back,
+    L2-renormalize. Keeps per-coordinate magnitudes that pure sign codes discard, at
+    the same budget (bits*D/8 bytes/patch; the decode renormalizes, so no per-token
+    scale is stored). Zero/padding rows stay zero."""
+    import torch
+
+    grids = {1: [-0.7979, 0.7979],
+             2: [-1.5104, -0.4528, 0.4528, 1.5104],
+             3: [-2.1519, -1.3439, -0.7560, -0.2451, 0.2451, 0.7560, 1.3439, 2.1519]}
+    grid = torch.tensor(grids[bits])
+
+    def fix(t):
+        tt = t.to(torch.float32)
+        mask = tt.norm(dim=-1, keepdim=True) > 0
+        v = components.to(tt.device)
+        s = eigenvalues.clamp_min(1e-12).sqrt().to(tt.device)
+        y = (tt @ v) / s
+        g = grid.to(tt.device)
+        q = g[torch.argmin((y.unsqueeze(-1) - g).abs(), dim=-1)]
+        return _renorm((q * s) @ v.T) * mask
+
+    if isinstance(embs, torch.Tensor):
+        return fix(embs)
+    return [fix(t) for t in embs]
+
+
+def expand_binarize_multivectors(embs, expansion, decode=None, renorm: bool = True):
+    """Doc-side expanded binarization: project each patch onto ``expansion`` ([D, m],
+    m sign directions), keep sign bits, decode with ``decode`` ([D, m]; default
+    ``expansion`` itself, exact up to scale when the directions tile orthogonal bases,
+    least-squares pseudo-inverse otherwise) and L2-renormalize. Deployable size =
+    m/8 + 2 bytes/patch. With anisotropy-matched directions (sampled from the
+    checkpoint's eigen-spectrum) this allocates angle bits where the token
+    distribution actually lives. Zero/padding rows stay zero."""
+    import torch
+
+    def fix(t):
+        tt = t.to(torch.float32)
+        mask = tt.norm(dim=-1, keepdim=True) > 0
+        e = expansion.to(tt.device)
+        dec = (decode if decode is not None else expansion).to(tt.device)
+        b = torch.where(tt @ e >= 0, 1.0, -1.0)
+        out = b @ dec.T
+        return (_renorm(out) if renorm else out) * mask
+
+    if isinstance(embs, torch.Tensor):
+        return fix(embs)
+    return [fix(t) for t in embs]
+
+
 def pool_tokens_hierarchical(embs, ratios):
     """Multi-level token pooling: each level runs agglomerative pooling on the previous
     level's centroids. (0.5, 0.5) ~= 25% of tokens, but linkage cost per level is

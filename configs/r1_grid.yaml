@@ -1,0 +1,136 @@
+families:
+  '4096':
+    pca_dims:
+    - 512
+    - 256
+    - 128
+    pq:
+    - pca: 256
+      m: 128
+    - pca: 256
+      m: 64
+    - pca: 128
+      m: 32
+    binary:
+    - pca: 0
+    - pca: 256
+    - pca: 128
+    binary_query_also:
+    - pca: 256
+    pools:
+    - - 0.5
+    - - 0.33
+    - - 0.25
+    - - 0.125
+    - - 0.5
+      - 0.5
+      - 0.5
+      - 0.5
+      - 0.5
+      - 0.5
+      - 0.5
+      - 0.5
+      - 0.5
+      - 0.5
+      - 0.5
+      - 0.5
+    - - 0.5
+      - 0.5
+    - - 0.5
+      - 0.25
+    stacks:
+    - pool:
+      - 0.5
+      pca: 256
+      m: 64
+    - pool:
+      - 0.33
+      pca: 256
+      m: 64
+    - pool:
+      - 0.5
+      pca: 128
+      m: 32
+    - pool:
+      - 0.5
+      pca: 256
+      binary: true
+    fde:
+    - reps: 8
+      ksim: 4
+      dproj: 32
+    - reps: 16
+      ksim: 5
+      dproj: 32
+    - reps: 16
+      ksim: 5
+      dproj: 64
+    - reps: 32
+      ksim: 6
+      dproj: 64
+    fde_rescore:
+    - 0
+    - 20
+    - 100
+  '128':
+    pca_dims:
+    - 64
+    - 32
+    - 16
+    pq:
+    - pca: 64
+      m: 32
+    - pca: 64
+      m: 16
+    - pca: 32
+      m: 8
+    binary:
+    - pca: 0
+    - pca: 64
+    binary_query_also:
+    - pca: 0
+    pools:
+    - - 0.5
+    - - 0.33
+    - - 0.25
+    - - 0.125
+    - - 0.5
+      - 0.5
+      - 0.5
+      - 0.5
+      - 0.5
+      - 0.5
+      - 0.5
+      - 0.5
+      - 0.5
+      - 0.5
+      - 0.5
+      - 0.5
+    - - 0.5
+      - 0.5
+    stacks:
+    - pool:
+      - 0.5
+      pca: 64
+      m: 16
+    - pool:
+      - 0.5
+      binary: true
+    fde:
+    - reps: 8
+      ksim: 4
+      dproj: null
+    - reps: 4
+      ksim: 4
+      dproj: null
+    - reps: 16
+      ksim: 6
+      dproj: null
+    fde_rescore:
+    - 0
+    - 20
+    - 100
+    eq:
+    - 1
+    - 2
+    - 3

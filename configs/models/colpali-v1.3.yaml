@@ -1,0 +1,16 @@
+# ColPali v1.3 — the reference visual late-interaction checkpoint (PaliGemma-3B backbone).
+# Third model family in the study (ColNomic/ColQwen = Qwen2.5-VL, ColEmbed = Nemotron), added
+# to widen the base of the "tolerance tracks the checkpoint" claim. Gemma license.
+name: colpali-v1.3
+adapter: colpali
+hf_id: vidore/colpali-v1.3
+scoring: maxsim
+dtype: bfloat16
+attn_implementation: sdpa
+batch_size_text: 16
+batch_size_image: 8
+max_pixels: null
+extra:
+  chunk_size: 128
+  chunk_size_text: 32
+  score_query_batch: 16
