@@ -25,44 +25,53 @@
 \title{Compression Tolerance Belongs to the Checkpoint, Not to the Corpus}
 \titlerunning{Compression Tolerance Belongs to the Checkpoint}
 
-% ANONYMIZE-BEFORE-SUBMISSION: ECIR reviews double-blind. Replace this whole block with
-%   \author{Anonymous Author(s)}
-%   \authorrunning{Anonymous}
-%   \institute{Anonymous Institution\\ \email{anonymous@example.org}}
-% and check that no acknowledgements, repository URLs or data-provenance notes de-anonymize.
-\author{Michal Pr\r{u}\v{s}ek\inst{1,2} \and
-Maty\'a\v{s} Vesel\'y\inst{1} \and
-Ji\v{r}\'i Franc\inst{1}}
-\authorrunning{M. Pr\r{u}\v{s}ek et al.}
-\institute{Faculty of Nuclear Sciences and Physical Engineering,\\
-Czech Technical University in Prague, Prague, Czech Republic \and
-Institute of Information Theory and Automation,\\
-Czech Academy of Sciences, Prague, Czech Republic}
+% ECIR reviews double-blind. Flip this to \anontrue for the submitted PDF and back for the
+% camera-ready; a toggle rather than a manual edit, so the author block cannot be half-restored.
+% Before submitting also check that no acknowledgement, repository URL or data-provenance note
+% de-anonymizes the work, and that the artifact link resolves to an anonymous host.
+\newif\ifanon
+\anonfalse
+\ifanon
+  \author{Anonymous Author(s)}
+  \authorrunning{Anonymous}
+  \institute{Anonymous Institution\\ \email{anonymous@example.org}}
+\else
+  \author{Michal Pr\r{u}\v{s}ek\inst{1,2} \and
+  Maty\'a\v{s} Vesel\'y\inst{1} \and
+  Ji\v{r}\'i Franc\inst{1}}
+  \authorrunning{M. Pr\r{u}\v{s}ek et al.}
+  \institute{Faculty of Nuclear Sciences and Physical Engineering,\\
+  Czech Technical University in Prague, Prague, Czech Republic \and
+  Institute of Information Theory and Automation,\\
+  Czech Academy of Sciences, Prague, Czech Republic}
+\fi
 
 \maketitle
 
 \begin{abstract}
-Late-interaction retrievers store one embedding per image patch, leading single-stage visual
-document retrieval while inflating the index 36--381$\times$, so it is routinely compressed. How
-far it can be compressed is a property of the checkpoint, shown by manipulation rather than
-correlation:
-prefix-truncating a 4{,}096-dimensional encoder to 128 dimensions, changing no weight and no
-training datum, moves its tolerance into the narrow encoders' regime, exactly as a descriptor
-read from its cached embeddings predicted in advance. That needs a better instrument than
-the convention, which calls a ratio safe when a paired test fails to find a difference: we
-require a \emph{certificate}, a pre-registered one-sided non-inferiority test showing the
-quality deficit stays below one point of nDCG@10. The two inferences diverge wherever the
-experiment lacks power: on 92 queries, a common evaluation size, the convention accepts
-\biteDeepNS{} of \biteDeepN{} compressed configurations and we refuse \biteDeepRef{}, the
-worst loss waved through being \biteWorst{} nDCG points.
-Certifying recipes built from four standard operators and one transplanted from transform
-coding, four encoders from three backbone families split into two regimes at the same
-ratio on both public corpora: the 4{,}096-dimensional encoder alone certifies
-$8\times$ binarization, every 128-dimensional one stopping between $2\times$ and $4\times$ ---
-headroom against none. Sweeping the indexed pages from 500 to 150{,}000 with queries
-and answers fixed, certificates are unchanged across the $8\times$ range our wide tier spans and
-drift is bounded there at \driftCeil{} nDCG points. Compression tolerance belongs to the
-checkpoint, not to the corpus: a recipe can be certified once and shipped with the weights.
+Late-interaction retrievers lead single-stage visual document retrieval, but they store one
+embedding per image patch and so inflate the index 36--381$\times$. Compressing it is routine.
+How far it can be compressed turns out to be a property of the encoder checkpoint, and we show
+this by manipulation rather than by correlation. Prefix-truncating a 4{,}096-dimensional encoder
+to 128 dimensions moves its tolerance into the narrow encoders' regime, changing no weight and
+no training datum, exactly as a descriptor read from its cached embeddings predicted in advance.
+
+Showing that needs a better instrument than the convention, which calls a ratio safe when a
+paired test fails to find a difference. We require a \emph{certificate} instead: a pre-registered
+one-sided non-inferiority test must show that the quality deficit stays below one point of
+nDCG@10. The two inferences part company wherever an experiment lacks power. On 92 queries, a
+common evaluation size, the convention accepts \biteDeepNS{} of \biteDeepN{} compressed
+configurations; we refuse \biteDeepRef{} of them, the worst waved-through loss being
+\biteWorst{} nDCG points.
+
+We certify recipes built from four standard operators and one transplanted from transform
+coding, on four encoders from three backbone families and two public corpora. The encoders
+split into two regimes at the same ratio on both: only the 4{,}096-dimensional encoder certifies
+$8\times$ binarization, and every 128-dimensional one stops between $2\times$ and $4\times$.
+Sweeping the index from 500 to 150{,}000 pages, with queries and answers held fixed, leaves the
+certificates unchanged and bounds scale-attributable drift at \driftCeil{} nDCG points.
+Compression tolerance belongs to the checkpoint, not to the corpus: a recipe can be certified
+once and shipped with the weights.
 
 \keywords{Late interaction \and Multi-vector retrieval \and Visual document retrieval \and
 Index compression \and Non-inferiority testing.}
@@ -97,7 +106,8 @@ principal component analysis (PCA), product quantization (PQ) and 1-bit binariza
 certify each on four encoders from three backbone families and two public corpora, sweeping the
 indexed pages from 500 to 150{,}000 with queries and answers fixed.
 \textbf{(i)~A certification instrument}: a pre-registered non-inferiority certificate replaces
-failure-to-reject, and over \biteDeepRecipes{} recipes and 1{,}386 configurations the two
+failure-to-reject, and over \biteDeepRecipes{} recipes and 1{,}386 configurations
+(\biteDeepN{} on the deep ladder plus \biteWideN{} at high power) the two
 inferences converge where the experiment has power and diverge where it does not
 (\cref{sec:design-stats}). \textbf{(ii)~A checkpoint-intrinsic descriptor, tested by
 manipulation}: usable width, the fraction of nominal dimensions carrying 90\% of token energy, is
@@ -225,19 +235,23 @@ which ratios a deployment can afford. We invert it: fix the tolerance first, fro
 calibrated against something observable (\cref{sec:background}); keep the largest ratio that
 certifies one-sidedly at adequate power; correct for multiplicity; and record which failure mode
 applies when certification fails. Verdicts are then auditable and comparable across encoders and
-corpora. Nor do the conclusions turn on $\delta$: recomputing every verdict on our
-\biteWideN{} high-power configurations at $\delta \in \{0.005, 0.01, 0.02\}$ certifies
-\certAtHalf{}, \certAtDelta{} and \certAtDouble{}, with ColEmbed's largest certified ratio
-running $8\times$, $8\times$ and $124\times$ against ColNomic's $2.7\times$, $4\times$ and
-$8\times$.
+corpora. The certified \emph{levels} do move with $\delta$, and we say so rather than claim
+otherwise: recomputing every verdict on our \biteWideN{} high-power configurations at
+$\delta \in \{0.005, 0.01, 0.02\}$ certifies \certAtHalf{}, \certAtDelta{} and \certAtDouble{},
+and at $\delta = 0.02$ ColNomic reaches $8\times$, the very ratio that separates the regimes at
+$\delta = 0.01$. What survives every margin we tried is the \emph{ordering} and the gap:
+ColEmbed's largest certified ratio runs $8\times$, $8\times$ and $124\times$ against ColNomic's
+$2.7\times$, $4\times$ and $8\times$, two to fifteen times more at each. That the wide encoder
+tolerates more is $\delta$-robust; that $8\times$ is the wall is not.
 
 We ran \battN{} such tests in our pre-registered battery, one per cell of \cref{tab:cert}, and
 report the family rather than a selection. \battReject{} reject the null at
-$\alpha = 0.05$, \battFloor{} of them at the permutation floor of $10^{-4}$, and those
-\battCorrected{} are exactly the ones surviving Bonferroni correction across the battery
-($0.05/\battN{} = 0.00047$). We correct across this family and no wider one: with $10^4$
-sign flips a floored $p$ is bounded above by roughly $3\times10^{-4}$, so a finer threshold
-could not be certified at this resolution.
+$\alpha = 0.05$, \battFloor{} of them at the permutation floor of $\battFloorP{}$, and
+\battCorrected{} survive Bonferroni correction across the battery
+($0.05/\battN{} = 0.00047$). We correct across this family and no wider one, and we run
+$\battNperm{}$ sign flips so that the floor is not what binds: a floored $p$ is bounded above by
+about $3\times10^{-5}$, fifteen times below the corrected threshold. Raising the flip count from
+$10^4$ moved no verdict, only the headroom.
 \battNominal{} clear the nominal level but not the corrected one, with $p$ from 0.0018 to 0.034;
 \cref{tab:cert} marks each, and they concentrate where expected, on eq-2 at $4\times$ for the
 three narrow encoders and on pooling for the truncation control. We treat $4\times$ as ColNomic's
@@ -366,8 +380,12 @@ the most aggressive recipe we ran on it, $14\times$ at \cnStackKB{}\,KB/page, lo
 \paragraph{What the difference is.} Token width is only a proxy for how much of it an encoder
 spends, which is itself readable from the checkpoint. \Cref{tab:models} reports the fraction of
 nominal dimensions carrying 90\% of token energy, an encoder's \emph{usable width}: the
-4{,}096-dimensional ColEmbed spends 40.1\%, the three 128-dimensional checkpoints 69--80\%. An encoder near its effective rank has nothing to give a dimensionality-reducing
-operator.
+4{,}096-dimensional ColEmbed spends 40.1\%, the three 128-dimensional checkpoints 69--80\%. An
+encoder near its effective rank has nothing to give a dimensionality-reducing operator. The
+descriptor excludes the top eigendirection, which a shared mean would otherwise let dominate
+across widths, while the PCA and eq-$b$ bases are fitted \emph{uncentered} and do use it: the
+exclusion makes widths comparable to one another, not to zero, and an operator is free to spend
+bytes on a direction the descriptor declines to count.
 
 That this is a property of \emph{width} rather than provenance can be tested by prefix-truncating
 ColEmbed. Usable width rises monotonically as it narrows, from 40.1\%
@@ -569,7 +587,10 @@ once per index, so what they buy is disk footprint, not working set. And 25\,KB/
 still three times a single-vector index's 8\,KB: ColEmbed's $124\times$ stack scores
 \ceStackWide{} against \denseWide{} for a strong dense bi-encoder on the same wide tier, 3.3 nDCG
 points for three times the bytes, and reranking that baseline reaches \rerankWide{}, above
-full-precision late interaction's \ceFullWide{}, at 7.1\,s per query.
+full-precision late interaction's \ceFullWide{}. On quality and on bytes the reranked dense
+pipeline wins, and the case for late interaction rests wholly on the third axis: it answers in
+47.6\,ms where the reranker needs 7.1\,s, some $150\times$. Where that latency is affordable,
+rerank a dense index and this paper's problem does not arise.
 
 \paragraph{Operating rules.} \emph{Certify per checkpoint and ship the recipe with the
 checkpoint}, and \emph{ship the fitted basis too}, which costs a couple of pages and no corpus.
@@ -592,8 +613,13 @@ a minimum detectable effect of up to three points, so certification rests on the
 and the ${\geq}8$k range. On \emph{scope}: past 40k pages the deep ladder is
 ColNomic's alone, though the certificates there are three encoders'; added distractors shift
 domain; the ladder is English-only; and four checkpoints are a finite base, at which our
-falsifiers are aimed. On \emph{external validity}: the corpus axis is two public collections
-(\cref{sec:setup}). On \emph{regime}: we stop at 150{,}000 pages and at
+falsifiers are aimed. One asymmetry inside that base deserves naming: ColEmbed is our only
+4{,}096-dimensional checkpoint, so the wide regime rests on a single public model and the
+truncation control, being narrow, adds a second \emph{narrow} observation rather than a second
+wide one. The width sweep of \cref{tab:interaction} answers this within one checkpoint by turning
+two bins into a trajectory, but a second independent wide checkpoint would be better evidence
+than a trajectory, and none is currently released. On \emph{external validity}: the corpus axis
+is two public collections plus one text encoder outside the modality (\cref{sec:setup}). On \emph{regime}: we stop at 150{,}000 pages and at
 exhaustive scoring, saying nothing about million-document approximate
 search~\cite{dhulipala2024muvera}, and every operator is post-hoc, putting training-time
 alternatives such as Matryoshka

@@ -84,6 +84,15 @@
 % 30 survive correction, 11 nominal-only.
 \newcommand{\battN}{107}
 \newcommand{\battReject}{41}
-\newcommand{\battFloor}{30}
+\newcommand{\battFloor}{23}
 \newcommand{\battCorrected}{30}
 \newcommand{\battNominal}{11}
+
+% --- permutation resolution raised 1e4 -> 1e5 (2026-07-29) ---
+% With B sign flips a floored p is bounded above by roughly 3/B, so B = 1e4 gave 3e-4 against a
+% Bonferroni threshold of 0.05/107 = 4.67e-4 -- clearing, but only just, and costing a paragraph
+% of defence. At B = 1e5 the floor is 1e-5 and the bound ~3e-5, fifteen times clear. No verdict
+% moved: 41 reject at alpha = 0.05, 30 survive correction, 11 are nominal-only, exactly as at
+% 1e4. battFloor now counts tests AT the 1e-5 floor (23); 27 sit at or below 1e-4.
+\newcommand{\battNperm}{10^5}
+\newcommand{\battFloorP}{10^{-5}}
