@@ -1,5 +1,5 @@
 % Per-number macros so no result is hand-typed into the prose.
-% Every macro below is sourced from runs/r1_frontier.csv (1,720-row ledger); the comment on
+% Every macro below is sourced from runs/r1_frontier.csv (1,792-row ledger); the comment on
 % each line names model / dataset / point / seed / method, so any value can be re-derived.
 % The proprietary-corpus macros (cnFullCz/ceFullCz/cnPoolCz/cnBinCz/cePqCz/ceStackCz/
 % stackRet/czRerank/czDense) were deleted when that corpus was removed from the paper.
@@ -18,14 +18,14 @@
 % `noninferior` (our one-sided test at delta = 0.01).
 % DEEP tier = dataset vidore_v3, point in {500, 2000, 8000, 19000, 39600, 75000, 150000}.
 \newcommand{\biteDeepN}{1{,}208}      % all compressed configurations on the deep ladder
-\newcommand{\biteDeepNS}{752}         % of those, sig_below_full == False (62.3%)
-\newcommand{\biteDeepRef}{649}        % of those 752, noninferior == False (86.3%)
-\newcommand{\biteDeepOver}{447}       % of those 649, mean_diff > 0.01 (no data would cure)
+\newcommand{\biteDeepNS}{764}         % of those, sig_below_full == False (62.3%)
+\newcommand{\biteDeepRef}{665}        % of those 752, noninferior == False (86.3%)
+\newcommand{\biteDeepOver}{410}       % of those 649, mean_diff > 0.01 (no data would cure)
 % worst mean_diff among the 752: colqwen25-3b / vidore_v3 / 500 / s0 / pcapq32m8 = 0.05044.
 \newcommand{\biteWorst}{5.0}
 % HIGH-POWER tier = vidore_v3 points {all, wide40k, wide150k} + mmdocir point "all".
-\newcommand{\biteWideN}{142}          % compressed configurations
-\newcommand{\biteWideNS}{38}          % sig_below_full == False (26.8%); 0 of them refused
+\newcommand{\biteWideN}{178}          % compressed configurations
+\newcommand{\biteWideNS}{45}          % sig_below_full == False (26.8%); 0 of them refused
 % --- margin sensitivity (Sec. 3.2) ---
 % Verdicts recomputed on the 142 high-power configurations under the normal approximation
 % to the same one-sided test, certified iff mean_diff + 1.645/2.8016 * mde < delta (mde is
@@ -57,3 +57,33 @@
 \newcommand{\denseVidK}{0.645}
 % nemotron-colembed-v2-8b/vidore_v3/19000, full, 3-seed mean 0.70342 (92-query deep ladder).
 \newcommand{\ceFullVidKf}{0.703}
+% --- high-power drift ceiling (Sec. 6.2) ---
+% runs/r1_cert/interaction_wide.json, layout "nested": the same ladder_slopes estimator fit on
+% the wide tier (2,419 queries) over the strictly nested single-pool ladder
+% 19,252 -> 39,252 -> 75,252 -> 150,253 pages (2.96 doublings). Worst of 11 recipes over three
+% encoders is nemotron-colembed-v2-8b/pcapq256m64 at ceiling_ndcg 0.00316 -> 0.32 nDCG points;
+% best is colnomic-multimodal-7b/pool50 at 0.04. The "mixed" layout in the same file uses the
+% as-measured tier, whose middle point draws distractors from MMDocIR instead, and gives 0.36 --
+% the two agree to 0.04, so the pool change was not driving the result.
+\newcommand{\driftCeil}{0.32}
+
+% --- recount after the 2026-07-29 ledger rebuild ---
+% The rebuild fixed a grouping bug (families were keyed without tag_suffix, so language and
+% ablation variants shared a family and picked the wrong `full` reference) and added a point
+% alias so wide19k methods pair against the "all" full run they were always meant to. Both
+% moved verdicts, hence the counts above. Distinct-recipe counts, which the prose now reports
+% alongside the row counts so replicates are not passed off as configurations:
+\newcommand{\biteDeepRecipes}{92}      % distinct (model, method) on the deep ladder
+\newcommand{\biteRefRecipes}{75}       % distinct recipes among the refusals
+\newcommand{\biteOverRecipes}{59}      % distinct recipes refused for effect size
+% biteWideN=178 high-power configurations; 45 pass the convention, of which we refuse 14 --
+% so the two inferences no longer agree everywhere at high power, and the prose says so.
+\newcommand{\biteWideRef}{14}
+% Certification battery after adding every cell Table 2 displays (was 68): 107 tests,
+% Bonferroni 0.05/107 = 0.00047, 41 reject at alpha=0.05, 30 at the 1e-4 permutation floor,
+% 30 survive correction, 11 nominal-only.
+\newcommand{\battN}{107}
+\newcommand{\battReject}{41}
+\newcommand{\battFloor}{30}
+\newcommand{\battCorrected}{30}
+\newcommand{\battNominal}{11}
