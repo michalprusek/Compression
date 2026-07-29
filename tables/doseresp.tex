@@ -1,0 +1,28 @@
+% Generated from the fp16 truncation ladder (scripts/_c17_fp16_ladder.sh, run 2026-07-29).
+% Provenance, one run dir per cell, all at vidore_v3 / point "all" / seed s0 / 2,419 queries:
+%   4096  20260729-172744_nemotron-colembed-v2-8b-f4096_..._{full,bin}
+%   2048  20260729-160833_nemotron-colembed-v2-8b-f2048_..._{full,bin}
+%   1024  20260729-182826_nemotron-colembed-v2-8b-f1024_..._{full,bin}
+%    512  20260729-184351_nemotron-colembed-v2-8b-f512_..._{full,bin}
+%    256  20260729-185306_nemotron-colembed-v2-8b-f256_..._{full,bin}
+%    128  20260729-185744_nemotron-colembed-v2-8b-f128_..._{full,bin}
+% Usable widths measured on 200 pages of each cache by scripts/_cbwidth.py.
+%
+% fp16 THROUGHOUT, deliberately. The first version of this ladder stored the sliced caches as
+% int8 and was unusable: re-quantizing after L2-renormalising the truncated vector sets the grid
+% by an absmax over that width's coordinates, and at 2048 only 51 of 255 code levels were used,
+% which depressed full to 0.6164 (below the 1024 rung, which keeping fewer coordinates cannot
+% legitimately produce) and inverted its deficit to -0.0147. On fp16 the same width gives
+% full 0.6352 and deficit +0.0041, and both columns are monotone.
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Width $d$ & Usable width & Full & Binarized ($8\times$) & Deficit \\
+\midrule
+4096 & 40.0\% & 0.637 & 0.636 & $+0.001$ \\
+2048 & 50.1\% & 0.635 & 0.631 & $+0.004$ \\
+1024 & 59.0\% & 0.631 & 0.622 & $+0.010$ \\
+512 & 66.5\% & 0.625 & 0.607 & $+0.018$ \\
+256 & 72.9\% & 0.611 & 0.577 & $+0.035$ \\
+128 & 78.7\% & 0.570 & 0.492 & $+0.078$ \\
+\bottomrule
+\end{tabular}

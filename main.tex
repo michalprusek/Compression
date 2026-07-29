@@ -398,10 +398,39 @@ encoders certify, pooling at $2\times$ and, nominally, eq-3. Since nothing chang
 coordinates kept, the encoder-level contrast is a manipulation
 inside one checkpoint, not only a correlation across four. It reproduces on MMDocIR, where the
 full-width encoder again certifies binarization (deficit 0.002) and the truncation does not
-(0.060). The run also bounds the descriptor, which predicts the \emph{regime} and not the
-certificate: inside the
-128-dimensional band it does not order the binarization deficits (0.011 for ColNomic at 80.3\%
-usable width against 0.047 for the truncation at 78.7\%, and 0.021 against 0.060 on MMDocIR).
+(0.060).
+
+\begin{table}[tb]
+\caption{One checkpoint read at six widths. ColEmbed's cached vectors are prefix-truncated and
+re-normalised, so every row is the same weights spending fewer coordinates; binarization is
+applied within each row, making the deficit that width's own tolerance. Stored fp16 throughout,
+so the only variable is width: an int8 version of this ladder is dominated by its own
+re-quantization, using 51 of 255 code levels at 2{,}048 and inverting that row's deficit.
+ViDoRe, 19{,}252 pages, 2{,}419 queries. Margin $\delta = 0.01$.}
+\label{tab:doseresp}
+\centering
+\footnotesize
+\input{tables/doseresp}
+\end{table}
+
+Two bins whose boundary is unknown are weak evidence, so we swept the width
+(\cref{tab:doseresp}). Tolerance falls smoothly and monotonically as usable width rises, from
+$+0.001$ at 4{,}096 dimensions and 40.0\% to $+0.078$ at 128 and 78.7\%, and crosses our margin
+between 1{,}024 and 512 --- that is, between 59\% and 67\% usable width, which is just below the
+band the native 128-dimensional checkpoints occupy. One checkpoint read at six widths therefore
+reproduces the cross-checkpoint pattern on its own, which matters because ColEmbed is the only
+wide checkpoint we have.
+
+The sweep also bounds the descriptor, and we state the bound because it is real. Usable width
+orders tolerance \emph{within} a family of representations but is not sufficient \emph{across}
+families. Rotating ColEmbed into 192 dimensions by PCA gives 72.3\% usable width and a
+binarization deficit of 0.009, while truncating it to 256 gives an almost identical 72.9\% and a
+deficit of 0.034, four times larger. Quality does not explain the gap either: prefix-256 and
+PCA-128 score 0.611 and 0.612 and lose 0.034 and 0.015. A naive prefix discards coordinates the
+encoder uses; a learned rotation keeps their variance, and the spectral summary does not see the
+difference. So the descriptor predicts the regime of a \emph{checkpoint}, which is what we claim
+and what \cref{tab:models} tabulates, and it is not a law about arbitrary derived
+representations.
 
 \Cref{tab:cert} reports the largest certified ratio per encoder and corpus; ColEmbed's
 $8\times$ binarization certifies on every high-power set at the $p$-floor,
@@ -561,8 +590,9 @@ equivalence, which is the inversion this paper exists to refuse: the spread is t
 entire margin, so the honest statement is that eight domains cannot resolve a difference of the
 size that would matter. Per-domain certification, not a null result on their spread, would
 settle it. The basis does transfer between sibling fine-tunes of
-Qwen2.5-VL~\cite{qwen25vl}, swapping ColNomic's and ColQwen's PCA bases costing at most 1.1
-points, though that is above our margin, so we still ship the basis per checkpoint.
+Qwen2.5-VL~\cite{qwen25vl}: on ViDoRe, scoring each with the other's PCA basis costs between
+$-0.004$ and $+0.006$ across three recipes, inside our margin and twice slightly \emph{helpful},
+so a basis fitted on a sibling is not obviously worse than one's own.
 
 \section{What Follows, and What Does Not}\label{sec:production}
 
