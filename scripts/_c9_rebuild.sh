@@ -7,7 +7,7 @@
 # (model, dataset, point, seed) WITHOUT tag_suffix, so language variants, foreign-fit ablations
 # and fit-size variants all landed in one family. At vidore_v3/wide19k that family contains no
 # plain `full` run -- only full_lfrench, full_lgerman and so on -- so the French run was picked as
-# the reference and roughly 110 ColNomic rows received mean_diff = 0.5861, which is that run's
+# the reference and 75 ColNomic rows received mean_diff = 0.5861, which is that run's
 # nDCG rather than any deficit. `noninferior` is derived from mean_diff, so those verdicts were
 # wrong too.
 #

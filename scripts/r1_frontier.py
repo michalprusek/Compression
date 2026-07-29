@@ -250,10 +250,12 @@ def mark_significance(
 
     # tag_suffix MUST be part of the grouping key. Without it, a family mixes runs that are not
     # comparable -- language variants, foreign-fit ablations, fit-size variants all share
-    # (model, dataset, point, seed) and differ only by tag_suffix. The observed corruption: the
-    # six ColNomic vidore_v3/wide19k rows (eq1, eq2, eq3, rq2, rq3, xb2) each received
-    # mean_diff = 0.5861, which is the nDCG of the FRENCH-query full run, because that run landed
-    # in the same group and was picked as the reference. Silent, and it inverts certification.
+    # (model, dataset, point, seed) and differ only by tag_suffix. The observed corruption: 75
+    # ColNomic vidore_v3/wide19k rows -- six methods (eq1, eq2, eq3, rq2, rq3, xb2) across all 13
+    # tag_suffix variants, so every fit-size and language ablation of them, not just the six
+    # native-fit rows -- each received mean_diff = 0.5861, the nDCG of the FRENCH-query full run,
+    # because that run landed in the same group and was picked as the reference. Silent, and it
+    # inverts certification.
     # Two scripts label the SAME corpus differently: r1_grid writes point "all" for the full
     # 19,252-page ViDoRe index, r1_spectral writes "wide19k" for the identical pages and the
     # identical 2,419 queries. So a wide19k family contains methods but no `full`, and without

@@ -14,10 +14,12 @@
 # subset of the next: 19,252 c 39,252 c 75,252 c 150,253, one pool, 7.8x span, 2,419 queries
 # throughout. That is a ladder where the only thing changing is how many pages there are.
 #
-# Why not "more seeds", which is what the paper's limitation currently asks for. There is no
-# seed to vary at these sizes: both extended points are a census of their pool, not a draw
-# from it, so a different draw returns the same page set in a different order and nDCG@10 does
-# not depend on page order. The ceiling is a Student-t bound over per-query slopes, so it
+# Why not "more seeds", which is what the paper's limitation currently asks for. For the tier's
+# two EXISTING extended points there is no seed to vary: each is a census of its pool, not a
+# draw from it, so a different draw returns the same page set in a different order and nDCG@10
+# does not depend on page order. The rungs added HERE are prefixes of a larger pool and could be
+# resampled (--dist-seed); their single seed rests on nesting instead, which is what makes the
+# page count the only thing varying across the ladder. The ceiling is a Student-t bound over per-query slopes, so it
 # tightens with QUERIES (92 on the deep ladder, 2,419 here), not with seeds. That is what
 # r1_cert_tests.wide_slopes measures and this chain de-confounds.
 #
@@ -29,7 +31,8 @@
 #     in the gap between two jobs and the next model OOMed with 4.3 of 7.9 GiB available
 #   * ColEmbed's ViDoRe cache is per-subset and CorpusCache indexes POSITIONALLY with no doc
 #     ids, so the eight dirs must be passed in corpus block order, never a glob's alphabetical
-#     order -- that mistake once reported nDCG 0.2355 against a true 0.6375 without erroring
+#     order -- that mistake once reported pool33 as nDCG 0.2355 against its true 0.6354 without
+#     erroring; the neighbouring pool50 at 0.6375 is what made it obvious
 set -u
 # pipefail is load-bearing here: every stage is written `cmd ... | grep ... || log FAILED`,
 # and without it the guard reads grep's or tail's exit status, not python's. tail always
@@ -37,7 +40,8 @@ set -u
 # battery and ledger rebuilds, which produce every certificate the paper cites.
 set -o pipefail
 cd /data/prusek/SUJBOT_benchmarks
-LANE="$1"          # A = ColNomic + ColQwen, B = ColEmbed
+LANE="$1"          # N = ColNomic, A = ColQwen, B (or any other value) = ColEmbed
+case "$LANE" in N|A|B) ;; *) echo "unknown lane $LANE (want N, A or B)"; exit 1 ;; esac
 E="HF_HOME=/data/prusek/SUJBOT_benchmarks/data/hf_cache PYTHONPATH=src:scripts"
 VENV=.venv/bin/python
 CQVENV=/data/prusek/venvs/colnomic/bin/python
