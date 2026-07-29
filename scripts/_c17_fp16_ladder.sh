@@ -15,6 +15,11 @@
 # which is the variable the ladder exists to sweep. The endpoints will not match the int8
 # numbers reported elsewhere in the paper, and the table must say which substrate it is on.
 set -u
+# pipefail is load-bearing here: every stage is written `cmd ... | grep ... || log FAILED`,
+# and without it the guard reads grep's or tail's exit status, not python's. tail always
+# exits 0, so those guards could never fire at all -- including the ones around the
+# battery and ledger rebuilds, which produce every certificate the paper cites.
+set -o pipefail
 cd /data/prusek/SUJBOT_benchmarks
 E="HF_HOME=/data/prusek/SUJBOT_benchmarks/data/hf_cache PYTHONPATH=src:scripts"
 VENV=.venv/bin/python
@@ -48,8 +53,7 @@ for W in 4096 2048 1024 512 256 128; do
   CACHE=()
   for s in "${ORDER[@]}"; do CACHE+=(--cache-dir "data/index/vidore_v3/$M/image/mv_subset_$s"); done
   log "=== usable width at $W (fp16)"
-  env $E $VENV scripts/_cbwidth.py \
-    "$(echo "${CACHE[@]}" | sed 's/--cache-dir //g' | tr ' ' ',')" 200 0 2>&1 | tail -2
+  env $E $VENV scripts/r1_usable_width.py "${CACHE[@]}" --label "$M" --n-pages 200 2>&1 | tail -2
   log "=== retrieval at $W (fp16)"
   env $E $VENV -u scripts/r1_grid.py --transform-workers 12 \
     --model "$M" --dataset vidore_v3 --point all --seed s0 \

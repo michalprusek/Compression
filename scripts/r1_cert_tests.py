@@ -50,6 +50,19 @@ def noninferiority(full, method, margin=0.01, n_perm=None, seed=0):
     if n_perm is None:
         n_perm = int(os.environ.get("BENCH_CERT_NPERM", 10_000))
     cm = sorted(set(full) & set(method))
+    # Degenerate pairings must never certify. With no overlapping query ids the mean of an empty
+    # array is NaN, every comparison against it is False, `p` falls to the 1/n_perm floor and the
+    # function returns certified=True -- the strongest possible verdict from no evidence at all.
+    # That is reachable in normal operation: the wide19k point alias pairs a full run written by
+    # r1_grid against a method run written by r1_spectral, and two scripts' query dumps are not
+    # guaranteed to carry identical uid sets. A floor of 30 is far below any real set here
+    # (the smallest is 1,658) while still refusing a pairing that has silently collapsed.
+    # bench.mvcomp.knee.noninferiority has always had this guard; this copy did not.
+    MIN_N = 30
+    if len(cm) < MIN_N:
+        return {"n": len(cm), "mean_deficit": float("nan"), "margin": margin,
+                "p": 1.0, "certified": False,
+                "refused": f"only {len(cm)} paired queries, need {MIN_N}"}
     dd = np.array([full[u] - method[u] for u in cm])
     sh = dd - margin
     rng = np.random.default_rng(seed)

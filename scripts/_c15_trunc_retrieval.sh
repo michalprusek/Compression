@@ -10,6 +10,11 @@
 # width, and the comparison is exactly the one the paper already reports for the native encoder
 # (-0.001) and the 128-d truncation (+0.047) -- an 8x operator applied inside each representation.
 set -u
+# pipefail is load-bearing here: every stage is written `cmd ... | grep ... || log FAILED`,
+# and without it the guard reads grep's or tail's exit status, not python's. tail always
+# exits 0, so those guards could never fire at all -- including the ones around the
+# battery and ledger rebuilds, which produce every certificate the paper cites.
+set -o pipefail
 cd /data/prusek/SUJBOT_benchmarks
 E="HF_HOME=/data/prusek/SUJBOT_benchmarks/data/hf_cache PYTHONPATH=src:scripts"
 VENV=.venv/bin/python

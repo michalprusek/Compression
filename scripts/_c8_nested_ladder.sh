@@ -31,6 +31,11 @@
 #     ids, so the eight dirs must be passed in corpus block order, never a glob's alphabetical
 #     order -- that mistake once reported nDCG 0.2355 against a true 0.6375 without erroring
 set -u
+# pipefail is load-bearing here: every stage is written `cmd ... | grep ... || log FAILED`,
+# and without it the guard reads grep's or tail's exit status, not python's. tail always
+# exits 0, so those guards could never fire at all -- including the ones around the
+# battery and ledger rebuilds, which produce every certificate the paper cites.
+set -o pipefail
 cd /data/prusek/SUJBOT_benchmarks
 LANE="$1"          # A = ColNomic + ColQwen, B = ColEmbed
 E="HF_HOME=/data/prusek/SUJBOT_benchmarks/data/hf_cache PYTHONPATH=src:scripts"
