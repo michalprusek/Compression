@@ -1,6 +1,7 @@
 """Archive the R1 certification evidence as JSON: one record per (corpus, method)
 non-inferiority test (margin 0.01, sign-flip permutation of margin-shifted paired
-per-query differences, 10^4 flips) plus deep-ladder scale-interaction slopes
+per-query differences; 10^4 flips by default, BENCH_CERT_NPERM overrides and the archived
+battery was built at 10^5) plus deep-ladder scale-interaction slopes
 (per-query OLS on log2 size, Student-t Upper95, within-query permutation p) for the
 new operators. Written to runs/r1_cert/*.json so certificates cited in the paper are
 reproducible artifacts, not transcript lore.
@@ -142,13 +143,22 @@ def wide_slopes(model, method, points=WIDE_GRID, seed="s0"):
 
     Extra ladder seeds cannot substitute. Each deep point already averages s0/s1/s2 before
     the slope is taken, so more seeds shrink within-query noise but never raise n, which is
-    what the t bound divides by. And at the wide tier there are no seeds to add: wide40k is
-    vidore ∪ the whole of MMDocIR and wide150k is vidore ∪ the whole distractor pool, so
-    each is a census of its page pool rather than a draw from it -- resampling would return
-    the same set of pages in a different order, and nDCG@10 does not depend on page order.
+    what the t bound divides by. On the MIXED tier there are also no seeds to add: wide40k is
+    vidore ∪ the whole of MMDocIR and wide150k is vidore ∪ the whole distractor pool, so each
+    is a census of its page pool rather than a draw from it -- resampling returns the same
+    pages in a different order and nDCG@10 does not depend on page order.
 
-    The price is a shorter span: 19,252 -> 150,253 is 2.96 doublings against the deep
-    ladder's 8.23, so this bounds drift over an order of magnitude of growth (the range
+    That census argument does NOT extend to the NESTED rungs. wideR39k and wideR75k are the
+    first 20,000 and 56,000 rows of a 131,001-page pool, i.e. deterministic prefixes at
+    dist_seed 0 -- one draw of many, and resampleable (r1_ext_point --dist-seed). Their
+    single seed rests on a different argument: nesting makes the page count the only thing
+    that varies across the rungs, which is what a slope in log2(size) needs.
+
+    The price is a shorter span: 19,252 -> 150,253 is 2.96 doublings. Note which span belongs
+    to which fit -- ladder_slopes' own default points (500..19,000) span only 5.25 doublings;
+    the 8.23 the paper multiplies by is the 500 -> 150,253 range its extended-point rows are
+    fit over, not the default. Against the deep
+    ladder's, so this bounds drift over an order of magnitude of growth (the range
     Sec. production actually makes a recommendation about) rather than over the full sweep.
     Report both; neither replaces the other.
 
@@ -288,7 +298,8 @@ def main():
     (out / "interaction_new_ops.json").write_text(json.dumps(slopes, indent=1))
 
     # High-power drift ceilings: same estimator, 2,419 queries instead of 92. Only
-    # (model, method) triples present at ALL THREE wide points can be fit; anything missing
+    # (model, method) triples present at EVERY point of the grid can be fit (three for WIDE_GRID,
+    # four for NEST); anything missing
     # a point is skipped rather than fit on a shorter span, so no ceiling is quoted over a
     # range it was not measured on.
     # (model, methods, point grid). ColNomic's eq family lives under the wide19k label and

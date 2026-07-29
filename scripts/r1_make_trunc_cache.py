@@ -1,17 +1,27 @@
 """Build a prefix-truncated ColEmbed cache by slicing an existing one, not by re-embedding.
 
 Prefix truncation is a pure function of the stored vectors: keep the first k coordinates and
-re-normalise. Re-running the encoder to obtain that is ~1.75 h per width; slicing the cache is
-minutes, and it is the SAME operation the d128 config performs inside the adapter, so the
-result is comparable to the truncation control already in the paper.
+re-normalise. Re-running the encoder to obtain that costs roughly an hour or two per width;
+slicing the cache is minutes, and the float operation is identical to what the d128 config
+performs inside the adapter (transforms.truncate_multivectors: slice, then L2 renorm).
+
+USE --fp16 FOR ANYTHING THAT COMPARES WIDTHS. The composite differs from the adapter even
+though the float step matches: the adapter truncates the encoder's fp32 output and quantizes
+ONCE, while this script re-quantizes an already-int8 cache, so the grid is set per width. That
+is not a rounding detail -- at width 2048 the result used 51 of 255 code levels, which depressed
+`full` to 0.6164, BELOW the 1024 rung's 0.6307 (impossible for truncation), and inverted that
+width's deficit to -0.0147. See scripts/_c17_fp16_ladder.sh. The dose-response table the paper
+ships is the fp16 ladder for exactly this reason.
 
 The cache stores int8 codes plus a per-token absmax scale. Truncation has to happen in the
 dequantized space -- slicing codes and keeping the old scale would silently rescale every
 vector, because the absmax of the first k coordinates is not the absmax of all d. So each
 shard is dequantized, sliced, re-normalised and re-quantized with a fresh scale.
 
-Validation: run with --width 128 against the d128 checkpoint's own cache and the spectra must
-agree; that is what makes the shortcut trustworthy for the widths that have no checkpoint.
+Validation: run with --width 128 and compare the spectrum against the d128 checkpoint's own
+cache -- they agree exactly (k90 = 100, usable width 78.7%), which is what makes the shortcut
+trustworthy for the widths that have no checkpoint. Validate on the SAME substrate as the ladder
+you are building, or the check passes on a cache you are not going to use.
 
     python scripts/r1_make_trunc_cache.py --src-model nemotron-colembed-v2-8b \
         --dataset vidore_v3 --width 1024

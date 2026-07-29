@@ -1,10 +1,11 @@
 #!/bin/bash
 # C15: the retrieval half of the truncation dose-response, after C13 finishes slicing.
 #
-# C13 built the sliced caches and measured their spectra, but its retrieval step failed at every
-# width for two reasons now fixed: the sliced widths had no model config (r1_grid loads one for
-# the model name), and the minimal grid families it added lacked keys expand_grid indexes
-# unconditionally, so an absent key raised KeyError rather than expanding to nothing.
+# C13 built the sliced caches and measured their spectra, but its retrieval step failed at 2048
+# (the sliced widths had no model config; r1_grid loads one for the model name) and at 1024 and
+# 512 (KeyError 'pca_dims': the minimal grid families it added lacked keys expand_grid indexes
+# unconditionally). 256 SUCCEEDED, once C13's own PCA step had rewritten the grid -- the 256
+# rung in the ledger comes from that C13 run dir, not from this script.
 #
 # Only `full` and `bin` are needed. Binarization is fit-free, so no basis has to be refitted per
 # width, and the comparison is exactly the one the paper already reports for the native encoder
