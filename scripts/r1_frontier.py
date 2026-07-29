@@ -248,11 +248,38 @@ def mark_significance(
     df["mean_diff"] = np.nan
     df["mde"] = np.nan
 
-    for key, group in df.groupby(["model", "dataset", "point", "seed"], sort=False):
+    # tag_suffix MUST be part of the grouping key. Without it, a family mixes runs that are not
+    # comparable -- language variants, foreign-fit ablations, fit-size variants all share
+    # (model, dataset, point, seed) and differ only by tag_suffix. The observed corruption: the
+    # six ColNomic vidore_v3/wide19k rows (eq1, eq2, eq3, rq2, rq3, xb2) each received
+    # mean_diff = 0.5861, which is the nDCG of the FRENCH-query full run, because that run landed
+    # in the same group and was picked as the reference. Silent, and it inverts certification.
+    # Two scripts label the SAME corpus differently: r1_grid writes point "all" for the full
+    # 19,252-page ViDoRe index, r1_spectral writes "wide19k" for the identical pages and the
+    # identical 2,419 queries. So a wide19k family contains methods but no `full`, and without
+    # an alias every eq/rq/xb row there is left uncomparable -- a false negative, since the
+    # certification battery pairs exactly these against the "all" full run and certifies eq-2
+    # and eq-3 at the permutation floor. Resolve the reference across the alias rather than
+    # dropping the family.
+    POINT_ALIAS = {"wide19k": "all"}
+
+    group_keys = ["model", "dataset", "point", "seed"]
+    if "tag_suffix" in df.columns:
+        group_keys.append("tag_suffix")
+    for key, group in df.groupby(group_keys, sort=False):
         full_rows = group[group["method"] == "full"]
         others = group[group["method"] != "full"]
+        if full_rows.empty and key[2] in POINT_ALIAS:
+            alias = POINT_ALIAS[key[2]]
+            cand = df[(df["model"] == key[0]) & (df["dataset"] == key[1])
+                      & (df["point"] == alias) & (df["seed"] == key[3])
+                      & (df["method"] == "full")]
+            if "tag_suffix" in df.columns:
+                cand = cand[cand["tag_suffix"] == key[4]]
+            if not cand.empty:
+                full_rows = cand
         if full_rows.empty or others.empty:
-            model, dataset, point, seed = key
+            model, dataset, point, seed = key[0], key[1], key[2], key[3]
             reason = "no 'full' run" if full_rows.empty else "no non-'full' methods to compare"
             print(
                 f"[warn] mark_significance: family (model={model}, dataset={dataset}, "

@@ -1,0 +1,701 @@
+# ECIR 2027 paper — working log
+
+Durable notes on the compression paper: what it claims, what has been done to it, what is
+still open, and where every number comes from. Written 2026-07-26 by reconstructing the
+`paper/` git history plus that day's session. **Append to this file rather than rewriting
+it** — the value is the trail.
+
+---
+
+## 1. What the paper is
+
+| | |
+|---|---|
+| **Title** | Compression Tolerance Belongs to the Checkpoint, Not to the Corpus |
+| **Venue** | ECIR 2027, full paper, Springer LNCS (`llncs` + `splncs04`) |
+| **Limit** | **12 pp body**, references unlimited |
+| **Deadline** | abstract **2026-09-21**, paper **2026-10-05**, notification 2026-12-07 (confirmed from CFP) |
+| **Review** | double-blind — author block currently REAL, marked `ANONYMIZE-BEFORE-SUBMISSION` |
+| **Overleaf** | project `6a539cb4b0d9b08aa430dc02`, remote `origin` in `paper/` |
+| **GitHub** | `michalprusek/Compression`, branch `paper` (NEVER push the paper to `main`, that is the code bundle) |
+| **Authors** | Michal Průšek (FNSPE CTU Prague + UTIA CAS), Matyáš Veselý, Jiří Franc (FNSPE CTU Prague) |
+
+**The single claim (the "ping"), verbatim in intro + conclusion, paraphrased in abstract:**
+compression tolerance tracks the **encoder checkpoint**, not the corpus or the corpus size —
+so a recipe can be certified once and shipped with the weights instead of re-tuned per
+deployment.
+
+**The instrument that makes it worth anything:** a pre-registered one-sided paired permutation
+**non-inferiority** test, margin δ = 0.01 nDCG@10, α = 0.05, 10⁴ permutations (p-floor 1e-4).
+"Certified" means that null was rejected — never "no significant difference".
+
+**Contributions**
+1. First corpus-size sweep for visual multi-vector compression (500 → 150k pages), under a test
+   that can positively certify.
+2. A certified compression frontier across encoders and corpora.
+3. The unsupervised fit compression depends on is checkpoint-intrinsic: transfers across
+   corpora, saturates after ~2 pages.
+4. **FDE result** — MUVERA fixed dimensional encodings fail or survive *by encoder*: total
+   collapse for 4096-d ColEmbed (0.82@500 → 0.07@19k even with rs20; mechanism =
+   candidate-window starvation, gold-in-top-100 0.96 → <0.1 by 8k), graceful for 128-d ColNomic
+   where rs100 tracks full precision (99.5% at 150k). The adversarial case for the thesis.
+5. **`transformers` 5.x LoRA trap** — 4.49 named the decoder submodule `model`, 5.x renamed it
+   `language_model`, so trained keys are discarded on load and PEFT re-inits `lora_B=0`. The
+   adapter never applies, no error is raised, the model silently degrades to its untrained base
+   (loses ~2/3 of nDCG@10). Community-service finding; anyone benchmarking ColNomic/ColQwen
+   under 5.x publishes wrong numbers.
+
+**Encoders.** ColEmbed = `nemotron-colembed-vl-8b-v2` (4096-d, CC-BY-NC, ladder to 40k) ·
+ColNomic = `colnomic-embed-multimodal-7b` (128-d, Apache-2.0, to 150k) · ColQwen =
+`vidore/colqwen2.5-v0.2` (128-d, non-commercial, to 19k).
+
+**Operators.** pooling (n_d) · uncentered PCA (d) · product quantization + 1-bit binarization
+(b) · **eq-b** = rotated scalar quantization, Lloyd-Max in the uncentered eigenbasis (a
+transplant of RaBitQ/extended-RaBitQ onto MaxSim token sets, reported as evidence not as a
+contribution) · **FDE** = MUVERA, replaces the token set rather than compressing it.
+Controls: **xb2** (sign-only, isolates magnitude bits) and **rq-b** (Haar random basis,
+isolates the eigenbasis).
+
+---
+
+## 2. Chronology (from `paper/` git log)
+
+### 2026-07-16 — draft, review waves, hardening
+- `209c96e` full draft, all sections, verified bibliography, figures/tables.
+- `4af1082` peer-review fix wave: 5 blockers + 22 majors.
+- `d72fb1d` **external review**: certified slope upper bounds (≤3.6 pt worst case) replacing
+  failure-to-reject; symmetric query-level tests; FDE candidate-window mechanism measured;
+  paraphrase-subset domain-flip check; int8-baseline disclosure; retitled without "latency".
+- `2245248` public-first pivot: MMDocIR frontier figure, MUVERA BEIR reproduction
+  (ArguAna 1-recall@100 99.8–100%), rerank depth-100 (0.719 @ 35.6 s/q), int8 extension.
+- `03ba93c` single-headline framing, ping verbatim ×3.
+- `379b5da` reviewer-attack hardening: margin-vs-ceiling estimand reconciliation, int8
+  certification made substrate-conditional, limitations grouped into 3 mitigated families.
+- `859277d` **readability pass** — user wanted readability over density. Stripped stat dumps,
+  seed lists, CI parentheticals, FDE micro-notation; split snake sentences. **Style rule set
+  here: ONE load-bearing number per claim in prose, the rest belongs in tables.**
+- `b50c5eb` 3-lens peer panel (stats / fact-check / holistic ECIR sim), ~20 real findings.
+
+### 2026-07-18 — the eq-b line of work
+- `4e28ac1` RQ5 at wide power: dense 0.590, rerank-d20 **0.650** vs ColEmbed full 0.635
+  (+1.5 pt, p=1e-4, Wilcoxon 3e-7). Reranking is the quality ceiling.
+- `7379a3f` framing + fresh-reader coherence wave (~25 findings).
+- `32cc8c1` MMDocIR pool50: deficit 0.010 **at** the margin, p=0.52 → blocked by effect size,
+  not power. Important: the margin is a real line.
+- `9086a40` **xb2** introduced (fit-free 2d orthogonal-tiled sign code, corpus-stable 0.008
+  deficit, inside the margin everywhere, certifiable nowhere).
+- `cb61527` **eq-b — the 128-d wall falls.** eq-3 (2.7×) certifies on all corpora at p=1e-4;
+  eq-2 (4×) and eq-1 (8×, binary's exact bytes, beating it) certify at wide power. eq family
+  Pareto-dominates every tested 128-d recipe.
+- `6334c58` + `48e02e1` consolidation; eq-3 certifies even on the 92-query deep ladder
+  (p=0.009) — a certificate at every power tier.
+- `9735498` RaBitQ differentiation in Related Work (verified cites: Gao & Long SIGMOD'24
+  arXiv:2405.12497; Gao et al. SIGMOD'25 arXiv:2409.09913).
+
+### 2026-07-19 — controls and honesty
+- `6b9a7f7` **Haar-random-basis control (rq-b): the eigenbasis is NOT the active ingredient.**
+  rq ≈ eq within 0.005 everywhere. Mechanism = magnitude bits after *any* decorrelating
+  rotation. The "thesis made constructive" framing was RETIRED as a result; §3 renamed to
+  "rotated scalar quantization". Also: 17-candidate-selection and post-hoc-design disclosures.
+- `0f766ce` readability + overclaim revision. **Found a real bug: three
+  `\enlargethispage{4\baselineskip}` had pushed the conclusion physically off page 12 — the
+  PDF was silently missing its ending.** Rule since: after every typeset, verify with
+  `pdftotext -f <last page>`, not just the page count.
+- `1c545e9` figures: correct Pareto direction, surface the rq-b control, per-panel legends.
+
+### 2026-07-26 — this session
+- `177b68e` **restructure around a single claim; RQ5 cut; exposition expanded for non-IR
+  readers.** ← this is what broke the page budget: body went 12pp → 15pp and nobody re-fought it.
+- `761b5b3` retitle to the current title.
+- `eb8ba9e` scope to single-stage late interaction, exclusion argued from first principles.
+- `bc66f10` authors added; **no-reranker case hardened**; **compression re-motivated by disk
+  footprint**; **latency scoped to query time**. Details in §3 below.
+- `9b0f537` precision fix: certified vs most-aggressive index footprints.
+- `a2ad01e` page-budget pass 17pp → 15pp + the reranking concession quantified.
+- `870ec51` further §6 condensation.
+- `54343a1` CzReg removed as a results corpus.
+- `4e4129d` **proprietary corpus purged completely** — 0 occurrences in the PDF.
+
+---
+
+## 3. What changed on 2026-07-26 and why
+
+### 3.1 The reranker is excluded, and now argued to a verdict
+Was a soft "we state this as a scope, not a verdict". Now:
+- **Amortization**: index-time work is divided by the queries an index serves; query-time work
+  is multiplied by them.
+- **Reranking does not shrink the index** — so a second stage is not an alternative to
+  compression but a cost on top of it. (This is the argument that actually matters for a paper
+  about storage, and it was missing.)
+- **Measured**: 357 ms per (query, page-image) pair for the 8B Qwen3-VL cross-encoder on an
+  L40S → 7.1 s at depth 20, 18 s at depth 50, independent of corpus size. Source
+  `scripts/rerank_budget.py:39` (`MS_PER_PAIR = {"image": 356.62, "text": 252.42}`).
+- **Fixed a real defect**: the text multiplied "of order 10³ tokens/page" by depth k and
+  printed 36,000 / 90,000, implying 1,800 tokens/page, which is sourced nowhere. Real values
+  from `bytes_page` (int8, 1 B/value): ColEmbed 481–773, ColNomic/ColQwen ~2,264–2,278
+  tokens/page. The fabricated totals were dropped.
+- The concession is now **quantified** with our own number (rerank 0.650 vs ColEmbed full
+  0.635, 1.5 nDCG points) instead of deferring to "the literature reports it so".
+
+### 3.2 Compression is for DISK, not speed
+The paper previously asserted the **opposite**: *"compression is not a storage convenience in
+this setting but a latency mechanism."* Replaced by a disk-first paragraph. **Do not regress
+this.** Quantified at 150k pages:
+
+| | KB/page | @150k |
+|---|---|---|
+| ColNomic full | 285 | 43 GB |
+| ColNomic eq-3 (certified) | 107 | 16 GB |
+| ColNomic eq-1 | 36 | 5.4 GB |
+| ColEmbed full | 3,092 | 464 GB (and 124 GB @40k = why that ladder stops) |
+| ColEmbed binary (certified) | 386 | 58 GB |
+| ColEmbed full stack 124× | 25 | 3.8 GB |
+| dense bi-encoder | ~8 | 1.2 GB |
+
+The 36–386× range is exactly ColNomic/ColEmbed full vs an 8 KB dense index — internally
+consistent.
+
+### 3.3 Latency = query time only
+Defined as **query encoding + MaxSim scoring**. All corpus-side work (page embedding, basis
+fitting, codebook learning, code writing) is offline, once per corpus, and excluded — the same
+amortization argument used against reranking, applied to ourselves.
+
+**Key mechanism worth remembering:** `apply_doc_pipeline` returns a *decoded* dense page for eq
+specs, and `materialize_index` stores it as padded fp16 **once per index**, not per query.
+So eq's saving is **on disk, with the working set unchanged**, and its scoring cost equals
+uncompressed MaxSim. Stated explicitly in the paper.
+
+### 3.4 The proprietary corpus is gone
+Removed as a results corpus (`54343a1`) and then completely (`4e4129d`). Consequences:
+- Corpus axis **3 → 2** (ViDoRe v3, MMDocIR). The headline "across corpora" claim now rests on
+  one contrast plus the fit-transfer evidence.
+- Cross-fit **6 ordered pairs → 2**.
+- ColQwen lost its only certification row → its column was dropped from the cert table.
+- Re-anchored, not dropped: "no classic operator certifies at all" now points at MMDocIR (where
+  eq-3 is ColNomic's only certified recipe); the power-vs-effect contrast now uses MMDocIR
+  (incurable) vs the 92-query ladder (power-limited).
+- **Latency had to be rebuilt**: eq-1/eq-3 and every ColEmbed timing existed only on that
+  substrate. Table 4's ms/query is now the public 500-page ViDoRe index with `--` where not yet
+  measured; `scripts/_c3_qenc_chain.sh` fills the blanks on the first idle GPU.
+
+---
+
+## 4. Current state
+
+- **Body 15 pp, References from p16, 19 pp total. Limit is 12 pp → 3 over.**
+  Verify with:
+  ```
+  cd paper && latexmk -pdf main.tex
+  pdftotext main.pdf - | awk 'BEGIN{p=1} /\f/{p++} /^References$/{print p; exit}'
+  ```
+- Last body page holds 494 words vs a ~500-word full page → **no float slack**. The remaining
+  3 pp is ~1,500 words of content, not scaffolding. LNCS here runs **~500 words/page**.
+- Compiles clean, 0 undefined references, conclusion verified present in the PDF.
+- 4 tables + 2 figures. Figures are wide-and-low (7.0 × 2.35 in) at 0.95\linewidth ≈ 1.55 in
+  tall — already efficient, not worth shrinking.
+
+### Page-budget options still on the table
+| Option | Saves | Damage |
+|---|---|---|
+| Densify prose uniformly | ~3 pp | reverses the readability pass (`859277d`) |
+| Drop Table 3 (scale slopes) | ~0.6 pp | removes the direct evidence for scale-invariance |
+| Thin contributions 4 + 5 | ~0.6 pp | loses the adversarial case and the community finding |
+
+---
+
+## 5. Standing rules (do not violate)
+
+1. **Push to Overleaf after EVERY paper edit, without asking**: `git push origin main` **and**
+   `git push github main:paper`. Overleaf is the user's source of truth.
+2. Never push the paper to `github/main` — that branch holds the code bundle.
+3. `scripts/r1_paper_assets.py` **overwrites** `paper/tables/*.tex`. After running it, always
+   `git checkout -- tables/`. It also does **not** reproduce the committed `cert.tex` /
+   `production.tex`, because eq/rq certificates live only in `runs/r1_cert/*.json` while the
+   generator reads only the CSV's `noninferior` column. Fix before shipping a repro bundle.
+4. One load-bearing number per claim in prose; the rest belongs in tables.
+5. After every typeset, verify the **last** body page renders (`pdftotext -f <n>`), not just
+   the page count — the silent-overflow bug of `0f766ce`.
+6. Never reintroduce the proprietary-corpus macros deleted from `tables/numbers.tex`.
+
+---
+
+## 6. Data provenance — where numbers live
+
+- `runs/r1_frontier.csv` — master ledger (model, dataset, point, seed, method, bytes_page,
+  ndcg10, noninferior, mean_diff, mde, median_ms_gpu/cpu).
+- `runs/r1_cert/*.json` — the 27-test non-inferiority battery + interaction/slope tests. **eq
+  and rq certificates exist ONLY here**, not in the CSV.
+- `runs/r1_latency/*.json` — per-(model,dataset,point,method,device) timings.
+- `data/index/_r1_fits/<tag>-<model>/` — fitted artifacts. Public tags exist:
+  `vidore19000s0-{colembed,colnomic,colqwen}`; `ss.npz` (needed by eq) is present for
+  ColNomic. `mmdocir-{colembed,colnomic}` too.
+- **Cache-layout gotcha**: ColNomic/ColQwen ViDoRe caches are `mv_pooled_all`; **ColEmbed's is
+  per-subset `mv_subset_*` with no `mv_pooled_all`**, which is why an earlier public-ColEmbed
+  timing attempt failed. `r1_latency.py --cache-dir` is `action="append"` and `CorpusCache`
+  takes a list, so pass every subset dir.
+- **Local `runs/` can be stale** — it was missing 7 latency files that existed only on kajman.
+  `rsync -a kajman:/data/prusek/SUJBOT_benchmarks/runs/r1_latency/ runs/r1_latency/` before
+  auditing latency numbers.
+
+---
+
+## 7. Open items
+
+**Blocking-ish**
+- [ ] 3 pp over the limit (§4 above).
+- [ ] Public latency grid pending — `scripts/_c3_qenc_chain.sh` armed on kajman, fires on the
+      first idle GPU. Fills Table 4's `--` cells and adds the query-encode constant.
+- [ ] Anonymize the author block before submission.
+
+**From earlier waves, still open**
+- [ ] Anonymous artifact link (4open.science) for the repro bundle.
+- [ ] Fresh literature sweep ~Sep 2026.
+- [ ] `r1_paper_assets.py` must reproduce the committed tables (rule 3 above).
+- [ ] fp16 substrate run, to lift the int8 scoping on ColEmbed's certificate (ρ = 0.95 vs the
+      0.999 bar; ColNomic passes at 0.99996).
+
+**Ideas to strengthen the single claim** (the corpus axis is now the weak one)
+- A **fourth model family** would do more for the claim than anything else — it is the
+  limitation the paper itself calls most serious, and three checkpoints from two families is
+  the narrow base. A non-Qwen backbone (e.g. a ColPali-v1.3 / PaliGemma lineage checkpoint,
+  config already present at `configs/models/colpali-v1.3.yaml`) would test the rule where it is
+  weakest.
+- A **third public corpus** would restore what removing the proprietary one cost. This is now
+  the cheapest way to re-strengthen "across corpora".
+- The **fit-transfer evidence** (§6.3) is doing more work than before and is currently two
+  ordered pairs; extending it to a third public corpus multiplies it back to six.
+
+---
+
+## 8. Review + literature pass, 2026-07-26 (agents)
+
+### 8.1 Adversarial ECIR review — verdict **weak reject, recoverable**
+
+Praised: the Haar-random-basis control that kills the authors' own preferred mechanism story,
+the xb2 sign-only ablation, and the ColBERTv2/ArguAna sanity check before declaring MUVERA
+broken. "Better than what this literature usually produces."
+
+**Fixed in `c20a92a` (all were regressions from the corpus purge):** dangling "…on ViDoRe and
+(Table 4, Fig. 1)"; wrong Fig. 1 pointer (MMDocIR-only figure cited for a ViDoRe claim);
+"in-domain grid" with no referent; deleted selection/confirmation firewall; cross-fit range
+−0.007 (inherited from the removed corpus) → −0.004; contribution (2) claiming three certified
+encoders against a two-column table; "rather than three" reading as a revision note; orphan
+`tables/crossfit.tex`.
+
+**Fixed in `2101d8e`:** the cherry-picked drift ceilings (see §8.3).
+
+**STILL OPEN — needs an author decision, verified against `runs/r1_frontier.csv`:**
+
+1. **The headline "two orders of magnitude" is not supported.**
+   ```
+   ColEmbed bin   (8×)   mean_diff -0.00085  noninferior=True
+   ColEmbed PQ    (62×)  mean_diff  0.01006  noninferior=False
+   ColEmbed stack (124×) mean_diff  0.01224  noninferior=False   ← the 124× number
+   ```
+   Both encoders' largest **certified** ratio is 8× — a factor of 1. The 124× that produces
+   "two orders of magnitude" in the abstract, the boxed finding and the conclusion fails
+   certification by effect size, which is the exact inference the paper exists to forbid.
+   Defensible restatements: (a) at the same 8× certified ratio, ColEmbed's deficit is −0.001
+   while ColNomic's binarization at the same bytes is 0.012 — headroom vs none; (b) state the
+   contrast in **bytes at fixed quality** (ColEmbed 25 KB/page at ~98%, ColNomic can't go below
+   36 KB/page at ~99%). "Largest certified ratio" saturates at 8× for both and is the wrong
+   summary statistic.
+
+2. **A corpus-dependence counterexample sits in our own data.**
+   ```
+   ColNomic pool50, ViDoRe wide  mean_diff 0.0042  certified
+   ColNomic pool50, MMDocIR      mean_diff 0.0102  NOT certified (effect size, not power)
+   ```
+   Same encoder, same recipe, opposite verdicts — while the conclusion says "no evidence that
+   compression tolerance depends on the corpus". Fix: "one exception, named" costs only the
+   word "no" and stays publishable.
+
+3. **No multiple-comparison correction anywhere.** ≥14 reported certificates at one-sided
+   α = 0.05 plus 11 interaction tests; ColNomic's eq certificates carry no p-value at all. A
+   Bonferroni sentence existed in `b50c5eb` and was lost in a later wave. Note
+   `interaction.tex` pool50 p = 0.003 **survives** Bonferroni at 11 tests (0.05/11 = 0.0045)
+   and is currently dismissed only by an unreported post-hoc per-query filter.
+
+4. Table 2 also shows ColNomic's certified ratio dropping 8× → 4× between 40k and 150k at
+   identical query power, which the boxed claim says cannot happen.
+5. A ranked **3.1 pp cut plan** exists that reaches 12 pp without touching the certification
+   spec, the power discussion or Table 3. Biggest single item: the §2 deployment-regime essay
+   (25 lines → 4), which §1 "Scope" already states.
+
+### 8.2 Literature sweep — the core contribution is NOT scooped
+
+Reassuring nulls, verified by arXiv API: `all:"late interaction" AND all:"corpus size"` → **0
+results**; `all:"RaBitQ" AND all:"multi-vector"` → **0 results**; no visual-multi-vector
+compression paper in 2025–2026 uses any statistical test at all.
+
+**Novelty threats, ranked:**
+1. **CoRECT (arXiv:2510.19340, ECIR 2026 — already in refs.bib)** concludes "there is no single
+   best compression method that fits all models; the optimal choice is model-dependent" — the
+   same *shape* of claim, one modality over. Our Related Work says its conclusions "do not
+   transfer by default" but never mentions this finding, which reads as concealment to anyone
+   who read it (and at ECIR, many will). Fixable in three sentences, and it converts CoRECT
+   into the best supporting citation: it varies corpus size but never asks whether the
+   *deficit* is corpus-invariant, and its safety verdict rests on a one-sided Wilcoxon
+   returning nothing — the very inference we replace.
+2. **arXiv:2607.20393** (Jayaram, Lin, Mirrokni, Woodruff, 22 Jul 2026) — near-optimal dimension
+   lower bounds for single-vector MAX-IP embeddings, explicitly discussing MUVERA and applying
+   to Chamfer when queries are singletons. **CITED in `2101d8e`.** Turns §6.4 from "FDE broke"
+   into "we measure the regime a concurrent lower bound predicts", from MUVERA's own authors.
+3. **Weaviate ships Rotational Quantization with explicit multi-vector support** (8-bit HNSW
+   v1.32, 1-bit v1.33). Our defence is airtight and must be *stated*: Weaviate uses RQ only for
+   candidate generation and **keeps uncompressed vectors for the MaxSim itself**, so it never
+   compresses the scored index — precisely the resource this paper is about. Silence is the
+   dangerous option.
+4. **TurboQuant (arXiv:2504.19874)** — random rotation + coordinate-wise scalar quantization,
+   near-optimal *inner-product* distortion, by MUVERA co-authors. Arguably a closer ancestor of
+   eq-b than RaBitQ. Not citing it invites "they reinvented TurboQuant unknowingly".
+5. **Non-inferiority precedents in IR do exist**: He et al. (TOST, SIGIR-AP 2025), Yang et al.
+   (equivalence testing, SIGIR 2024), Cochran (pre-registered non-inferiority, cs.IR 2026).
+   "Rare in retrieval" survives; "never applied to license a compression ratio" is the claim
+   that actually matters. Hedge and cite → unassailable.
+
+**Other factual corrections identified (not yet applied):**
+- §3 "whether such encodings survive exhaustive scoring over *visual* token sets is untested" —
+  **no longer true**: Weaviate's irpapers benchmark (arXiv:2602.17687) evaluates MUVERA vs exact
+  multi-vector on ColModernVBERT over 3,230 pages, −2 Recall@1 / −5 Recall@20 at ef=1024. This
+  is also **independent third-party corroboration of our §6.4 split** on a narrow-token
+  encoder we never ran. NOT YET VERIFIED BY ME — verify before citing.
+- §3 RaBitQ "Euclidean approximate search" → extended RaBitQ ships an unbiased **inner-product**
+  estimator; since MaxSim is an inner product, the current phrasing understates the fit.
+- §6.1 the Haar-random control is a known and now-proven property of random rotations
+  (arXiv:2605.06014 randomized Hadamard transforms; TurboQuant). Reframe from bare surprise to
+  confirmed prediction.
+- §7's "implementation limits, not properties of the operators" is now *provable*: TileMaxSim
+  (arXiv:2606.26439) and FLASH-MAXSIM (arXiv:2605.29517) are published fused-kernel proofs.
+  FLASH-MAXSIM's INT8 path landing within 5e-4 nDCG@10 is also independent support for our
+  int8-substrate argument.
+- Licensing claim corrected in `2101d8e` (ColModernVBERT is MIT, verified from the HF model
+  card — the arXiv CC-BY-4.0 icon covers the preprint, not the weights).
+
+**~29 new bib entries** were proposed with arXiv IDs; the agent reports verifying each by
+fetching. I verified only `modernvbert2025` and `jayaram2026lowerbound` myself, which are the
+two now cited. **Verify each of the rest before adding — an unresolvable citation is worse than
+a missing one.**
+
+### 8.3 ECIR 2027 facts, fetched from ecir2027.co.uk
+
+- Abstract **21 Sep 2026**, full paper **5 Oct 2026**, notification **7 Dec 2026**, conference
+  21–25 Mar 2027. 12 pages + unlimited references. Double-blind, **two-stage** review.
+- **Appendices count toward the 12-page limit** and must be placed before the references. So an
+  appendix for the pre-registration or the 27-test battery eats body pages.
+- **No mandatory artifact statement for the full-paper track** — but Table 2's caption promises
+  "the released artifacts", so an anonymized artifact URL is needed by 5 Oct, and the
+  ANONYMIZE block must scrub its provenance. The repro bundle is still recorded as deferred:
+  **this is now a submission blocker, not a nice-to-have.**
+- No second LIR workshop announced for ECIR 2027 (proposals due 7 Sep 2026) — do not bank on it
+  as a fallback venue.
+
+### 8.4 What would most strengthen the main claim
+
+In order of value per unit of effort:
+1. **Restate claims 1 and 2 of §8.1 honestly.** Costs nothing, removes the two attacks a
+   reviewer is most likely to land, and the paper survives both.
+2. **Address CoRECT head-on** (three sentences). Converts the top novelty threat into support.
+3. **A third public corpus.** The corpus axis is down to two, so "across corpora" rests on one
+   contrast. This is the cheapest way to rebuild the negative half of the claim, and it
+   multiplies cross-fit back from two ordered pairs to six.
+4. **A fourth model family — ColModernVBERT.** MIT, 250M params, non-Qwen, encoder-only, small
+   enough to run to 150k pages. The paper already names "a fourth model family" as its most
+   serious limitation; this makes it concrete and cheap.
+5. **Multiplicity handling** (§8.1 item 3). For a paper whose selling point is doing inference
+   properly, this is the most exploitable remaining hole.
+
+---
+
+## 9. The mechanism, and the autonomous strengthening run (2026-07-26, later)
+
+### 9.1 Usable width — the checkpoint property compressibility tracks
+
+`c3edd9d`. The paper asserted "token width predicts compressibility" with no mechanism. It now
+names one, measured from cached embeddings alone — no corpus labels, no queries, no retrieval run:
+
+**usable width = `no_top1.k90 / (d-1)`** — the fraction of nominal token width carrying 90% of
+token energy, excluding the top eigendirection (uncentered moments of L2-normalised tokens let a
+shared mean dominate lambda_1, which would otherwise swamp comparison across widths).
+
+Native checkpoints, 200 ViDoRe pages: ColEmbed (4096) **40.1%** · ColPali v1.3 (128) 69.3% ·
+ColQwen (128) 75.6% · ColNomic (128) **80.3%**. An encoder near its effective rank has nothing to
+give a dimensionality-reducing operator.
+
+**The truncation test** (new `scripts/r1_trunc_spectrum.py`): prefix-truncation is a slice, so one
+pass over the PUBLIC per-subset ColEmbed cache yields every rung by slicing in memory — no GPU, no
+new embeddings, no truncated caches. Usable width rises monotonically as the encoder narrows:
+
+| d | 4096 | 2048 | 1024 | 512 | 256 | 200 | 128 | 100 |
+|---|---|---|---|---|---|---|---|---|
+| usable | 40.1% | 50.2% | 59.1% | 66.7% | 72.9% | 75.9% | **78.7%** | 79.8% |
+
+ColEmbed truncated to 128 lands inside the native-128 band, next to ColNomic's 80.3%. Same
+weights, same training data, same architecture — a 128-d spectral fingerprint as soon as the width
+is 128. So compressibility follows the spectrum, not provenance, and the spectrum is shippable
+with the checkpoint at the same order of cost as fitting the basis.
+
+Artifacts: `runs/r1_cert/spectrum.json` (native + text ColBERTv2 + the old sujb truncation ladder),
+`runs/r1_cert/spectrum_trunc.json` (the PUBLIC ladder), `paper/tables/spectrum.tex`.
+Note: the pre-existing truncation ladder was sujb-only and therefore uncitable after the purge;
+this replaces it on public data.
+
+### 9.2 Two chains running autonomously
+
+**C3** `scripts/_c3_qenc_chain.sh` — fires on the first idle GPU. Query-encode latency for all
+three encoders, then the full public latency grid (ColNomic full/pool50/eq3/eq1/bin at 500 and
+19k; ColEmbed at 500 via the 8 `mv_subset_*` dirs passed to the repeatable `--cache-dir`; ColQwen
+at 500). Fills Table 4's `--` cells so no timing depends on the removed corpus.
+
+**C4** `scripts/_c4_strengthen_chain.sh` — waits for `C2_EMBED_DONE`, then in value order:
+1. **Ladder extension** — ColEmbed to 75k/150k, ColQwen to 39.6k/75k/150k. Both were capped only
+   by which distractors had been embedded. Kills the limitation "only ColNomic runs past 40k".
+2. **ColPali v1.3, third model family** — embed ViDoRe, query dump, PCA/PQ fits, certify classic
+   operators via `r1_grid.py`, certify the eq family via `r1_spectral.py` (which fits its own
+   spectral basis and evaluates in one pass). Tested against the PRE-REGISTERED predictions in
+   `runs/r1_cert/PREREGISTRATION_colpali.md` — do not edit that file.
+3. Rebuild the certification battery + frontier.
+
+Stage 1 is ordered before stage 2 deliberately: it converts an admitted limitation into a result
+for a fraction of the compute, because the expensive part is already running.
+
+**Invocation gotchas caught before launch** (both would have failed hours in):
+- `r1_fit.py` takes `--cache-dir` and `--fit-tag`, NOT `--model`/`--tag`.
+- `r1_spectral.py` has no `--fit-only` and no `--fit-tag`; it fits its own basis and evaluates eq
+  in one pass, driven by `--eq 3,2,1`.
+
+### 9.3 Pre-registered work not yet run
+
+`runs/r1_cert/PREREGISTRATION_d128.md` predicts that ColEmbed truncated to 128-d loses its
+compressibility and behaves like a native 128-d encoder, because its usable width becomes 72.4%
+(sujb) / 78.7% (ViDoRe). The SPECTRAL half of that prediction is now confirmed publicly (§9.1).
+The RETRIEVAL half — certifying the truncated model and showing its certified ratio collapses to
+the 128-d band — is not run. It needs a truncated cache plus a truncated query dump, both pure
+prefix slices of existing ColEmbed data, so it is CPU-only plumbing rather than a GPU job. This is
+the single cleanest remaining control: it isolates spectrum from provenance inside one checkpoint.
+
+---
+
+## 10. Cache substrate: full-precision storage from 2026-07-26
+
+**User instruction:** store whole vectors so any quantizer can be applied afterwards rather than
+baked in at embedding time.
+
+**Implementation.** `bench.retrieval.late_interaction._quantize` honours `BENCH_STORE_FP16=1`:
+it stores fp16 values with a **unit scale** instead of per-token absmax int8 codes. Deliberately
+expressed in the SAME `(q, scale)` shape rather than a new format, because every reader does
+`z["q"].astype(np.float32) * z["scale"].astype(np.float32)` (`bench.mvcomp.cache_index:48`), so
+fp16 caches load through the existing path with **no reader change anywhere**, and int8 and fp16
+caches can be mixed in one `CorpusCache`. Default remains int8, so nothing already built moves.
+
+Verified round-trip: fp16 max abs err **9.8e-04** vs int8 **1.6e-02** (16x tighter);
+258 vs 130 bytes/token at d=128, i.e. **1.98x on disk**.
+
+**MIXED SUBSTRATE — the thing to remember.** As of now:
+
+| cache | substrate |
+|---|---|
+| everything built before 2026-07-26 (all ViDoRe, MMDocIR, both distractor pools) | int8 |
+| d128 control, ColPali v1.3, anything the C4 chain embeds | **fp16** |
+
+This is sound for the paper because **every deficit is measured against the same model's own
+uncompressed index on the same substrate** — the contrast under test is compressibility, not
+absolute score. But **absolute nDCG is not cross-comparable across substrates**, so no claim may
+compare d128's or ColPali's absolute score against ColEmbed-4096's. It also means d128 and
+ColPali carry NO int8 scoping, unlike ColEmbed, whose certificate is scoped because its int8-vs-
+fp16 Spearman is 0.95 against a 0.999 bar.
+
+**Not redone, deliberately:** the two distractor pools (ColEmbed 418 GB / ~9 h, ColQwen ~41 GB /
+~23 h and mid-run). Going full-precision forward captures most of the value; redoing them would
+cost ~918 GB against 1.4 TB free and restart a ladder the scale claims depend on.
+
+### 10.1 Operational lessons from this session (all cost real time)
+
+1. **`pkill -f <pattern>` matches your own ssh command line.** Hit three times today; the third
+   killed the ssh session mid-script so a chain relaunch silently never happened. **Never use
+   pattern kills — resolve PIDs with `ps -eo pid=,cmd= | awk` and kill by PID.**
+2. **Chunk indices are 0-based**: a 1024-chunk job's last log line is `chunk 1023/1024`, so a
+   `>= total` completion test never fires. Verified from page arithmetic
+   (`chunk 182/1024 (23296-23424)` = 182x128). Gate on `total - 1`.
+3. **`C2_EMBED_DONE` means "one child of that shell exited", not "both encoders finished"** —
+   ColQwen was launched via a separate `bash -c` wrapper, so the marker fired when ColEmbed
+   alone completed. Gate on per-model chunk counters, never on that marker.
+4. **`cmd || log "!! FAILED"` keeps a chain alive through a broken stage.** Stage 1 crashed in
+   under a second and the chain looked healthy while skipping its most valuable work. Check
+   *what is on the GPU*, not *whether the chain process is alive*.
+5. **ColEmbed's ViDoRe cache is per-subset `mv_subset_*` with no `mv_pooled_all`** — every
+   invocation must pass all eight dirs to the repeatable `--cache-dir`.
+6. **Extended ladder points are `r1_ext_point.py`, not `r1_grid.py --point <n>`**, and fit tags
+   carry the model suffix (`vidore19000s0-colembed`).
+7. **Verification code needs the same scrutiny as the thing it verifies.** Two fairness checks
+   were themselves wrong: Python's `hash()` is salted per process (looked like mismatched query
+   sets), and counting `.npz` shards is not counting pages (looked like matched distractor
+   pools while ColQwen was 40% embedded). Redone with `hashlib` over sorted UIDs and
+   `CorpusCache.n_pages`.
+
+### 10.2 Comparability audit, 2026-07-26 (passed)
+
+ColEmbed's new wide150k point is comparable to ColNomic's existing one:
+queries **identical** (2,419 EN, md5 `8808437f...` for all three encoders) · distractor pool
+**identical** (131,001 pages for ColEmbed and ColNomic; ColQwen still embedding) · fit convention
+identical (fitted at 19k, applied at 150k) · pages 19,252 + 131,001 = **150,253**, matching
+ColNomic's run exactly · both single-seed s0.
+
+---
+
+## 11. PAUSED 2026-07-26 ~19:00 (user request, ~2 days)
+
+Kajman was needed for other work (`rebuttal_acqf_mechanism.py`, `run_benchmark.py --solver
+hvarfner_scaled_gp_*`). All SUJBOT compute stopped **by PID** — no pattern kills — leaving that
+other project untouched. GPU0 fully free; GPU1 is the other project's.
+
+### State at pause
+
+| item | state | resumable? |
+|---|---|---|
+| ColQwen distractor embed | **chunk 896 / 2047** (~44%) | **yes** — per-chunk npz, skips what exists |
+| ColEmbed wide150k (`r1_ext_point`) | in flight, ~18 min in, **no run dir written** | must redo from scratch (~35–60 min) |
+| ColEmbed distractor embed | **complete** (1023/1024, 418 GB) | done |
+| d128 control | not started | — |
+| ColPali v1.3 | not started | — |
+| C3 latency grid | never acquired a GPU | — |
+
+Nothing is corrupted: `r1_embed_corpus` writes each chunk atomically (`.tmp.npz` then rename), and
+`r1_grid` / `r1_ext_point` only write a run dir on success, so a killed run leaves no partial
+result to mistake for a real one.
+
+### To resume
+
+```bash
+ssh kajman
+cd /data/prusek/SUJBOT_benchmarks
+
+# 1. finish the ColQwen distractor pool (resumes at chunk 896)
+export HF_HOME=/data/prusek/SUJBOT_benchmarks/data/hf_cache HF_HUB_OFFLINE=1 PYTHONPATH=src:scripts
+CUDA_VISIBLE_DEVICES=<free gpu> nohup /data/prusek/venvs/colnomic/bin/python -u \
+  scripts/r1_embed_corpus.py --model colqwen25-3b --dataset r1_distractors \
+  >> data/logs/dist_embed_colqwen.log 2>&1 &
+
+# 2. restart the strengthening chain (it re-gates on its own progress counters and skips
+#    completed run dirs, so it is safe to relaunch at any point)
+setsid nohup bash scripts/_c4_strengthen_chain.sh > data/logs/c4_strengthen.log 2>&1 < /dev/null &
+
+# 3. optionally re-arm the latency chain
+setsid nohup bash scripts/_c3_qenc_chain.sh > data/logs/c3_qenc.log 2>&1 < /dev/null &
+```
+
+Both chains wait for a genuinely idle GPU (no resident compute process, >=30 GB free, two
+consecutive polls), so relaunching them while the other project is still running is harmless —
+they will simply wait rather than contend.
+
+**Check before resuming:** the other project may still hold a GPU. `nvidia-smi` and the chains'
+own logs will show whether they are waiting or working.
+
+---
+
+## 2026-07-28 — substrate transfer, the drift-ceiling fix, and two bugs found
+
+Session covering the resumption after the two-day pause. Four chains landed (C6 lanes A/B, C6b,
+C7); one new chain (C8) was written and launched. Two defects were found and fixed, one of them
+introduced during this session.
+
+### What finished
+
+* **MMDocIR now carries all five checkpoints.** ColQwen, ColPali (after an OOM retry) and the
+  d128 truncation control completed, joining ColEmbed and ColNomic. The cross-corpus claim no
+  longer rests on two encoders while the table advertises four.
+* **The fp16 substrate transfer (limitation 2) is measured, not argued.** ViDoRe was re-embedded
+  with ColEmbed at full precision and the headline recipes re-certified against that index.
+  Every verdict matches int8; the largest deficit disagreement is 0.0035, inside the margin.
+
+  | recipe | fp16 deficit | int8 deficit | verdict |
+  |---|---|---|---|
+  | binarization 8x | -0.0007 | -0.0009 | certified on both |
+  | PCA-256 -> PQ-64 (62x) | +0.0121 | +0.0101 | neither |
+  | stack (124x) | +0.0157 | +0.0122 | neither |
+
+### The seed plan was wrong, and running it would have been worse than not
+
+Limitation 3 was recorded as "everything past 19k runs on one distractor draw", and the planned
+fix was extra seeds at 40k/75k/150k. Checking what a seed actually varies stopped that:
+
+* ViDoRe holds 19,252 pages, so ladder point 19000 is 98.7% of the corpus. Seeds s0/s1/s2 share
+  18,754 of 19,000 pages — they are near-duplicates by construction, not by accident.
+* `build_ext_indices` selected distractors as `dist_corpus_df.head(n)`, a deterministic prefix
+  documented as "nested, not resampled".
+* Both extended points consume their pool entirely (19,252 + 20,395 MMDocIR = 39,647;
+  19,252 + 131,001 = 150,253). They are a **census of the pool, not a draw from it**, so a
+  permutation returns the same page set in a different order and nDCG@10 ignores page order.
+
+Three "independent" seeds would therefore have produced three near-identical corpora, collapsing
+the variance estimate and dropping the ceiling below the margin for reasons unrelated to sampling.
+That would have looked exactly like the fix it was not.
+
+**The real lever is queries, not seeds.** The ceiling is `upper95(slope) x doublings`, and
+`upper95` is a Student-t bound over per-query slopes, so it scales as `1/sqrt(n_queries)`. The
+deep ladder carries 92 queries (the manifest keeps only queries whose golds fit the 500-page
+point, a floor that cannot be raised without breaking nesting); the wide tier carries 2,419.
+`r1_cert_tests.wide_slopes` fits the same estimator there, using data already on disk:
+
+| | deep ladder (92 q, 8.23 doublings) | wide tier (2,419 q, 2.96 doublings) |
+|---|---|---|
+| worst ceiling | 3.7 nDCG points | **0.36 nDCG points** |
+| vs. margin 1.0 | exceeds | **below** |
+
+Eleven recipes across three encoders, worst 0.36 (ColEmbed PCA->PQ), best 0.02 (ColNomic pool50).
+
+### Two bugs
+
+1. **Glob contamination (introduced this session).** `per_query` takes `hits[-1]` from a
+   `*{model}*` pattern. Once the `-d128` and `-fp16` variants existed, `*nemotron-colembed-v2-8b*`
+   matched them too and the newest won, so ColEmbed's 19k anchor silently became the fp16 run.
+   It changed numbers materially (bin 0.33 -> 0.20, stack 0.12 -> 0.28 nDCG-point ceilings).
+   Fixed by anchoring as `*_{model}_`, plus a guard that errors when a pattern matches more than
+   one configuration rather than more than one timestamp. `ladder_slopes` had the same pattern
+   but only ever ran on ColNomic, whose name nothing extends — latent, not triggered.
+2. **czreg still in the certification family.** The corpus was removed from the paper and its
+   data deleted, but the `*_sujb_*` run dirs remained and 7 tests kept entering the Bonferroni
+   denominator, so the family size a reader reconstructs from the paper (68) did not match the
+   one applied (75). Removed. **No verdict changed** — 24 certified either way, the same five
+   nominal-only tests, the same p range 0.0058-0.0343. The paper's counts were updated
+   (75 -> 68, thirty-one -> twenty-nine, twenty-six -> twenty-four).
+
+### int8 inflates the usable-width descriptor, conservatively
+
+Task 20 (re-measure the truncation spectrum on a full-precision cache) is closed. Same script,
+same 200-page fit, same seed, only the substrate differs:
+
+| d | 4096 | 2048 | 1024 | 512 | 256 | 128 |
+|---|---|---|---|---|---|---|
+| int8 | 40.1% | 50.2% | 59.1% | 66.7% | 72.9% | 78.7% |
+| fp16 | **28.6%** | 40.5% | 51.6% | 61.6% | 69.8% | **77.2%** |
+
+int8 raises usable width everywhere and most at the widest end (+11.5 points at 4096, +1.5 at
+128), which is the expected signature: quantization noise is isotropic, so it fills the near-null
+directions a wide encoder has in abundance. This also explains the rho = 0.95 parity shortfall
+mechanistically — the property that makes ColEmbed compressible is what makes its int8 parity
+look worst. The paper keeps the int8 figures, which **understate** the encoder contrast, and says
+so.
+
+### C8: the wide ladder was measuring two things at once
+
+wide40k adds the whole of MMDocIR; wide150k adds the whole distractor pool. A slope fit across
+them varies the distractor *source* as well as the page count. `scripts/_c8_nested_ladder.sh`
+adds `wideR39k` (+20,000) and `wideR75k` (+56,000) drawn from r1_distractors alone, so with the
+prefix property the four points strictly nest: 19,252 c 39,252 c 75,252 c 150,253, one pool,
+2,419 queries throughout. `r1_cert_tests` now fits both layouts and labels them `mixed`/`nested`.
+
+`r1_ext_point.py` gained `--dist-seed` (0 = identity, i.e. every prior run reproduces bit-for-bit;
+nonzero permutes the pool before the prefix is taken). It is not needed for the ceiling, but it is
+what would be required to draw genuinely independent corpora at a fixed scale *below* pool size.
+
+### Operational notes
+
+* `--queries-npz` must always be passed explicitly. ColNomic has six language dumps and
+  auto-derivation refuses to guess; ColEmbed and ColQwen have one each and auto-resolve, so the
+  omission fails for exactly one model out of three.
+* Do not overwrite a shell script that is currently executing — bash reads it by byte offset.
+  The C8 fix was deployed as `_c8b_nested_ladder.sh` while lane A was still running the original.
+* The box has 96 cores; three lanes at `--transform-workers 12` plus the CPU latency job pushed
+  load to ~50 transiently and made ssh time out. Retry with `ConnectTimeout`, do not assume the
+  host is down.

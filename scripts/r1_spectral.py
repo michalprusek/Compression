@@ -50,13 +50,16 @@ def fit_random_basis(cache, page_indices, d: int, out_path: Path, sample_pages: 
     print(f"[fit] random orthogonal basis on {len(take)} pages ({n} tokens) -> {out_path}")
 
 
-def fit_spectral_basis(cache, page_indices, d: int, out_path: Path, sample_pages: int = 200) -> None:
+def fit_spectral_basis(cache, page_indices, d: int, out_path: Path, sample_pages: int = 200,
+                       fit_seed: int = 0) -> None:
     """Uncentered eigenbasis of the token second-moment matrix, descending eigenvalue
     order, fit on a deterministic page sample (RQ4: ~2 pages already saturate the fit;
-    200 is comfortable). Saves npz {components [D, D], eigenvalues [D]}."""
+    200 is comfortable). fit_seed redraws *which* pages are sampled, so repeating a
+    1-page fit across seeds measures how much the fit depends on the page you pick.
+    Saves npz {components [D, D], eigenvalues [D]}."""
     import torch
 
-    rng = np.random.default_rng(0)
+    rng = np.random.default_rng(fit_seed)
     take = list(rng.choice(page_indices, size=min(sample_pages, len(page_indices)), replace=False))
     m = torch.zeros(d, d, dtype=torch.float64)
     n = 0
@@ -118,6 +121,9 @@ def main() -> None:
                     help="run-dir point label override (e.g. wide19k when --point all on vidore)")
     ap.add_argument("--heads", default="8,16,32", help="comma-separated int8 head widths")
     ap.add_argument("--with-xb", action="store_true", help="include the 2D expanded-binary competitor")
+    ap.add_argument("--with-baselines", action="store_true",
+                    help="also run full precision and 1-bit binarization, so a checkpoint "
+                         "with no PCA/PQ fits can still be certified end to end")
     ap.add_argument("--aniso", default=None,
                     help="comma-separated anisotropy-matched configs '<m>a<alpha*10>', e.g. 192a05,256a05")
     ap.add_argument("--xbm", default=None,
@@ -132,6 +138,14 @@ def main() -> None:
                     help="run-dir tag suffix for fit-transfer runs (avoids skip-glob collision)")
     ap.add_argument("--fit-pages", type=int, default=200,
                     help="fit sample size in pages (fit-size ablation)")
+    ap.add_argument("--fit-seed", type=int, default=0,
+                    help="redraws which pages the fit samples (fit-page-identity ablation)")
+    ap.add_argument("--queries-npz", default=None,
+                    help="explicit query dump (required once a dataset has more than one "
+                         "_queries_*.npz, e.g. the per-language dumps)")
+    ap.add_argument("--fit-domain", default=None,
+                    help="restrict the fit sample to pages whose doc_id starts with this "
+                         "prefix (cross-topic transfer: fit on one domain, score on all)")
     ap.add_argument("--with-pool", action="store_true", help="include pool50->ss{h} compositions")
     ap.add_argument("--only", default=None, help="comma-separated method-name filter")
     ap.add_argument("--device", default="cpu")
@@ -156,21 +170,37 @@ def main() -> None:
     page_indices, doc_ids, manifest_queries = _resolve_subset(a.point, a.seed, a.dataset, corpus)
 
     fits = paths.INDEX_DIR / a.dataset / model_name / "_r1_fits"
+    # The fit sample is drawn from the scored pages by default; --fit-domain narrows it to
+    # one topic so the basis can be fitted on domain X and scored on the whole corpus.
+    fit_pool = page_indices
+    if a.fit_domain:
+        fit_pool = [pi for pi, did in zip(page_indices, doc_ids)
+                    if str(did).startswith(a.fit_domain)]
+        assert fit_pool, f"--fit-domain {a.fit_domain} matched no page in this subset"
+        print(f"[fit] restricted to {len(fit_pool)} pages under '{a.fit_domain}'")
     if a.ss_basis:
         ss_path = Path(a.ss_basis)
         assert ss_path.exists(), f"--ss-basis not found: {ss_path}"
     elif a.basis == "random":
         ss_path = fits / "rb_basis.npz"
         if not ss_path.exists():
-            fit_random_basis(cache, page_indices, d, ss_path, sample_pages=a.fit_pages)
+            fit_random_basis(cache, fit_pool, d, ss_path, sample_pages=a.fit_pages)
     else:
-        ss_path = fits / ("ss_basis.npz" if a.fit_pages == 200 else f"ss_basis_fs{a.fit_pages}.npz")
+        dom_tag = f"_d{a.fit_domain.strip('/').replace('/', '-')}" if a.fit_domain else ""
+        if a.fit_pages == 200 and a.fit_seed == 0 and not dom_tag:
+            ss_path = fits / "ss_basis.npz"
+        else:
+            seed_tag = "" if a.fit_seed == 0 else f"r{a.fit_seed}"
+            ss_path = fits / f"ss_basis_fs{a.fit_pages}{seed_tag}{dom_tag}.npz"
         if not ss_path.exists():
-            fit_spectral_basis(cache, page_indices, d, ss_path, sample_pages=a.fit_pages)
+            fit_spectral_basis(cache, fit_pool, d, ss_path, sample_pages=a.fit_pages,
+                               fit_seed=a.fit_seed)
     xb_path = fits / f"xb_expansion_{2 * d}.npz"
 
     heads = [int(h) for h in a.heads.split(",") if h.strip()]
     specs = [MethodSpec(name=f"ss{h}", ss_path=str(ss_path), ss_head=h) for h in heads]
+    if a.with_baselines:
+        specs = [MethodSpec(name="full"), MethodSpec(name="bin", binary=True)] + specs
     eq_prefix = "rq" if a.basis == "random" else "eq"
     for b in (int(x) for x in a.eq.split(",") if x.strip()) if a.eq else []:
         specs.append(MethodSpec(name=f"{eq_prefix}{b}", ss_path=str(ss_path), eq_bits=b))
@@ -201,7 +231,7 @@ def main() -> None:
             raise SystemExit(f"--only matched nothing; have {[s.name for s in specs]}")
 
     qrels = load_qrels(a.dataset)
-    qpath = _resolve_queries_npz(None, paths.INDEX_DIR, a.dataset, model_name)
+    qpath = _resolve_queries_npz(a.queries_npz, paths.INDEX_DIR, a.dataset, model_name)
     dump_uids, dump_embs = load_query_npz(qpath)
     qrels_by_q: dict[str, set] = {}
     for row in qrels.itertuples(index=False):

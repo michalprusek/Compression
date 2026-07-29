@@ -37,7 +37,7 @@ EXPECTED_VIDORE_PAGES = 19252  # full vidore_v3 corpus = vidore cache pages (row
 
 
 def build_ext_indices(vidore_corpus_df, ladder_point_docids, n_vidore_cache_pages, dist_corpus_df,
-                       dist_count=0):
+                       dist_count=0, dist_seed=0):
     """Assemble (page_indices, doc_ids) for an extended-scale point over a combined cache.
 
     The combined CorpusCache is [vidore cache pages] ++ [distractor cache pages]: vidore
@@ -47,25 +47,48 @@ def build_ext_indices(vidore_corpus_df, ladder_point_docids, n_vidore_cache_page
     order.
 
     The selected point is the ladder point's vidore pages followed by distractor pages: ALL
-    of them by default (``dist_count=0``), or only the FIRST ``dist_count`` rows of
-    ``dist_corpus_df`` when it is > 0. "First" means manifest order -- the same row order
-    the distractor cache block was built in -- so row i of a truncated selection is still
-    cache row ``n_vidore_cache_pages + i``, and a smaller --dist-count is always a strict
-    prefix of a larger one (nested, not resampled). Distractor doc_ids are prefixed
-    ``dist/`` so they are guaranteed collision-free with real vidore doc_ids and therefore
-    never appear in the vidore qrels -- they are pure, unjudged distractors that can be
-    retrieved but are always non-relevant.
+    of them by default (``dist_count=0``), or only the FIRST ``dist_count`` rows when it is
+    > 0. "First" means the row order given by ``dist_seed`` (below), so a smaller
+    --dist-count is always a strict prefix of a larger one AT THE SAME SEED: points nest
+    along the scale axis, which is what lets a drift slope be read off them. Distractor
+    doc_ids are prefixed ``dist/`` so they are guaranteed collision-free with real vidore
+    doc_ids and therefore never appear in the vidore qrels -- they are pure, unjudged
+    distractors that can be retrieved but are always non-relevant.
+
+    ``dist_seed`` selects WHICH distractors, and exists because the ladder seed alone cannot
+    produce independent draws at these scales. The vidore block is drawn from a 19,252-page
+    corpus, so at ladder point 19000 the three ladder seeds share 98.7% of their pages
+    (18,754 of 19,000) -- s0/s1/s2 are near-duplicates there by construction. With the
+    distractor block fixed as well, re-running an extended point under another ladder seed
+    would re-score an essentially identical corpus, and the three results would agree to
+    within noise for reasons that have nothing to do with sampling variability. Estimating a
+    drift slope from those would understate its variance and shrink the ceiling spuriously.
+
+    ``dist_seed=0`` is the identity permutation, i.e. exactly the manifest order every
+    existing extended-point run used, so those results stay reproducible bit-for-bit; a
+    nonzero seed permutes the distractor rows with ``default_rng(dist_seed)`` before the
+    prefix is taken, giving a genuinely independent distractor draw at every scale.
 
     Returns (page_indices, doc_ids), position-aligned: ``doc_ids[i]`` is the doc cached at
     global page ``page_indices[i]`` (the position convention r1_grid.run_grid /
     offline.write_run rely on)."""
+    import numpy as np
+
     pos_of_doc = {str(d): i for i, d in enumerate(vidore_corpus_df["doc_id"].astype(str))}
     vidore_indices = [pos_of_doc[str(d)] for d in ladder_point_docids]
     vidore_doc_ids = [str(d) for d in ladder_point_docids]
 
-    dist_sel = dist_corpus_df.head(dist_count) if dist_count > 0 else dist_corpus_df
-    dist_raw = [str(d) for d in dist_sel["doc_id"]]
-    dist_indices = list(range(n_vidore_cache_pages, n_vidore_cache_pages + len(dist_raw)))
+    # Permute cache ROWS, not just doc_ids: a distractor's cache row is its position in
+    # dist_corpus_df, so the two must be permuted together or every page would carry
+    # another page's embedding -- the positional-indexing trap CorpusCache cannot catch.
+    n_all = len(dist_corpus_df)
+    order = (np.arange(n_all) if dist_seed == 0
+             else np.random.default_rng(dist_seed).permutation(n_all))
+    if dist_count > 0:
+        order = order[:dist_count]
+
+    dist_raw = [str(d) for d in dist_corpus_df["doc_id"].to_numpy()[order]]
+    dist_indices = [n_vidore_cache_pages + int(r) for r in order]
     dist_doc_ids = [f"dist/{d}" for d in dist_raw]
 
     return vidore_indices + dist_indices, vidore_doc_ids + dist_doc_ids
@@ -82,10 +105,16 @@ def main() -> None:
     ap.add_argument("--seed", default="s0")
     ap.add_argument("--dist-dataset", default="mmdocir", help="dataset whose every page is a distractor")
     ap.add_argument("--dist-count", type=int, default=0,
-                    help="use only the first N distractor-corpus rows (manifest order) as "
+                    help="use only the first N distractor-corpus rows (in --dist-seed order) as "
                          "distractors instead of all of them; 0 (default) = all pages of "
                          "--dist-dataset. A smaller --dist-count is always a prefix of a larger "
-                         "one, so points nest.")
+                         "one at the same seed, so points nest along the scale axis.")
+    ap.add_argument("--dist-seed", type=int, default=None,
+                    help="which distractor draw to use. 0 = manifest order (the draw every "
+                         "existing extended-point run used). Default: derived from --seed "
+                         "(s0->0, s1->1, ...). This, not --seed, is what makes two extended "
+                         "points independent: the vidore block is 98.7%% shared across ladder "
+                         "seeds at point 19000, so --seed alone re-scores the same corpus.")
     ap.add_argument("--point-label", default="39600",
                     help="run-dir point label for the combined scale (its own frontier facet)")
     ap.add_argument("--only", default=None, help="comma-separated method-name filter")
@@ -100,6 +129,10 @@ def main() -> None:
     a = ap.parse_args()
     if a.dist_count < 0:
         raise SystemExit(f"--dist-count must be >= 0 (0 = all), got {a.dist_count}")
+    if a.dist_seed is None:  # s0 -> 0 keeps every pre-existing extended point reproducible
+        if not (a.seed.startswith("s") and a.seed[1:].isdigit()):
+            raise SystemExit(f"--seed {a.seed!r} is not of the form s<int>; pass --dist-seed explicitly")
+        a.dist_seed = int(a.seed[1:])
 
     import yaml
 
@@ -109,7 +142,8 @@ def main() -> None:
     from bench.schema import load_corpus, load_qrels, qrels_to_ranx_dict
     from r1_dump_queries import load_query_npz
     from r1_grid import (
-        _resolve_queries_npz, _resolve_subset, expand_grid, measure_avg_tokens, run_grid,
+        _resolve_queries_npz, _resolve_subset, corpus_block_order, expand_grid,
+        measure_avg_tokens, run_grid,
     )
 
     cfg = load_model_config(a.model)
@@ -118,12 +152,20 @@ def main() -> None:
     vidore_corpus = load_corpus(a.dataset)
     dist_corpus = load_corpus(a.dist_dataset)
 
+    # corpus block order = subset first-appearance order in the vidore corpus, which is exactly
+    # how the 8 mv_subset_* caches concatenate into a corpus-aligned page index. CorpusCache
+    # addresses pages by POSITION, so any other order silently retrieves the wrong document
+    # (see resolve_cache_sources in r1_grid.py) — validate an explicit list, never trust a glob.
+    blocks = corpus_block_order(vidore_corpus)
     if a.cache_dir:
         sources = [Path(c) for c in a.cache_dir]
+        got = [p.name[len("mv_subset_"):] for p in sources if p.name.startswith("mv_subset_")]
+        if got and got != blocks:
+            raise SystemExit(
+                f"--cache-dir mv_subset_* order is not the {a.dataset} corpus block order.\n"
+                f"  got : {got}\n  want: {blocks}"
+            )
     else:
-        # corpus block order = subset first-appearance order in the vidore corpus, which is
-        # exactly how the 8 mv_subset_* caches concatenate into a corpus-aligned page index.
-        blocks = list(dict.fromkeys(vidore_corpus["subset"].astype(str)))
         sources = [paths.INDEX_DIR / a.dataset / model_name / "image" / f"mv_subset_{b}" for b in blocks]
         sources.append(paths.INDEX_DIR / a.dist_dataset / model_name / "image" / "mv_pooled_all")
     cache = CorpusCache(sources)
@@ -165,7 +207,8 @@ def main() -> None:
     # query set (the page positions are re-derived by build_ext_indices over the combined cache).
     _, point_docs, manifest_queries = _resolve_subset(a.ladder_point, a.seed, a.dataset, vidore_corpus)
     page_indices, doc_ids = build_ext_indices(
-        vidore_corpus, point_docs, n_vidore, dist_corpus, dist_count=a.dist_count
+        vidore_corpus, point_docs, n_vidore, dist_corpus,
+        dist_count=a.dist_count, dist_seed=a.dist_seed,
     )
     subset_docs = set(doc_ids)  # includes dist/ ids; qrels never reference them
 
@@ -197,9 +240,9 @@ def main() -> None:
     n_dist_used = len(page_indices) - len(point_docs)  # actual selection, <= n_dist iff --dist-count
     print(
         f"ladder {a.dataset} {a.ladder_point}/{a.seed} ({len(point_docs)} pages) + "
-        f"{n_dist_used}/{n_dist} {a.dist_dataset} distractors = {len(page_indices)} pages, "
-        f"{len(uids)} queries, avg_tokens={avg_tokens:.1f}, label={a.point_label}, "
-        f"queries={qpath.name}"
+        f"{n_dist_used}/{n_dist} {a.dist_dataset} distractors (draw {a.dist_seed}) = "
+        f"{len(page_indices)} pages, {len(uids)} queries, avg_tokens={avg_tokens:.1f}, "
+        f"label={a.point_label}, queries={qpath.name}"
     )
 
     results = run_grid(

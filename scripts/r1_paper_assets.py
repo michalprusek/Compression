@@ -244,6 +244,71 @@ def fig_frontier():
         plt.close(fig)
 
 
+# ==================== Figure 1 (paper): deficit vs corpus size ====================
+def fig_deficit():
+    """The paper's only figure: compression DEFICIT (full - compressed nDCG@10) against
+    corpus size, with the certification margin drawn as a horizontal line. Deficit rather
+    than absolute quality is the point -- absolute quality falls steeply with pool size
+    (0.89 -> 0.65 for ColNomic) and would hide the flat gaps that carry the claim.
+
+    Wide and short (7.0 x 2.15 in, shown at 0.95\\linewidth = 4.563 in, i.e. 0.652x) so
+    the row costs ~1.4 in of a 12-page-capped body. Font sizes come from FIG_RC and are
+    already at the legibility floor after that downscale; do not shrink either alone."""
+    PANELS = [
+        ("colnomic-multimodal-7b", [
+            ("pool50", "pool50 (2$\\times$)", "#0072B2", "s"),
+            ("eq3", "eq-3 (2.7$\\times$)", "#009E73", "X"),
+            ("bin", "binary (8$\\times$)", "#D55E00", "o"),
+            ("stack-pool50-pca64-m16", "3-op stack (14$\\times$)", "#CC79A7", "D"),
+        ]),
+        ("nemotron-colembed-v2-8b", [
+            ("pool50", "pool50 (2$\\times$)", "#0072B2", "s"),
+            ("bin", "binary (8$\\times$)", "#D55E00", "o"),
+            ("pcapq256m64", "PCA$\\to$PQ (62$\\times$)", "#E69F00", "^"),
+            ("stack-pool50-pca256-m64", "3-op stack (124$\\times$)", "#CC79A7", "D"),
+        ]),
+    ]
+    with plt.rc_context(FIG_RC):
+        fig, axes = plt.subplots(1, 2, figsize=(7.0, 1.85), sharey=True)
+        for ax, (model, recipes) in zip(axes, PANELS):
+            ax.axhspan(0.01, 0.06, color="#D55E00", alpha=0.055, linewidth=0)
+            ax.axhline(0.01, color="#D55E00", lw=1.1, ls=(0, (4, 2)), zorder=2)
+            ax.axhline(0.0, color="#999999", lw=0.8, zorder=1)
+            for meth, lbl, col, mk in recipes:
+                sub = df[(df.dataset == "vidore_v3") & (df.model == model)
+                         & (df.method == meth)
+                         & df.point.isin([str(p) for p in DEEP_POINTS])]
+                if sub.empty:
+                    continue
+                g = (sub.groupby(sub.point.astype(int)).mean_diff.mean()
+                     .reset_index().sort_values("point"))
+                ax.plot(g.point, g.mean_diff, color=col, marker=mk, label=lbl,
+                        markerfacecolor="white", markeredgewidth=1.1, markersize=4.6,
+                        zorder=3)
+            ax.set_xscale("log")
+            ax.set_xlim(390, 210000)
+            ax.set_xticks([500, 2000, 8000, 19000, 40000, 150000])
+            ax.set_xticklabels(["0.5k", "2k", "8k", "19k", "40k", "150k"])
+            ax.tick_params(axis="x", which="minor", bottom=False)
+            # Room below the lowest curve (-0.008) is reserved for a 2x2 legend, so the
+            # legend never lands on data whatever the ladder does above zero.
+            ax.set_ylim(-0.036, 0.034)
+            ax.set_yticks([-0.01, 0.0, 0.01, 0.02, 0.03])
+            ax.legend(frameon=False, loc="lower left", ncol=2, fontsize=8.5,
+                      borderpad=0.1, handlelength=1.4, handletextpad=0.3,
+                      columnspacing=0.9, labelspacing=0.22, borderaxespad=0.1)
+        axes[0].set_title("ColNomic (128-d)")
+        axes[1].set_title("ColEmbed (4096-d)")
+        axes[1].tick_params(labelleft=False)
+        axes[0].set_ylabel("deficit (nDCG@10)")
+        axes[1].annotate("margin $\\delta = 0.01$", (200000, 0.0112), fontsize=8.5,
+                         color="#D55E00", ha="right", va="bottom")
+        fig.supxlabel("corpus size (pages, log scale)", fontsize=11, y=0.02)
+        fig.tight_layout(pad=0.35, rect=(0, 0.06, 1, 1))
+        _save(fig, "fig_deficit")
+        plt.close(fig)
+
+
 # ============================ Figure 2: scale trajectories ============================
 def fig_scale():
     fig, axes = plt.subplots(1, 2, figsize=(4.8, 1.95), sharey=True)
