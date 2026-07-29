@@ -24,8 +24,8 @@
 % worst mean_diff among the 752: colqwen25-3b / vidore_v3 / 500 / s0 / pcapq32m8 = 0.05044.
 \newcommand{\biteWorst}{5.0}
 % HIGH-POWER tier = vidore_v3 points {all, wide40k, wide150k} + mmdocir point "all".
-\newcommand{\biteWideN}{178}          % compressed configurations
-\newcommand{\biteWideNS}{45}          % sig_below_full == False (26.8%); 0 of them refused
+\newcommand{\biteWideN}{143}          % compressed configurations
+\newcommand{\biteWideNS}{29}          % sig_below_full == False (26.8%); 0 of them refused
 % --- margin sensitivity (Sec. 3.2) ---
 % Verdicts recomputed on the 142 high-power configurations under the normal approximation
 % to the same one-sided test, certified iff mean_diff + 1.645/2.8016 * mde < delta (mde is
@@ -78,7 +78,7 @@
 \newcommand{\biteOverRecipes}{59}      % distinct recipes refused for effect size
 % biteWideN=178 high-power configurations; 45 pass the convention, of which we refuse 14 --
 % so the two inferences no longer agree everywhere at high power, and the prose says so.
-\newcommand{\biteWideRef}{14}
+\newcommand{\biteWideRef}{3}
 % Certification battery after adding every cell Table 2 displays (was 68): 107 tests,
 % Bonferroni 0.05/107 = 0.00047, 41 reject at alpha=0.05, 30 at the 1e-4 permutation floor,
 % 30 survive correction, 11 nominal-only.
