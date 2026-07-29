@@ -1,0 +1,59 @@
+== A) slope one-sided 95% upper bounds (per-query unit) ==
+colnomic-multimodal-7b / bin
+  full: n=92 pts=500..150000 (8.2 doublings) mean=+0.00017 t-upper95=+0.00231 boot-upper95=+0.00227 worst-case@t-upper=+0.0190 nDCG pts
+  ge8k: n=92 pts=8000..150000 (4.2 doublings) mean=-0.00019 t-upper95=+0.00201 boot-upper95=+0.00199 worst-case@t-upper=+0.0085 nDCG pts
+colnomic-multimodal-7b / pca64
+  full: n=92 pts=500..150000 (8.2 doublings) mean=+0.00012 t-upper95=+0.00231 boot-upper95=+0.00214 worst-case@t-upper=+0.0190 nDCG pts
+  ge8k: n=92 pts=8000..150000 (4.2 doublings) mean=-0.00232 t-upper95=+0.00014 boot-upper95=-0.00005 worst-case@t-upper=+0.0006 nDCG pts
+colnomic-multimodal-7b / pcapq64m32
+  full: n=92 pts=500..150000 (8.2 doublings) mean=-0.00098 t-upper95=+0.00135 boot-upper95=+0.00125 worst-case@t-upper=+0.0111 nDCG pts
+  ge8k: n=92 pts=8000..150000 (4.2 doublings) mean=-0.00344 t-upper95=-0.00052 boot-upper95=-0.00066 worst-case@t-upper=-0.0022 nDCG pts
+colnomic-multimodal-7b / pool50
+  full: n=92 pts=500..150000 (8.2 doublings) mean=-0.00102 t-upper95=+0.00025 boot-upper95=+0.00017 worst-case@t-upper=+0.0021 nDCG pts
+  ge8k: n=92 pts=8000..150000 (4.2 doublings) mean=-0.00272 t-upper95=-0.00076 boot-upper95=-0.00091 worst-case@t-upper=-0.0032 nDCG pts
+colnomic-multimodal-7b / stack-pool50-pca64-m16
+  full: n=92 pts=500..150000 (8.2 doublings) mean=+0.00136 t-upper95=+0.00432 boot-upper95=+0.00420 worst-case@t-upper=+0.0356 nDCG pts
+  ge8k: n=92 pts=8000..150000 (4.2 doublings) mean=+0.00009 t-upper95=+0.00446 boot-upper95=+0.00442 worst-case@t-upper=+0.0188 nDCG pts
+nemotron-colembed-v2-8b / bin
+  full: n=92 pts=500..39600 (6.3 doublings) mean=+0.00154 t-upper95=+0.00320 boot-upper95=+0.00325 worst-case@t-upper=+0.0202 nDCG pts
+  ge8k: n=92 pts=8000..39600 (2.3 doublings) mean=+0.00330 t-upper95=+0.00753 boot-upper95=+0.00784 worst-case@t-upper=+0.0174 nDCG pts
+nemotron-colembed-v2-8b / pcapq256m64
+  full: n=92 pts=500..39600 (6.3 doublings) mean=+0.00287 t-upper95=+0.00577 boot-upper95=+0.00568 worst-case@t-upper=+0.0364 nDCG pts
+  ge8k: n=92 pts=8000..39600 (2.3 doublings) mean=-0.00092 t-upper95=+0.00584 boot-upper95=+0.00551 worst-case@t-upper=+0.0135 nDCG pts
+nemotron-colembed-v2-8b / pool50
+  full: n=92 pts=500..39600 (6.3 doublings) mean=+0.00021 t-upper95=+0.00128 boot-upper95=+0.00132 worst-case@t-upper=+0.0080 nDCG pts
+  ge8k: n=92 pts=8000..39600 (2.3 doublings) mean=+0.00196 t-upper95=+0.00437 boot-upper95=+0.00451 worst-case@t-upper=+0.0101 nDCG pts
+colqwen25-3b / bin
+  full: n=92 pts=500..19000 (5.2 doublings) mean=+0.00150 t-upper95=+0.00638 boot-upper95=+0.00606 worst-case@t-upper=+0.0335 nDCG pts
+  ge8k: <3 points, skipped
+MAX worst-case over recipes: full=+0.0364, >=8k=+0.0188 nDCG pts
+
+== A2) ColEmbed pool50 >=8k query-level battery ==
+  n=92 mean=+0.00196 t p=0.179 Wilcoxon p=0.190 sign 19+/14-/590 p=0.487
+  (CN pool50 >=8k: n=92 mean=-0.00272 t p=0.023)
+
+== B) CzReg std vs paraphrase subsets ==
+  (dense run dir: 20260622-135048_qwen3-vl-embedding-8b_sujb_image)
+  (dense+rerank run dir: 20260622-160319_rerank_qwen3-vl-reranker-8b_sujb_see-image_d20)
+  CN full: overall=0.8659 std=0.9025 (n=510) para=0.8287 (n=500)
+  CE full: overall=0.8482 std=0.8881 (n=510) para=0.8075 (n=500)
+  dense: overall=0.7491 std=0.7808 (n=510) para=0.7167 (n=500)
+  dense+rerank: overall=0.8237 std=0.8665 (n=510) para=0.7801 (n=500)
+  para subset: CN full - CE full = +0.0211 (perm p=0.0320, n=500)
+  std  subset: CN full - CE full = +0.0144 (perm p=0.0644, n=510)
+  para subset: CN full - dense+rerank = +0.0486 (perm p=0.0000, n=500)
+  std  subset: CN full - dense+rerank = +0.0360 (perm p=0.0002, n=510)
+
+== C) FDE-only gold recovery in top-100/top-20 (candidate window) ==
+nemotron-colembed-v2-8b / fde-r16k5p64
+     500: s0: rec@100=0.961 rec@20=0.687 | s1: rec@100=0.961 rec@20=0.692 | s2: rec@100=0.961 rec@20=0.711
+    2000: s0: rec@100=0.779 rec@20=0.054 | s1: rec@100=0.782 rec@20=0.047 | s2: rec@100=0.797 rec@20=0.285
+    8000: s0: rec@100=0.092 rec@20=0.041 | s1: rec@100=0.099 rec@20=0.041 | s2: rec@100=0.047 rec@20=0.041
+   19000: s0: rec@100=0.047 rec@20=0.039 | s1: rec@100=0.047 rec@20=0.039 | s2: rec@100=0.047 rec@20=0.039
+colnomic-multimodal-7b / fde-r8k4p0
+     500: s0: rec@100=0.955 rec@20=0.788 | s1: rec@100=0.955 rec@20=0.788 | s2: rec@100=0.955 rec@20=0.784
+    2000: s0: rec@100=0.889 rec@20=0.657 | s1: rec@100=0.895 rec@20=0.630 | s2: rec@100=0.891 rec@20=0.638
+    8000: s0: rec@100=0.758 rec@20=0.467 | s1: rec@100=0.767 rec@20=0.469 | s2: rec@100=0.762 rec@20=0.475
+   19000: s0: rec@100=0.645 rec@20=0.388 | s1: rec@100=0.645 rec@20=0.392 | s2: rec@100=0.642 rec@20=0.385
+  150000: s0: rec@100=0.604 rec@20=0.370
+done

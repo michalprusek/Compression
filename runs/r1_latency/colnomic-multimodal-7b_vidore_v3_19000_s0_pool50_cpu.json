@@ -1,0 +1,1 @@
+[{"model": "colnomic-multimodal-7b", "dataset": "vidore_v3", "point": "19000", "seed": "s0", "method": "pool50", "device": "cpu", "median_ms": 340447.2850994207, "p95_ms": 416259.9197602831, "n_pages": 19000, "n_warmup": 3, "n_measure": 12}]

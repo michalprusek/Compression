@@ -43,7 +43,12 @@ def per_query(pattern):
     return d, dict(zip(list(rd.keys()), evaluate(q, Run(rd), "ndcg@10", return_mean=False)))
 
 
-def noninferiority(full, method, margin=0.01, n_perm=10_000, seed=0):
+def noninferiority(full, method, margin=0.01, n_perm=None, seed=0):
+    # Resolution matters at the tail: with B flips a floored p is bounded above by roughly 3/B,
+    # so B = 1e4 gives 3e-4 against a Bonferroni threshold of 0.05/107 = 4.7e-4 -- it clears,
+    # but only just. BENCH_CERT_NPERM raises B so the floor is an order of magnitude clear.
+    if n_perm is None:
+        n_perm = int(os.environ.get("BENCH_CERT_NPERM", 10_000))
     cm = sorted(set(full) & set(method))
     dd = np.array([full[u] - method[u] for u in cm])
     sh = dd - margin

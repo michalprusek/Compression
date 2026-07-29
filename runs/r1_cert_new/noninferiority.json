@@ -1,0 +1,226 @@
+{
+ "czreg/eq1": {
+  "n": 1010,
+  "mean_deficit": 0.012930558859274686,
+  "margin": 0.01,
+  "p": 0.7709,
+  "certified": false,
+  "run_dir": "20260718-003050_colnomic-multimodal-7b_sujb_image_r1_all_s0_eq1"
+ },
+ "czreg/eq2": {
+  "n": 1010,
+  "mean_deficit": 0.008734737382877514,
+  "margin": 0.01,
+  "p": 0.3379,
+  "certified": false,
+  "run_dir": "20260718-003050_colnomic-multimodal-7b_sujb_image_r1_all_s0_eq2"
+ },
+ "czreg/eq3": {
+  "n": 1010,
+  "mean_deficit": 0.0030556479633480444,
+  "margin": 0.01,
+  "p": 0.0001,
+  "certified": true,
+  "run_dir": "20260718-003050_colnomic-multimodal-7b_sujb_image_r1_all_s0_eq3"
+ },
+ "czreg/xb2": {
+  "n": 1010,
+  "mean_deficit": 0.008482852193258953,
+  "margin": 0.01,
+  "p": 0.3169,
+  "certified": false,
+  "run_dir": "20260717-231822_colnomic-multimodal-7b_sujb_image_r1_all_s0_xb2"
+ },
+ "czreg/pool50": {
+  "n": 1010,
+  "mean_deficit": 0.005568512552515244,
+  "margin": 0.01,
+  "p": 0.069,
+  "certified": false,
+  "run_dir": "20260711-130945_colnomic-multimodal-7b_sujb_image_r1_all_s0_pool50"
+ },
+ "czreg/rq2": {
+  "n": 1010,
+  "mean_deficit": 0.006617954254653456,
+  "margin": 0.01,
+  "p": 0.1046,
+  "certified": false,
+  "run_dir": "20260718-210813_colnomic-multimodal-7b_sujb_image_r1_all_s0_rq2"
+ },
+ "czreg/rq3": {
+  "n": 1010,
+  "mean_deficit": 0.0022575853222005175,
+  "margin": 0.01,
+  "p": 0.0001,
+  "certified": true,
+  "run_dir": "20260718-210813_colnomic-multimodal-7b_sujb_image_r1_all_s0_rq3"
+ },
+ "mmdocir/eq1": {
+  "n": 1658,
+  "mean_deficit": 0.014656031918263892,
+  "margin": 0.01,
+  "p": 0.9289,
+  "certified": false,
+  "run_dir": "20260718-005205_colnomic-multimodal-7b_mmdocir_image_r1_all_s0_eq1"
+ },
+ "mmdocir/eq2": {
+  "n": 1658,
+  "mean_deficit": 0.007169468956679852,
+  "margin": 0.01,
+  "p": 0.1067,
+  "certified": false,
+  "run_dir": "20260718-005205_colnomic-multimodal-7b_mmdocir_image_r1_all_s0_eq2"
+ },
+ "mmdocir/eq3": {
+  "n": 1658,
+  "mean_deficit": -0.0016762145851412704,
+  "margin": 0.01,
+  "p": 0.0001,
+  "certified": true,
+  "run_dir": "20260718-005205_colnomic-multimodal-7b_mmdocir_image_r1_all_s0_eq3"
+ },
+ "mmdocir/xb2": {
+  "n": 1658,
+  "mean_deficit": 0.00804484716876754,
+  "margin": 0.01,
+  "p": 0.2212,
+  "certified": false,
+  "run_dir": "20260717-232830_colnomic-multimodal-7b_mmdocir_image_r1_all_s0_xb2"
+ },
+ "mmdocir/pool50": {
+  "n": 1658,
+  "mean_deficit": 0.01016084854357686,
+  "margin": 0.01,
+  "p": 0.5217,
+  "certified": false,
+  "run_dir": "20260717-222920_colnomic-multimodal-7b_mmdocir_image_r1_all_s0_pool50"
+ },
+ "mmdocir/rq2": {
+  "n": 1658,
+  "mean_deficit": 0.0028630172178781732,
+  "margin": 0.01,
+  "p": 0.0001,
+  "certified": true,
+  "run_dir": "20260718-210832_colnomic-multimodal-7b_mmdocir_image_r1_all_s0_rq2"
+ },
+ "mmdocir/rq3": {
+  "n": 1658,
+  "mean_deficit": 0.0011919376621656425,
+  "margin": 0.01,
+  "p": 0.0001,
+  "certified": true,
+  "run_dir": "20260718-210832_colnomic-multimodal-7b_mmdocir_image_r1_all_s0_rq3"
+ },
+ "wide19k/eq1": {
+  "n": 2419,
+  "mean_deficit": 0.0061493761556717695,
+  "margin": 0.01,
+  "p": 0.0304,
+  "certified": true,
+  "run_dir": "20260718-003124_colnomic-multimodal-7b_vidore_v3_image_r1_wide19k_s0_eq1"
+ },
+ "wide19k/eq2": {
+  "n": 2419,
+  "mean_deficit": 0.00317887607271514,
+  "margin": 0.01,
+  "p": 0.0001,
+  "certified": true,
+  "run_dir": "20260718-003124_colnomic-multimodal-7b_vidore_v3_image_r1_wide19k_s0_eq2"
+ },
+ "wide19k/eq3": {
+  "n": 2419,
+  "mean_deficit": 0.0009443907798563782,
+  "margin": 0.01,
+  "p": 0.0001,
+  "certified": true,
+  "run_dir": "20260718-003124_colnomic-multimodal-7b_vidore_v3_image_r1_wide19k_s0_eq3"
+ },
+ "wide19k/xb2": {
+  "n": 2419,
+  "mean_deficit": 0.0076733415084599054,
+  "margin": 0.01,
+  "p": 0.095,
+  "certified": false,
+  "run_dir": "20260717-232347_colnomic-multimodal-7b_vidore_v3_image_r1_wide19k_s0_xb2"
+ },
+ "wide19k/rq2": {
+  "n": 2419,
+  "mean_deficit": 0.002646790038862289,
+  "margin": 0.01,
+  "p": 0.0001,
+  "certified": true,
+  "run_dir": "20260718-211049_colnomic-multimodal-7b_vidore_v3_image_r1_wide19k_s0_rq2"
+ },
+ "wide19k/rq3": {
+  "n": 2419,
+  "mean_deficit": 0.002247912883310812,
+  "margin": 0.01,
+  "p": 0.0001,
+  "certified": true,
+  "run_dir": "20260718-211049_colnomic-multimodal-7b_vidore_v3_image_r1_wide19k_s0_rq3"
+ },
+ "wide40k/eq1": {
+  "n": 2419,
+  "mean_deficit": 0.005653256767461668,
+  "margin": 0.01,
+  "p": 0.0175,
+  "certified": true,
+  "run_dir": "20260718-070033_colnomic-multimodal-7b_vidore_v3_image_r1_wide40k_s0_eq1"
+ },
+ "wide40k/eq2": {
+  "n": 2419,
+  "mean_deficit": 0.0038369683215172686,
+  "margin": 0.01,
+  "p": 0.0001,
+  "certified": true,
+  "run_dir": "20260718-070033_colnomic-multimodal-7b_vidore_v3_image_r1_wide40k_s0_eq2"
+ },
+ "wide40k/eq3": {
+  "n": 2419,
+  "mean_deficit": 0.0011275344241385812,
+  "margin": 0.01,
+  "p": 0.0001,
+  "certified": true,
+  "run_dir": "20260718-070033_colnomic-multimodal-7b_vidore_v3_image_r1_wide40k_s0_eq3"
+ },
+ "wide40k/pool50": {
+  "n": 2419,
+  "mean_deficit": 0.004239769641147299,
+  "margin": 0.01,
+  "p": 0.0001,
+  "certified": true,
+  "run_dir": "20260715-134247_colnomic-multimodal-7b_vidore_v3_image_r1_wide40k_s0_pool50"
+ },
+ "wide150k/eq1": {
+  "n": 2419,
+  "mean_deficit": 0.007458705840855105,
+  "margin": 0.01,
+  "p": 0.114,
+  "certified": false,
+  "run_dir": "20260718-071907_colnomic-multimodal-7b_vidore_v3_image_r1_wide150k_s0_eq1"
+ },
+ "wide150k/eq2": {
+  "n": 2419,
+  "mean_deficit": 0.002928569429303087,
+  "margin": 0.01,
+  "p": 0.0001,
+  "certified": true,
+  "run_dir": "20260718-071907_colnomic-multimodal-7b_vidore_v3_image_r1_wide150k_s0_eq2"
+ },
+ "wide150k/eq3": {
+  "n": 2419,
+  "mean_deficit": 0.0006531689504247261,
+  "margin": 0.01,
+  "p": 0.0001,
+  "certified": true,
+  "run_dir": "20260718-071907_colnomic-multimodal-7b_vidore_v3_image_r1_wide150k_s0_eq3"
+ },
+ "wide150k/pool50": {
+  "n": 2419,
+  "mean_deficit": 0.003727945343594921,
+  "margin": 0.01,
+  "p": 0.0001,
+  "certified": true,
+  "run_dir": "20260715-141727_colnomic-multimodal-7b_vidore_v3_image_r1_wide150k_s0_pool50"
+ }
+}

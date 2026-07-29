@@ -699,3 +699,88 @@ what would be required to draw genuinely independent corpora at a fixed scale *b
 * The box has 96 cores; three lanes at `--transform-workers 12` plus the CPU latency job pushed
   load to ~50 transiently and made ssh time out. Retry with `ConnectTimeout`, do not assume the
   host is down.
+
+---
+
+## 2026-07-29 — external critique, two new results, and an artifact caught in time
+
+A detailed external critique arrived with one mechanical finding and several scientific ones.
+All were verified against data before acting; one earlier agent finding was rejected on checking.
+
+### The mechanical finding: the page check was wrong
+
+The body was over the 12-page limit and had been for some time. The check in use located the
+page carrying the "References" heading and subtracted one, which undercounts by one whenever the
+conclusion and the heading share a page — exactly the case here. A cut that reported reaching
+"12 pages" had in fact reached 13. `paper/check_pages.sh` now asks whether body text precedes
+the heading on that page and counts it if so. Use it; do not re-derive the count by hand.
+
+### The n = 1 problem, and the dose-response answer
+
+ColEmbed is the only 4,096-dimensional checkpoint released, so "wide encoders tolerate more"
+rested on a single observation, and the truncation control adds a second *narrow* one rather
+than a second wide one. Reading one checkpoint at six widths converts two bins into a curve:
+
+| d | usable width | full | binarized | deficit |
+|---|---|---|---|---|
+| 4096 | 40.0% | 0.637 | 0.636 | +0.001 |
+| 2048 | 50.1% | 0.635 | 0.631 | +0.004 |
+| 1024 | 59.0% | 0.631 | 0.622 | +0.010 |
+| 512 | 66.5% | 0.625 | 0.607 | +0.018 |
+| 256 | 72.9% | 0.611 | 0.577 | +0.035 |
+| 128 | 78.7% | 0.570 | 0.492 | +0.078 |
+
+Monotone in both columns, crossing the 0.01 margin between 1,024 and 512 — between 59% and 67%
+usable width, just below the band the native 128-d checkpoints occupy.
+
+Built by SLICING the cached vectors (`scripts/r1_make_trunc_cache.py`) rather than re-embedding,
+which is the same operation the d128 config performs in the adapter. Validated at width 128,
+where the sliced cache reproduces the d128 checkpoint's usable width exactly (k90 = 100, 78.7%).
+
+### The artifact that nearly shipped
+
+The first version of that ladder stored the sliced caches as int8 and was not measuring
+truncation at all. Re-quantizing after L2-renormalising sets the grid by an absmax over that
+width's coordinates; at 2,048 the result used **51 of 255** available code levels, against 178 at
+1,024 and 167 at 512. Two symptoms, both diagnostic:
+
+* `full` fell to 0.6164, *below* the 1,024 rung — keeping fewer coordinates cannot recover
+  quality, so the column could not be a property of truncation;
+* the deficit inverted to **-0.0147**, binarization "beating" full precision, because discarding
+  magnitude entirely is untouched by a coarse magnitude grid.
+
+An fp16 probe at the same width gave 0.6352 and +0.0041, confirming the substrate as the cause,
+and the whole ladder was rebuilt in fp16. **Lesson: when a monotone quantity comes out
+non-monotone, suspect the instrument before believing the measurement.**
+
+### The descriptor's limit, found by trying to prove it
+
+The critique asked whether usable width is merely a proxy for nominal d. Two 128-dimensional
+representations of the same checkpoint answer it in the descriptor's favour — PCA-128 (75.6%
+usable width) loses 0.015 to binarization where prefix-128 (78.7%) loses 0.047, at identical d.
+But extending the test refutes the stronger reading: at *matched* usable width, PCA-192 (72.3%)
+loses 0.009 while prefix-256 (72.9%) loses 0.034, four times more, and quality does not explain
+it either (prefix-256 0.611/0.034 against PCA-128 0.612/0.015).
+
+So usable width orders tolerance **within** a family of representations and is **not sufficient
+across** families: a prefix discards coordinates the encoder uses, a rotation keeps their
+variance, and the spectral summary cannot tell them apart. The paper now claims the descriptor
+predicts the regime of a *checkpoint* — which is what it is used for — and explicitly not a law
+about arbitrary derived representations.
+
+### Smaller items
+
+* **δ was overclaimed.** At δ = 0.02 ColNomic certifies 8×, the very ratio separating the regimes
+  at δ = 0.01, so the certified levels plainly move with the margin. What is δ-robust is the
+  ordering and the gap.
+* **The reranked dense baseline wins on quality (0.650 vs 0.635) and on bytes (8 vs 25 KB/page).**
+  The paper reported both and drew no conclusion; it now states that late interaction's case
+  rests wholly on latency, 47.6 ms against 7.1 s.
+* **Permutations raised 1e4 → 1e5.** The floor moves to 1e-5 and the Monte-Carlo bound on a
+  floored p to ~3e-5, fifteen times below the Bonferroni threshold rather than just under it.
+  No verdict moved.
+* **The last proprietary number is gone.** The basis swap was re-run on ViDoRe: scoring each
+  sibling with the other's PCA basis costs -0.004 to +0.006, inside the margin and twice
+  slightly helpful, replacing "at most 1.1 points, above our margin".
+* **Anonymisation is an `\ifanon` toggle**, verified in both directions, so the author block
+  cannot be left half-restored.

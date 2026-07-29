@@ -88,13 +88,10 @@ def main():
             rs = f"{r:.0f}" if abs(r - round(r)) < 0.05 else f"{r:.1f}"
             cells.append(f"{PRETTY.get(best_m, best_m)}{mark} {rs}$\\times$" + tail)
         lines.append(f"{label} & " + " & ".join(cells) + " \\\\")
-    lines += ["\\bottomrule",
-              "\\multicolumn{5}{@{}p{.97\\linewidth}}{\\scriptsize d128 = truncated ColEmbed. "
-              "Cell = largest ratio certified by the battery; \\textsuperscript{n} = clears "
-              f"$\\alpha=0.05$ but not Bonferroni $0.05/{len(cert)}$; $(+k)$ = $k$ further "
-              "recipes certified at smaller ratios. ``--'' = no recipe certified or not run. "
-              "Controls (rq-$b$, xb, sba) excluded.}",
-              "\\end{tabular}"]
+    # The legend used to be a \multicolumn row here; it now lives in the \caption in
+    # paper/main.tex (same text, four fewer typeset lines, which the 12-page limit needs).
+    # If the battery size changes, the caption reads it from \battN in tables/numbers.tex.
+    lines += ["\\bottomrule", "\\end{tabular}"]
     Path("paper/tables/cert.tex").write_text("\n".join(lines) + "\n")
     print(f"wrote paper/tables/cert.tex  (family={len(cert)}, Bonferroni={thr:.5f}, "
           f"{n_nominal} nominal-only cells)")
