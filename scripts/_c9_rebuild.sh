@@ -20,6 +20,11 @@
 # the manuscript was affected. What was affected is the ledger that ships as the artifact, and any
 # count taken over its `noninferior`/`mean_diff` columns.
 set -u
+# pipefail is load-bearing here: every stage is written `cmd ... | grep ... || log FAILED`,
+# and without it the guard reads grep's or tail's exit status, not python's. tail always
+# exits 0, so those guards could never fire at all -- including the ones around the
+# battery and ledger rebuilds, which produce every certificate the paper cites.
+set -o pipefail
 cd /data/prusek/SUJBOT_benchmarks
 E="HF_HOME=/data/prusek/SUJBOT_benchmarks/data/hf_cache PYTHONPATH=src:scripts"
 VENV=.venv/bin/python

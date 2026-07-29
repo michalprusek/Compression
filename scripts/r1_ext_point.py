@@ -159,7 +159,30 @@ def main() -> None:
     blocks = corpus_block_order(vidore_corpus)
     if a.cache_dir:
         sources = [Path(c) for c in a.cache_dir]
+        # The old check compared only the RELATIVE order of mv_subset_* names, which left the hole
+        # it was written to close. It said nothing about absolute position, and a pooled cache is
+        # invisible to it: pass the distractor's mv_pooled_all FIRST and `got` still equals
+        # `blocks`, so the guard passes while every vidore page index is offset by n_dist and each
+        # gold page becomes a distractor. The two asserts below cannot catch it either -- they
+        # check the page TOTAL, which is unchanged by a permutation. A source list with no
+        # recognised mv_subset_* names at all also slipped through, because `got` was then empty.
+        #
+        # Validate by dataset-of-origin and position instead. Path layout is
+        # data/index/<dataset>/<model>/image/<cache dir>, so parts[-4] is the dataset.
         got = [p.name[len("mv_subset_"):] for p in sources if p.name.startswith("mv_subset_")]
+        vid_srcs = [p for p in sources if p.parts[-4] == a.dataset]
+        dist_srcs = [p for p in sources if p.parts[-4] == a.dist_dataset]
+        if len(vid_srcs) + len(dist_srcs) != len(sources):
+            raise SystemExit(
+                f"--cache-dir holds a source from neither {a.dataset} nor {a.dist_dataset}:\n  "
+                + "\n  ".join(str(p) for p in sources
+                              if p.parts[-4] not in (a.dataset, a.dist_dataset)))
+        if sources[:len(vid_srcs)] != vid_srcs:
+            raise SystemExit(
+                f"every {a.dataset} cache dir must precede every {a.dist_dataset} one; "
+                f"CorpusCache indexes positionally, so interleaving them offsets each vidore "
+                f"page by the distractor block size and turns every gold page into a distractor."
+                f"\n  got: {[str(p) for p in sources]}")
         if got and got != blocks:
             raise SystemExit(
                 f"--cache-dir mv_subset_* order is not the {a.dataset} corpus block order.\n"

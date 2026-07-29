@@ -22,9 +22,11 @@ from pathlib import Path
 
 CE = "nemotron-colembed-v2-8b"
 WIDTHS = [4096, 2048, 1024, 512, 256, 128]
-# usable width per truncation, measured on 200 pages of the int8 ViDoRe cache
-# (runs/r1_cert/spectrum_trunc.json plus the sliced-cache measurements in data/logs/c13_width.log)
-USABLE = {4096: 40.1, 2048: 50.2, 1024: 59.1, 512: 66.7, 256: 72.9, 128: 78.7}
+# Usable width is READ FROM THE ARTIFACT, never hardcoded: scripts/r1_usable_width.py writes
+# runs/r1_cert/usable_width.json keyed by model label. The earlier hardcoded table held the int8
+# figures (40.1/50.2/59.1/66.7/...) while the shipped table is fp16 (40.0/50.1/59.0/66.5/...),
+# so a regeneration would have silently swapped substrates.
+USABLE_ARTIFACT = "runs/r1_cert/usable_width.json"
 
 
 def ndcg(run_dir: str):
@@ -44,11 +46,10 @@ def ndcg(run_dir: str):
 
 
 def model_for(w: int) -> str:
-    if w == 4096:
-        return CE
-    if w == 128:
-        return f"{CE}-d128"      # the released truncation control, not a sliced cache
-    return f"{CE}-t{w}"
+    # `-f<width>`: the FULL-PRECISION sliced ladder. The int8 `-t<width>` caches must not be used
+    # here -- re-quantizing per width made the substrate the dominant variable, using 51 of 255
+    # code levels at 2,048 and inverting that rung's deficit (see scripts/_c17_fp16_ladder.sh).
+    return f"{CE}-f{w}"
 
 
 def latest(model: str, method: str):
@@ -58,6 +59,16 @@ def latest(model: str, method: str):
 
 
 def main() -> None:
+    usable = {}
+    ua = Path(USABLE_ARTIFACT)
+    if ua.exists():
+        for rec in json.loads(ua.read_text()).values():
+            if str(rec.get("label", "")).startswith(f"{CE}-f"):
+                usable[int(rec["d_nominal"])] = rec["usable_width_pct"]
+    else:
+        print(f"  {USABLE_ARTIFACT} missing -- run scripts/r1_usable_width.py first",
+              file=sys.stderr)
+
     rows = []
     for w in WIDTHS:
         m = model_for(w)
@@ -69,7 +80,7 @@ def main() -> None:
         if f is None or b is None:
             print(f"  width {w}: could not read ndcg", file=sys.stderr)
             continue
-        rows.append((w, USABLE.get(w), f, b, f - b))
+        rows.append((w, usable.get(w), f, b, f - b))
 
     lines = ["\\begin{tabular}{@{}rrrrr@{}}", "\\toprule",
              "Width $d$ & Usable width & Full & Binarized ($8\\times$) & Deficit \\\\",
@@ -78,6 +89,12 @@ def main() -> None:
         us = f"{u:.1f}\\%" if u is not None else "--"
         lines.append(f"{w} & {us} & {f:.3f} & {b:.3f} & ${d:+.3f}$ \\\\")
     lines += ["\\bottomrule", "\\end{tabular}"]
+    if len(rows) != len(WIDTHS) or any(u is None for _, u, *_ in rows):
+        missing = [w for w in WIDTHS if w not in {r[0] for r in rows}]
+        raise SystemExit(
+            f"refusing to write a partial ladder: {len(rows)}/{len(WIDTHS)} widths"
+            + (f", missing {missing}" if missing else "")
+            + ", and a table missing a rung reads as a complete monotone trajectory")
     Path("paper/tables/doseresp.tex").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
     print(f"\nwrote paper/tables/doseresp.tex with {len(rows)} width(s)")

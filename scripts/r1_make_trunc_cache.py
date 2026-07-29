@@ -38,9 +38,16 @@ def truncate_shard(path: Path, out: Path, width: int, store_fp16: bool) -> int:
         out_d["q"] = x.astype(np.float16)
         out_d["scale"] = np.ones((*x.shape[:-1], 1), dtype=np.float16)
     else:
+        # Scale is recomputed AFTER the slice and renormalise. Reusing the pre-slice scale looks
+        # harmless -- codes still saturate at 127 -- but fidelity then degrades as the width
+        # narrows (cosine 0.9989 at 2048, 0.886 at 128), which is enough to invert the sign of a
+        # width's measured deficit. That is the failure this whole file exists to avoid.
         s = np.abs(x).max(axis=-1, keepdims=True).astype(np.float32) / 127.0
         s[s == 0] = 1.0
-        out_d["q"] = np.round(x / s).astype(np.int8)
+        # Clip before the int8 cast: np.round(200.).astype(np.int8) is -56, a silent sign flip on
+        # the largest coordinate. Per-token absmax bounds the quotient at exactly 127 so this
+        # cannot fire today, but the cast is one edit away from maximal, invisible corruption.
+        out_d["q"] = np.clip(np.round(x / s), -127, 127).astype(np.int8)
         out_d["scale"] = s.astype(np.float16)
     np.savez(out, **out_d)
     return int(np.prod(x.shape[:-1]))
