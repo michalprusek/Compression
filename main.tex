@@ -312,7 +312,7 @@ as trajectory only.
 ColQwen), PaliGemma (ColPali). Max scale = largest corpus reached, deep ladder/wide tier;
 $k_{90}$ = eigendirections of the uncentered token second moment carrying 90\% of token energy,
 excluding the shared mean; usable width $=k_{90}/(d-1)$, from 200 int8-cached ViDoRe pages, which
-understates it (\cref{sec:setup}). Last row: prefix-truncated ColEmbed (\cref{tab:doseresp} sweeps
+understates it (\cref{sec:setup}). Last row: prefix-truncated ColEmbed (\cref{fig:doseresp} sweeps
 the intermediate widths).}
 \label{tab:models}
 \centering
@@ -388,24 +388,21 @@ ColEmbed loses 0.047 to binarization against $-0.001$ at full width, and certifi
 but the coordinates kept, the encoder-level contrast is a manipulation inside one checkpoint, not
 only a correlation across four. It reproduces on MMDocIR, where the full-width encoder again
 certifies binarization (deficit 0.002) and the truncation does not (0.060).
-\begin{table}[tb]
-\caption{One checkpoint read at six widths: ColEmbed's own cached vectors prefix-truncated and
-re-normalised, the same weights spending fewer coordinates, binarization applied within the row so
-the deficit is that width's own tolerance. Stored fp16 throughout: an int8 version of this ladder
-is dominated by its own re-quantization, using 51 of 255 code levels at 2{,}048 and inverting that
-row's deficit. ViDoRe, 19{,}252 pages, 2{,}419 queries. Margin $\delta = 0.01$.}
-\label{tab:doseresp}
+\begin{figure}[tb]
 \centering
-\scriptsize\renewcommand{\arraystretch}{0.92}
-\input{tables/doseresp}
-\end{table}
+\includegraphics[width=\linewidth]{figures/fig_doseresp}
+\caption{One checkpoint read at six widths: ColEmbed's own cached vectors prefix-truncated and
+re-normalised, binarization applied within each width so the deficit is that width's own
+tolerance. Stored fp16: an int8 ladder is dominated by its own re-quantization and inverts the
+2{,}048 deficit. ViDoRe, 19{,}252 pages, 2{,}419 queries.}
+\label{fig:doseresp}
+\end{figure}
 
-Two bins with an unknown boundary are weak evidence, so we swept the width (\cref{tab:doseresp}).
-Tolerance falls monotonically as usable width rises, from $+0.001$ at 4{,}096 dimensions and
-40.0\% to $+0.078$ at 128 and 78.7\%, crossing our margin between 1{,}024 and 512 --- at 59--67\%
-usable width, just below the band the native 128-dimensional checkpoints occupy. One checkpoint at
-six widths reproduces the cross-checkpoint pattern on its own, which matters because ColEmbed is
-the only wide checkpoint released. The sweep also bounds the descriptor: usable width orders
+Two bins with an unknown boundary are weak evidence, so we swept the width
+(\cref{fig:doseresp}): tolerance falls monotonically from $+0.001$ at 4{,}096 dimensions to
+$+0.078$ at 128, crossing the margin at 59--67\% usable width. One checkpoint at six widths
+reproduces the cross-checkpoint pattern on its own, which matters because ColEmbed is the only
+wide checkpoint released. The sweep also bounds the descriptor: usable width orders
 tolerance \emph{within} a family of representations, not \emph{across} families. A PCA rotation
 into 192 dimensions gives 72.3\% usable width and a binarization deficit of 0.009; truncating to
 256 gives an almost identical 72.9\% and 0.034, four times larger. Quality does not explain it
@@ -595,7 +592,7 @@ ladder is ColNomic's alone, though the certificates there are three encoders'; a
 shift domain; the ladder is English-only; and four checkpoints are a finite base, at which our
 falsifiers are aimed. One asymmetry deserves naming: ColEmbed is the only 4{,}096-dimensional
 checkpoint released, so the wide regime rests on one public model, and the truncation control is
-itself narrow; \cref{tab:doseresp} answers this within one checkpoint, but a second wide
+itself narrow; \cref{fig:doseresp} answers this within one checkpoint, but a second wide
 checkpoint would be better evidence. On \emph{external validity}: the corpus axis is two public collections plus a
 text encoder outside the modality (\cref{sec:setup}). On \emph{regime}: we stop at
 150{,}000 pages and at exhaustive scoring, saying nothing about million-document approximate
