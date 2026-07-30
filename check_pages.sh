@@ -35,5 +35,10 @@ TOTAL=$(pdfinfo "$PDF" 2>/dev/null | awk '/^Pages:/{print $2}')
 echo "body pages : $BODY   (limit 12)"
 echo "total pages: $TOTAL"
 echo "note       : $VERDICT"
-[ "$BODY" -gt 12 ] && echo "OVER THE LIMIT by $((BODY - 12)) page(s) -- desk reject risk"
 rm -f "$TXT" "$PAGETXT"
+# Exit non-zero when over the limit, so this can be used as a gate. Printing a warning and
+# returning 0 meant `./check_pages.sh && <submit>` proceeded at 13 pages.
+if [ "$BODY" -gt 12 ]; then
+  echo "OVER THE LIMIT by $((BODY - 12)) page(s) -- desk reject risk"
+  exit 1
+fi
