@@ -61,6 +61,24 @@
   Czech Academy of Sciences, Prague, Czech Republic}
 \fi
 
+% ---------------------------------------------------------------------------------------------
+% ARTIFACT. The replication package is not published yet, so the availability statement promises
+% it rather than linking it -- a live-looking URL that 404s is worse than an honest promise, and
+% it is the reviewer's first click. When the repository goes public, this is a TWO-line edit:
+% flip \artifacttrue and set \artifacturl. Nothing else in the document needs touching.
+%
+% Under \anontrue the URL must point at an anonymous host (anonymous.4open.science or similar);
+% a github.com path carrying the author's username de-anonymizes the submission through the one
+% statement reviewers are most likely to follow.
+\newif\ifartifact
+\artifactfalse
+\newcommand{\artifacturl}{https://anonymous.4open.science/r/UNSET}
+\ifartifact\else
+  \AtEndDocument{\typeout{^^J*** ARTIFACT: \string\artifactfalse -- the availability statement
+    promises the package instead of linking it. Flip \string\artifacttrue{} once the repository
+    is public. ***^^J}}
+\fi
+
 \maketitle
 
 \begin{abstract}
@@ -103,7 +121,7 @@ weights.
 \emph{The measurement problem.} Both turn on what counts as evidence that compression is harmless.
 Usual practice tests for a significant difference against uncompressed quality and, finding none,
 calls the ratio safe. That is backwards, and gets \emph{easier} the weaker the
-experiment, so a literature of ``lossless'' ratios rests on the inversion. We use a
+experiment. We use a
 \emph{non-inferiority} test~\cite{schuirmann1987tost}, whose null is that the loss is \emph{at
 least} a margin $\delta$, pre-registering margin ($\delta = 0.01$, one nDCG@10 point) and test
 before collecting any scale data. On a 92-query evaluation the convention certifies \biteDeepRef{}
@@ -112,7 +130,10 @@ configurations our test refuses, one losing \biteWorst{} nDCG points (\cref{sec:
 \emph{Contributions.} We compose recipes from four standard operators --- token pooling, principal
 component analysis (PCA), product quantization (PQ) and 1-bit binarization --- and certify each on
 four encoders from three backbone families and two public corpora, sweeping the indexed pages from
-500 to 150{,}000 with queries and answers fixed. \textbf{(i)~A certification instrument}: a
+500 to 150{,}000 with queries and answers fixed.\footnote{Operator implementations, the result
+ledger, the \battN{}-test battery with per-query scores and the table
+scripts\ifartifact{} are at \url{\artifacturl}.\else{} will be released upon publication.\fi}
+\textbf{(i)~A certification instrument}: a
 pre-registered non-inferiority certificate replaces failure-to-reject, and over
 \biteDeepRecipes{} recipes and 1{,}351 configurations (\biteDeepN{} deep-ladder, \biteWideN{}
 high-power) the two inferences converge where the experiment has power and diverge where it does
@@ -139,7 +160,8 @@ S(Q,D)\;=\;\sum_{i=1}^{n_q}\,\max_{1\le j\le n_d}\,\langle \mathbf{q}_i,\mathbf{
 \end{equation}
 a one-sided Chamfer similarity: a query term can align with the one region carrying it, but the
 whole point set must be stored --- $n_d \cdot d \cdot b$ bytes per page, 0.3--3\,MB against
-roughly 8\,KB for a dense bi-encoder. Quality is nDCG@10 throughout, changing only when
+roughly 8\,KB for a dense bi-encoder. Quality is normalised discounted cumulative gain
+(nDCG@10) throughout, changing only when
 compression reorders pages; one point of it, our margin $\delta$, matches the run-to-run variation
 from reshuffling irrelevant pages and is smaller than the gap between any two encoders we test.
 
@@ -224,10 +246,10 @@ rather than the assumption, resampling queries from the observed differences rec
 boundary: empirical size is 0.05 at $n = 92$ and 0.06 at $n = 2{,}419$ against a nominal 0.05, so
 the asymmetry does not bite here.
 
-\emph{Choosing $\delta$.} The margin is the softest part of the instrument. Compression studies
+\emph{Choosing $\delta$.} Compression studies
 commonly read a ``knee'' off the quality-against-ratio curve, but a knee is a property of the
-plot, not the data: a log ratio axis moves it, it carries no error bars, and it says where the
-curve bends rather than what a deployment can afford. We invert it: fix the tolerance first,
+plot, not the data: a log ratio axis moves it, and it says where the curve bends rather than what a
+deployment can afford. We invert it: fix the tolerance first,
 calibrated against something observable (\cref{sec:background}); keep the largest ratio certifying
 one-sidedly at adequate power; correct for multiplicity; and on failure record whether the deficit
 itself exceeds the margin, which no experiment would cure, or merely cannot be bounded below it,
@@ -258,13 +280,13 @@ for \biteDeepNS{}, all of which it would call lossless, and we refuse \biteDeepR
 no extra data would rescue them, and the worst loss waved through is \biteWorst{} nDCG points.
 Power reverses the picture without abolishing the gap: of \biteWideN{} configurations on the
 2{,}419-query ViDoRe sets and MMDocIR, \biteWideNS{} show no significant difference and we still
-refuse \biteWideRef{}. A ratio published without a power statement says nothing about quality.
+refuse \biteWideRef{}.
 
 \emph{The scale test.} Scale invariance asks whether the deficit \emph{grows} as the corpus does.
 We regress each query's paired degradation on $\log_2$ corpus size and test the slope by
 permutation, degradations along a nested ladder being dependent by construction; any nominal
-effect is confirmed with per-query $t$, Wilcoxon and sign tests. That confirmation step was
-adopted \emph{post hoc}, after a first nominal positive that favoured us, and we then applied it to every nominal
+effect is confirmed with per-query $t$, Wilcoxon and sign tests. That confirmation step was adopted
+\emph{post hoc}, after a first nominal positive that favoured us, then applied to every nominal
 positive in either direction.
 
 \emph{Corpora and the ladder.} Every reported score is on public data; we flag the design choices
@@ -546,8 +568,8 @@ certificate only, so eq-2 is ColNomic's corrected floor.}
 makes search \emph{slower}. It does not: the eq-$b$ recipes scan 19{,}000 pages in 45.3\,ms
 against full precision's 47.6\,ms, pooling faster still. One kernel does charge query time:
 scoring on packed bits needs a per-token decode our GPU implementation handles poorly, though it
-wins on CPU by an order of magnitude. The codes are what the index holds \emph{at rest} --- our
-scorer decodes them once per index --- so they buy disk footprint, not working set. And
+wins on CPU by an order of magnitude. The codes are what the index holds \emph{at rest}: our
+scorer decodes them once per index. And
 25\,KB/page is still three times a dense index: ColEmbed's $124\times$ stack scores
 \ceStackWide{} against \denseWide{} for a strong dense bi-encoder on the same wide tier, 3.3 nDCG
 points for three times the bytes, and reranking that baseline reaches \rerankWide{}, above
@@ -558,9 +580,8 @@ rerank a dense index and this paper's problem does not arise.
 
 \emph{Operating rules.} \emph{Certify per checkpoint and ship the recipe with the checkpoint}, and
 \emph{ship the fitted basis too}, which costs a couple of hundred pages and no corpus.
-\emph{Re-certify after about an order of magnitude of growth}: not because drift was found, but
-because \cref{sec:scale} bounds it only over the $8\times$ our wide tier spans, and a bound is no
-evidence about growth it never saw. \emph{Keep binary indexes CPU-side} until packed kernels
+\emph{Re-certify after about an order of magnitude of growth}: \cref{sec:scale} bounds drift only
+over the $8\times$ our wide tier spans, and a bound is no evidence about growth it never saw. \emph{Keep binary indexes CPU-side} until packed kernels
 mature. Concretely (\cref{tab:production}): under Apache-2.0 eq-3 is the default, eq-2 taking over
 where bytes bind. ColEmbed tolerates the larger \emph{ratio}, yet its certified index is still
 381\,KB/page against ColNomic's 71\,KB at $4\times$ --- a disk-bound deployment ships $5.4\times$
@@ -573,10 +594,9 @@ rests on the high-power sets and the ${\geq}8$k range. On \emph{scope}: past 40k
 ladder is ColNomic's alone, though the certificates there are three encoders'; added distractors
 shift domain; the ladder is English-only; and four checkpoints are a finite base, at which our
 falsifiers are aimed. One asymmetry deserves naming: ColEmbed is the only 4{,}096-dimensional
-checkpoint released, so the wide regime rests on one public model, and the truncation control,
-being narrow, adds a \emph{narrow} observation rather than a second wide one;
-\cref{tab:doseresp} answers this within one checkpoint, but a second wide checkpoint would be
-better evidence. On \emph{external validity}: the corpus axis is two public collections plus a
+checkpoint released, so the wide regime rests on one public model, and the truncation control is
+itself narrow; \cref{tab:doseresp} answers this within one checkpoint, but a second wide
+checkpoint would be better evidence. On \emph{external validity}: the corpus axis is two public collections plus a
 text encoder outside the modality (\cref{sec:setup}). On \emph{regime}: we stop at
 150{,}000 pages and at exhaustive scoring, saying nothing about million-document approximate
 search~\cite{dhulipala2024muvera}, and every operator is post-hoc, putting training-time
