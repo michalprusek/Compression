@@ -1,4 +1,4 @@
-"""Build runs/REPORT.md: arm/model comparison tables + Fisher significance + sensitivity analysis.
+"""Build runs/EXPERIMENT1_REPORT.md: arm/model comparison tables + Fisher significance + sensitivity analysis.
 
 Run on kajman inside the bench venv:  python scripts/final_report.py
 """
@@ -110,7 +110,7 @@ def mineru_sensitivity(df: pd.DataFrame, dataset: str) -> str:
 
 def main() -> None:
     df = collect()
-    out = ["# SUJBOT benchmark — Experiment 1 report", ""]
+    out = ["# Benchmark — Experiment 1 report", ""]
 
     for dataset in sorted(df.dataset.unique()):
         out.append(f"\n## {dataset}\n")

@@ -1,10 +1,10 @@
 #!/bin/bash
 # R1 cross-fit matrix: is the compression basis an ENCODER property (corpus-agnostic)?
-# Fits from {sujb, vidore19k, mmdocir} evaluated on the other corpora (PCA-family specs
+# Fits from {vidore19k, mmdocir, vid500} evaluated on the other corpora (PCA-family specs
 # only), + fit-sample-size ablation. MMDocIR joins as a third full-eval corpus (caches
 # exist for both models). All offline except the two query dumps.
 set -euo pipefail
-cd /data/prusek/SUJBOT_benchmarks
+cd /data/prusek/compression-bench
 export PYTHONPATH=src:scripts
 
 CE=nemotron-colembed-v2-8b
@@ -41,16 +41,9 @@ crossfit () { # model dataset fit_tag suffix only extra_cache...
     --tag-suffix "$suffix" --device cuda --only "$only" "$@"
 }
 # mmdocir eval with foreign fits
-crossfit $CE mmdocir sujb-colembed ft-sujb $CE_ONLY
 crossfit $CE mmdocir vidore19000s0-colembed ft-vid19k $CE_ONLY
-crossfit $CN mmdocir sujb-colnomic ft-sujb $CN_ONLY
 crossfit $CN mmdocir vidore19000s0-colnomic ft-vid19k $CN_ONLY
-# sujb eval with foreign fits
-crossfit $CE sujb vidore19000s0-colembed ft-vid19k $CE_ONLY
-crossfit $CE sujb mmdocir-colembed ft-mmdocir $CE_ONLY
-crossfit $CN sujb vidore19000s0-colnomic ft-vid19k $CN_ONLY
-crossfit $CN sujb mmdocir-colnomic ft-mmdocir $CN_ONLY
-# vidore 19k eval with mmdocir fit (sujb+vid500 transfers already measured)
+# vidore 19k eval with mmdocir fit (vid500 transfer already measured)
 CUDA_VISIBLE_DEVICES=0 .venv/bin/python -u scripts/r1_grid.py --transform-workers 8 \
   --model $CE --dataset vidore_v3 --point 19000 --seed s0 --fit-tag mmdocir-colembed \
   --tag-suffix ft-mmdocir --device cuda --only $CE_ONLY "${VID_CACHE[@]}"
@@ -59,14 +52,14 @@ CUDA_VISIBLE_DEVICES=0 .venv/bin/python -u scripts/r1_grid.py --transform-worker
   --tag-suffix ft-mmdocir --device cuda --only $CN_ONLY \
   --cache-dir data/index/vidore_v3/$CN/image/mv_pooled_all
 
-# 5. fit-sample-size ablation (sujb, ColEmbed): 150k default vs 10k vs 1k patches
+# 5. fit-sample-size ablation (ColEmbed): 150k default vs 10k vs 1k patches
 for S in 10000 1000; do
-  TAG=sujb-colembed-s$S
+  TAG=vidore19000s0-colembed-s$S
   [ -f data/index/_r1_fits/$TAG/pqpca256_m64.npz ] || .venv/bin/python scripts/r1_fit.py \
-    --cache-dir data/index/sujb/$CE/image/mv_pooled_all --fit-tag $TAG \
+    --cache-dir data/index/vidore_v3/$CE/image/mv_pooled_all --fit-tag $TAG \
     --pca-dims 256 --pq "256:64" --sample $S
   CUDA_VISIBLE_DEVICES=0 .venv/bin/python -u scripts/r1_grid.py \
-    --model $CE --dataset sujb --point all --fit-tag $TAG --tag-suffix fs$S \
+    --model $CE --dataset vidore_v3 --point all --fit-tag $TAG --tag-suffix fs$S \
     --device cuda --only pca256,pcapq256m64
 done
 echo "R1 CROSSFIT PHASE DONE"

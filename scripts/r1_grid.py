@@ -2,7 +2,7 @@
 corpus point via the offline engine. Resumable: existing run dirs are skipped.
 
     PYTHONPATH=src:scripts .venv/bin/python scripts/r1_grid.py \
-        --model nemotron-colembed-v2-8b --dataset sujb --point all --fit-tag sujb
+        --model nemotron-colembed-v2-8b --dataset vidore_v3 --point all --fit-tag vidore19000s0
     PYTHONPATH=src:scripts .venv/bin/python scripts/r1_grid.py \
         --model colnomic-multimodal-7b --dataset vidore_v3 --point 2000 --seed s0 --fit-tag vidore2000
 

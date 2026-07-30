@@ -39,10 +39,10 @@ set -u
 # exits 0, so those guards could never fire at all -- including the ones around the
 # battery and ledger rebuilds, which produce every certificate the paper cites.
 set -o pipefail
-cd /data/prusek/SUJBOT_benchmarks
+cd /data/prusek/compression-bench
 LANE="$1"          # N = ColNomic, A = ColQwen, B (or any other value) = ColEmbed
 case "$LANE" in N|A|B) ;; *) echo "unknown lane $LANE (want N, A or B)"; exit 1 ;; esac
-E="HF_HOME=/data/prusek/SUJBOT_benchmarks/data/hf_cache PYTHONPATH=src:scripts"
+E="HF_HOME=/data/prusek/compression-bench/data/hf_cache PYTHONPATH=src:scripts"
 VENV=.venv/bin/python
 CQVENV=/data/prusek/venvs/colnomic/bin/python
 CE=nemotron-colembed-v2-8b

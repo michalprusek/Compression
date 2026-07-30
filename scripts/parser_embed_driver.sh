@@ -3,7 +3,7 @@
 # retrieves each remaining config sequentially on GPU0. No concurrency with extraction
 # (mineru-vlm's vLLM is too memory-hungry to coexist with the Qwen embedder).
 set -uo pipefail
-cd /data/prusek/SUJBOT_benchmarks
+cd /data/prusek/compression-bench
 source .venv/bin/activate
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 export CUDA_VISIBLE_DEVICES=0

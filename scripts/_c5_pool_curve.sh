@@ -20,8 +20,8 @@
 # CPU-heavy, GPU-light: pooling is agglomerative clustering on cached embeddings, so this can run
 # beside the GPU chains. --device cpu deliberately, to stay out of their way.
 set -u
-cd /data/prusek/SUJBOT_benchmarks
-export HF_HOME=/data/prusek/SUJBOT_benchmarks/data/hf_cache
+cd /data/prusek/compression-bench
+export HF_HOME=/data/prusek/compression-bench/data/hf_cache
 export PYTHONPATH=src:scripts
 VENV=.venv/bin/python
 

@@ -2,7 +2,7 @@
 # Waits for both unstructured full-corpus shards, deletes the stale finance_en-only index,
 # then embeds + retrieves unstructured on the full corpus (official subset protocol).
 set -uo pipefail
-cd /data/prusek/SUJBOT_benchmarks
+cd /data/prusek/compression-bench
 source .venv/bin/activate
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 export CUDA_VISIBLE_DEVICES=0

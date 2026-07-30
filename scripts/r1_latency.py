@@ -4,11 +4,11 @@
 subset as the quality grid.
 
     PYTHONPATH=src:scripts .venv/bin/python scripts/r1_latency.py \\
-        --model nemotron-colembed-v2-8b --dataset sujb --point all --fit-tag sujb \\
+        --model nemotron-colembed-v2-8b --dataset vidore_v3 --point all --fit-tag vidore19000s0 \\
         --device cpu
     PYTHONPATH=src:scripts .venv/bin/python scripts/r1_latency.py \\
-        --model nemotron-colembed-v2-8b --dataset sujb --point 2000 --seed s0 \\
-        --fit-tag sujb --device cuda --only full,bin,pca256
+        --model nemotron-colembed-v2-8b --dataset vidore_v3 --point 2000 --seed s0 \\
+        --fit-tag vidore19000s0 --device cuda --only full,bin,pca256
 
 Queries: loaded from the same `_queries_*.npz` dump `r1_grid.py` uses (or an explicit
 `--queries-npz`), capped at `--n-measure` query tensors (no qrels/manifest filtering

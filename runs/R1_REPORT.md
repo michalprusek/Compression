@@ -463,7 +463,7 @@ does not yet prove.
   decorrelated PCA dims beats quantising 4096 correlated ones by +0.02 to +0.05 (gap grows
   as bytes shrink). Uncentered PCA already decorrelates optimally, so OPQ's learned rotation
   is redundant — skip its cost. (The OPQ-adds-nothing result is carried from the prior SÚJB
-  dim-reduction study, `runs/SUJB_REPORT.md` §2b; R1's grid has **no OPQ rows**, so this
+  dim-reduction study, the earlier dimension-reduction study (not part of this release); R1's grid has **no OPQ rows**, so this
   bullet is a cited prior finding, not re-measured here.)
 - **Token pooling is free and scale-stable.** pool-33% *matches* full at 3× fewer patches;
   pool50 tracks full within noise at every ladder point — ColEmbed ≥ full at all 5 points,
@@ -605,7 +605,7 @@ grid), `r1_ext_point.py` (40k/75k/150k extension points), `r1_dense_ladder.py` +
 + sample-size ablation), `r1_frontier.py` (collect → `runs/r1_frontier.csv` + significance
 columns + frontier/knee PDFs).
 
-Data on kajman (`/data/prusek/SUJBOT_benchmarks`): master ledger `runs/r1_frontier.csv`
+Data on kajman (`/data/prusek/compression-bench`): master ledger `runs/r1_frontier.csv`
 (1389 rows; carries `fit_tag` + `tag_suffix` columns so every cross-fit / sample-size /
 cross-model variant is machine-selectable and the report's "native fit" cells — `tag_suffix`
 empty — never collapse to a mean); `runs/r1_latency/*.json` (GPU/CPU latency records at
@@ -619,6 +619,6 @@ significance from the `noninferior`/`sig_below_full` columns). **§2 interaction
 `scale_interaction` snippet over the deep-ladder run dirs (per_query_ndcg on `run.parquet`,
 same 92 queries at 500…150k). **§4 FDE** — `fde-*` rows in the ledger. **§5 RQ4** —
 `dense`/`dense_rerank` rows + `r1_rerank_ladder.py`. **§6** — `r1_crossfit.sh` outputs (run
-dirs with `ft-{sujb,vid19k,mmdocir,vid500}` / `fs{1000,10000}` / `xmodel-{cn,cq}`
+dirs with `ft-{vid19k,mmdocir,vid500}` / `fs{1000,10000}` / `xfit-{cn,cq}`
 tag-suffixes, selectable in the CSV via the `tag_suffix` column).
 **§8** — `r1_int8_check.py`, `r1_parity_check.py`.

@@ -81,7 +81,7 @@ def test_cli_pq_accepts_multiple_groups_per_flag():
     # several "K:M1,M2" groups after ONE flag (nargs="+"), and the flag is also
     # repeatable (action="extend").
     a = build_parser().parse_args([
-        "--cache-dir", "/tmp/cache", "--fit-tag", "sujb-colembed",
+        "--cache-dir", "/tmp/cache", "--fit-tag", "corpusA-colembed",
         "--pca-dims", "512", "256", "128",
         "--pq", "256:128,64", "128:32",
     ])

@@ -26,8 +26,8 @@
 # Waits for a genuinely idle GPU (no resident compute process), so it queues behind C6 without
 # contending. Never uses pkill -f, and assigns env inline rather than exporting it.
 set -u
-cd /data/prusek/SUJBOT_benchmarks
-E="HF_HOME=/data/prusek/SUJBOT_benchmarks/data/hf_cache PYTHONPATH=src:scripts"
+cd /data/prusek/compression-bench
+E="HF_HOME=/data/prusek/compression-bench/data/hf_cache PYTHONPATH=src:scripts"
 VENV=.venv/bin/python
 CE=nemotron-colembed-v2-8b
 CN=colnomic-multimodal-7b

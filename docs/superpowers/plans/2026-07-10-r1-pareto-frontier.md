@@ -979,7 +979,7 @@ And in `bytes_per_page` drop the dead `if spec.pq_path or ...` block — PQ byte
 offline engine (bench.mvcomp.offline) never needs a GPU forward pass per method config.
 
     .venv/bin/python scripts/r1_dump_queries.py --model nemotron-colembed-v2-8b \
-        --dataset sujb --languages czech,czech_paraphrase
+        --dataset the proprietary corpus --languages czech,czech_paraphrase
 """
 
 import argparse
@@ -1045,7 +1045,7 @@ Run: `.venv/bin/python -c "from scripts.r1_dump_queries import load_query_npz; p
 **Files:** Create: `scripts/r1_parity_check.py`
 
 **Interfaces:**
-- Consumes: SÚJB full-precision cache `data/index/sujb/nemotron-colembed-v2-8b/image/mv_pooled_all`, query dump (Task 7), fits `data/index/sujb/_pca/*.npz`.
+- Consumes: SÚJB full-precision cache `data/index/the proprietary corpus/nemotron-colembed-v2-8b/image/mv_pooled_all`, query dump (Task 7), fits `data/index/the proprietary corpus/_pca/*.npz`.
 - Produces: proof that `offline_search` reproduces published numbers. **Gate: offline full = 0.849 ± 0.002 nDCG@10 and offline pcapq256m64 = 0.840 ± 0.003; if not, fix `pad_floor`/pipeline order before ANY grid run.**
 
 - [ ] **Step 1: Write the script**
@@ -1071,23 +1071,23 @@ SPECS = [
     MethodSpec(name="full"),
     MethodSpec(
         name="pcapq256m64",
-        pca_path="data/index/sujb/_pca/pca_nocenter.npz",
+        pca_path="data/index/the proprietary corpus/_pca/pca_nocenter.npz",
         pca_dim=256,
-        pq_path="data/index/sujb/_pca/pqpca256_m64.npz",
+        pq_path="data/index/the proprietary corpus/_pca/pqpca256_m64.npz",
     ),
 ]
 EXPECTED = {"full": (0.849, 0.002), "pcapq256m64": (0.840, 0.003)}
 
 
 def main() -> None:
-    corpus = load_corpus("sujb")
+    corpus = load_corpus("the proprietary corpus")
     doc_ids = corpus["doc_id"].tolist()
-    queries = load_queries("sujb", None)
-    qrels = qrels_to_ranx_dict(load_qrels("sujb"))
+    queries = load_queries("the proprietary corpus", None)
+    qrels = qrels_to_ranx_dict(load_qrels("the proprietary corpus"))
     uids, q_embs = load_query_npz(
-        paths.INDEX_DIR / "sujb" / "nemotron-colembed-v2-8b" / "_queries_czech-czech_paraphrase.npz"
+        paths.INDEX_DIR / "the proprietary corpus" / "nemotron-colembed-v2-8b" / "_queries_czech-czech_paraphrase.npz"
     )
-    cache = CorpusCache([paths.INDEX_DIR / "sujb" / "nemotron-colembed-v2-8b" / "image" / "mv_pooled_all"])
+    cache = CorpusCache([paths.INDEX_DIR / "the proprietary corpus" / "nemotron-colembed-v2-8b" / "image" / "mv_pooled_all"])
     assert cache.n_pages == len(doc_ids), (cache.n_pages, len(doc_ids))
     for spec in SPECS:
         scores, idx = offline_search(cache, list(range(len(doc_ids))), q_embs, spec, top_k=100)
@@ -1112,9 +1112,9 @@ if __name__ == "__main__":
 - [ ] **Step 2: Run on kajman** (embeddings + fits live there)
 
 ```bash
-ssh kajman "cd ~/SUJBOT_benchmarks && git pull && \
+ssh kajman "cd ~/compression-bench && git pull && \
   PYTHONPATH=src:scripts .venv/bin/python scripts/r1_dump_queries.py \
-    --model nemotron-colembed-v2-8b --dataset sujb && \
+    --model nemotron-colembed-v2-8b --dataset the proprietary corpus && \
   PYTHONPATH=src:scripts .venv/bin/python scripts/r1_parity_check.py"
 ```
 
@@ -1283,7 +1283,7 @@ if __name__ == "__main__":
 - [ ] **Step 5: Week-1 spike (kajman):** build the real manifest and eyeball stats
 
 ```bash
-ssh kajman "cd ~/SUJBOT_benchmarks && PYTHONPATH=src:scripts .venv/bin/python \
+ssh kajman "cd ~/compression-bench && PYTHONPATH=src:scripts .venv/bin/python \
   scripts/r1_build_ladder.py --dataset vidore_v3 --sizes 500 2000 8000 19000 \
   --seeds-per-size 3 3 1 1 --gold-budget 300"
 ```
@@ -1545,7 +1545,7 @@ def test_expand_grid_counts_and_names():
 corpus point via the offline engine. Resumable: existing run dirs are skipped.
 
     PYTHONPATH=src:scripts .venv/bin/python scripts/r1_grid.py \
-        --model nemotron-colembed-v2-8b --dataset sujb --point all --fit-tag sujb
+        --model nemotron-colembed-v2-8b --dataset the proprietary corpus --point all --fit-tag the proprietary corpus
     PYTHONPATH=src:scripts .venv/bin/python scripts/r1_grid.py \
         --model colnomic-multimodal-7b --dataset vidore_v3 --point 2000 --seed s0 --fit-tag vidore2000
 """
@@ -1607,7 +1607,7 @@ def expand_grid(grid: dict, family: str, fit_tag: str = "FIT") -> list[MethodSpe
     return specs
 ```
 
-…plus a `main()` that: loads ladder manifest (or full corpus for `sujb`), query dump, `CorpusCache`, iterates specs, computes `bytes_per_page` + measured `avg_tokens` (from the cache pass), calls `offline_search`, and `write_run` with meta `{method, point, seed, fit_tag, bytes_per_page, avg_tokens, model, dataset}`. Skip when a run dir matching `*_{model}_{dataset}_image_r1_{point}_{seed}_{method}` exists. (Complete `main()` written at implementation time following `r1_parity_check.py`'s loading pattern — all pieces already specified there.)
+…plus a `main()` that: loads ladder manifest (or full corpus for `the proprietary corpus`), query dump, `CorpusCache`, iterates specs, computes `bytes_per_page` + measured `avg_tokens` (from the cache pass), calls `offline_search`, and `write_run` with meta `{method, point, seed, fit_tag, bytes_per_page, avg_tokens, model, dataset}`. Skip when a run dir matching `*_{model}_{dataset}_image_r1_{point}_{seed}_{method}` exists. (Complete `main()` written at implementation time following `r1_parity_check.py`'s loading pattern — all pieces already specified there.)
 
 - [ ] **Step 4: Run tests** — `.venv/bin/python -m pytest tests/test_grid.py -q` → passes
 - [ ] **Step 5: Commit** — `git add configs/r1_grid.yaml scripts/r1_grid.py tests/test_grid.py && git commit -m "feat(r1): declarative method grid + resumable offline grid driver"`
@@ -1621,11 +1621,11 @@ def expand_grid(grid: dict, family: str, fit_tag: str = "FIT") -> list[MethodSpe
 
 **Interfaces:**
 - Consumes: `mv_*.npz` caches; reuses `load_real_patches` logic from `colembed_pca_fit.py`/`colembed_pq_fit.py` (generalized to any cache + page subset from the ladder manifest).
-- Produces: `data/index/_r1_fits/<fit_tag>/pca.npz` (`mean` zeros for uncentered + `components`), `pqpca<K>_m<M>.npz` (`centroids`) — the paths `expand_grid` references. One `fit_tag` per (corpus-point, model): e.g. `sujb-colembed`, `vidore2000s0-colnomic`.
+- Produces: `data/index/_r1_fits/<fit_tag>/pca.npz` (`mean` zeros for uncentered + `components`), `pqpca<K>_m<M>.npz` (`centroids`) — the paths `expand_grid` references. One `fit_tag` per (corpus-point, model): e.g. `the proprietary corpus-colembed`, `vidore2000s0-colnomic`.
 
 - [ ] **Step 1:** Write `scripts/r1_fit.py`: argparse `--cache-dir(s) --pages-json (optional ladder point) --fit-tag --pca-dims 512 256 128 --pq "256:128,64" "128:32"` — loads sampled real patches restricted to the point's pages (via `CorpusCache.iter_pages`), fits uncentered PCA (`mean=zeros`, SVD on sampled patches like `colembed_pca_fit.py --no-center`) and MiniBatchKMeans PQ per (K, M) in the PCA-reduced space (reusing the `_reduce_like_adapter` + loop structure of `colembed_pq_fit.py` verbatim, with `random_state=0`), saves under the fit-tag convention above.
-- [ ] **Step 2:** Smoke on kajman against the SÚJB cache with `--fit-tag sujb-colembed`; verify `pca.npz` and `pqpca256_m64.npz` appear and PQ centroid shapes are `[64, 256, 4]`.
-- [ ] **Step 3:** Cross-check: run `r1_grid.py --model nemotron-colembed-v2-8b --dataset sujb --point all --fit-tag sujb-colembed --only pcapq256m64` and compare with the Task-8 parity number (expect 0.840 ± 0.003 — new fit, same recipe).
+- [ ] **Step 2:** Smoke on kajman against the SÚJB cache with `--fit-tag the proprietary corpus-colembed`; verify `pca.npz` and `pqpca256_m64.npz` appear and PQ centroid shapes are `[64, 256, 4]`.
+- [ ] **Step 3:** Cross-check: run `r1_grid.py --model nemotron-colembed-v2-8b --dataset the proprietary corpus --point all --fit-tag the proprietary corpus-colembed --only pcapq256m64` and compare with the Task-8 parity number (expect 0.840 ± 0.003 — new fit, same recipe).
 - [ ] **Step 4:** Commit — `git add scripts/r1_fit.py && git commit -m "feat(r1): unified PCA/PQ fit script with fit-tag artifact convention"`
 
 ---
@@ -1722,7 +1722,7 @@ extra:
 ```
 
 - [ ] **Step 2:** Verify registry maps `colnomic` (check `src/bench/adapters/registry.py`; the working tree already touches it — confirm the entry exists, add if not).
-- [ ] **Step 3:** Smoke on kajman (colnomic venv): `bench run --model colqwen25-3b --dataset sujb --arm image --limit-queries 8 --limit-docs 40 --tag smoke` → completes, nDCG plausible (>0.5).
+- [ ] **Step 3:** Smoke on kajman (colnomic venv): `bench run --model colqwen25-3b --dataset the proprietary corpus --arm image --limit-queries 8 --limit-docs 40 --tag smoke` → completes, nDCG plausible (>0.5).
 - [ ] **Step 4:** Same smoke for `colnomic-multimodal-7b` (finishes the in-progress adapter validation).
 - [ ] **Step 5:** Commit — `git add configs/models/colqwen25-3b.yaml src/bench/adapters/registry.py && git commit -m "feat: ColQwen2.5-3B arm via colnomic adapter"`
 
@@ -1734,10 +1734,10 @@ extra:
 - Create: `scripts/r1_distractors.py`
 
 **Interfaces:**
-- Produces: `data/r1_distractors/pages/*.png` (rendered pages, 150 DPI, same pipeline as `bench prepare-render`/`sujb` rendering), a `manifest.parquet` (`doc_id`, `image_path`, `source`), and — after embedding — cache dirs `data/index/r1_distractors/<model>/image/mv_pooled_all` usable as a second `CorpusCache` source. Extended ladder points = ladder manifest pages + first N distractor doc_ids (ordered, so 50k ⊂ 150k).
+- Produces: `data/r1_distractors/pages/*.png` (rendered pages, 150 DPI, same pipeline as `bench prepare-render`/`the proprietary corpus` rendering), a `manifest.parquet` (`doc_id`, `image_path`, `source`), and — after embedding — cache dirs `data/index/r1_distractors/<model>/image/mv_pooled_all` usable as a second `CorpusCache` source. Extended ladder points = ladder manifest pages + first N distractor doc_ids (ordered, so 50k ⊂ 150k).
 - Sources: DocVQA/DUDE + CC-PDF public PDFs (downloadable, license-clean); target ≥131k pages (150k − 19k).
 
-- [ ] **Step 1:** Write the script: `--fetch` (download page images/PDFs listed in a sources file, render PDFs at 150 DPI via the repo's existing pdf→png path — see `src/bench/render/` and `runs/SUJB_REPORT.md` render provenance), `--manifest` (build parquet).
+- [ ] **Step 1:** Write the script: `--fetch` (download page images/PDFs listed in a sources file, render PDFs at 150 DPI via the repo's existing pdf→png path — see `src/bench/render/` and the earlier study's render provenance (not part of this release)), `--manifest` (build parquet).
 - [ ] **Step 2:** Embedding pass driver (per model): reuse `late_interaction.stream_search` caching by calling a small loop that embeds `manifest.image_path` in chunks through the adapter and `_save_chunk` — or simplest: temporary "dataset" dir with a corpus.parquet and run the existing `bench run` machinery pointed at 1 dummy query, `--tag distractor-cache` (embeds + caches the whole corpus as a side effect). Choose whichever proves less invasive on kajman; document the choice in the script docstring.
 - [ ] **Step 3:** kajman: fetch → manifest → embed with ColEmbed + ColNomic (tmux, one GPU each; ~130k pages ≈ multi-day — start EARLY, Phase 2 gate).
 - [ ] **Step 4:** Commit script; data stays on kajman.
@@ -1750,12 +1750,12 @@ extra:
 
 Phase gates from the spec §6 apply. All jobs in tmux; caches under `data/index/`.
 
-- [ ] **Step 1 — SÚJB anchor grid (Phase 1):** `r1_fit.py` per model → `r1_grid.py --dataset sujb --point all` for `nemotron-colembed-v2-8b` (cache exists) → after ColNomic/ColQwen SÚJB embedding runs (`bench run … --arm image`, populates caches), same grid for both. Latency: `r1_latency.py` (thin CLI over `run_latency`) for every spec × {cuda, cpu} on SÚJB.
+- [ ] **Step 1 — SÚJB anchor grid (Phase 1):** `r1_fit.py` per model → `r1_grid.py --dataset the proprietary corpus --point all` for `nemotron-colembed-v2-8b` (cache exists) → after ColNomic/ColQwen SÚJB embedding runs (`bench run … --arm image`, populates caches), same grid for both. Latency: `r1_latency.py` (thin CLI over `run_latency`) for every spec × {cuda, cpu} on SÚJB.
 - [ ] **Step 2 — Gate wk4:** SÚJB grid complete for 3 models (~90 runs + latency). Write interim frontier (`r1_frontier.py`), sanity-check knees, update `runs/R1_LOG.md`.
 - [ ] **Step 3 — ViDoRe ladder (Phase 2):** `bench run` embedding passes for ColNomic + ColQwen on vidore_v3 pooled image arm (ColEmbed cache: verify `data/index/vidore_v3/nemotron-colembed-v2-8b/image/mv_pooled_all` exists from the June runs; re-embed if not) → `r1_dump_queries.py` per model on the ladder query set → `r1_fit.py` per (point, model) + fit-transfer tags → `r1_grid.py` per (model × {500×3, 2000×3, 8000×1, 19000×1}).
 - [ ] **Step 4 — Extended ladder:** Task 15 caches ready → `r1_grid.py --point 50000/150000` for ColEmbed + ColNomic, **frontier-relevant specs only** if time-gated (`--only` flag with the per-budget winners from SÚJB).
 - [ ] **Step 5 — Baselines:** dense Qwen3-VL runs restricted to ladder points (dense index matrix exists; subset + rescore via the dense path — small script or `bench run --limit-docs` equivalent using the manifest), reranker line at points {500, 19000, 150000} only.
-- [ ] **Step 6 — Fit-transfer (RQ5a):** rerun the PQ/PCA specs on vidore-19k with `--fit-tag sujb-colembed` and `--fit-tag vidore500s0-colembed`; two extra grid sweeps, no new fits.
+- [ ] **Step 6 — Fit-transfer (RQ5a):** rerun the PQ/PCA specs on vidore-19k with `--fit-tag the proprietary corpus-colembed` and `--fit-tag vidore500s0-colembed`; two extra grid sweeps, no new fits.
 - [ ] **Step 7 — Gate wk8:** ladder core complete. If slipping: drop order per spec §6.
 - [ ] **Step 8 — Final latency:** pinned configs (per-budget winners + FDE + binary) × {cuda, cpu} × points {500, 2k, 19k, 150k}.
 
@@ -1768,7 +1768,7 @@ Phase gates from the spec §6 apply. All jobs in tmux; caches under `data/index/
 - [ ] **Step 1:** `r1_frontier.py` full collection → `r1_frontier.csv` + three figures.
 - [ ] **Step 2:** Knee-vs-scale table (pre-registered Fisher knee per point × model) — the RQ2 answer, whichever direction it goes.
 - [ ] **Step 3:** Break-even table (RQ4): per point, the compression level where late interaction crosses dense and dense+rerank.
-- [ ] **Step 4:** Write `runs/R1_REPORT.md` in the style of `runs/SUJB_REPORT.md` (findings-first, micro-findings foregrounded: centering trap, PQ renorm, OPQ redundancy, born-small vs slimmed-down, pooling losslessness, FDE-at-small-scale verdict).
+- [ ] **Step 4:** Write `runs/R1_REPORT.md` in the style of the earlier study's report (findings-first, micro-findings foregrounded: centering trap, PQ renorm, OPQ redundancy, born-small vs slimmed-down, pooling losslessness, FDE-at-small-scale verdict).
 - [ ] **Step 5:** Commit report + figures; then start the ECIR manuscript (separate effort, `manuscript-writer` skill, Overleaf).
 
 ---

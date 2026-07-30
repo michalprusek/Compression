@@ -2,7 +2,7 @@
 # Waits for both extraction GPU drivers to finish, then embeds the remaining configs.
 # docling-fast + mineru-vlm on the full corpus; unstructured restricted to finance_en.
 set -uo pipefail
-cd /data/prusek/SUJBOT_benchmarks
+cd /data/prusek/compression-bench
 source .venv/bin/activate
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 export CUDA_VISIBLE_DEVICES=0

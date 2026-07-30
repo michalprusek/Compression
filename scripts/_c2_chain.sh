@@ -11,8 +11,8 @@
 #
 # Never waits on a process pattern: a pgrep -f wait would also match this script and deadlock.
 set -u
-cd /data/prusek/SUJBOT_benchmarks
-export HF_HOME=/data/prusek/SUJBOT_benchmarks/data/hf_cache
+cd /data/prusek/compression-bench
+export HF_HOME=/data/prusek/compression-bench/data/hf_cache
 export HF_HUB_OFFLINE=1
 export PYTHONPATH=src:scripts
 

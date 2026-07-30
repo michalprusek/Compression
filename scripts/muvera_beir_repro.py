@@ -11,7 +11,7 @@ the FDE-only top-N) and Recall@100 of the Chamfer top-10, for FDE dims ~5k/10k
 nDCG@10 of exact Chamfer vs FDE->rescore against BEIR qrels.
 
 Run on kajman (separate env; bench.mvcomp.fde needs only torch):
-  PYTHONPATH=/data/prusek/SUJBOT_benchmarks/src /data/prusek/pylate_env/bin/python \
+  PYTHONPATH=/data/prusek/compression-bench/src /data/prusek/pylate_env/bin/python \
       scripts/muvera_beir_repro.py --dataset arguana
 """
 import argparse

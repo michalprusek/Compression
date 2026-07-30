@@ -1,1 +1,0 @@
-[{"model": "nemotron-colembed-v2-8b", "dataset": "sujb", "point": "all", "seed": "s0", "method": "pcapq256m64", "device": "gpu", "median_ms": 61.19469553232193, "p95_ms": 85.77803784282878, "n_pages": 517, "n_warmup": 20, "n_measure": 100}]

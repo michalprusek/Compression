@@ -14,8 +14,8 @@
 # Waits on the C2_EMBED_DONE marker, never on a pgrep -f pattern — that would match this script
 # and deadlock (documented in _c2_chain.sh; hit twice in this session).
 set -u
-cd /data/prusek/SUJBOT_benchmarks
-export HF_HOME=/data/prusek/SUJBOT_benchmarks/data/hf_cache
+cd /data/prusek/compression-bench
+export HF_HOME=/data/prusek/compression-bench/data/hf_cache
 export PYTHONPATH=src:scripts
 # Deliberately NOT HF_HUB_OFFLINE=1. The box has internet, and the ColQwen/ColPali processors
 # resolve their tokenizer through AutoConfig at load time, which the offline flag turns into

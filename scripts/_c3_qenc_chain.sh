@@ -24,8 +24,8 @@
 # Never waits on a pgrep -f process pattern: that also matches this script and deadlocks (the
 # trap documented in _c2_chain.sh, and one this session hit twice).
 set -u
-cd /data/prusek/SUJBOT_benchmarks
-export HF_HOME=/data/prusek/SUJBOT_benchmarks/data/hf_cache
+cd /data/prusek/compression-bench
+export HF_HOME=/data/prusek/compression-bench/data/hf_cache
 export PYTHONPATH=src:scripts
 
 MAX_UTIL=25          # must match r1_query_latency.py --max-util, or its guard fires anyway

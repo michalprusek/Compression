@@ -10,9 +10,9 @@ Fits (uncentered eigenbasis, random orthogonal expansion) are cached next to the
 r1 fit artifacts and keyed by (dataset, model), matching the checkpoint-intrinsic story
 of RQ4. Run dirs are r1_frontier-compatible (methods ss{h}, xb2, pool50-ss{h}).
 
-    # CzReg (sujb) in-domain bake-off, ColNomic, GPU:
+    # In-domain bake-off, ColNomic, GPU:
     PYTHONPATH=src:scripts .venv/bin/python scripts/r1_spectral.py \
-        --model colnomic-multimodal-7b --dataset sujb --point all --device cuda
+        --model colnomic-multimodal-7b --dataset vidore_v3 --point all --device cuda
     # wide-tier certification run:
     ... --dataset vidore_v3 --point all --point-label wide19k --only ss16
 """

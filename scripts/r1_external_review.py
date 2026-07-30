@@ -1,12 +1,10 @@
 #!/usr/bin/env python3
 """External-review follow-up analyses (2026-07). Run on kajman:
-   cd /data/prusek/SUJBOT_benchmarks && PYTHONPATH=src .venv/bin/python scripts/r1_external_review.py
+   cd /data/prusek/compression-bench && PYTHONPATH=src .venv/bin/python scripts/r1_external_review.py
 
 A) One-sided 95% upper bounds for the scale x compression slope (per-query unit),
    full ladder and >=8k sub-ladder, for the nine tab:interaction recipes;
    query-level test battery for ColEmbed pool50 on >=8k (the asymmetry fix).
-B) CzReg paraphrase-subset analysis (std vs para) for CN/CE full + dense + rerank:
-   does the domain flip survive on paraphrased queries (lexical-overlap objection)?
 C) FDE mechanism: gold recovery@100/@20 of FDE-only candidate rankings per point/seed
    (quantifies candidate-window loss; explains collapse + seed bimodality).
 """
@@ -144,65 +142,6 @@ slopes, pts = per_query_slopes(CN, "pool50", [p for p in DEEP if p >= 8000])
 if slopes is not None:
     t_p = stats.ttest_1samp(slopes, 0).pvalue
     print(f"  (CN pool50 >=8k: n={len(slopes)} mean={slopes.mean():+.5f} t p={t_p:.3f})")
-
-# ------------------------------------------------ B: CzReg paraphrase subsets
-print("\n== B) CzReg std vs paraphrase subsets ==")
-
-
-def czreg_pq(model, method, tag=None):
-    return pq(model, "sujb", "all", "s0", method, tag)
-
-
-def find_named_run(substrs):
-    """Non-r1 run dirs by name substring (for the June dense/rerank runs)."""
-    for d in sorted(RUNS.iterdir(), reverse=True):
-        if not d.is_dir() or d.name.endswith(".INVALID"):
-            continue
-        if all(s in d.name for s in substrs) and (d / "run.parquet").exists() \
-           and (d / "qrels.json").exists():
-            return d
-    return None
-
-
-def pq_of_dir(d):
-    run, qrels = load_run(d)
-    return per_query_ndcg(qrels, run)
-
-
-arms = {"CN full": czreg_pq(CN, "full"), "CE full": czreg_pq(CE, "full")}
-for label, subs in [("dense", ["qwen3-vl-embedding-8b_sujb"]),
-                    ("dense+rerank", ["rerank", "sujb"])]:
-    d = find_named_run(subs)
-    print(f"  ({label} run dir: {d.name if d else 'NOT FOUND'})")
-    if d:
-        arms[label] = pq_of_dir(d)
-
-for name, p in arms.items():
-    if not p:
-        print(f"  {name}: MISSING")
-        continue
-    std = [v for q, v in p.items() if "/std_" in q]
-    par = [v for q, v in p.items() if "/para_" in q]
-    print(f"  {name}: overall={np.mean(list(p.values())):.4f} "
-          f"std={np.mean(std):.4f} (n={len(std)}) para={np.mean(par):.4f} (n={len(par)})")
-
-
-def paired_perm(pa, pb, subset):
-    qs = [q for q in pa if q in pb and subset in q]
-    d = np.array([pa[q] - pb[q] for q in qs])
-    obs = d.mean()
-    flips = rng.choice([-1, 1], size=(10000, len(d)))
-    perm = (flips * d).mean(axis=1)
-    p = float((np.abs(perm) >= abs(obs)).mean())
-    return obs, p, len(qs)
-
-
-for a, b in [("CN full", "CE full"), ("CN full", "dense+rerank")]:
-    if arms.get(a) and arms.get(b):
-        obs, p, n = paired_perm(arms[a], arms[b], "/para_")
-        print(f"  para subset: {a} - {b} = {obs:+.4f} (perm p={p:.4f}, n={n})")
-        obs, p, n = paired_perm(arms[a], arms[b], "/std_")
-        print(f"  std  subset: {a} - {b} = {obs:+.4f} (perm p={p:.4f}, n={n})")
 
 # ------------------------------------------------ C: FDE gold recovery
 print("\n== C) FDE-only gold recovery in top-100/top-20 (candidate window) ==")

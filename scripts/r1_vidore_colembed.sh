@@ -3,7 +3,7 @@
 # per-point grid sweeps. Reuses the per-subset mv caches (verified page-identical to the
 # pooled corpus order when concatenated in corpus block order below).
 set -euo pipefail
-cd /data/prusek/SUJBOT_benchmarks
+cd /data/prusek/compression-bench
 export PYTHONPATH=src:scripts
 
 MODEL=nemotron-colembed-v2-8b
@@ -40,10 +40,6 @@ run_point 8000 s0;  run_point 8000 s1;  run_point 8000 s2
 run_point 19000 s0; run_point 19000 s1; run_point 19000 s2
 
 # 4. fit-transfer ablation (RQ5a): foreign fits on the 19k point
-CUDA_VISIBLE_DEVICES=0 .venv/bin/python -u scripts/r1_grid.py --transform-workers 16 \
-  --model $MODEL --dataset vidore_v3 --point 19000 --seed s0 \
-  --fit-tag sujb-colembed --device cuda --queries-npz "$QNPZ" "${CACHE_ARGS[@]}" \
-  --only pca512,pca256,pca128,pcapq256m128,pcapq256m64,pcapq128m32 --tag-suffix ft-sujb
 CUDA_VISIBLE_DEVICES=0 .venv/bin/python -u scripts/r1_grid.py --transform-workers 16 \
   --model $MODEL --dataset vidore_v3 --point 19000 --seed s0 \
   --fit-tag vidore500s0-colembed --device cuda --queries-npz "$QNPZ" "${CACHE_ARGS[@]}" \

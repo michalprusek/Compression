@@ -8,8 +8,8 @@ and the codebooks drive pq_reconstruct on the doc side. Because the adapter L2-r
 after projection, the PQ codebooks are (re)fit on the *renormalized* rotated vectors.
 
     .venv/bin/python scripts/colembed_opq_fit.py \
-        --cache-dir data/index/sujb/nemotron-colembed-v2-8b/image/mv_pooled_all \
-        --d2 256 --M 64 --out-prefix data/index/sujb/_pca/opq
+        --cache-dir data/index/vidore_v3/nemotron-colembed-v2-8b/image/mv_pooled_all \
+        --d2 256 --M 64 --out-prefix data/index/vidore_v3/_pca/opq
 """
 
 import argparse

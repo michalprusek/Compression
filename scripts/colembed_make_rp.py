@@ -6,9 +6,9 @@ Johnson-Lindenstrauss: a random linear map approximately preserves inner product
 project_multivectors applies it unchanged (mean = 0).
 
     .venv/bin/python scripts/colembed_make_rp.py --method gaussian --dim 4096 --max-dim 512 \
-        --out data/index/sujb/_pca/rp.npz
+        --out data/index/vidore_v3/_pca/rp.npz
     .venv/bin/python scripts/colembed_make_rp.py --method sparse   --dim 4096 --max-dim 512 \
-        --out data/index/sujb/_pca/srp.npz
+        --out data/index/vidore_v3/_pca/srp.npz
 """
 
 import argparse

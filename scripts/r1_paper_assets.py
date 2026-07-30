@@ -77,12 +77,6 @@ def deep(model: str, method: str) -> pd.DataFrame:
     return out
 
 
-def sujb(model: str, method: str) -> pd.Series:
-    sub = df[(df.dataset == "sujb") & (df.model == model) & (df.method == method)]
-    assert len(sub) == 1, (model, method, len(sub))
-    return sub.iloc[0]
-
-
 def row_at(model: str, method: str, ds: str, pt: str) -> pd.Series | None:
     sub = df[(df.dataset == ds) & (df.point == pt) & (df.model == model)
              & (df.method == method)]
@@ -445,8 +439,7 @@ def fmt(x, p=3):
 def tab_production():
     """Money table: per model, full vs recommended recipes on the PUBLIC corpora
     (ViDoRe wide 2,419-q tier at 19k and deep 92-q ladder at 19k). Latency columns
-    are measured on the public 500-page ViDoRe index (vid500) when available; the
-    ledger's sujb-index timings are used as fallback until the vid500 rows land."""
+    are measured on the public 500-page ViDoRe index (vid500)."""
     rows = []
     spec = [
         ("colnomic-multimodal-7b", "ColNomic-7B (Apache-2.0)",
@@ -468,13 +461,22 @@ def tab_production():
             wide = row_at(model, meth, "vidore_v3", "all")
             v = deep(model, meth)
             v19 = v[v.point == 19000].ndcg.iloc[0] if not v.empty else float("nan")
+            # Bytes AND timings both come from the public 500-page ViDoRe index, which is what
+            # the caption claims. This used to read an in-domain proprietary index instead; that
+            # index is gone, and its rows never carried latency anyway, so the path could only
+            # have produced "--". Bytes/page depends on tokens/page and so is corpus-specific:
+            # the one cell it actually changed is ColEmbed full, 3,050 on the old index against
+            # 3,045 here.
             v500 = row_at(model, meth, "vidore_v3", "500")
-            kb = sujb(model, meth).bytes_page / 1024.0
+            if v500 is None:
+                raise SystemExit(f"no public 500-page row for {model}/{meth}; refusing to fall "
+                                 "back to another index for a column the caption attributes to "
+                                 "ViDoRe-500")
+            kb = v500.bytes_page / 1024.0
             wtxt = f"{wide.ndcg10:.3f}" if wide is not None else "--"
             vtxt = f"{v19:.3f}" if np.isfinite(v19) else "--"
-            src = sujb(model, meth)  # in-domain 517-page timings (consistent across models)
-            gpu = f"{src.median_ms_gpu:.1f}" if np.isfinite(src.median_ms_gpu) else "--"
-            cpu = f"{src.median_ms_cpu:,.0f}" if np.isfinite(src.median_ms_cpu) else "--"
+            gpu = f"{v500.median_ms_gpu:.1f}" if np.isfinite(v500.median_ms_gpu) else "--"
+            cpu = f"{v500.median_ms_cpu:,.0f}" if np.isfinite(v500.median_ms_cpu) else "--"
             first = f"\\multirow{{{len(methods)}}}{{*}}{{{mlabel}}}" if i == 0 else ""
             rows.append(f"{first} & {rlabel} & {wtxt} & {vtxt} & {kb:,.0f} & {gpu} & {cpu} \\\\")
         rows.append("\\midrule")
@@ -492,8 +494,7 @@ def tab_cert():
     """Largest certified non-inferior recipe per model x corpus, derived from ledger."""
     nice = {"bin": "binary", "pca512": "PCA-512", "pool25": "pool25",
             "pool50": "pool50", "pool50-50": "pool50-50", "pool33": "pool33"}
-    corpora = [("sujb", "all", "CzReg (1{,}010 q)"),
-               ("mmdocir", "all", "MMDocIR (1{,}658 q)"),
+    corpora = [("mmdocir", "all", "MMDocIR (1{,}658 q)"),
                ("vidore_v3", "all", "ViDoRe wide, 19k (2{,}419 q)"),
                ("vidore_v3", "wide40k", "ViDoRe wide, 40k (2{,}419 q)"),
                ("vidore_v3", "wide150k", "ViDoRe wide, 150k (2{,}419 q)")]
@@ -562,9 +563,8 @@ def tab_crossfit():
     full_df = pd.read_csv(CSV)
     spec = [("nemotron-colembed-v2-8b", "pca256", "ColEmbed PCA-256"),
             ("colnomic-multimodal-7b", "pca64", "ColNomic PCA-64")]
-    evals = [("sujb", "all", "CzReg"), ("vidore_v3", "19000", "ViDoRe-19k"),
-             ("mmdocir", "all", "MMDocIR")]
-    fits = [("ft-sujb", "CzReg fit"), ("ft-vid19k", "ViDoRe fit"), ("ft-mmdocir", "MMDocIR fit")]
+    evals = [("vidore_v3", "19000", "ViDoRe-19k"), ("mmdocir", "all", "MMDocIR")]
+    fits = [("ft-vid19k", "ViDoRe fit"), ("ft-mmdocir", "MMDocIR fit")]
     lines = []
     print("\n== cross-fit derivation (check vs report §6a) ==")
     for model, meth, mlabel in spec:
@@ -595,8 +595,8 @@ def tab_crossfit():
         lines.append("\\midrule")
     body = "\n".join(lines[:-1])
     (TABS / "crossfit.tex").write_text(
-        "\\begin{tabular}{@{}lccc@{}}\n\\toprule\n"
-        "Basis & CzReg & ViDoRe-19k & MMDocIR \\\\\n\\midrule\n"
+        "\\begin{tabular}{@{}lcc@{}}\n\\toprule\n"
+        "Basis & ViDoRe-19k & MMDocIR \\\\\n\\midrule\n"
         + body + "\n\\bottomrule\n\\end{tabular}\n")
 
 
@@ -604,7 +604,7 @@ def tab_numbers():
     """Per-number macros for load-bearing prose numbers. CSV-derived where possible;
     constants carry provenance comments. Rendered digits are identical to the prior
     hand-typed values, so substituting the macros does not change layout."""
-    def g(model, method, ds='sujb', pt='all'):
+    def g(model, method, ds='vidore_v3', pt='all'):
         sub = df[(df.dataset == ds) & (df.point == pt) & (df.model == model)
                  & (df.method == method)]
         return float(sub.ndcg10.mean())
@@ -628,9 +628,6 @@ def tab_numbers():
         "denseVidK": f"{g('colnomic-multimodal-7b', 'dense', 'vidore_v3', '19000'):.3f}",
         "ceFullVidKf": f"{g('nemotron-colembed-v2-8b', 'full', 'vidore_v3', '19000'):.4f}",
         "cnRsRet": f"{100*cn150_rs[cn150_rs.point==150000].ndcg.iloc[0]/cn150_full[cn150_full.point==150000].ndcg.iloc[0]:.1f}",  # 99.6
-        # SUJB-study constants (runs/SUJB_REPORT.md; not in r1_frontier.csv):
-        "czRerank": "0.824",
-        "czDense": "0.749",
     }
     out = "".join(f"\\newcommand{{\\{k}}}{{{v}}}\n" for k, v in macros.items())
     (TABS / "numbers.tex").write_text(out)

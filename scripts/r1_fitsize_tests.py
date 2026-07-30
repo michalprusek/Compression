@@ -23,7 +23,6 @@ from r1_cert_tests import noninferiority, per_query
 
 CN = "colnomic-multimodal-7b"
 CORPORA = {
-    "czreg": (f"*{CN}*sujb_image_r1_all_s0_full", f"*{CN}*sujb_image_r1_all_s0_eq3{{tag}}"),
     "mmdocir": (f"*{CN}*mmdocir_image_r1_all_s0_full", f"*{CN}*mmdocir_image_r1_all_s0_eq3{{tag}}"),
     "wide19k": (f"*{CN}*vidore_v3_image_r1_all_s0_full", f"*{CN}*vidore_v3_image_r1_wide19k_s0_eq3{{tag}}"),
 }

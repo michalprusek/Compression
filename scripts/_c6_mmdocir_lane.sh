@@ -15,10 +15,10 @@
 # processor load, which resolves a tokenizer config through the base repo, and the box has
 # connectivity.
 set -u
-cd /data/prusek/SUJBOT_benchmarks
+cd /data/prusek/compression-bench
 GPU="$1"; shift
 
-E="HF_HOME=/data/prusek/SUJBOT_benchmarks/data/hf_cache PYTHONPATH=src:scripts BENCH_STORE_FP16=1"
+E="HF_HOME=/data/prusek/compression-bench/data/hf_cache PYTHONPATH=src:scripts BENCH_STORE_FP16=1"
 VENV=.venv/bin/python
 CQVENV=/data/prusek/venvs/colnomic/bin/python
 

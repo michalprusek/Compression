@@ -23,7 +23,7 @@ Artifact layout — MUST match r1_grid.py's `_fit()` path convention exactly:
                                          consumer expects exactly this space)
 
 Fit-tag naming discipline: one fit_tag per (corpus-point, model) pair, e.g.
-"sujb-colembed" (full SÚJB corpus, ColEmbed's 4096-d patches) or
+"vidore19000s0-colembed" (full SÚJB corpus, ColEmbed's 4096-d patches) or
 "vidore2000s0-colnomic" (the 2000-page/seed-s0 ViDoRe ladder point, ColNomic's 128-d
 patches). The tag is an arbitrary string but MUST encode the model family: a PCA basis
 fit on 4096-d patches applied to a 128-d model (or vice versa) will fail with a shape
@@ -32,8 +32,8 @@ performs no dimension cross-check against the cache it is later applied to. Reus
 tag across model families corrupts every downstream run that references it.
 
     PYTHONPATH=src:scripts .venv/bin/python scripts/r1_fit.py \\
-        --cache-dir data/index/sujb/nemotron-colembed-v2-8b/image/mv_pooled_all \\
-        --fit-tag sujb-colembed --pca-dims 512 256 128 \\
+        --cache-dir data/index/vidore_v3/nemotron-colembed-v2-8b/image/mv_pooled_all \\
+        --fit-tag vidore19000s0-colembed --pca-dims 512 256 128 \\
         --pq "256:128,64" "128:32"
 
     # restricted to one ladder point (fit-transfer ablation control):
@@ -177,7 +177,7 @@ def build_parser() -> argparse.ArgumentParser:
                     help="mv_*.npz cache dir (repeatable; concatenated like CorpusCache)")
     ap.add_argument("--fit-tag", required=True,
                     help="artifact dir name under <INDEX_DIR>/_r1_fits/ -- must encode the model "
-                         "family, e.g. sujb-colembed, vidore2000s0-colnomic")
+                         "family, e.g. vidore19000s0-colembed, vidore2000s0-colnomic")
     ap.add_argument("--pca-dims", type=int, nargs="+", default=[512, 256, 128])
     ap.add_argument("--pq", nargs="+", action="extend", default=[],
                     help='"K:M1,M2" groups, e.g. --pq "256:128,64" "128:32"; the flag itself is '

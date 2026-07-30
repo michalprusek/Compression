@@ -1,7 +1,7 @@
 #!/bin/bash
 # One-time environment setup, run ON kajman from the repo root.
 set -euo pipefail
-cd /data/prusek/SUJBOT_benchmarks
+cd /data/prusek/compression-bench
 
 uv venv --python 3.12 --seed
 source .venv/bin/activate

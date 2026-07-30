@@ -4,7 +4,7 @@
 # 92-query deep ladder (which carries the paired 500->150k trajectory) with 5x the
 # statistical power where golds fit. Production framing: report nDCG x ms x KB/page.
 set -euo pipefail
-cd /data/prusek/SUJBOT_benchmarks
+cd /data/prusek/compression-bench
 export PYTHONPATH=src:scripts
 
 CE=nemotron-colembed-v2-8b

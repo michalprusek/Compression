@@ -39,13 +39,13 @@ def test_expand_grid_fit_paths_resolve_via_index_dir():
     # must therefore be absolute and rooted at paths.INDEX_DIR.
     grid = yaml.safe_load(open("configs/r1_grid.yaml"))
     for family in ("4096", "128"):
-        specs = expand_grid(grid, family=family, fit_tag="sujb")
+        specs = expand_grid(grid, family=family, fit_tag="corpusA")
         art_paths = [p for s in specs for p in (s.pca_path, s.pq_path) if p]
         assert art_paths
         for p in art_paths:
             assert Path(p).is_absolute()
             assert p.startswith(str(paths.INDEX_DIR))
-            assert "_r1_fits/sujb" in p
+            assert "_r1_fits/corpusA" in p
 
 
 def test_run_grid_writes_runs_meta_and_skips_on_rerun(tmp_path, rng):

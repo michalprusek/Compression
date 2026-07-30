@@ -3,7 +3,7 @@
 # all restricted to finance_en. docling-accurate / mineru-hybrid / text-provided already
 # have finance_en per-subset numbers from their full-corpus runs (read at report time).
 set -uo pipefail
-cd /data/prusek/SUJBOT_benchmarks
+cd /data/prusek/compression-bench
 source .venv/bin/activate
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 export CUDA_VISIBLE_DEVICES=0

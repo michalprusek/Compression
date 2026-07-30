@@ -3,8 +3,8 @@
 # Usage: unstructured_full_gpu.sh <gpu> <shard> <n_shards>
 set -uo pipefail
 GPU=$1; SHARD=$2; N=$3
-cd /data/prusek/SUJBOT_benchmarks
-export HF_HOME=/data/prusek/SUJBOT_benchmarks/data/hf_cache
+cd /data/prusek/compression-bench
+export HF_HOME=/data/prusek/compression-bench/data/hf_cache
 export CUDA_VISIBLE_DEVICES=$GPU
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 unset BENCH_SUBSETS

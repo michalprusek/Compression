@@ -1,11 +1,16 @@
-# SUJBOT benchmarks
+# Compression benchmarks for visual late-interaction retrieval
 
-Retrieval benchmark harness for the SUJBOT RAG application. First experiment: **does it pay off
-to OCR PDF pages to text and embed the text, or is it better to embed page images directly?**
-(controlled comparison with `Qwen3-VL-Embedding-8B`, which embeds both modalities into one space).
+Benchmark harness behind *Compression Tolerance Belongs to the Checkpoint, Not to the Corpus*.
+It composes post-hoc compression recipes (token pooling, PCA, product quantization, binarization
+and a transform-coding operator) over multi-vector page-image indexes, and certifies each with a
+pre-registered one-sided non-inferiority test rather than a failure-to-reject.
 
-Everything heavy runs on **kajman** (`/data/prusek/SUJBOT_benchmarks`, 2× L40S); this repo is the
-single source of code, synced with `scripts/sync_to_kajman.sh`.
+Everything heavy runs on a 2× L40S host (`$BENCH_ROOT`, by default
+`/data/prusek/compression-bench`); this repo is the single source of code, synced with
+`scripts/sync_to_kajman.sh`.
+
+The harness grew out of an earlier study for a proprietary in-domain corpus. That corpus, its
+runs and its reports are **not** part of this release and none of the results here depend on it.
 
 ## Datasets (verified labeled benchmarks)
 
@@ -14,13 +19,13 @@ single source of code, synced with `scripts/sync_to_kajman.sh`.
 | `vidore_v3` | ~19k | 2.4k unique ×6 langs | human, graded | en fr es de it pt | page images + provided markdown + original PDFs |
 | `mmdocir` | ~20k | 1,658 | expert | en | 10 domains incl. Law & Government, Apache-2.0 |
 
-No labeled Czech legal retrieval dataset exists (verified 2026-06); cross-lingual results on
-ViDoRe v3 serve as a proxy until a SUJBOT-specific set is built.
+Both are public. Every number in the paper and in `runs/r1_frontier.csv` comes from these two
+plus the BEIR text ladder used for the out-of-modality check.
 
 ## Quickstart (on kajman)
 
 ```bash
-cd /data/prusek/SUJBOT_benchmarks
+cd /data/prusek/compression-bench
 source .venv/bin/activate          # created by scripts/kajman_setup.sh
 
 bench prepare-data --dataset vidore_v3
@@ -42,7 +47,7 @@ bench compare <run_a> <run_b>        # paired significance test
 
 ## Results — Experiment 1 (2026-06-12, final)
 
-Full tables incl. Fisher significance: `runs/REPORT.md` (regenerate with `python scripts/final_report.py`).
+Full tables incl. Fisher significance: regenerate with `python scripts/final_report.py`.
 
 - **Page-image embeddings beat every OCR/parser text arm, significantly, on both datasets and both
   models** — ViDoRe v3 (official protocol): image 0.585 (Qwen) / 0.636 (ColEmbed) vs best text
@@ -70,4 +75,4 @@ models are scored streaming (multi-vector embeddings are never persisted).
 
 Write a preparer in `src/bench/datasets/` producing the unified schema (see `schema.py`:
 corpus/queries/qrels parquet + page images), register it in `datasets/__init__.py`, add
-`configs/datasets/<name>.yaml`. This is the intended path for a future SUJB/Czech-legal set.
+`configs/datasets/<name>.yaml`. This is the intended path for a future domain-specific set.

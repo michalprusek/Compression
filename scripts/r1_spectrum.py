@@ -25,23 +25,15 @@ from pathlib import Path
 import numpy as np
 
 PAIRS = [
-    ("colnomic-multimodal-7b", "sujb"),
     ("colnomic-multimodal-7b", "vidore_v3"),
     ("colnomic-multimodal-7b", "mmdocir"),
-    ("nemotron-colembed-v2-8b", "sujb"),
     ("nemotron-colembed-v2-8b", "vidore_v3"),
     ("nemotron-colembed-v2-8b", "mmdocir"),
-    ("colqwen25-3b", "sujb"),
     ("colqwen25-3b", "vidore_v3"),
     ("colpali-v1.3", "vidore_v3"),  # third model family (PaliGemma)
     # Matryoshka prefix-truncations of ColEmbed: NOT independent checkpoints, but they vary
     # nominal width while holding training fixed, which is the axis the predictor needs and
     # the three real checkpoints only sample at 128 and 4096.
-    ("nemotron-colembed-v2-8b-d100", "sujb"),
-    ("nemotron-colembed-v2-8b-d128", "sujb"),
-    ("nemotron-colembed-v2-8b-d200", "sujb"),
-    ("nemotron-colembed-v2-8b-d256", "sujb"),
-    ("nemotron-colembed-v2-8b-d512", "sujb"),
     # Text late interaction: a different modality and a different lineage entirely.
     ("colbertv2", "beir_nfcorpus"),
     ("colbertv2", "beir_nq"),

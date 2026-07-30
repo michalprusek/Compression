@@ -3,7 +3,7 @@
 # per-point grid sweeps. Reuses the per-subset mv caches (verified page-identical to the
 # pooled corpus order when concatenated in corpus block order below).
 set -euo pipefail
-cd /data/prusek/SUJBOT_benchmarks
+cd /data/prusek/compression-bench
 export PYTHONPATH=src:scripts
 
 MODEL=colqwen25-3b
@@ -39,8 +39,8 @@ run_point 19000 s0; run_point 19000 s1; run_point 19000 s2
 # 4. fit-transfer ablation (RQ5a): foreign fits on the 19k point
 CUDA_VISIBLE_DEVICES=1 .venv/bin/python -u scripts/r1_grid.py --transform-workers 16 \
   --model $MODEL --dataset vidore_v3 --point 19000 --seed s0 \
-  --fit-tag sujb-colqwen --device cuda --queries-npz "$QNPZ" "${CACHE_ARGS[@]}" \
-  --only pca64,pca32,pca16,pcapq64m32,pcapq64m16,pcapq32m8 --tag-suffix ft-sujb
+  --fit-tag vidore19000s0-colqwen --device cuda --queries-npz "$QNPZ" "${CACHE_ARGS[@]}" \
+  --only pca64,pca32,pca16,pcapq64m32,pcapq64m16,pcapq32m8
 CUDA_VISIBLE_DEVICES=1 .venv/bin/python -u scripts/r1_grid.py --transform-workers 16 \
   --model $MODEL --dataset vidore_v3 --point 19000 --seed s0 \
   --fit-tag vidore500s0-colqwen --device cuda --queries-npz "$QNPZ" "${CACHE_ARGS[@]}" \

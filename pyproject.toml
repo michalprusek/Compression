@@ -1,7 +1,7 @@
 [project]
-name = "sujbot-bench"
+name = "compression-bench"
 version = "0.1.0"
-description = "Retrieval benchmark harness for the SUJBOT RAG application (OCR-text vs page-image embedding)"
+description = "Retrieval benchmark harness for compressing visual late-interaction indexes"
 requires-python = ">=3.12"
 dependencies = [
     "typer>=0.12",

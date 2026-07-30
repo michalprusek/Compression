@@ -1,1 +1,0 @@
-[{"model": "colnomic-multimodal-7b", "dataset": "sujb", "point": "all", "seed": "s0", "method": "pcapq64m16", "device": "cpu", "median_ms": 1049.0333755733445, "p95_ms": 1418.6012199614197, "n_pages": 517, "n_warmup": 20, "n_measure": 100}]

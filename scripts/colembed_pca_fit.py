@@ -9,8 +9,8 @@ time (bench.adapters.nemotron_colembed.project_multivectors).
 Source = the 4096-d int8 doc cache from the full ColEmbed run. Runs on CPU.
 
     .venv/bin/python scripts/colembed_pca_fit.py \
-        --cache-dir data/index/sujb/nemotron-colembed-v2-8b/image/mv_pooled_all \
-        --out data/index/sujb/_pca/pca.npz --max-dim 512
+        --cache-dir data/index/vidore_v3/nemotron-colembed-v2-8b/image/mv_pooled_all \
+        --out data/index/vidore_v3/_pca/pca.npz --max-dim 512
 """
 
 import argparse

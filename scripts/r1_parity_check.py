@@ -3,7 +3,7 @@
 
 Consumes the SÚJB full-precision multi-vector cache, the Task-7 query dump
 (scripts/r1_dump_queries.py), and the PCA/PQ fits already staged on kajman
-(data/index/sujb/_pca/pca_nocenter.npz, pqpca256_m64.npz). If `full` mismatches, retry
+(data/index/vidore_v3/_pca/pca_nocenter.npz, pqpca256_m64.npz). If `full` mismatches, retry
 with --no-pad-floor; if `pcapq256m64` mismatches, check pipeline order (PCA must run
 before PQ) and that the PQ codebook is the PQ-on-PCA one, not the raw-space one.
 
@@ -26,9 +26,9 @@ SPECS = [
     MethodSpec(name="full"),
     MethodSpec(
         name="pcapq256m64",
-        pca_path="data/index/sujb/_pca/pca_nocenter.npz",
+        pca_path="data/index/vidore_v3/_pca/pca_nocenter.npz",
         pca_dim=256,
-        pq_path="data/index/sujb/_pca/pqpca256_m64.npz",
+        pq_path="data/index/vidore_v3/_pca/pqpca256_m64.npz",
     ),
 ]
 EXPECTED = {"full": (0.849, 0.002), "pcapq256m64": (0.840, 0.003)}
@@ -84,7 +84,7 @@ def _resolve_queries_npz(explicit: str | None, dataset: str, model_name: str) ->
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--dataset", default="sujb")
+    ap.add_argument("--dataset", default="vidore_v3")
     ap.add_argument("--model", default="nemotron-colembed-v2-8b")
     ap.add_argument("--top-k", type=int, default=100)
     ap.add_argument("--device", default="cpu")

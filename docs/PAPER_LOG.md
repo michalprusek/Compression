@@ -113,7 +113,7 @@ isolates the eigenbasis).
 - `9b0f537` precision fix: certified vs most-aggressive index footprints.
 - `a2ad01e` page-budget pass 17pp → 15pp + the reranking concession quantified.
 - `870ec51` further §6 condensation.
-- `54343a1` CzReg removed as a results corpus.
+- `54343a1` the proprietary corpus removed as a results corpus.
 - `4e4129d` **proprietary corpus purged completely** — 0 occurrences in the PDF.
 
 ---
@@ -234,7 +234,7 @@ Removed as a results corpus (`54343a1`) and then completely (`4e4129d`). Consequ
   timing attempt failed. `r1_latency.py --cache-dir` is `action="append"` and `CorpusCache`
   takes a list, so pass every subset dir.
 - **Local `runs/` can be stale** — it was missing 7 latency files that existed only on kajman.
-  `rsync -a kajman:/data/prusek/SUJBOT_benchmarks/runs/r1_latency/ runs/r1_latency/` before
+  `rsync -a kajman:/data/prusek/compression-bench/runs/r1_latency/ runs/r1_latency/` before
   auditing latency numbers.
 
 ---
@@ -435,9 +435,9 @@ weights, same training data, same architecture — a 128-d spectral fingerprint 
 is 128. So compressibility follows the spectrum, not provenance, and the spectrum is shippable
 with the checkpoint at the same order of cost as fitting the basis.
 
-Artifacts: `runs/r1_cert/spectrum.json` (native + text ColBERTv2 + the old sujb truncation ladder),
+Artifacts: `runs/r1_cert/spectrum.json` (native + text ColBERTv2 + the old the proprietary corpus truncation ladder),
 `runs/r1_cert/spectrum_trunc.json` (the PUBLIC ladder), `paper/tables/spectrum.tex`.
-Note: the pre-existing truncation ladder was sujb-only and therefore uncitable after the purge;
+Note: the pre-existing truncation ladder was the proprietary corpus-only and therefore uncitable after the purge;
 this replaces it on public data.
 
 ### 9.2 Two chains running autonomously
@@ -468,7 +468,7 @@ for a fraction of the compute, because the expensive part is already running.
 
 `runs/r1_cert/PREREGISTRATION_d128.md` predicts that ColEmbed truncated to 128-d loses its
 compressibility and behaves like a native 128-d encoder, because its usable width becomes 72.4%
-(sujb) / 78.7% (ViDoRe). The SPECTRAL half of that prediction is now confirmed publicly (§9.1).
+(the proprietary corpus) / 78.7% (ViDoRe). The SPECTRAL half of that prediction is now confirmed publicly (§9.1).
 The RETRIEVAL half — certifying the truncated model and showing its certified ratio collapses to
 the 128-d band — is not run. It needs a truncated cache plus a truncated query dump, both pure
 prefix slices of existing ColEmbed data, so it is CPU-only plumbing rather than a GPU job. This is
@@ -546,7 +546,7 @@ ColNomic's run exactly · both single-seed s0.
 ## 11. PAUSED 2026-07-26 ~19:00 (user request, ~2 days)
 
 Kajman was needed for other work (`rebuttal_acqf_mechanism.py`, `run_benchmark.py --solver
-hvarfner_scaled_gp_*`). All SUJBOT compute stopped **by PID** — no pattern kills — leaving that
+hvarfner_scaled_gp_*`). All the client application compute stopped **by PID** — no pattern kills — leaving that
 other project untouched. GPU0 fully free; GPU1 is the other project's.
 
 ### State at pause
@@ -568,10 +568,10 @@ result to mistake for a real one.
 
 ```bash
 ssh kajman
-cd /data/prusek/SUJBOT_benchmarks
+cd /data/prusek/compression-bench
 
 # 1. finish the ColQwen distractor pool (resumes at chunk 896)
-export HF_HOME=/data/prusek/SUJBOT_benchmarks/data/hf_cache HF_HUB_OFFLINE=1 PYTHONPATH=src:scripts
+export HF_HOME=/data/prusek/compression-bench/data/hf_cache HF_HUB_OFFLINE=1 PYTHONPATH=src:scripts
 CUDA_VISIBLE_DEVICES=<free gpu> nohup /data/prusek/venvs/colnomic/bin/python -u \
   scripts/r1_embed_corpus.py --model colqwen25-3b --dataset r1_distractors \
   >> data/logs/dist_embed_colqwen.log 2>&1 &
@@ -653,8 +653,8 @@ Eleven recipes across three encoders, worst 0.36 (ColEmbed PCA->PQ), best 0.02 (
    Fixed by anchoring as `*_{model}_`, plus a guard that errors when a pattern matches more than
    one configuration rather than more than one timestamp. `ladder_slopes` had the same pattern
    but only ever ran on ColNomic, whose name nothing extends — latent, not triggered.
-2. **czreg still in the certification family.** The corpus was removed from the paper and its
-   data deleted, but the `*_sujb_*` run dirs remained and 7 tests kept entering the Bonferroni
+2. **the proprietary corpus still in the certification family.** The corpus was removed from the paper and its
+   data deleted, but the `*_<proprietary>_*` run dirs remained and 7 tests kept entering the Bonferroni
    denominator, so the family size a reader reconstructs from the paper (68) did not match the
    one applied (75). Removed. **No verdict changed** — 24 certified either way, the same five
    nominal-only tests, the same p range 0.0058-0.0343. The paper's counts were updated

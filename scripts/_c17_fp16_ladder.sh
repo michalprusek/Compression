@@ -20,8 +20,8 @@ set -u
 # exits 0, so those guards could never fire at all -- including the ones around the
 # battery and ledger rebuilds, which produce every certificate the paper cites.
 set -o pipefail
-cd /data/prusek/SUJBOT_benchmarks
-E="HF_HOME=/data/prusek/SUJBOT_benchmarks/data/hf_cache PYTHONPATH=src:scripts"
+cd /data/prusek/compression-bench
+E="HF_HOME=/data/prusek/compression-bench/data/hf_cache PYTHONPATH=src:scripts"
 VENV=.venv/bin/python
 CE=nemotron-colembed-v2-8b
 ORDER=(finance_fr finance_en computer_science hr energy industrial pharmaceuticals physics)

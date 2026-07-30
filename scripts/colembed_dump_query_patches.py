@@ -5,7 +5,7 @@ to fit a PCA basis that sees both modalities we embed the queries once at full d
 (no reduction) and save their real (non-padding) patch vectors. GPU.
 
     CUDA_VISIBLE_DEVICES=1 .venv/bin/python scripts/colembed_dump_query_patches.py \
-        --out data/index/sujb/_pca/query_patches.npz
+        --out data/index/vidore_v3/_pca/query_patches.npz
 """
 
 import argparse
@@ -21,7 +21,7 @@ from bench.schema import load_queries
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="nemotron-colembed-v2-8b")  # full 4096-d (embedding_dim null)
-    ap.add_argument("--dataset", default="sujb")
+    ap.add_argument("--dataset", default="vidore_v3")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
 

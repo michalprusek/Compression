@@ -5,8 +5,8 @@ Splits the 4096-d patch into M sub-vectors and k-means-quantizes each to 256 cen
 consumed by bench.adapters.nemotron_colembed.pq_reconstruct. CPU.
 
     .venv/bin/python scripts/colembed_pq_fit.py \
-        --cache-dir data/index/sujb/nemotron-colembed-v2-8b/image/mv_pooled_all \
-        --out-prefix data/index/sujb/_pca/pq --M 64 128 256
+        --cache-dir data/index/vidore_v3/nemotron-colembed-v2-8b/image/mv_pooled_all \
+        --out-prefix data/index/vidore_v3/_pca/pq --M 64 128 256
 """
 
 import argparse

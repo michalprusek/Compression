@@ -73,18 +73,55 @@ def noninferiority(full, method, margin=0.01, n_perm=None, seed=0):
             "p": p, "certified": bool(p < 0.05)}
 
 
+# How many distractor draws each deep-ladder point carries. Points to 19k were run with three;
+# everything beyond with one, because redrawing at 150k means re-embedding the whole pool. The seed
+# count is therefore a property of the POINT, not of the ladder, and a slope fit across the full
+# span averages three seeds at the short points and one at the long ones. Hard-coding a single
+# tuple (the old signature) is why only the 500--19k recipes could be fit before: asking for s1 at
+# 150k raises in per_query's `assert hits`, so the six longer-span rows of Table 4 had no path.
+DEEP_SEEDS = {500: ("s0", "s1", "s2"), 2000: ("s0", "s1", "s2"), 8000: ("s0", "s1", "s2"),
+              19000: ("s0", "s1", "s2"), 39600: ("s0",), 75000: ("s0",), 150000: ("s0",)}
+
+# The nine deep-ladder recipes of the scale-by-compression table. The span is dictated by how far
+# each model's ladder was actually run -- ColNomic to 150k, ColEmbed to 40k, ColQwen to 19k -- and
+# is never chosen per recipe, so no row is fit over a range it was not measured on.
+_TO150K = (500, 2000, 8000, 19000, 39600, 75000, 150000)
+_TO40K = (500, 2000, 8000, 19000, 39600)
+_TO19K = (500, 2000, 8000, 19000)
+
+# (key, display model, model slug, method slug, display method, ratio, points, shown-in-table)
+DEEP_RECIPES = [
+    ("cn/bin", "ColNomic", "colnomic-multimodal-7b", "bin", "binary", "8", _TO150K, True),
+    ("cn/pool50", "ColNomic", "colnomic-multimodal-7b", "pool50", "pool50", "2", _TO150K, True),
+    ("ce/bin", "ColEmbed", "nemotron-colembed-v2-8b", "bin", "binary", "8", _TO40K, True),
+    ("ce/pcapq256m64", "ColEmbed", "nemotron-colembed-v2-8b", "pcapq256m64",
+     r"PCA-256$\to$PQ-64", "62", _TO40K, True),
+    ("cq/bin", "ColQwen", "colqwen25-3b", "bin", "binary", "8", _TO19K, True),
+    ("cn/eq3", "ColNomic", "colnomic-multimodal-7b", "eq3", "eq-3", "2.7", _TO19K, False),
+    ("cn/xb2", "ColNomic", "colnomic-multimodal-7b", "xb2", "xb2", "4", _TO19K, False),
+    ("cn/stack14x", "ColNomic", "colnomic-multimodal-7b", "stack-pool50-pca64-m16",
+     r"pool50$\to$PCA-64$\to$PQ-16", "14", _TO150K, False),
+    ("ce/pool50", "ColEmbed", "nemotron-colembed-v2-8b", "pool50", "pool50", "2", _TO40K, False),
+]
+
+
 def ladder_slopes(model, method, points=(500, 2000, 8000, 19000), seeds=("s0", "s1", "s2")):
     """Per-query OLS slope of paired degradation on log2 size over seed-mean
     trajectories; mean slope, Student-t one-sided 95% upper bound, within-query
-    permutation p (size labels shuffled per query, two-sided)."""
+    permutation p (size labels shuffled per query, two-sided).
+
+    ``seeds`` is either a tuple (the same seeds at every point) or a dict keyed by point, for
+    ladders whose long end was run once -- see DEEP_SEEDS.
+    """
     from scipy import stats
 
-    per_point = {}
+    per_point, run_dirs = {}, []
     for pt in points:
         fs, ms = [], []
-        for s in seeds:
-            _, f = per_query(f"*_{model}_vidore_v3_image_r1_{pt}_{s}_full")
-            _, m = per_query(f"*_{model}_vidore_v3_image_r1_{pt}_{s}_{method}")
+        for s in (seeds[pt] if isinstance(seeds, dict) else seeds):
+            fd, f = per_query(f"*_{model}_vidore_v3_image_r1_{pt}_{s}_full")
+            md, m = per_query(f"*_{model}_vidore_v3_image_r1_{pt}_{s}_{method}")
+            run_dirs += [os.path.basename(fd), os.path.basename(md)]
             fs.append(f)
             ms.append(m)
         uids = sorted(set(fs[0]) & set(ms[0]))
@@ -108,7 +145,9 @@ def ladder_slopes(model, method, points=(500, 2000, 8000, 19000), seeds=("s0", "
     t_p = float(stats.ttest_1samp(slopes, 0.0).pvalue)
     w_p = float(stats.wilcoxon(slopes).pvalue)
     return {"n_queries": n, "slope": mean, "upper95": upper95, "perm_p": p,
-            "t_p": t_p, "wilcoxon_p": w_p}
+            "t_p": t_p, "wilcoxon_p": w_p,
+            "model": model, "method": method, "points": list(points),
+            "run_dirs": sorted(set(run_dirs))}
 
 
 # The wide tier's 19,252-page anchor carries two different point labels depending on which
@@ -215,7 +254,7 @@ def main():
     POOL_METHODS = ["pool50", "pool33", "pool25", "pool12",
                     "pool50-50-50-50-50-50-50-50-50-50-50-50"]
     corpora = {
-        # NOTE: the proprietary in-domain corpus (run dirs "*_sujb_*", formerly keyed "czreg")
+        # NOTE: the proprietary in-domain corpus (not part of this release)
         # is deliberately absent. The paper reports no result from it, but its 7 tests were
         # still entering this battery and therefore the Bonferroni denominator -- so the family
         # size a reader could reconstruct from the paper did not match the one applied. Its
@@ -288,14 +327,34 @@ def main():
                   f"p={rec['p']:.4f} cert={rec['certified']}")
     (out / "noninferiority.json").write_text(json.dumps(cert, indent=1))
 
-    slopes = {}
-    for m in ["eq3", "xb2"]:
+    # All nine deep-ladder recipes, not just the two new operators. The other seven were
+    # previously computed outside the repo, so the table they feed could not be regenerated;
+    # they are here now, each carrying its run dirs so any row can be traced to the runs it
+    # was fit on. A recipe that cannot be fit is recorded as an error rather than dropped
+    # silently, because a table row vanishing is indistinguishable from a recipe that was
+    # never run.
+    print("--- deep ladder (92 queries)")
+    deep = {}
+    for key, disp_model, model, method, disp_method, ratio, points, shown in DEEP_RECIPES:
         try:
-            slopes[m] = ladder_slopes(cn, m)
-            print(f"slope {m}: {slopes[m]}")
-        except AssertionError as e:
-            print(f"slope {m}: missing runs ({e})")
-    (out / "interaction_new_ops.json").write_text(json.dumps(slopes, indent=1))
+            r = ladder_slopes(model, method, points=points, seeds=DEEP_SEEDS)
+        except (AssertionError, ValueError) as e:
+            deep[key] = {"error": f"{type(e).__name__}: {e}"}
+            print(f"  {key:16s} FAILED {type(e).__name__}: {e}")
+            continue
+        r.update({"display_model": disp_model, "display_method": disp_method,
+                  "ratio": ratio, "shown_in_table": shown})
+        deep[key] = r
+        print(f"  {key:16s} n={r['n_queries']} slope={r['slope']:+.5f} "
+              f"upper95={r['upper95']:+.5f} p={r['perm_p']:.4f}"
+              f"{'' if shown else '   (omitted from the table body)'}")
+    (out / "interaction_deep.json").write_text(json.dumps(deep, indent=1))
+
+    # Kept for continuity: the two new operators under their old keys and old file name.
+    (out / "interaction_new_ops.json").write_text(json.dumps(
+        {m: {k: v for k, v in deep[f"cn/{m}"].items() if k in
+             ("n_queries", "slope", "upper95", "perm_p", "t_p", "wilcoxon_p")}
+         for m in ("eq3", "xb2") if "error" not in deep.get(f"cn/{m}", {"error": 1})}, indent=1))
 
     # High-power drift ceilings: same estimator, 2,419 queries instead of 92. Only
     # (model, method) triples present at EVERY point of the grid can be fit (three for WIDE_GRID,
@@ -334,8 +393,8 @@ def main():
                       f"ceiling={r['ceiling_ndcg'] * 100:+.2f} pts over "
                       f"{r['doublings']:.2f} doublings")
     (out / "interaction_wide.json").write_text(json.dumps(wide, indent=1))
-    print(f"-> {out}/noninferiority.json, {out}/interaction_new_ops.json, "
-          f"{out}/interaction_wide.json")
+    print(f"-> {out}/noninferiority.json, {out}/interaction_deep.json, "
+          f"{out}/interaction_new_ops.json, {out}/interaction_wide.json")
 
 
 if __name__ == "__main__":

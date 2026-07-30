@@ -20,7 +20,7 @@ nDCG@10-relevant page (top-10 union + any gold page in the subset).
 Success criterion: MaxSim Spearman > 0.999, FDE Spearman > 0.99.
 
     CUDA_VISIBLE_DEVICES=1 PYTHONPATH=src:scripts .venv/bin/python \
-        scripts/r1_int8_check.py --model nemotron-colembed-v2-8b --dataset sujb --n-pages 120
+        scripts/r1_int8_check.py --model nemotron-colembed-v2-8b --dataset vidore_v3 --n-pages 120
 """
 
 import argparse
@@ -135,7 +135,7 @@ def main() -> None:
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     ap.add_argument("--model", default="nemotron-colembed-v2-8b")
-    ap.add_argument("--dataset", default="sujb")
+    ap.add_argument("--dataset", default="vidore_v3")
     ap.add_argument("--languages", default="czech,czech_paraphrase")
     ap.add_argument("--n-pages", type=int, default=120)
     ap.add_argument("--fde-reps", type=int, default=16)

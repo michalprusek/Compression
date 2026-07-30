@@ -10,7 +10,7 @@ eigenspectrum and reports `k90` = the number of directions carrying 90% of token
 Because these are *uncentered* moments of L2-normalised tokens, a shared mean direction
 dominates the top eigenvalue, so the descriptor we use excludes it (`no_top1.k90`).
 
-The **usable-width fraction** is `no_top1.k90 / (d - 1)`. Measured on CzReg (517 pages,
+The **usable-width fraction** is `no_top1.k90 / (d - 1)`. Measured on a proprietary in-domain corpus (not part of this release) (517 pages,
 200-page fit):
 
 | checkpoint | d | no-top1 k90 | usable fraction |
@@ -32,7 +32,7 @@ natively-128-d encoder (72.4%, identical to ColQwen), therefore it should compre
 one — even though it is the same checkpoint whose full-width version certifies 8x
 binarisation on all three corpora and retains ~98% of quality at 124x.
 
-## Predictions (CzReg, margin 0.01, one-sided non-inferiority vs its OWN fp baseline)
+## Predictions (a proprietary in-domain corpus (not part of this release), margin 0.01, one-sided non-inferiority vs its OWN fp baseline)
 
 1. **Binarisation (8x) does NOT certify.** Full-width ColEmbed certifies it at the p-floor;
    the 128-d truncation should not. *This is the load-bearing prediction* — it is the one
@@ -40,7 +40,7 @@ binarisation on all three corpora and retains ~98% of quality at 124x.
    checkpoint's spectrum".
 2. **eq-3 (2.7x) DOES certify**, as it does for both native 128-d encoders.
 3. **Dimension-reducing operators die.** PCA-64 (2x on top of 128-d) should lose materially
-   more than PCA-256 does on full-width ColEmbed (2.4pt at 16x on CzReg), because there is
+   more than PCA-256 does on full-width ColEmbed (2.4pt at 16x on a proprietary in-domain corpus (not part of this release)), because there is
    no idle subspace left to discard.
 4. **Ordering:** deficit(binary) > deficit(eq-1) > deficit(eq-2) > deficit(eq-3), with
    eq-1 (same byte budget as binary) beating binary, as on ColNomic.
@@ -56,14 +56,14 @@ binarisation on all three corpora and retains ~98% of quality at 124x.
 ## Protocol
 
 Run `scripts/r1_grid.py` / `scripts/r1_spectral.py` on `nemotron-colembed-v2-8b-d128`
-over CzReg with the same operators and the same test used for every other certificate,
+over a proprietary in-domain corpus (not part of this release) with the same operators and the same test used for every other certificate,
 then compare against this file without editing it.
 
 ---
 
 # RESULTS (appended after the run; predictions above are unedited)
 
-CzReg, 1010 queries, `nemotron-colembed-v2-8b-d128`, margin 0.01, same test as every other
+a proprietary in-domain corpus (not part of this release), 1010 queries, `nemotron-colembed-v2-8b-d128`, margin 0.01, same test as every other
 certificate. Full precision = 0.7697.
 
 | operator | nDCG@10 | deficit | p | certified |
@@ -80,7 +80,7 @@ binarisation at the p-floor on all three corpora. Truncation to 128-d removes th
 **Prediction 2 — FAILED.** eq-3's deficit lands below the margin (0.0051 < 0.01) but the
 test does not certify it (p=0.0745). Effect size right, decision wrong. The truncated
 encoder is measurably less tolerant than the native 128-d encoders whose usable-width
-fraction it matches (ColNomic eq-3 on CzReg: deficit 0.0031, p=1e-4, certified).
+fraction it matches (ColNomic eq-3 on a proprietary in-domain corpus (not part of this release): deficit 0.0031, p=1e-4, certified).
 
 **Prediction 3 — NOT TESTED.** No PCA/PQ fits exist for this variant.
 

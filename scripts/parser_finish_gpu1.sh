@@ -1,8 +1,8 @@
 #!/bin/bash
 # GPU1: unstructured finance_en shard 1 (GPU1 is free now).
 set -uo pipefail
-cd /data/prusek/SUJBOT_benchmarks
-export HF_HOME=/data/prusek/SUJBOT_benchmarks/data/hf_cache
+cd /data/prusek/compression-bench
+export HF_HOME=/data/prusek/compression-bench/data/hf_cache
 export CUDA_VISIBLE_DEVICES=1
 export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 export BENCH_SUBSETS=finance_en
