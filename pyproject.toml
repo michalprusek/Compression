@@ -13,7 +13,11 @@ dependencies = [
     "pyarrow>=17",
     "pillow>=10",
     "ranx>=0.3.20",
-    "numpy",
+    # numpy is CAPPED, not merely declared: ranx -> numba, and numba pins numpy<2.5 (true of
+    # every numba release up to 0.66). Leaving numpy unpinned lets a fresh install resolve to
+    # 2.5, which makes `import ranx` raise ImportError and takes every metric-computing test
+    # with it -- the state this repo was in, with 7 red tests and no CI to notice.
+    "numpy<2.5",
     "scipy>=1.16",
     "scikit-learn>=1.7",
     "matplotlib>=3.10",
@@ -44,3 +48,10 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/bench"]
+
+[tool.pytest.ini_options]
+# src/ and scripts/ are import roots but not installed packages, so without this pytest only
+# works under a hand-typed PYTHONPATH=src:scripts:. -- and a suite that needs a magic incantation
+# is a suite CI will not run.
+pythonpath = ["src", "scripts", "."]
+testpaths = ["tests"]
