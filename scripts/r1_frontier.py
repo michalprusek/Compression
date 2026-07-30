@@ -209,6 +209,50 @@ def collect_runs(runs_dir) -> pd.DataFrame:
     return pd.DataFrame(rows, columns=cols)
 
 
+# Two scripts label the SAME corpus differently: r1_grid writes point "all" for the full
+# 19,252-page ViDoRe index, r1_spectral writes "wide19k" for the identical pages and the
+# identical 2,419 queries, so a wide19k family holds methods but no `full`. The map is applied
+# in BOTH directions: ColNomic's `full` sits at "all" while ColQwen's sits at "wide19k".
+POINT_ALIAS = {"wide19k": "all"}
+
+
+def find_reference_run(df, model, dataset, point, seed, tag):
+    """The reference `full` run for a family, widening the search only in ways that stay valid.
+
+    Three lookups, in order, and the order matters. Same (point, tag) is the only exact
+    match. POINT_ALIAS covers the two labels that name the same 19,252 pages: r1_grid writes
+    "all", r1_spectral writes "wide19k", and the alias is bidirectional because ColNomic's
+    `full` sits at "all" while ColQwen's sits at "wide19k". Finally, a fit-dependent ablation
+    (ft-* foreign fits, fs* fit-size draws) has no `full` of its own and never will: `full`
+    applies no basis, so it is fit-independent by construction and the untagged `full` at the
+    same point IS its reference. Without that last step 177 rows across ~136 families -- the
+    one-page-fit and foreign-fit evidence -- end with a NaN deficit and no verdict.
+
+    Language variants are the exception that makes the fallback safe rather than sloppy: they
+    change the query set, and they already re-run their own `full`, so the exact match fires
+    first and the fallback is never reached for them.
+    """
+    base = df[(df["model"] == model) & (df["dataset"] == dataset)
+              & (df["seed"] == seed) & (df["method"] == "full")]
+    has_tag = "tag_suffix" in df.columns
+    points = [point]
+    if point in POINT_ALIAS:
+        points.append(POINT_ALIAS[point])
+    points += [p for p, a in POINT_ALIAS.items() if a == point]
+    for pt in points:
+        cand = base[base["point"] == pt]
+        if has_tag:
+            cand = cand[cand["tag_suffix"] == tag]
+        if not cand.empty:
+            return cand
+    if has_tag and tag:                      # fit-dependent ablation -> untagged reference
+        for pt in points:
+            cand = base[(base["point"] == pt) & (base["tag_suffix"] == "")]
+            if not cand.empty:
+                return cand
+    return base.iloc[0:0]
+
+
 def mark_significance(
     df: pd.DataFrame, runs_dir, alpha: float = 0.05, n_permutations: int = 10_000
 ) -> pd.DataFrame:
@@ -263,8 +307,6 @@ def mark_significance(
     # certification battery pairs exactly these against the "all" full run and certifies eq-2
     # and eq-3 at the permutation floor. Resolve the reference across the alias rather than
     # dropping the family.
-    POINT_ALIAS = {"wide19k": "all"}
-
     group_keys = ["model", "dataset", "point", "seed"]
     if "tag_suffix" in df.columns:
         # Normalise before grouping, and group with dropna=False. `collect_runs` takes tag_suffix
@@ -278,48 +320,12 @@ def mark_significance(
         df["tag_suffix"] = df["tag_suffix"].fillna("").astype(str)
         group_keys.append("tag_suffix")
 
-    def _find_full(model, dataset, point, seed, tag):
-        """The reference run for a family, widening the search only in ways that stay valid.
-
-        Three lookups, in order, and the order matters. Same (point, tag) is the only exact
-        match. POINT_ALIAS covers the two labels that name the same 19,252 pages: r1_grid writes
-        "all", r1_spectral writes "wide19k", and the alias is bidirectional because ColNomic's
-        `full` sits at "all" while ColQwen's sits at "wide19k". Finally, a fit-dependent ablation
-        (ft-* foreign fits, fs* fit-size draws) has no `full` of its own and never will: `full`
-        applies no basis, so it is fit-independent by construction and the untagged `full` at the
-        same point IS its reference. Without that last step 177 rows across ~136 families -- the
-        one-page-fit and foreign-fit evidence -- end with a NaN deficit and no verdict.
-
-        Language variants are the exception that makes the fallback safe rather than sloppy: they
-        change the query set, and they already re-run their own `full`, so the exact match fires
-        first and the fallback is never reached for them.
-        """
-        base = df[(df["model"] == model) & (df["dataset"] == dataset)
-                  & (df["seed"] == seed) & (df["method"] == "full")]
-        has_tag = "tag_suffix" in df.columns
-        points = [point]
-        if point in POINT_ALIAS:
-            points.append(POINT_ALIAS[point])
-        points += [p for p, a in POINT_ALIAS.items() if a == point]
-        for pt in points:
-            cand = base[base["point"] == pt]
-            if has_tag:
-                cand = cand[cand["tag_suffix"] == tag]
-            if not cand.empty:
-                return cand
-        if has_tag and tag:                      # fit-dependent ablation -> untagged reference
-            for pt in points:
-                cand = base[(base["point"] == pt) & (base["tag_suffix"] == "")]
-                if not cand.empty:
-                    return cand
-        return base.iloc[0:0]
-
     for key, group in df.groupby(group_keys, sort=False, dropna=False):
         full_rows = group[group["method"] == "full"]
         others = group[group["method"] != "full"]
         if full_rows.empty:
-            full_rows = _find_full(key[0], key[1], key[2], key[3],
-                                   key[4] if len(key) > 4 else "")
+            full_rows = find_reference_run(df, key[0], key[1], key[2], key[3],
+                                           key[4] if len(key) > 4 else "")
         if full_rows.empty or others.empty:
             model, dataset, point, seed = key[0], key[1], key[2], key[3]
             reason = "no 'full' run" if full_rows.empty else "no non-'full' methods to compare"

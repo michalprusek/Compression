@@ -1,0 +1,69 @@
+# Runs the unit suite on every push and pull request.
+#
+# Why this exists: the suite had 7 failing tests for an unknown length of time, and one of them
+# was the only test naming mark_significance -- the function where a silent data corruption lived
+# for weeks before an external reviewer found it. A red suite nobody runs is worse than no suite,
+# because the test file's existence reads as coverage.
+#
+# Deliberately CPU-only and dependency-light: every test in `tests/` is a pure-function test that
+# needs no GPU, no HuggingFace download and no data/index tree. The gpu and ocr extras are not
+# installed here, and nothing in `tests/` may come to require them -- if a test needs a GPU it
+# belongs in a chain script under scripts/, not in the suite.
+name: tests
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+concurrency:
+  # A force-push should cancel the run it supersedes rather than queue behind it.
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Install
+        # numpy is capped in pyproject because ranx -> numba pins numpy<2.5; leaving it uncapped
+        # resolves to a numpy that makes `import ranx` raise, which is precisely how the suite went
+        # red. If this step ever fails to resolve, fix the cap rather than pinning around it here.
+        #
+        # torch is installed from the CPU index, not because any test needs a GPU but because
+        # tests/conftest.py imports torch at module level -- so without it pytest cannot even
+        # COLLECT, and the whole suite errors rather than skipping. Making the import optional
+        # would be cheaper and worse: six of seventeen test files would silently skip, which is
+        # the same "looks covered" failure this workflow exists to prevent. transformers is NOT
+        # installed and must stay uninstalled: no test may download a model.
+        run: |
+          python -m pip install --upgrade pip
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -e ".[dev]"
+
+      - name: Show the resolved environment
+        # Printed unconditionally: the failure that broke this suite was a numpy/numba pairing, and
+        # a run log without versions cannot diagnose the next one.
+        run: |
+          python -c "import numpy, numba, ranx, pandas, scipy, torch; print('numpy ', numpy.__version__); print('numba ', numba.__version__); print('pandas', pandas.__version__); print('scipy ', scipy.__version__); print('torch ', torch.__version__); print('ranx imports OK')"
+
+      - name: No test may need a model download
+        # transformers absent is the guard; assert it, so adding a downloading test fails here
+        # rather than turning CI flaky and slow.
+        # A heredoc here would hand Python an indented block and fail on IndentationError, so
+        # this is a one-liner on purpose.
+        run: python -c "import importlib.util,sys; sys.exit('transformers is installed in CI; a test needing it belongs in scripts/, not tests/') if importlib.util.find_spec('transformers') else print('transformers absent, as intended')"
+
+      - name: pytest
+        # pythonpath and testpaths come from [tool.pytest.ini_options], so this needs no
+        # PYTHONPATH incantation. If it ever does again, that config regressed.
+        run: pytest -q --durations=10
