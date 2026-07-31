@@ -19,9 +19,13 @@ from pathlib import Path
 ART = Path("runs/r1_cert/interaction_deep.json")
 OUT = Path("paper/tables/interaction.tex")
 
-# Which recipe carries which table footnote. Kept here rather than in the artifact because it is a
-# statement about the paper's prose, not about the measurement.
-NOTES = {"cn/pool50": "a", "cq/bin": "b"}
+# Footnote on the LADDER SPAN column, for a recipe whose ladder stops short of its model's. Kept
+# here rather than in the artifact because it is a statement about the paper's prose.
+SPAN_NOTES = {"cq/bin": "b"}
+# Footnote on the p column is derived, not listed: any nominally significant slope gets it. Listing
+# them by hand is how the table came to mark one row when three qualify -- the shipped p-values
+# were not reproducible, and the reproducible ones move two more below 0.05.
+NOMINAL_ALPHA = 0.05
 
 
 def fmt(x, places=4):
@@ -31,8 +35,10 @@ def fmt(x, places=4):
 
 
 def span(points):
+    """Ladder span as the paper names its rungs. ROUND, do not truncate: the 39,600-page rung is
+    called 40k everywhere in the prose, and `hi // 1000` renders it 39k."""
     lo, hi = points[0], points[-1]
-    return f"{lo}--{hi // 1000}k" if hi >= 1000 else f"{lo}--{hi}"
+    return f"{lo}--{round(hi / 1000)}k" if hi >= 1000 else f"{lo}--{hi}"
 
 
 def build(deep):
@@ -60,13 +66,17 @@ def build(deep):
               r"\begin{tabular}{@{}llrcrrr@{}}", r"\toprule",
               r"Model & Method & Ratio & Ladder span & Slope & Upper95 & $p$ (perm.) \\",
               r"\midrule"]
+    n_nominal = 0
     for key, v in shown:
-        note = f"\\tnote{{{NOTES[key]}}}" if key in NOTES else ""
+        span_note = f"\\tnote{{{SPAN_NOTES[key]}}}" if key in SPAN_NOTES else ""
+        p_note = ""
+        if v["perm_p"] < NOMINAL_ALPHA:
+            p_note, n_nominal = "\\tnote{a}", n_nominal + 1
         lines.append(f"{v['display_model']} & {v['display_method']} & {v['ratio']}$\\times$ & "
-                     f"{span(v['points'])}{note} & {fmt(v['slope'])} & {fmt(v['upper95'])} & "
-                     f"{v['perm_p']:.3g} \\\\")
+                     f"{span(v['points'])}{span_note} & {fmt(v['slope'])} & {fmt(v['upper95'])} & "
+                     f"{v['perm_p']:.3f}{p_note} \\\\")
     lines += [r"\bottomrule", r"\end{tabular}", ""]
-    return "\n".join(lines), worst_u, min_p
+    return "\n".join(lines), worst_u, min_p, n_nominal
 
 
 def main():
@@ -77,9 +87,11 @@ def main():
 
     if not ART.exists():
         raise SystemExit(f"{ART} missing -- run scripts/r1_cert_tests.py first")
-    tex, worst_u, min_p = build(json.loads(ART.read_text()))
+    tex, worst_u, min_p, n_nominal = build(json.loads(ART.read_text()))
 
     print(f"caption bounds over the omitted rows: Upper95 <= {worst_u:+.4f}, p >= {min_p:.3f}")
+    print(f"nominally significant slopes among the shown rows: {n_nominal} "
+          f"(the caption must say this number, not 'the one')")
     if a.check:
         old = OUT.read_text() if OUT.exists() else ""
         print("MATCHES the file on disk" if old == tex else "DIFFERS from the file on disk")

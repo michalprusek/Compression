@@ -1,0 +1,182 @@
+{
+ "nemotron-colembed-v2-8b-f1024": {
+  "cache_pages": 19252,
+  "d_nominal": 1024,
+  "k90_all_directions": 372,
+  "k90_no_top1": 605,
+  "label": "nemotron-colembed-v2-8b-f1024",
+  "lambda_top1_share": 0.4984959661960602,
+  "n_pages_fit": 200,
+  "n_tokens": 152493,
+  "seed": 0,
+  "sources": [
+   "data/index/vidore_v3/nemotron-colembed-v2-8b-f1024/image/mv_subset_computer_science",
+   "data/index/vidore_v3/nemotron-colembed-v2-8b-f1024/image/mv_subset_energy",
+   "data/index/vidore_v3/nemotron-colembed-v2-8b-f1024/image/mv_subset_finance_en",
+   "data/index/vidore_v3/nemotron-colembed-v2-8b-f1024/image/mv_subset_finance_fr",
+   "data/index/vidore_v3/nemotron-colembed-v2-8b-f1024/image/mv_subset_hr",
+   "data/index/vidore_v3/nemotron-colembed-v2-8b-f1024/image/mv_subset_industrial",
+   "data/index/vidore_v3/nemotron-colembed-v2-8b-f1024/image/mv_subset_pharmaceuticals",
+   "data/index/vidore_v3/nemotron-colembed-v2-8b-f1024/image/mv_subset_physics"
+  ],
+  "usable_width_pct": 59.1
+ },
+ "nemotron-colembed-v2-8b-f128": {
+  "cache_pages": 19252,
+  "d_nominal": 128,
+  "k90_all_directions": 88,
+  "k90_no_top1": 100,
+  "label": "nemotron-colembed-v2-8b-f128",
+  "lambda_top1_share": 0.3724258840084076,
+  "n_pages_fit": 200,
+  "n_tokens": 152493,
+  "seed": 0,
+  "sources": [
+   "data/index/vidore_v3/nemotron-colembed-v2-8b-f128/image/mv_subset_computer_science",
+   "data/index/vidore_v3/nemotron-colembed-v2-8b-f128/image/mv_subset_energy",
+   "data/index/vidore_v3/nemotron-colembed-v2-8b-f128/image/mv_subset_finance_en",
+   "data/index/vidore_v3/nemotron-colembed-v2-8b-f128/image/mv_subset_finance_fr",
+   "data/index/vidore_v3/nemotron-colembed-v2-8b-f128/image/mv_subset_hr",
+   "data/index/vidore_v3/nemotron-colembed-v2-8b-f128/image/mv_subset_industrial",
+   "data/index/vidore_v3/nemotron-colembed-v2-8b-f128/image/mv_subset_pharmaceuticals",
+   "data/index/vidore_v3/nemotron-colembed-v2-8b-f128/image/mv_subset_physics"
+  ],
+  "usable_width_pct": 78.7
+ },
+ "nemotron-colembed-v2-8b-f2048": {
+  "cache_pages": 19252,
+  "d_nominal": 2048,
+  "k90_all_directions": 36,
+  "k90_no_top1": 1027,
+  "label": "nemotron-colembed-v2-8b-f2048",
+  "lambda_top1_share": 0.8581098914146423,
+  "n_pages_fit": 200,
+  "n_tokens": 152493,
+  "seed": 0,
+  "sources": [
+   "data/index/vidore_v3/nemotron-colembed-v2-8b-f2048/image/mv_subset_computer_science",
+   "data/index/vidore_v3/nemotron-colembed-v2-8b-f2048/image/mv_subset_energy",
+   "data/index/vidore_v3/nemotron-colembed-v2-8b-f2048/image/mv_subset_finance_en",
+   "data/index/vidore_v3/nemotron-colembed-v2-8b-f2048/image/mv_subset_finance_fr",
+   "data/index/vidore_v3/nemotron-colembed-v2-8b-f2048/image/mv_subset_hr",
+   "data/index/vidore_v3/nemotron-colembed-v2-8b-f2048/image/mv_subset_industrial",
+   "data/index/vidore_v3/nemotron-colembed-v2-8b-f2048/image/mv_subset_pharmaceuticals",
+   "data/index/vidore_v3/nemotron-colembed-v2-8b-f2048/image/mv_subset_physics"
+  ],
+  "usable_width_pct": 50.2
+ },
+ "nemotron-colembed-v2-8b-f256": {
+  "cache_pages": 19252,
+  "d_nominal": 256,
+  "k90_all_directions": 106,
+  "k90_no_top1": 186,
+  "label": "nemotron-colembed-v2-8b-f256",
+  "lambda_top1_share": 0.6449899673461914,
+  "n_pages_fit": 200,
+  "n_tokens": 152493,
+  "seed": 0,
+  "sources": [
+   "data/index/vidore_v3/nemotron-colembed-v2-8b-f256/image/mv_subset_computer_science",
+   "data/index/vidore_v3/nemotron-colembed-v2-8b-f256/image/mv_subset_energy",
+   "data/index/vidore_v3/nemotron-colembed-v2-8b-f256/image/mv_subset_finance_en",
+   "data/index/vidore_v3/nemotron-colembed-v2-8b-f256/image/mv_subset_finance_fr",
+   "data/index/vidore_v3/nemotron-colembed-v2-8b-f256/image/mv_subset_hr",
+   "data/index/vidore_v3/nemotron-colembed-v2-8b-f256/image/mv_subset_industrial",
+   "data/index/vidore_v3/nemotron-colembed-v2-8b-f256/image/mv_subset_pharmaceuticals",
+   "data/index/vidore_v3/nemotron-colembed-v2-8b-f256/image/mv_subset_physics"
+  ],
+  "usable_width_pct": 72.9
+ },
+ "nemotron-colembed-v2-8b-f4096": {
+  "cache_pages": 19252,
+  "d_nominal": 4096,
+  "k90_all_directions": 20,
+  "k90_no_top1": 1641,
+  "label": "nemotron-colembed-v2-8b-f4096",
+  "lambda_top1_share": 0.8742480874061584,
+  "n_pages_fit": 200,
+  "n_tokens": 152493,
+  "seed": 0,
+  "sources": [
+   "data/index/vidore_v3/nemotron-colembed-v2-8b-f4096/image/mv_subset_computer_science",
+   "data/index/vidore_v3/nemotron-colembed-v2-8b-f4096/image/mv_subset_energy",
+   "data/index/vidore_v3/nemotron-colembed-v2-8b-f4096/image/mv_subset_finance_en",
+   "data/index/vidore_v3/nemotron-colembed-v2-8b-f4096/image/mv_subset_finance_fr",
+   "data/index/vidore_v3/nemotron-colembed-v2-8b-f4096/image/mv_subset_hr",
+   "data/index/vidore_v3/nemotron-colembed-v2-8b-f4096/image/mv_subset_industrial",
+   "data/index/vidore_v3/nemotron-colembed-v2-8b-f4096/image/mv_subset_pharmaceuticals",
+   "data/index/vidore_v3/nemotron-colembed-v2-8b-f4096/image/mv_subset_physics"
+  ],
+  "usable_width_pct": 40.1
+ },
+ "nemotron-colembed-v2-8b-f512": {
+  "cache_pages": 19252,
+  "d_nominal": 512,
+  "k90_all_directions": 201,
+  "k90_no_top1": 341,
+  "label": "nemotron-colembed-v2-8b-f512",
+  "lambda_top1_share": 0.5785317420959473,
+  "n_pages_fit": 200,
+  "n_tokens": 152493,
+  "seed": 0,
+  "sources": [
+   "data/index/vidore_v3/nemotron-colembed-v2-8b-f512/image/mv_subset_computer_science",
+   "data/index/vidore_v3/nemotron-colembed-v2-8b-f512/image/mv_subset_energy",
+   "data/index/vidore_v3/nemotron-colembed-v2-8b-f512/image/mv_subset_finance_en",
+   "data/index/vidore_v3/nemotron-colembed-v2-8b-f512/image/mv_subset_finance_fr",
+   "data/index/vidore_v3/nemotron-colembed-v2-8b-f512/image/mv_subset_hr",
+   "data/index/vidore_v3/nemotron-colembed-v2-8b-f512/image/mv_subset_industrial",
+   "data/index/vidore_v3/nemotron-colembed-v2-8b-f512/image/mv_subset_pharmaceuticals",
+   "data/index/vidore_v3/nemotron-colembed-v2-8b-f512/image/mv_subset_physics"
+  ],
+  "usable_width_pct": 66.7
+ },
+ "nemotron-colembed-v2-8b-pca128": {
+  "cache_pages": 19252,
+  "d_nominal": 128,
+  "k90_all_directions": 1,
+  "k90_no_top1": 92,
+  "label": "nemotron-colembed-v2-8b-pca128",
+  "lambda_top1_share": 0.935718834400177,
+  "n_pages_fit": 200,
+  "n_tokens": 152493,
+  "pca_dims": 128,
+  "pca_path": "data/index/_r1_fits/vidore19000s0-colembed/pca.npz",
+  "seed": 0,
+  "sources": [
+   "data/index/vidore_v3/nemotron-colembed-v2-8b/image/mv_subset_computer_science",
+   "data/index/vidore_v3/nemotron-colembed-v2-8b/image/mv_subset_energy",
+   "data/index/vidore_v3/nemotron-colembed-v2-8b/image/mv_subset_finance_en",
+   "data/index/vidore_v3/nemotron-colembed-v2-8b/image/mv_subset_finance_fr",
+   "data/index/vidore_v3/nemotron-colembed-v2-8b/image/mv_subset_hr",
+   "data/index/vidore_v3/nemotron-colembed-v2-8b/image/mv_subset_industrial",
+   "data/index/vidore_v3/nemotron-colembed-v2-8b/image/mv_subset_pharmaceuticals",
+   "data/index/vidore_v3/nemotron-colembed-v2-8b/image/mv_subset_physics"
+  ],
+  "usable_width_pct": 72.4
+ },
+ "nemotron-colembed-v2-8b-pca192": {
+  "cache_pages": 19252,
+  "d_nominal": 192,
+  "k90_all_directions": 1,
+  "k90_no_top1": 130,
+  "label": "nemotron-colembed-v2-8b-pca192",
+  "lambda_top1_share": 0.9274770617485046,
+  "n_pages_fit": 200,
+  "n_tokens": 152493,
+  "pca_dims": 192,
+  "pca_path": "data/index/_r1_fits/vidore19000s0-colembed/pca.npz",
+  "seed": 0,
+  "sources": [
+   "data/index/vidore_v3/nemotron-colembed-v2-8b/image/mv_subset_computer_science",
+   "data/index/vidore_v3/nemotron-colembed-v2-8b/image/mv_subset_energy",
+   "data/index/vidore_v3/nemotron-colembed-v2-8b/image/mv_subset_finance_en",
+   "data/index/vidore_v3/nemotron-colembed-v2-8b/image/mv_subset_finance_fr",
+   "data/index/vidore_v3/nemotron-colembed-v2-8b/image/mv_subset_hr",
+   "data/index/vidore_v3/nemotron-colembed-v2-8b/image/mv_subset_industrial",
+   "data/index/vidore_v3/nemotron-colembed-v2-8b/image/mv_subset_pharmaceuticals",
+   "data/index/vidore_v3/nemotron-colembed-v2-8b/image/mv_subset_physics"
+  ],
+  "usable_width_pct": 68.1
+ }
+}

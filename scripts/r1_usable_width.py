@@ -60,6 +60,13 @@ def main() -> None:
     ap.add_argument("--n-pages", type=int, default=200)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--out", default="runs/r1_cert/usable_width.json")
+    # Measuring a PCA-reduced representation needs the transform applied first, because usable
+    # width is a property of the vectors a recipe actually stores. Doing it analytically from the
+    # eigenvalue spectrum is close but wrong: PCA-k re-normalises AFTER projecting, which changes
+    # the second moment (192 dimensions: 72.8% analytic against the measured value).
+    ap.add_argument("--pca-path", default=None,
+                    help="npz with 'mean' and 'components'; measure the PCA-reduced vectors")
+    ap.add_argument("--pca-dims", type=int, default=None, help="keep this many components")
     a = ap.parse_args()
 
     from bench.mvcomp.cache_index import CorpusCache
@@ -72,9 +79,22 @@ def main() -> None:
         [np.asarray(p, dtype=np.float32).reshape(-1, np.asarray(p).shape[-1])
          for _, p in cache.iter_pages(idx, device="cpu")], axis=0)
 
+    pca_meta = {}
+    if a.pca_path:
+        if not a.pca_dims:
+            raise SystemExit("--pca-path needs --pca-dims")
+        z = np.load(a.pca_path)
+        mean, comps = z["mean"].astype(np.float32), z["components"].astype(np.float32)
+        if comps.shape[0] != X.shape[1]:          # stored [k, D]; we need [D, k]
+            comps = comps.T
+        comps = comps[:, :a.pca_dims]
+        X = (X - mean) @ comps
+        X /= np.maximum(np.linalg.norm(X, axis=-1, keepdims=True), 1e-9)
+        pca_meta = {"pca_path": a.pca_path, "pca_dims": a.pca_dims}
+
     rec = usable_width(X)
     rec.update({"label": a.label, "n_pages_fit": n, "seed": a.seed,
-                "cache_pages": int(cache.n_pages), "sources": list(a.cache_dir)})
+                "cache_pages": int(cache.n_pages), "sources": list(a.cache_dir), **pca_meta})
     print(f"{a.label}: d={rec['d_nominal']} k90(no top1)={rec['k90_no_top1']} "
           f"usable={rec['usable_width_pct']}%  ({rec['n_tokens']} tokens from {n} pages)")
 
