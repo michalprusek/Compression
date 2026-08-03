@@ -37,10 +37,13 @@ OUT = Path("paper/figures/fig_doseresp.pdf")
 CONTRAST = [("nemotron-colembed-v2-8b-pca128", "pca128", "bin-pca128", "PCA-128"),
             ("nemotron-colembed-v2-8b-pca192", "pca192", "bin-pca192", "PCA-192")]
 
-# Geometry contract with paper/main.tex: included at width=\linewidth inside a `figure`, and
-# llncs sets \textwidth = 12.2 cm = 4.803 in. Canvas 4.8 in wide means 1:1 on the page, so the
-# point sizes below are literally what the reader sees. Do not shrink the canvas without
-# raising the fonts by the same factor.
+# Geometry contract with paper/main.tex: included at width=0.93\linewidth inside a `figure`, and
+# llncs sets \textwidth = 12.2 cm = 4.803 in, so the figure displays 4.467 in wide. The canvas
+# below matches that exactly, which keeps the scale factor at 1:1 and makes the point sizes here
+# literally what the reader sees. The paper needed ~1.5 lines back and this was the only place
+# left that could give them without losing a result; taking it from the canvas rather than from
+# \linewidth is what keeps the 8 pt labels at 8 pt instead of shrinking them to 7.4.
+# If main.tex changes the 0.93, change the figsize below by the same factor.
 RC = {
     "font.size": 8,
     "axes.labelsize": 8.5,
@@ -107,7 +110,7 @@ def main():
     y = [r["deficit"] for r in rows]
 
     with plt.rc_context(RC):
-        fig, ax = plt.subplots(figsize=(4.8, 1.38))
+        fig, ax = plt.subplots(figsize=(4.467, 1.284))
 
         # Margin, crossing band and native band are named in a LEGEND, not in floating text.
         # The figure is wide and short to fit the page budget, which leaves too little vertical
