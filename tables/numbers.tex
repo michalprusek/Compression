@@ -18,17 +18,27 @@
 % comparing the ledger's `sig_below_full` column (conventional two-sided paired test) with
 % `noninferior` (our one-sided test at delta = 0.01).
 % DEEP tier = dataset vidore_v3, point in {500, 2000, 8000, 19000, 39600, 75000, 150000}.
+%
+% !!! NOT CURRENTLY REPRODUCIBLE -- REGENERATE BEFORE SUBMITTING. These six counts were taken
+% on the 2026-07-29 ledger; the ledger was rebuilt again on 2026-07-30 (its current mtime) and
+% no committed script recomputes them, so the selection that produced them is not recorded.
+% Re-deriving them on the present 1,638-row ledger fails under every filter tried -- native-fits
+% only or not, controls (rq*/xb*/sba) excluded or not, vidore_v3 only or all datasets, verdict
+% column required non-empty or not: 16 combinations, closest 1,158/719/620/403 against
+% 1,208/764/665/410. Only \biteDeepOver reproduces, and only under the loosest filter.
+% This matters because \biteDeepNS/\biteDeepN/\biteDeepRef is the abstract's headline statistic
+% about the instrument. Write the selection into a script, rerun it, and update these four.
 \newcommand{\biteDeepN}{1{,}208}      % all compressed configurations on the deep ladder
 \newcommand{\biteDeepNS}{764}         % of those, sig_below_full == False (62.3%)
-\newcommand{\biteDeepRef}{665}        % of those 752, noninferior == False (86.3%)
-\newcommand{\biteDeepOver}{410}       % of those 649, mean_diff > 0.01 (no data would cure)
-% worst mean_diff among the 752: colqwen25-3b / vidore_v3 / 500 / s0 / pcapq32m8 = 0.05044.
+\newcommand{\biteDeepRef}{665}        % of those \biteDeepNS, noninferior == False (86.3%)
+\newcommand{\biteDeepOver}{410}       % of those \biteDeepRef, mean_diff > 0.01 (no data cures)
+% worst mean_diff among the \biteDeepNS{}: colqwen25-3b / vidore_v3 / 500 / s0 / pcapq32m8 = 0.05044.
 \newcommand{\biteWorst}{5.0}
 % HIGH-POWER tier = vidore_v3 points {all, wide40k, wide150k} + mmdocir point "all".
 \newcommand{\biteWideN}{143}          % compressed configurations
-\newcommand{\biteWideNS}{29}          % sig_below_full == False (26.8%); 0 of them refused
+\newcommand{\biteWideNS}{29}          % sig_below_full == False (26.8%)
 % --- margin sensitivity (Sec. 3.2) ---
-% Verdicts recomputed on the 142 high-power configurations under the normal approximation
+% Verdicts recomputed on the \biteWideN{} high-power configurations under the normal approx.
 % to the same one-sided test, certified iff mean_diff + 1.645/2.8016 * mde < delta (mde is
 % the 80%-power paired MDE stored in the ledger). The rule reproduces 1,634 of the 1,639
 % actual `noninferior` verdicts in the ledger and all 48 in this subset, so the counts at
@@ -77,12 +87,14 @@
 \newcommand{\biteDeepRecipes}{92}      % distinct (model, method) on the deep ladder
 \newcommand{\biteRefRecipes}{75}       % distinct recipes among the refusals
 \newcommand{\biteOverRecipes}{59}      % distinct recipes refused for effect size
-% biteWideN=178 high-power configurations; 45 pass the convention, of which we refuse 14 --
-% so the two inferences no longer agree everywhere at high power, and the prose says so.
+% Of the \biteWideN{} high-power configurations, \biteWideNS{} pass the convention and we
+% refuse \biteWideRef{} of those, so the two inferences do not agree even at high power.
+% (The earlier comment here quoted 178/45/14, from a superseded ledger. Same caveat as the
+% deep-tier block above: no committed script recomputes these, so regenerate before submitting.)
 \newcommand{\biteWideRef}{3}
 % Certification battery after adding every cell Table 2 displays (was 68): 107 tests,
-% Bonferroni 0.05/107 = 0.00047, 41 reject at alpha=0.05, 30 at the 1e-4 permutation floor,
-% 30 survive correction, 11 nominal-only.
+% Bonferroni 0.05/107 = 0.00047, 41 reject at alpha=0.05, 23 sit at the 1e-5 permutation
+% floor (see the resolution note at the foot of this file), 30 survive correction, 11 nominal.
 \newcommand{\battN}{107}
 \newcommand{\battReject}{41}
 \newcommand{\battFloor}{23}
