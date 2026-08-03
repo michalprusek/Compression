@@ -28,7 +28,7 @@ COLS = [("MMDocIR", {CE: "ce-mmdocir", CN: "mmdocir", CQ: "cq-mmdocir",
         ("150k", {CE: "ce-wide150k", CN: "wide150k", CQ: "cq-wide150k"})]
 
 PRETTY = {"bin": "binary", "pool50": "pool50", "pool33": "pool33", "pool25": "pool25",
-          "eq1": "eq-1", "eq2": "eq-2", "eq3": "eq-3", "pcapq64m16": "PCA64$\\to$PQ16",
+          "eq1": "EigQ-1", "eq2": "EigQ-2", "eq3": "EigQ-3", "pcapq64m16": "PCA64$\\to$PQ16",
           "pcapq256m64": "PCA256$\\to$PQ64",
           "stack-pool50-pca256-m64": "stack", "stack-pool50-pca64-m16": "stack"}
 CONTROLS = ("rq", "sba", "xb", "fde")

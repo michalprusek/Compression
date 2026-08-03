@@ -97,7 +97,7 @@ DEEP_RECIPES = [
     ("ce/pcapq256m64", "ColEmbed", "nemotron-colembed-v2-8b", "pcapq256m64",
      r"PCA-256$\to$PQ-64", "62", _TO40K, True),
     ("cq/bin", "ColQwen", "colqwen25-3b", "bin", "binary", "8", _TO19K, True),
-    ("cn/eq3", "ColNomic", "colnomic-multimodal-7b", "eq3", "eq-3", "2.7", _TO19K, False),
+    ("cn/eq3", "ColNomic", "colnomic-multimodal-7b", "eq3", "EigQ-3", "2.7", _TO19K, False),
     ("cn/xb2", "ColNomic", "colnomic-multimodal-7b", "xb2", "xb2", "4", _TO19K, False),
     ("cn/stack14x", "ColNomic", "colnomic-multimodal-7b", "stack-pool50-pca64-m16",
      r"pool50$\to$PCA-64$\to$PQ-16", "14", _TO150K, False),

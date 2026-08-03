@@ -112,7 +112,7 @@ FAMILIES = [  # (key, legend label, colour, marker)
     ("pca", "PCA", "#56B4E9", "D"),
     ("pcapq", "PCA$\\to$PQ", "#E69F00", "^"),
     ("sign", "sign (bin/xb)", "#D55E00", "o"),
-    ("eq", "eq-$b$", "#009E73", "X"),
+    ("eq", "EigQ-$b$", "#009E73", "X"),
     ("rq", "rq-$b$ (control)", "#888888", "P"),
 ]
 FAM_STYLE = {k: (c, m) for k, _, c, m in FAMILIES}
@@ -156,7 +156,7 @@ def _assert_on_canvas(ax, pts, off_frame_n=0):
 
 def fig_frontier():
     annots = {  # (model, method) -> (label, offset pts, ha)
-        ("colnomic-multimodal-7b", "eq3"): ("eq-3", (0, 8), "center"),
+        ("colnomic-multimodal-7b", "eq3"): ("EigQ-3", (0, 8), "center"),
         ("colnomic-multimodal-7b", "bin"): ("binary", (0, -15), "center"),
         ("colnomic-multimodal-7b", "pool50"): ("pool50", (8, -3), "left"),
         ("colnomic-multimodal-7b", "pcapq64m32"): ("PCA64$\\to$PQ32", (7, -13), "left"),
@@ -251,7 +251,7 @@ def fig_deficit():
     PANELS = [
         ("colnomic-multimodal-7b", [
             ("pool50", "pool50 (2$\\times$)", "#0072B2", "s"),
-            ("eq3", "eq-3 (2.7$\\times$)", "#009E73", "X"),
+            ("eq3", "EigQ-3 (2.7$\\times$)", "#009E73", "X"),
             ("bin", "binary (8$\\times$)", "#D55E00", "o"),
             ("stack-pool50-pca64-m16", "3-op stack (14$\\times$)", "#CC79A7", "D"),
         ]),
@@ -375,7 +375,7 @@ def fig_trajectories():
             meths = [("full", "full"), ("pool50", "pool50 (2$\\times$)"),
                      ("bin", "binary (8$\\times$)")]
             if model == "colnomic-multimodal-7b":
-                meths.append(("eq3", "eq-3 (2.7$\\times$)"))
+                meths.append(("eq3", "EigQ-3 (2.7$\\times$)"))
             for meth, lbl in meths:
                 d = deep(model, meth)
                 if d.empty:
@@ -441,15 +441,20 @@ def tab_production():
     (ViDoRe wide 2,419-q tier at 19k and deep 92-q ladder at 19k). Latency columns
     are measured on the public 500-page ViDoRe index (vid500)."""
     rows = []
+    # This spec had drifted from the shipped table: it omitted the four EigQ rows the paper's
+    # production recommendation actually rests on, and carried ColQwen, which Sec. 7 does not
+    # discuss and which costs two lines on a page with none to spare. Regenerating with the old
+    # spec would therefore have deleted three recommended recipes. Rebuilt to match the paper.
     spec = [
         ("colnomic-multimodal-7b", "ColNomic-7B (Apache-2.0)",
-         [("full", "full", 1), ("pool50", "pool50 (2$\\times$)", 2), ("bin", "binary (8$\\times$)", 8)]),
+         [("full", "full", 1), ("pool50", "pool50 (2$\\times$)", 2),
+          ("eq3", "EigQ-3 (2.7$\\times$)", 2.7), ("eq2", "EigQ-2 (4$\\times$)", 4),
+          ("eq1", "EigQ-1 (8$\\times$)\\textsuperscript{n}", 8),
+          ("bin", "binary (8$\\times$)", 8)]),
         ("nemotron-colembed-v2-8b", "ColEmbed-8B (CC-BY-NC)",
          [("full", "full", 1), ("bin", "binary (8$\\times$)", 8),
           ("pcapq256m64", "PCA256$\\to$PQ64 (62$\\times$)", 62),
           ("stack-pool50-pca256-m64", "full stack (124$\\times$)", 124)]),
-        ("colqwen25-3b", "ColQwen-3B (non-comm.)",
-         [("full", "full", 1), ("pool50", "pool50 (2$\\times$)", 2)]),
     ]
     import glob as _glob
     lat = {}  # (model, method, device) -> median_ms from vid500 latency JSONs
@@ -458,7 +463,14 @@ def tab_production():
             lat[(rec["model"], rec["method"], rec["device"])] = rec["median_ms"]
     for model, mlabel, methods in spec:
         for i, (meth, rlabel, ratio) in enumerate(methods):
+            # The 2,419-query tier at 19k is keyed "all" for most recipes but "wide19k" for the
+            # EigQ family, which was added to the ledger later. They are the same pool, the same
+            # queries and the same size; only the label differs. Looking up "all" alone silently
+            # rendered three recommended recipes as "--".
+            # (`or` is unusable here: row_at returns a pandas Series, whose truth value raises.)
             wide = row_at(model, meth, "vidore_v3", "all")
+            if wide is None:
+                wide = row_at(model, meth, "vidore_v3", "wide19k")
             v = deep(model, meth)
             v19 = v[v.point == 19000].ndcg.iloc[0] if not v.empty else float("nan")
             # Bytes AND timings both come from the public 500-page ViDoRe index, which is what
@@ -473,20 +485,26 @@ def tab_production():
                                  "back to another index for a column the caption attributes to "
                                  "ViDoRe-500")
             kb = v500.bytes_page / 1024.0
+            # LNCS house style throughout the paper is 150{,}000, not 150,000: a bare comma in
+            # text mode picks up a spurious space. Emit the braced form so a regeneration does
+            # not quietly restyle the table away from the prose around it.
+            def thou(x):
+                return f"{x:,.0f}".replace(",", "{,}")
             wtxt = f"{wide.ndcg10:.3f}" if wide is not None else "--"
             vtxt = f"{v19:.3f}" if np.isfinite(v19) else "--"
             gpu = f"{v500.median_ms_gpu:.1f}" if np.isfinite(v500.median_ms_gpu) else "--"
-            cpu = f"{v500.median_ms_cpu:,.0f}" if np.isfinite(v500.median_ms_cpu) else "--"
+            cpu = thou(v500.median_ms_cpu) if np.isfinite(v500.median_ms_cpu) else "--"
             first = f"\\multirow{{{len(methods)}}}{{*}}{{{mlabel}}}" if i == 0 else ""
-            rows.append(f"{first} & {rlabel} & {wtxt} & {vtxt} & {kb:,.0f} & {gpu} & {cpu} \\\\")
+            rows.append(f"{first} & {rlabel} & {wtxt} & {vtxt} & {thou(kb)} & {gpu} & {cpu} \\\\")
         rows.append("\\midrule")
     body = "\n".join(rows[:-1])
     (TABS / "production.tex").write_text(
+        # ONE header row. The second row (Wide-19k / Deep-19k / GPU / CPU) plus its two
+        # \cmidrules cost ~1.5 typeset lines on a page that had none to spare; the column
+        # meanings now live in the caption instead. No data cell changed.
         "\\begin{tabular}{@{}llccrrr@{}}\n\\toprule\n"
         "Model (license) & Recipe (ratio) & \\multicolumn{2}{c}{nDCG@10} & KB/page & "
-        "\\multicolumn{2}{c}{ms/query} \\\\\n"
-        "\\cmidrule(lr){3-4}\\cmidrule(lr){6-7}\n"
-        " & & Wide-19k & Deep-19k & & GPU & CPU \\\\\n\\midrule\n"
+        "GPU & CPU \\\\\n\\midrule\n"
         + body + "\n\\bottomrule\n\\end{tabular}\n")
 
 

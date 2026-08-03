@@ -22,10 +22,19 @@ OUT = Path("paper/tables/interaction.tex")
 # Footnote on the LADDER SPAN column, for a recipe whose ladder stops short of its model's. Kept
 # here rather than in the artifact because it is a statement about the paper's prose.
 SPAN_NOTES = {"cq/bin": "b"}
+# The artifact stores the operator's old display name, "eq-3". The paper renamed it because
+# "eq-1" reads as a cross-reference to Equation (1), which readers hit on every occurrence. The
+# rename is a display concern, so it is applied here rather than by re-running the fits.
+DISPLAY_RENAME = {"eq-1": "EigQ-1", "eq-2": "EigQ-2", "eq-3": "EigQ-3"}
 # Footnote on the p column is derived, not listed: any nominally significant slope gets it. Listing
 # them by hand is how the table came to mark one row when three qualify -- the shipped p-values
 # were not reproducible, and the reproducible ones move two more below 0.05.
 NOMINAL_ALPHA = 0.05
+
+
+def disp(v):
+    """Operator label as the paper names it, remapping the artifact's older spelling."""
+    return DISPLAY_RENAME.get(v["display_method"], v["display_method"])
 
 
 def fmt(x, places=4):
@@ -56,7 +65,7 @@ def build(deep):
              f"rows are summarised in the caption.",
              "% Omitted (model / method / ratio / span / slope / Upper95 / p):"]
     for _, v in omitted:
-        lines.append(f"%   {v['display_model']} {v['display_method']} {v['ratio']}x "
+        lines.append(f"%   {v['display_model']} {disp(v)} {v['ratio']}x "
                      f"{span(v['points'])}  {v['slope']:+.4f} {v['upper95']:+.4f} "
                      f"{v['perm_p']:.3f}")
     worst_u = max(v["upper95"] for _, v in omitted)
@@ -72,7 +81,7 @@ def build(deep):
         p_note = ""
         if v["perm_p"] < NOMINAL_ALPHA:
             p_note, n_nominal = "\\tnote{a}", n_nominal + 1
-        lines.append(f"{v['display_model']} & {v['display_method']} & {v['ratio']}$\\times$ & "
+        lines.append(f"{v['display_model']} & {disp(v)} & {v['ratio']}$\\times$ & "
                      f"{span(v['points'])}{span_note} & {fmt(v['slope'])} & {fmt(v['upper95'])} & "
                      f"{v['perm_p']:.3f}{p_note} \\\\")
     lines += [r"\bottomrule", r"\end{tabular}", ""]
