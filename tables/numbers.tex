@@ -87,11 +87,16 @@
 \newcommand{\biteDeepRecipes}{92}      % distinct (model, method) on the deep ladder
 \newcommand{\biteRefRecipes}{75}       % distinct recipes among the refusals
 \newcommand{\biteOverRecipes}{59}      % distinct recipes refused for effect size
-% Of the \biteWideN{} high-power configurations, \biteWideNS{} pass the convention and we
-% refuse \biteWideRef{} of those, so the two inferences do not agree even at high power.
-% (The earlier comment here quoted 178/45/14, from a superseded ledger. Same caveat as the
-% deep-tier block above: no committed script recomputes these, so regenerate before submitting.)
-\newcommand{\biteWideRef}{3}
+% CORRECTED 2026-08-03, and it was a false claim, not a stale one. This macro was 3, and the
+% prose read "we still refuse 3" at high power. All three rows -- and 23 in total across the
+% high-power cells -- carry EMPTY mean_diff and mde: they were never tested. An untested row's
+% `sig_below_full` and `noninferior` both read False, which is indistinguishable from "the
+% convention passed it and we refused it", so counting them manufactured the exact effect the
+% sentence claimed. Among the 157 high-power configurations that carry an actual test result,
+% the count of "convention passes, certificate refuses" is ZERO, under every filter tried.
+% That is also the better story: the two inferences diverge only where power is lacking, which
+% is what the paper argues. scripts/r1_bite_counts.py recomputes this and excludes untested rows.
+\newcommand{\biteWideRef}{0}
 % Certification battery after adding every cell Table 2 displays (was 68): 107 tests,
 % Bonferroni 0.05/107 = 0.00047, 41 reject at alpha=0.05, 23 sit at the 1e-5 permutation
 % floor (see the resolution note at the foot of this file), 30 survive correction, 11 nominal.
