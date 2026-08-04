@@ -90,7 +90,7 @@
 \begin{abstract}
 Late-interaction retrievers lead single-stage visual document retrieval because they store one
 embedding per image patch rather than one per page, which also inflates the index
-36--381$\times$ over a dense one. How far that index compresses turns out to be a property of the
+16--381$\times$ over a dense one. How far that index compresses turns out to be a property of the
 encoder checkpoint, and we show it by manipulation rather than correlation: prefix-truncating a
 4{,}096-dimensional encoder to 128 dimensions moves its tolerance into the narrow encoders'
 regime, changing no weight and no training datum, exactly as a descriptor read from its cached
@@ -117,8 +117,8 @@ Index compression \and Non-inferiority testing.}
 \section{Introduction}\label{sec:intro}
 
 Making a few hundred thousand scanned pages searchable with a late-interaction retriever, the
-most accurate single-stage option, costs 36--381 times a conventional embedding index. At
-150{,}000 pages, where our sweep ends, that is 43\,GB for a 128-dimensional encoder and 460\,GB
+most accurate single-stage option, costs 16--381 times a conventional embedding index. At
+150{,}000 pages, where our sweep ends, that is 44\,GB for a 128-dimensional encoder and 469\,GB
 for a 4{,}096-dimensional one, against roughly 1.2\,GB for a dense baseline. The remedy is
 compression, and every deployment then has to ask how far it can compress before quality suffers.
 What that answer is worth elsewhere decides who does the work: if it is a fact about the
@@ -166,7 +166,7 @@ S(Q,D)\;=\;\sum_{i=1}^{n_q}\,\max_{1\le j\le n_d}\,\langle \mathbf{q}_i,\mathbf{
 \end{equation}
 which is why a query term can align with the one region carrying it, and why the whole point set
 must be stored: $n_d \cdot d \cdot b$ bytes per page for $n_d$ patches of $d$ dimensions at $b$
-bytes each, 0.3--3\,MB against roughly 8\,KB for a dense bi-encoder. Quality is normalised
+bytes each, 0.1--3.1\,MB against roughly 8\,KB for a dense bi-encoder. Quality is normalised
 discounted cumulative gain (nDCG@10) throughout. It runs from 0 to 1, looks only at the ten
 pages returned, and rewards putting the correct ones first, so it moves only when compression
 reorders pages. Our margin $\delta$ is one point of it, 0.01. That is the scale on which a pool's
@@ -178,7 +178,7 @@ answer in about a second, so scoring is an exhaustive exact scan and approximate
 nearest-neighbour machinery is unnecessary. Retrieval is also \emph{single-stage}: we never re-score
 the top pages with a cross-encoder, a second model that reads query and page together, far more
 accurate and far slower (\cref{sec:production}). Compression here buys disk footprint, not speed:
-the 43\,GB and 460\,GB above fall to 16\,GB and 57\,GB under the recipes we certify.
+the 44\,GB and 469\,GB above fall to 16\,GB and 59\,GB under the recipes we certify.
 
 \emph{Visual late interaction and its indexes.} The storage problem is ColBERT's
 legacy~\cite{khattab2020colbert}, answered in text by residual quantization, pruning, bit-vector
@@ -261,7 +261,8 @@ which is why we certify on paired per-query differences where those redraws canc
 
 \emph{Two populations, because power differs.} We run two sets of experiments and name them
 throughout. The \emph{size sweep} is deep in size and thin in queries: seven sizes, 92 queries,
-and a minimum detectable effect of 1.3--3.1 nDCG points, far above the margin, so it
+and a minimum detectable effect with a median of 2.7 nDCG points and a worst cell at 10, far
+above the margin, so it
 \emph{describes} trajectories and cannot certify except where paired variance is near zero. The
 \emph{high-power set} is the reverse, the full 2{,}419-query ViDoRe pool at 19k, 40k and 150k
 pages plus MMDocIR, and certification along the scale axis rests on it. The two differ in level
@@ -576,8 +577,9 @@ index is still 381\,KB/page against ColNomic's 71\,KB at $4\times$, so a disk-bo
 $5.4\times$ the bytes for 2.8 nDCG points. Ratio tolerance follows usable width; absolute
 footprint at certified quality does not.
 
-\emph{Limitations.} On \emph{power}: the size sweep's 92 easier-subset queries give a minimum
-detectable effect of up to three points, so certification rests on the high-power set. On
+\emph{Limitations.} On \emph{power}: the size sweep's 92 easier-subset queries give a median
+minimum detectable effect of 2.7 nDCG points and up to 10 in the worst cell, so certification
+rests on the high-power set. On
 \emph{scope}: past 40k pages the size sweep is ColNomic's alone, though the certificates are three
 encoders'; it is English-only, though the certificates cover five further languages, and its
 distractors shift domain. One asymmetry matters: ColEmbed is the only 4{,}096-dimensional
