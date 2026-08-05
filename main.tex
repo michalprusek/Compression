@@ -248,10 +248,9 @@ excluding the shared mean; usable width $=k_{90}/(d-1)$, from 200 int8-cached Vi
 \input{tables/spectrum}
 \end{table}
 
-\emph{Corpora, and the pages we add.} Every reported score is on public data, and we flag the
-choices that rest on development data. English \emph{ViDoRe~v3}~\cite{vidore3} supplies the scale
-sweep, and \emph{MMDocIR}~\cite{mmdocir2025} adds a second corpus of 20{,}395 pages and 1{,}658
-queries. Size must be the only thing changing along the sweep, so, following
+\emph{Corpora, and the pages we add.} Every reported score is on public data. English
+\emph{ViDoRe~v3}~\cite{vidore3} supplies the scale sweep and
+\emph{MMDocIR}~\cite{mmdocir2025} a second corpus of 20{,}395 pages and 1{,}658 queries. Size must be the only thing changing along the sweep, so, following
 CoRECT~\cite{caspari2026corect}, we hold 92 queries and their correct pages fixed and grow the
 pool with \emph{distractors}, pages answering none of them, from MMDocIR and
 govdocs1~\cite{garfinkel2009govdocs}. Seven nested points run from 500 to 150k pages, every
@@ -271,7 +270,7 @@ inside the smallest pool. Those pages also crowd the smallest pools, so we treat
 rungs as confirmatory and the full sweep as trajectory only.
 
 \emph{Encoders.} The four checkpoints of \cref{tab:models} contrast in token width, backbone and
-licensing. ColNomic is the permissively licensed one, and the only such \emph{visual}
+licensing. ColNomic is the permissively licensed one, and was the only such \emph{visual}
 late-interaction model at this level when these experiments ran~\cite{modernvbert2025}. ColQwen is
 its backbone sibling, both LoRA fine-tunes of Qwen2.5-VL~\cite{qwen25vl}, so the pair varies only
 the fine-tune. ColPali~v1.3~\cite{faysse2025colpali} adds a third backbone, PaliGemma-3B, so no conclusion
@@ -405,15 +404,22 @@ width tolerate more than a prefix. ViDoRe, 19{,}252 pages, 2{,}419 queries.}
 Two bins with an unknown boundary are weak evidence, so we swept the width
 (\cref{fig:doseresp}): the deficit rises monotonically from $+0.001$ at 4{,}096 dimensions to
 $+0.078$ at 128, crossing the margin at 59--67\% usable width.
-\emph{Is it the spectrum, or just $d$?} The sweep alone cannot say, because prefix truncation
-moves usable width and $d$ together. Sign-code error falls as $1/\sqrt{d}$, so a
-4{,}096-dimensional encoder estimates an inner product with roughly a fifth the noise of a
-128-dimensional one, and $d$ can be read off a config file. Our own data separate the two:
-PCA-128 and prefix-256 sit at the same usable width, 72.4\% against 72.9\%, and it is the \emph{narrower} representation that
-tolerates more, losing 0.014 against 0.033 at matched quality (0.612 against 0.610); $1/\sqrt{d}$
-predicts the reverse. A prefix discards coordinates the encoder uses while a rotation keeps their
-variance, which the spectral summary cannot see, so usable width orders tolerance \emph{within} a
-family of representations, not \emph{across} them.
+\emph{Is it the spectrum, or just $d$?} Sign-code error falls as $1/\sqrt{d}$, so a wide encoder
+estimates an inner product more precisely than a narrow one, and $d$ can be read off a config file
+without measuring anything. The width sweep cannot separate that from usable width, because a
+prefix moves both. Four representations of the same checkpoint can, all binarized at $8\times$ and
+scored on the high-power tier: native ColEmbed ($d = 4096$, usable width 40.1\%) loses $-0.001$;
+its own projection onto $k_{90}$ directions ($d = 1641$, 44.9\%) loses 0.000; PCA-128 (72.4\%)
+loses 0.014; prefix-256 (72.9\%) loses 0.033. Cutting $d$ by two and a half leaves tolerance
+untouched where $1/\sqrt{d}$ predicts 1.6 times the noise, and halving it again from 256 to 128
+\emph{improves} tolerance. Ordered by usable width the four deficits are monotone; ordered by $d$
+they are not. What the projection does not deliver is a wide representation that is also
+spectrally full: projecting onto the top $k_{90}$ directions leaves the kept subspace anisotropic,
+44.9\% rather than the 100\% one might expect, so the dissociation rests on the ordering of four
+points and not on an orthogonal manipulation. Within a family the descriptor also has a limit a
+prefix exposes: it discards coordinates the encoder uses while a rotation keeps their variance,
+which a spectral summary cannot see.
+
 \begin{table}[tb]
 \centering
 \caption{Largest ratio certified non-inferior to the int8 reference ($\delta=0.01$,
@@ -481,10 +487,9 @@ tightens as $1/\sqrt{n}$, and the size sweep keeps only 92 queries, a floor nest
 us raise; over its 300-fold sweep it bounds drift at 3.6 nDCG points for the widest recipe and
 1.9--3.4 for binarization. Re-fitting the identical estimator on the high-power set, where all
 2{,}419 queries survive, bounds drift at \driftCeil{} nDCG points for the worst of eleven recipes
-across three encoders and at 0.04 for the best, every one inside the margin. That re-fit runs
-along a strictly nested single-pool ladder (19{,}252 $\subset$ 39{,}252 $\subset$ 75{,}252
-$\subset$ 150{,}253 pages, govdocs1 only), a fourth rung added to the three sizes certified
-above, so its slope varies the page count and nothing else. The looser ceiling from the size sweep
+across three encoders and at 0.04 for the best, every one inside the margin. That re-fit runs along a
+strictly nested single-pool ladder (19{,}252 $\subset$ 39{,}252 $\subset$ 75{,}252 $\subset$
+150{,}253 pages, govdocs1 only), so its slope varies the page count and nothing else. The looser ceiling from the size sweep
 reflects its query budget, not a larger effect.
 
 \begin{table}[tb]
@@ -504,9 +509,9 @@ Upper95 ${\leq}+0.0043$ at $p \ge 0.158$.}
 \end{table}
 
 \emph{What would break this, and what does.} Four released-encoder recipes change verdict between ViDoRe at 19k and
-MMDocIR, and a fifth on the truncation control. Two are token pooling, where corpus sensitivity is expected, how far a page compresses
-into fewer tokens being a fact about layout: ColNomic pool50 (certified at high power, 0.010 on
-MMDocIR) and ColEmbed pool25 (0.001 against 0.012). Two are not, and they cost us something:
+MMDocIR, and a fifth on the truncation control. Two are token pooling, where corpus sensitivity is expected, how far a page compresses into
+fewer tokens being a fact about layout: ColNomic pool50 (0.010 on MMDocIR) and ColEmbed pool25
+(0.001 against 0.012). Two are not, and they cost us something:
 ColNomic EigQ-1 (0.006 against 0.015) and, more seriously, ColNomic EigQ-2, which certifies on
 ViDoRe at the permutation floor and fails on MMDocIR at 0.007. EigQ-2 is this encoder's
 \emph{Bonferroni-corrected} certificate, so its corrected ratio drops from $4\times$ to
@@ -516,14 +521,12 @@ all three 128-dimensional encoders stop between $2\times$ and $4\times$ on both.
 moved did so by less than a point. We name the
 falsifiers accordingly: an encoder changing regime between corpora, or a scale slope bounded above
 the margin at adequate power. Neither appeared at adequate power; the second did appear on the
-92-query sweep, which is why we report it on the high-power set instead. Language is a corpus
-change too: EigQ-3 certifies on all five non-English ViDoRe subsets, losing $-0.0001$ to $+0.0021$.
+92-query sweep, which is why we report it on the high-power set instead.
 
-\emph{An out-of-modality test.} The corpus axis is thin, both corpora being page images and
-the sweep borrowing MMDocIR pages, so the descriptor lets us leave the setting.
+\emph{An out-of-modality test.} The corpus axis is thin, both corpora being page images and the
+sweep borrowing MMDocIR pages, so the descriptor lets us leave the setting.
 ColBERTv2~\cite{santhanam2022colbertv2} is a 128-dimensional late-interaction encoder over
-\emph{text} tokens on a BERT backbone, sharing no weights, no modality and no training data with
-anything above; its usable width on BEIR NQ is 71.7\%, inside the narrow band, so the
+\emph{text} tokens, sharing no weights, no modality and no training data with anything above; its usable width on BEIR NQ is 71.7\%, inside the narrow band, so the
 descriptor predicts the narrow regime before any retrieval. It does: EigQ-3 certifies at 19k, 40k, 75k and 150k passages (deficits 0.001, 0.000, 0.000, 0.001) while
 EigQ-1 certifies at none (0.012 to 0.025), reproducing the split the visual 128-dimensional
 encoders show; binarization certifies to 75k and lapses at 150k at 0.007. Absolute quality falls
@@ -536,17 +539,15 @@ PCA-256, a basis fitted on one public corpus and applied to the other lands with
 $+0.002$ of its in-domain counterpart, and it transfers between sibling fine-tunes of
 Qwen2.5-VL~\cite{qwen25vl} as well: scoring each with the other's basis costs $-0.004$ to $+0.006$
 across three recipes, inside our margin and twice slightly \emph{helpful}. The fit also saturates
-almost immediately. Refitting the EigQ basis on 1, 2, 4, 8, 16 and 200 pages certifies in all
-twelve cases across both corpora, the deficit flat in the amount of fitting data (0.0016 at one
-page against 0.0009 at two hundred), and one-page draws certify eight of eight on ViDoRe and
-ten of ten on MMDocIR. What the fit needs is tokens enough to expose a low-dimensional structure,
-not a representative sample, so how many pages supply them is a checkpoint property: on ColPali,
-which emits 2.2 times fewer tokens per page, only seven of ten one-page draws certify, though four
-pages certify three of three. Our default is two hundred. Finer variation is where our evidence runs out: across ViDoRe's eight
-domains, group mean deficits for EigQ-3 at 150k span 0.0098, $-0.004$ on computer science to
-$+0.006$ on English finance. A permutation test does not reject homogeneity ($p = 0.31$), but we
-decline to read that as equivalence: the spread is as wide as our margin, so eight domains cannot
-resolve a difference of the size that would matter.
+almost immediately. Refitting the EigQ basis on 1 to 200 pages certifies in all twelve cases
+across both corpora, the deficit flat in the amount of fitting data (0.0016 at one page against
+0.0009 at two hundred), and one-page draws certify eight of eight on ViDoRe and ten of ten on
+MMDocIR. What the fit needs is tokens, not a representative sample, so how many pages
+supply them is a checkpoint property: on ColPali, which emits 2.2 times fewer tokens per page,
+only seven of ten one-page draws certify. Our default is two hundred. Finer variation is where our evidence runs out: across ViDoRe's eight
+domains, EigQ-3's group mean deficits at 150k span 0.0098. A permutation test does not reject
+homogeneity ($p = 0.31$), but we decline to read that as equivalence, the spread being as wide as
+our margin.
 
 \section{What Follows, and What Does Not}\label{sec:production}
 
