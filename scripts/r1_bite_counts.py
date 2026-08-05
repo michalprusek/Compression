@@ -9,8 +9,10 @@ THE SELECTION, and why each clause is there:
   * method != "full"            -- the reference index is not a compressed configuration.
   * not dense*/fde*             -- those are baselines from other families, not recipes we
                                    compress; counting them would inflate both sides.
-  * deduplicated on (model, dataset, point, method, tag_suffix) -- the ledger carries repeated
-                                   rows for some cells, and a duplicate is not new evidence.
+  * deduplicated on (model, dataset, point, method, tag_suffix, SEED) -- the seed is part of
+                                   the key because the paper counts EVALUATIONS, one per
+                                   distractor draw, and reports the distinct-recipe count beside
+                                   it so replicates are never passed off as configurations.
   * mean_diff non-empty         -- LOAD-BEARING. A row that was never tested carries empty
                                    mean_diff and mde, and its `sig_below_full` / `noninferior`
                                    columns then read False/False, which is indistinguishable
@@ -49,7 +51,7 @@ def select(rows, keep):
             continue
         if not keep(r):
             continue
-        k = (r["model"], r["dataset"], r["point"], r["method"], r["tag_suffix"])
+        k = (r["model"], r["dataset"], r["point"], r["method"], r["tag_suffix"], r["seed"])
         if k in seen:
             continue
         seen.add(k)
@@ -79,14 +81,48 @@ def tally(name, sel):
     return len(tested), len(ns), len(refused), len(over)
 
 
+def margin_sensitivity(hp, deltas=(0.005, 0.01, 0.02)):
+    """Certificate count at three margins, under the normal approximation the ledger stores.
+
+    Certified iff mean_diff + 1.645/2.8016 * mde < delta, where mde is the 80%-power paired
+    minimum detectable effect. Same population as the high-power tally, so the three counts and
+    the tally are comparable -- they were not before: the shipped 23/48/81 came from a
+    population that included FDE and untested rows.
+    """
+    out = []
+    for d in deltas:
+        n = 0
+        for r in hp:
+            md, mde = num(r["mean_diff"]), num(r["mde"])
+            if md is not None and mde is not None and md + 1.645 / 2.8016 * mde < d:
+                n += 1
+        out.append((d, n))
+    return out
+
+
+def mde_range(rows):
+    """The size sweep's minimum detectable effect, in nDCG points."""
+    v = sorted(x for x in (num(r["mde"]) for r in rows) if x and x > 0)
+    mid = v[len(v) // 2]
+    return 100 * v[0], 100 * mid, 100 * v[-1]
+
+
 def main():
     rows = list(csv.DictReader(LEDGER.open()))
     tally("SIZE SWEEP (vidore_v3, seven nested points)",
           select(rows, lambda r: r["dataset"] == "vidore_v3" and r["point"] in DEEP_POINTS))
     _, _, hi_ref, _ = tally("HIGH-POWER SET (2,419-query ViDoRe at 19k/40k/150k, plus MMDocIR)",
                             select(rows, lambda r: (r["dataset"], r["point"]) in HIGH_CELLS))
-    print("\nThe high-power refusal count is the one the paper got wrong: it is "
-          f"{hi_ref}, not 3.\nThe three it reported were rows with no test result at all.")
+    hp = [r for r in select(rows, lambda r: (r["dataset"], r["point"]) in HIGH_CELLS)
+          if (r["mean_diff"] or "").strip()]
+    print("\nMARGIN SENSITIVITY (same population, so it is comparable to the tally above)")
+    for d, n in margin_sensitivity(hp):
+        print(f"  delta = {d:<6} {n:4d} certificates")
+    sweep = select(rows, lambda r: r["dataset"] == "vidore_v3" and r["point"] in DEEP_POINTS)
+    lo, mid, hi = mde_range(sweep)
+    print(f"\nSIZE-SWEEP MDE (nDCG points)   min {lo:.1f}   median {mid:.1f}   max {hi:.1f}")
+    print("  The paper said 1.3-3.1 and 'up to three points'; the worst cell is three times that,")
+    print("  which understates how underpowered the sweep is -- against its own interest.")
 
 
 if __name__ == "__main__":
