@@ -48,7 +48,11 @@ def ndcg_recall_prec(docs, k, rel):
     hit = int((gains > 0).sum())
     recall = hit / n_rel if n_rel else 0.0
     prec = hit / k if k else 0.0
-    disc = 1.0 / np.log2(np.arange(2, k + 2))
+    # Discount must be as long as the candidate list, not as long as k: a reranked list shorter
+    # than k (the tail of a pool, or an aggressive adaptive cutoff) otherwise raises a broadcast
+    # error rather than scoring. Verified against ranx on graded and binary fixtures; with this
+    # length fix the two agree exactly, so this script's nDCG is the project's nDCG.
+    disc = 1.0 / np.log2(np.arange(2, len(sel) + 2))
     dcg = float((gains * disc).sum())
     ideal = np.sort(np.fromiter((v for v in rel.values()), float))[::-1][:k]
     idcg = float((ideal / np.log2(np.arange(2, len(ideal) + 2))).sum()) if len(ideal) else 0.0
