@@ -28,8 +28,10 @@ before being written down:
 import numpy as np
 import pytest
 
-ranx = pytest.importorskip("ranx")
-from ranx import Qrels, Run, evaluate  # noqa: E402
+# A hard import, not importorskip: ranx is a REQUIRED dependency (pyproject) and this file
+# exists to fail when ranx changes. Skipping on ImportError would report the contract green
+# in exactly the environment where it is unpinned.
+from ranx import Qrels, Run, evaluate
 
 
 def _manual_ndcg(qrels, run, k=10, exponential=True):
@@ -83,26 +85,45 @@ def test_per_query_mean_equals_the_aggregate_the_ledger_stores():
     assert float(np.mean(per_query)) == pytest.approx(aggregate, abs=1e-12)
 
 
-def test_the_grid_and_the_ledger_evaluators_agree():
-    """r1_grid prints a score live while r1_frontier writes the one the paper quotes. They are
-    separate call sites; if they ever diverge the paper would cite a number nobody watched."""
+def test_grid_and_ledger_agree_on_complete_runs_and_both_shrink_the_denominator():
+    """This test used to claim the two evaluators simply agree. They do -- but only because
+    BOTH filter qrels down to the queries the run produced, which is the opposite of the
+    convention property 2 above pins. My first version could not see that: its fixture had
+    every qrels query present in the run, so the filter was a no-op and the assertion passed
+    for the wrong reason.
+
+    Both halves are pinned here. On a complete run the live monitor and the ledger agree. On
+    an incomplete one they agree with each other and diverge from scoring the missing query 0
+    -- by 26 nDCG points on this fixture. That is latent, not active: across 400 committed run
+    directories every qrels query is present in every run.py parquet, so the filter never
+    fires. It is pinned so that the day a run does come up short, this fails instead of
+    quietly reporting a score over a smaller denominator."""
     import sys
     from pathlib import Path
 
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
     from r1_grid import _ndcg10
 
-    qrels = {"q1": {"a": 1, "b": 2}, "q2": {"c": 1}}
     doc_ids = ["a", "b", "c", "z"]
     uids = ["q1", "q2"]
-    idx = np.array([[1, 3, 0], [3, 2, 0]])          # ranked positions into doc_ids
+    idx = np.array([[1, 3, 0], [3, 2, 0]])
     scores = np.array([[0.9, 0.8, 0.7], [0.9, 0.1, 0.05]])
-    grid_score = _ndcg10(uids, doc_ids, scores, idx, qrels)
-
     run = {u: {doc_ids[int(idx[i, r])]: float(scores[i, r]) for r in range(idx.shape[1])}
            for i, u in enumerate(uids)}
-    ledger_score = float(evaluate(Qrels(qrels), Run(run), "ndcg@10", make_comparable=True))
-    assert grid_score == pytest.approx(ledger_score, abs=1e-12)
+
+    complete = {"q1": {"a": 1, "b": 2}, "q2": {"c": 1}}
+    assert _ndcg10(uids, doc_ids, scores, idx, complete) == pytest.approx(
+        float(evaluate(Qrels(complete), Run(run), "ndcg@10", make_comparable=True)), abs=1e-12)
+
+    # q3 is judged but never retrieved. The ledger path (r1_frontier) filters qrels the same
+    # way _ndcg10 does, so the two still agree -- with each other, not with the convention.
+    incomplete = dict(complete, q3={"d": 1})
+    monitored = _ndcg10(uids, doc_ids, scores, idx, incomplete)
+    scored_zero = float(evaluate(Qrels(incomplete), Run(run), "ndcg@10", make_comparable=True))
+    assert monitored == pytest.approx(
+        float(evaluate(Qrels(complete), Run(run), "ndcg@10", make_comparable=True)), abs=1e-12)
+    assert monitored - scored_zero > 0.25, (
+        "the denominator-shrinking filter stopped mattering; re-derive this test")
 
 
 def test_the_reranking_scripts_ndcg_agrees_with_ranx_including_short_lists():

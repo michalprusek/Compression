@@ -240,12 +240,14 @@ def fig_frontier():
 
 # ==================== Figure 1 (paper): deficit vs corpus size ====================
 def fig_deficit():
-    """The paper's only figure: compression DEFICIT (full - compressed nDCG@10) against
+    """NOT IN THE PAPER since 2026-07-29, and not called by __main__ -- kept only because
+    the ledger still supports it. The paper's one figure is fig_doseresp, built by
+    scripts/r1_gen_doseresp_fig.py. Compression DEFICIT (full - compressed nDCG@10) against
     corpus size, with the certification margin drawn as a horizontal line. Deficit rather
     than absolute quality is the point -- absolute quality falls steeply with pool size
     (0.89 -> 0.65 for ColNomic) and would hide the flat gaps that carry the claim.
 
-    Wide and short (7.0 x 2.15 in, shown at 0.95\\linewidth = 4.563 in, i.e. 0.652x) so
+    Wide and short (7.0 x 1.85 in) so
     the row costs ~1.4 in of a 12-page-capped body. Font sizes come from FIG_RC and are
     already at the legibility floor after that downscale; do not shrink either alone."""
     PANELS = [
@@ -510,6 +512,10 @@ def tab_production():
 
 def tab_cert():
     """Largest certified non-inferior recipe per model x corpus, derived from ledger."""
+    raise SystemExit(
+        "tab_cert is superseded by scripts/r1_gen_cert_table.py and must not run: it filters only fde/dense, so it publishes the rq-b control as a certified recipe.\n"
+        "Run `python scripts/r1_gen_cert_table.py` instead."
+    )
     nice = {"bin": "binary", "pca512": "PCA-512", "pool25": "pool25",
             "pool50": "pool50", "pool50-50": "pool50-50", "pool33": "pool33"}
     corpora = [("mmdocir", "all", "MMDocIR (1{,}658 q)"),
@@ -555,6 +561,10 @@ def tab_cert():
 def tab_interaction():
     """Pre-registered scale x compression interaction slopes (R1_REPORT SS2 table —
     computed by bench.mvcomp.knee scale_interaction on kajman; constants carried)."""
+    raise SystemExit(
+        "tab_interaction is superseded by scripts/r1_gen_interaction.py and must not run: it emits hardcoded slopes and p-values that the committed artifact contradicts.\n"
+        "Run `python scripts/r1_gen_interaction.py` instead."
+    )
     # upper95 = one-sided 95% t-upper bound on the per-query mean slope (full range),
     # from scripts/r1_external_review.py (kajman, runs/external_review_analysis.log)
     rows = [
@@ -622,6 +632,10 @@ def tab_numbers():
     """Per-number macros for load-bearing prose numbers. CSV-derived where possible;
     constants carry provenance comments. Rendered digits are identical to the prior
     hand-typed values, so substituting the macros does not change layout."""
+    raise SystemExit(
+        "tab_numbers is superseded by (the macros are hand-curated in paper/tables/numbers.tex) and must not run: it overwrites numbers.tex, deleting the macros the paper uses and reintroducing the proprietary-corpus *Cz names that file forbids.\n"
+        "Run `python (the macros are hand-curated in paper/tables/numbers.tex)` instead."
+    )
     def g(model, method, ds='vidore_v3', pt='all'):
         sub = df[(df.dataset == ds) & (df.point == pt) & (df.model == model)
                  & (df.method == method)]

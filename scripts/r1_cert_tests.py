@@ -17,6 +17,17 @@ from pathlib import Path
 import numpy as np
 
 
+class AmbiguousRunPattern(RuntimeError):
+    """A glob matched two different configurations, not re-runs of one.
+
+    Its own type, because `main` catches AssertionError to mean "no such run" and skips. That
+    handler used to swallow this guard too, turning the one error the guard exists to raise
+    into a silent skip labelled "no full-precision run" -- and every silent skip shrinks the
+    battery, which LOOSENS the Bonferroni threshold for every test that remains. The guard and
+    the skip must not share an exception type.
+    """
+
+
 def per_query(pattern):
     import pandas as pd
     from ranx import Qrels, Run, evaluate
@@ -30,10 +41,11 @@ def per_query(pattern):
     # matches the -d128 and -fp16 dirs, so a "ColEmbed" number silently became an fp16 one.
     # Fail loudly instead: a wrong run dir produces a plausible number, not an error.
     configs = {h.split("_", 1)[1] for h in map(os.path.basename, hits)}
-    assert len(configs) == 1, (
-        f"pattern {pattern!r} matched {len(configs)} different configurations, not just "
-        f"re-runs of one: {sorted(configs)}. Anchor the model as _<model>_."
-    )
+    if len(configs) != 1:
+        raise AmbiguousRunPattern(
+            f"pattern {pattern!r} matched {len(configs)} different configurations, not just "
+            f"re-runs of one: {sorted(configs)}. Anchor the model as _<model>_."
+        )
     d = hits[-1]
     df = pd.read_parquet(f"{d}/run.parquet")
     qrels = json.load(open(f"{d}/qrels.json"))
@@ -307,24 +319,43 @@ def main():
                             f"*_{ce}_mmdocir_image_r1_all_s0_{{m}}", POOL_METHODS),
     }
     cert = {}
+    skipped = []
     for cname, entry in corpora.items():
         fp, mp = entry[0], entry[1]
         methods = entry[2] if len(entry) > 2 else DEFAULT_METHODS
         try:
             _, full = per_query(fp)
-        except AssertionError:
-            print(f"{cname:16s} SKIPPED: no full-precision run matching {fp}")
+        except AmbiguousRunPattern:
+            raise
+        except AssertionError as e:
+            print(f"{cname:16s} SKIPPED: no full-precision run matching {fp} ({e})")
+            skipped.append((cname, "full", str(e)))
             continue
         for m in methods:
             try:
                 run_dir, meth = per_query(mp.format(m=m))
-            except AssertionError:
+            except AmbiguousRunPattern:
+                raise
+            except AssertionError as e:
+                # Never silent: a dropped method shrinks the family, and r1_gen_cert_table
+                # divides alpha by len(cert), so every omission makes the correction WEAKER
+                # for every test that survives.
+                print(f"{cname:16s} {m:12s} SKIPPED: {e}")
+                skipped.append((cname, m, str(e)))
                 continue
             rec = noninferiority(full, meth)
             rec["run_dir"] = Path(run_dir).name
             cert[f"{cname}/{m}"] = rec
             print(f"{cname:16s} {m:42s} deficit={rec['mean_deficit']:+.4f} "
                   f"p={rec['p']:.4f} cert={rec['certified']}")
+    if skipped:
+        # A battery that quietly lost members is what loosens Bonferroni: r1_gen_cert_table
+        # divides alpha by len(cert), so an omission makes the correction WEAKER for every
+        # test that survives. Report it next to the family size or it is invisible.
+        print(f"\n!! {len(skipped)} test(s) missing -- Bonferroni denominator is {len(cert)}, "
+              f"not {len(cert) + len(skipped)}:")
+        for cn, mn, why in skipped:
+            print(f"     {cn}/{mn}: {why}")
     (out / "noninferiority.json").write_text(json.dumps(cert, indent=1))
 
     # All nine deep-ladder recipes, not just the two new operators. The other seven were
