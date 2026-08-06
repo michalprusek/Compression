@@ -1,0 +1,188 @@
+"""Plot the truncation dose-response: compression tolerance against usable width.
+
+Reads runs/r1_cert/doseresp.json (written by scripts/r1_gen_doseresp.py) and the native
+encoders' usable widths from runs/r1_cert/spectrum.json, so the figure and Table 2 cannot
+drift apart and neither needs the run tree.
+
+What the figure has to show, in order of importance:
+  1. tolerance falls MONOTONICALLY as usable width rises -- the shape of a dose-response,
+     which is what makes the truncation a manipulation rather than a correlation;
+  2. WHERE it crosses the margin, because "the regime boundary" is otherwise just an
+     assertion about two bins whose edge nobody located;
+  3. that the crossing sits just BELOW the band the native 128-d checkpoints occupy, which
+     is the link between this one-checkpoint sweep and the four-checkpoint claim.
+
+Everything else is chrome. The y axis is linear and starts at zero: a log axis would flatter
+the curve by hiding how flat the wide end is, and the margin is an absolute quantity.
+
+    python scripts/r1_gen_doseresp_fig.py
+"""
+import json
+from pathlib import Path
+
+import matplotlib as mpl
+import matplotlib.pyplot as plt
+
+ART = Path("runs/r1_cert/doseresp.json")
+SPECTRUM = Path("runs/r1_cert/spectrum.json")
+USABLE = Path("runs/r1_cert/usable_width.json")
+LEDGER = Path("runs/r1_frontier.csv")
+OUT = Path("paper/figures/fig_doseresp.pdf")
+
+# PCA-reduced representations, plotted as OFF-CURVE points. Without them the figure reads as a law
+# relating usable width to tolerance, which is more than the paper claims and more than is true:
+# PCA-128 sits at essentially the same usable width as the prefix-256 rung and tolerates more than
+# twice as much. Usable width orders tolerance within a family of representations, not across them,
+# and a figure that hides that is the wrong figure.
+CONTRAST = [("nemotron-colembed-v2-8b-pca128", "pca128", "bin-pca128", "PCA-128"),
+            ("nemotron-colembed-v2-8b-pca192", "pca192", "bin-pca192", "PCA-192")]
+
+# Geometry contract with paper/main.tex: included at width=0.93\linewidth inside a `figure`, and
+# llncs sets \textwidth = 12.2 cm = 4.803 in, so the figure displays 4.467 in wide. The canvas
+# below matches that exactly, which keeps the scale factor at 1:1 and makes the point sizes here
+# literally what the reader sees. The paper needed ~1.5 lines back and this was the only place
+# left that could give them without losing a result; taking it from the canvas rather than from
+# \linewidth is what keeps the 8 pt labels at 8 pt instead of shrinking them to 7.4.
+# If main.tex changes the 0.93, change the figsize below by the same factor.
+RC = {
+    "font.size": 8,
+    "axes.labelsize": 8.5,
+    "xtick.labelsize": 8,
+    "ytick.labelsize": 8,
+    "legend.fontsize": 7.5,
+    "pdf.fonttype": 42,          # TrueType, not Type 3: Springer rejects Type 3
+    "axes.spines.top": False,
+    "axes.spines.right": False,
+    "lines.linewidth": 1.4,
+    "lines.markersize": 5,
+}
+
+
+def native_band():
+    """(low, high, labels) usable width of the native 128-d checkpoints, from the artifact."""
+    if not SPECTRUM.exists():
+        return None
+    d = json.loads(SPECTRUM.read_text())
+    out = {}
+    for key, rec in d.items():
+        model, _, corpus = key.partition("/")
+        if corpus != "vidore_v3" or rec.get("d_nominal") != 128:
+            continue
+        k90 = (rec.get("no_top1") or {}).get("k90") if isinstance(rec.get("no_top1"), dict) \
+            else rec.get("k90_no_top1")
+        if k90:
+            out[model] = 100.0 * k90 / (rec["d_nominal"] - 1)
+    return out or None
+
+
+def contrast_points(model, dataset, point):
+    """(usable width, deficit, label) for the PCA rotations, from the two committed artifacts.
+
+    Deficits come from the ledger the rest of the paper uses; usable widths from
+    runs/r1_cert/usable_width.json, measured on the PCA-projected AND re-normalised vectors --
+    which is what the recipe stores. Reading them off the raw eigenvalue spectrum instead skips
+    that re-normalisation and reports 72.8% where the stored representation is 68.1%.
+    """
+    if not (USABLE.exists() and LEDGER.exists()):
+        return []
+    import csv
+    uw = json.loads(USABLE.read_text())
+    rows = [r for r in csv.DictReader(LEDGER.open())
+            if r["model"] == model and r["dataset"] == dataset and r["point"] == point
+            and not r["tag_suffix"].strip()]
+    by_method = {r["method"]: r for r in rows}
+    out = []
+    for label_key, full_m, comp_m, disp in CONTRAST:
+        if label_key not in uw or full_m not in by_method or comp_m not in by_method:
+            continue
+        deficit = float(by_method[full_m]["ndcg10"]) - float(by_method[comp_m]["ndcg10"])
+        out.append((uw[label_key]["usable_width_pct"], deficit, disp))
+    return out
+
+
+def main():
+    if not ART.exists():
+        raise SystemExit(f"{ART} missing -- run scripts/r1_gen_doseresp.py first")
+    art = json.loads(ART.read_text())
+    rows = sorted(art["rows"], key=lambda r: r["usable_width_pct"])
+    margin = art["margin"]
+    x = [r["usable_width_pct"] for r in rows]
+    y = [r["deficit"] for r in rows]
+
+    with plt.rc_context(RC):
+        fig, ax = plt.subplots(figsize=(4.467, 1.284))
+
+        # Margin, crossing band and native band are named in a LEGEND, not in floating text.
+        # The figure is wide and short to fit the page budget, which leaves too little vertical
+        # room for in-plot labels: at 1.4 in the margin caption collided with the d=2,048 point
+        # and the band label was struck through by the margin rule. The upper left is reliably
+        # empty here -- the curve is flat and near zero at low usable width -- so the legend
+        # goes there and survives a change of aspect ratio.
+        handles = []
+        ax.axhline(margin, color="#D55E00", lw=1.0, ls="--", zorder=2)
+        handles.append(mpl.lines.Line2D([], [], color="#D55E00", lw=1.0, ls="--",
+                                        label=f"margin $\\delta$ = {margin:g}"))
+
+        # The crossing is the band between the two bracketing rungs, never a point: the sweep
+        # localises it to that gap and says nothing finer.
+        cross = next((i for i in range(1, len(y)) if y[i - 1] < margin <= y[i]), None)
+        if cross:
+            ax.axvspan(x[cross - 1], x[cross], color="#D55E00", alpha=0.12, lw=0, zorder=1)
+            handles.append(mpl.patches.Patch(
+                color="#D55E00", alpha=0.12,
+                label=f"tolerance lost here ({x[cross-1]:.0f}–{x[cross]:.0f}%)"))
+
+        band = native_band()
+        if band:
+            lo, hi = min(band.values()), max(band.values())
+            ax.axvspan(lo, hi, color="#0072B2", alpha=0.14, lw=0, zorder=1)
+            handles.append(mpl.patches.Patch(color="#0072B2", alpha=0.14,
+                                             label="native 128-d encoders"))
+        # legend is built after the data is plotted, below, so the series appear in it
+
+        cps = contrast_points(art["model"], art["corpus"], art["point"])
+        if cps:
+            ax.plot([c[0] for c in cps], [c[1] for c in cps], "D", color="#009E73",
+                    markersize=4.5, zorder=3, clip_on=False,
+                    label="PCA rotation (same widths, different family)")
+            # Left of the leftmost, right of the rest: below would collide with the x axis (the
+            # points sit near the margin, which is near zero) and stacking them centred would
+            # run the two labels into each other.
+            for i, (cx, cy, disp) in enumerate(sorted(cps)):
+                left = i == 0
+                ax.annotate(disp, xy=(cx, cy), xytext=(-6 if left else 6, -3),
+                            textcoords="offset points", ha="right" if left else "left",
+                            va="center", fontsize=7.5, color="#00674c", zorder=4)
+
+        ax.plot(x, y, "-o", color="#000000", zorder=3, clip_on=False,
+                label="prefix truncation")
+        # Label every point with the width it was truncated to -- the manipulated variable.
+        # All above the curve: below, the two flat rungs collide with the x tick labels.
+        for r in rows:
+            ax.annotate(f"$d$={r['width']}", xy=(r["usable_width_pct"], r["deficit"]),
+                        xytext=(4, 6) if r is rows[-1] else (0, 7),
+                        textcoords="offset points",
+                        ha="right" if r is rows[-1] else "center", fontsize=7.5, zorder=4)
+
+        series, _ = ax.get_legend_handles_labels()
+        ax.legend(handles=series + handles, loc="upper left", frameon=False, handlelength=1.4,
+                  borderpad=0.1, labelspacing=0.22, handletextpad=0.5, ncol=1)
+
+        ax.set_xlabel("usable width $k_{90}/(d-1)$, int8 cache (%)")
+        ax.set_ylabel("deficit at $8\\times$\n(nDCG@10 lost)")
+        ax.set_ylim(0, max(y) * 1.24)
+        ax.set_xlim(min(x) - 4.5, max(x) + 3)
+        ax.grid(axis="y", color="#dddddd", lw=0.5)
+        ax.set_axisbelow(True)
+
+        OUT.parent.mkdir(parents=True, exist_ok=True)
+        fig.savefig(OUT, bbox_inches="tight", pad_inches=0.01)
+        print(f"-> {OUT}  ({len(rows)} widths, "
+              f"{x[0]:.1f}%..{x[-1]:.1f}% usable, deficit {y[0]:+.3f}..{y[-1]:+.3f})")
+        if band:
+            print("   native 128-d band: " + ", ".join(f"{m.split('-')[0]} {v:.1f}%"
+                                                       for m, v in sorted(band.items())))
+
+
+if __name__ == "__main__":
+    main()

@@ -77,12 +77,6 @@ def deep(model: str, method: str) -> pd.DataFrame:
     return out
 
 
-def sujb(model: str, method: str) -> pd.Series:
-    sub = df[(df.dataset == "sujb") & (df.model == model) & (df.method == method)]
-    assert len(sub) == 1, (model, method, len(sub))
-    return sub.iloc[0]
-
-
 def row_at(model: str, method: str, ds: str, pt: str) -> pd.Series | None:
     sub = df[(df.dataset == ds) & (df.point == pt) & (df.model == model)
              & (df.method == method)]
@@ -118,7 +112,7 @@ FAMILIES = [  # (key, legend label, colour, marker)
     ("pca", "PCA", "#56B4E9", "D"),
     ("pcapq", "PCA$\\to$PQ", "#E69F00", "^"),
     ("sign", "sign (bin/xb)", "#D55E00", "o"),
-    ("eq", "eq-$b$", "#009E73", "X"),
+    ("eq", "EigQ-$b$", "#009E73", "X"),
     ("rq", "rq-$b$ (control)", "#888888", "P"),
 ]
 FAM_STYLE = {k: (c, m) for k, _, c, m in FAMILIES}
@@ -162,7 +156,7 @@ def _assert_on_canvas(ax, pts, off_frame_n=0):
 
 def fig_frontier():
     annots = {  # (model, method) -> (label, offset pts, ha)
-        ("colnomic-multimodal-7b", "eq3"): ("eq-3", (0, 8), "center"),
+        ("colnomic-multimodal-7b", "eq3"): ("EigQ-3", (0, 8), "center"),
         ("colnomic-multimodal-7b", "bin"): ("binary", (0, -15), "center"),
         ("colnomic-multimodal-7b", "pool50"): ("pool50", (8, -3), "left"),
         ("colnomic-multimodal-7b", "pcapq64m32"): ("PCA64$\\to$PQ32", (7, -13), "left"),
@@ -244,6 +238,71 @@ def fig_frontier():
         plt.close(fig)
 
 
+# ==================== Figure 1 (paper): deficit vs corpus size ====================
+def fig_deficit():
+    """The paper's only figure: compression DEFICIT (full - compressed nDCG@10) against
+    corpus size, with the certification margin drawn as a horizontal line. Deficit rather
+    than absolute quality is the point -- absolute quality falls steeply with pool size
+    (0.89 -> 0.65 for ColNomic) and would hide the flat gaps that carry the claim.
+
+    Wide and short (7.0 x 2.15 in, shown at 0.95\\linewidth = 4.563 in, i.e. 0.652x) so
+    the row costs ~1.4 in of a 12-page-capped body. Font sizes come from FIG_RC and are
+    already at the legibility floor after that downscale; do not shrink either alone."""
+    PANELS = [
+        ("colnomic-multimodal-7b", [
+            ("pool50", "pool50 (2$\\times$)", "#0072B2", "s"),
+            ("eq3", "EigQ-3 (2.7$\\times$)", "#009E73", "X"),
+            ("bin", "binary (8$\\times$)", "#D55E00", "o"),
+            ("stack-pool50-pca64-m16", "3-op stack (14$\\times$)", "#CC79A7", "D"),
+        ]),
+        ("nemotron-colembed-v2-8b", [
+            ("pool50", "pool50 (2$\\times$)", "#0072B2", "s"),
+            ("bin", "binary (8$\\times$)", "#D55E00", "o"),
+            ("pcapq256m64", "PCA$\\to$PQ (62$\\times$)", "#E69F00", "^"),
+            ("stack-pool50-pca256-m64", "3-op stack (124$\\times$)", "#CC79A7", "D"),
+        ]),
+    ]
+    with plt.rc_context(FIG_RC):
+        fig, axes = plt.subplots(1, 2, figsize=(7.0, 1.85), sharey=True)
+        for ax, (model, recipes) in zip(axes, PANELS):
+            ax.axhspan(0.01, 0.06, color="#D55E00", alpha=0.055, linewidth=0)
+            ax.axhline(0.01, color="#D55E00", lw=1.1, ls=(0, (4, 2)), zorder=2)
+            ax.axhline(0.0, color="#999999", lw=0.8, zorder=1)
+            for meth, lbl, col, mk in recipes:
+                sub = df[(df.dataset == "vidore_v3") & (df.model == model)
+                         & (df.method == meth)
+                         & df.point.isin([str(p) for p in DEEP_POINTS])]
+                if sub.empty:
+                    continue
+                g = (sub.groupby(sub.point.astype(int)).mean_diff.mean()
+                     .reset_index().sort_values("point"))
+                ax.plot(g.point, g.mean_diff, color=col, marker=mk, label=lbl,
+                        markerfacecolor="white", markeredgewidth=1.1, markersize=4.6,
+                        zorder=3)
+            ax.set_xscale("log")
+            ax.set_xlim(390, 210000)
+            ax.set_xticks([500, 2000, 8000, 19000, 40000, 150000])
+            ax.set_xticklabels(["0.5k", "2k", "8k", "19k", "40k", "150k"])
+            ax.tick_params(axis="x", which="minor", bottom=False)
+            # Room below the lowest curve (-0.008) is reserved for a 2x2 legend, so the
+            # legend never lands on data whatever the ladder does above zero.
+            ax.set_ylim(-0.036, 0.034)
+            ax.set_yticks([-0.01, 0.0, 0.01, 0.02, 0.03])
+            ax.legend(frameon=False, loc="lower left", ncol=2, fontsize=8.5,
+                      borderpad=0.1, handlelength=1.4, handletextpad=0.3,
+                      columnspacing=0.9, labelspacing=0.22, borderaxespad=0.1)
+        axes[0].set_title("ColNomic (128-d)")
+        axes[1].set_title("ColEmbed (4096-d)")
+        axes[1].tick_params(labelleft=False)
+        axes[0].set_ylabel("deficit (nDCG@10)")
+        axes[1].annotate("margin $\\delta = 0.01$", (200000, 0.0112), fontsize=8.5,
+                         color="#D55E00", ha="right", va="bottom")
+        fig.supxlabel("corpus size (pages, log scale)", fontsize=11, y=0.02)
+        fig.tight_layout(pad=0.35, rect=(0, 0.06, 1, 1))
+        _save(fig, "fig_deficit")
+        plt.close(fig)
+
+
 # ============================ Figure 2: scale trajectories ============================
 def fig_scale():
     fig, axes = plt.subplots(1, 2, figsize=(4.8, 1.95), sharey=True)
@@ -316,7 +375,7 @@ def fig_trajectories():
             meths = [("full", "full"), ("pool50", "pool50 (2$\\times$)"),
                      ("bin", "binary (8$\\times$)")]
             if model == "colnomic-multimodal-7b":
-                meths.append(("eq3", "eq-3 (2.7$\\times$)"))
+                meths.append(("eq3", "EigQ-3 (2.7$\\times$)"))
             for meth, lbl in meths:
                 d = deep(model, meth)
                 if d.empty:
@@ -380,18 +439,22 @@ def fmt(x, p=3):
 def tab_production():
     """Money table: per model, full vs recommended recipes on the PUBLIC corpora
     (ViDoRe wide 2,419-q tier at 19k and deep 92-q ladder at 19k). Latency columns
-    are measured on the public 500-page ViDoRe index (vid500) when available; the
-    ledger's sujb-index timings are used as fallback until the vid500 rows land."""
+    are measured on the public 500-page ViDoRe index (vid500)."""
     rows = []
+    # This spec had drifted from the shipped table: it omitted the four EigQ rows the paper's
+    # production recommendation actually rests on, and carried ColQwen, which Sec. 7 does not
+    # discuss and which costs two lines on a page with none to spare. Regenerating with the old
+    # spec would therefore have deleted three recommended recipes. Rebuilt to match the paper.
     spec = [
         ("colnomic-multimodal-7b", "ColNomic-7B (Apache-2.0)",
-         [("full", "full", 1), ("pool50", "pool50 (2$\\times$)", 2), ("bin", "binary (8$\\times$)", 8)]),
+         [("full", "full", 1), ("pool50", "pool50 (2$\\times$)", 2),
+          ("eq3", "EigQ-3 (2.7$\\times$)", 2.7), ("eq2", "EigQ-2 (4$\\times$)", 4),
+          ("eq1", "EigQ-1 (8$\\times$)\\textsuperscript{n}", 8),
+          ("bin", "binary (8$\\times$)", 8)]),
         ("nemotron-colembed-v2-8b", "ColEmbed-8B (CC-BY-NC)",
          [("full", "full", 1), ("bin", "binary (8$\\times$)", 8),
           ("pcapq256m64", "PCA256$\\to$PQ64 (62$\\times$)", 62),
           ("stack-pool50-pca256-m64", "full stack (124$\\times$)", 124)]),
-        ("colqwen25-3b", "ColQwen-3B (non-comm.)",
-         [("full", "full", 1), ("pool50", "pool50 (2$\\times$)", 2)]),
     ]
     import glob as _glob
     lat = {}  # (model, method, device) -> median_ms from vid500 latency JSONs
@@ -400,26 +463,48 @@ def tab_production():
             lat[(rec["model"], rec["method"], rec["device"])] = rec["median_ms"]
     for model, mlabel, methods in spec:
         for i, (meth, rlabel, ratio) in enumerate(methods):
+            # The 2,419-query tier at 19k is keyed "all" for most recipes but "wide19k" for the
+            # EigQ family, which was added to the ledger later. They are the same pool, the same
+            # queries and the same size; only the label differs. Looking up "all" alone silently
+            # rendered three recommended recipes as "--".
+            # (`or` is unusable here: row_at returns a pandas Series, whose truth value raises.)
             wide = row_at(model, meth, "vidore_v3", "all")
+            if wide is None:
+                wide = row_at(model, meth, "vidore_v3", "wide19k")
             v = deep(model, meth)
             v19 = v[v.point == 19000].ndcg.iloc[0] if not v.empty else float("nan")
+            # Bytes AND timings both come from the public 500-page ViDoRe index, which is what
+            # the caption claims. This used to read an in-domain proprietary index instead; that
+            # index is gone, and its rows never carried latency anyway, so the path could only
+            # have produced "--". Bytes/page depends on tokens/page and so is corpus-specific:
+            # the one cell it actually changed is ColEmbed full, 3,050 on the old index against
+            # 3,045 here.
             v500 = row_at(model, meth, "vidore_v3", "500")
-            kb = sujb(model, meth).bytes_page / 1024.0
+            if v500 is None:
+                raise SystemExit(f"no public 500-page row for {model}/{meth}; refusing to fall "
+                                 "back to another index for a column the caption attributes to "
+                                 "ViDoRe-500")
+            kb = v500.bytes_page / 1024.0
+            # LNCS house style throughout the paper is 150{,}000, not 150,000: a bare comma in
+            # text mode picks up a spurious space. Emit the braced form so a regeneration does
+            # not quietly restyle the table away from the prose around it.
+            def thou(x):
+                return f"{x:,.0f}".replace(",", "{,}")
             wtxt = f"{wide.ndcg10:.3f}" if wide is not None else "--"
             vtxt = f"{v19:.3f}" if np.isfinite(v19) else "--"
-            src = sujb(model, meth)  # in-domain 517-page timings (consistent across models)
-            gpu = f"{src.median_ms_gpu:.1f}" if np.isfinite(src.median_ms_gpu) else "--"
-            cpu = f"{src.median_ms_cpu:,.0f}" if np.isfinite(src.median_ms_cpu) else "--"
+            gpu = f"{v500.median_ms_gpu:.1f}" if np.isfinite(v500.median_ms_gpu) else "--"
+            cpu = thou(v500.median_ms_cpu) if np.isfinite(v500.median_ms_cpu) else "--"
             first = f"\\multirow{{{len(methods)}}}{{*}}{{{mlabel}}}" if i == 0 else ""
-            rows.append(f"{first} & {rlabel} & {wtxt} & {vtxt} & {kb:,.0f} & {gpu} & {cpu} \\\\")
+            rows.append(f"{first} & {rlabel} & {wtxt} & {vtxt} & {thou(kb)} & {gpu} & {cpu} \\\\")
         rows.append("\\midrule")
     body = "\n".join(rows[:-1])
     (TABS / "production.tex").write_text(
+        # ONE header row. The second row (Wide-19k / Deep-19k / GPU / CPU) plus its two
+        # \cmidrules cost ~1.5 typeset lines on a page that had none to spare; the column
+        # meanings now live in the caption instead. No data cell changed.
         "\\begin{tabular}{@{}llccrrr@{}}\n\\toprule\n"
         "Model (license) & Recipe (ratio) & \\multicolumn{2}{c}{nDCG@10} & KB/page & "
-        "\\multicolumn{2}{c}{ms/query} \\\\\n"
-        "\\cmidrule(lr){3-4}\\cmidrule(lr){6-7}\n"
-        " & & Wide-19k & Deep-19k & & GPU & CPU \\\\\n\\midrule\n"
+        "GPU & CPU \\\\\n\\midrule\n"
         + body + "\n\\bottomrule\n\\end{tabular}\n")
 
 
@@ -427,8 +512,7 @@ def tab_cert():
     """Largest certified non-inferior recipe per model x corpus, derived from ledger."""
     nice = {"bin": "binary", "pca512": "PCA-512", "pool25": "pool25",
             "pool50": "pool50", "pool50-50": "pool50-50", "pool33": "pool33"}
-    corpora = [("sujb", "all", "CzReg (1{,}010 q)"),
-               ("mmdocir", "all", "MMDocIR (1{,}658 q)"),
+    corpora = [("mmdocir", "all", "MMDocIR (1{,}658 q)"),
                ("vidore_v3", "all", "ViDoRe wide, 19k (2{,}419 q)"),
                ("vidore_v3", "wide40k", "ViDoRe wide, 40k (2{,}419 q)"),
                ("vidore_v3", "wide150k", "ViDoRe wide, 150k (2{,}419 q)")]
@@ -497,9 +581,8 @@ def tab_crossfit():
     full_df = pd.read_csv(CSV)
     spec = [("nemotron-colembed-v2-8b", "pca256", "ColEmbed PCA-256"),
             ("colnomic-multimodal-7b", "pca64", "ColNomic PCA-64")]
-    evals = [("sujb", "all", "CzReg"), ("vidore_v3", "19000", "ViDoRe-19k"),
-             ("mmdocir", "all", "MMDocIR")]
-    fits = [("ft-sujb", "CzReg fit"), ("ft-vid19k", "ViDoRe fit"), ("ft-mmdocir", "MMDocIR fit")]
+    evals = [("vidore_v3", "19000", "ViDoRe-19k"), ("mmdocir", "all", "MMDocIR")]
+    fits = [("ft-vid19k", "ViDoRe fit"), ("ft-mmdocir", "MMDocIR fit")]
     lines = []
     print("\n== cross-fit derivation (check vs report §6a) ==")
     for model, meth, mlabel in spec:
@@ -530,8 +613,8 @@ def tab_crossfit():
         lines.append("\\midrule")
     body = "\n".join(lines[:-1])
     (TABS / "crossfit.tex").write_text(
-        "\\begin{tabular}{@{}lccc@{}}\n\\toprule\n"
-        "Basis & CzReg & ViDoRe-19k & MMDocIR \\\\\n\\midrule\n"
+        "\\begin{tabular}{@{}lcc@{}}\n\\toprule\n"
+        "Basis & ViDoRe-19k & MMDocIR \\\\\n\\midrule\n"
         + body + "\n\\bottomrule\n\\end{tabular}\n")
 
 
@@ -539,7 +622,7 @@ def tab_numbers():
     """Per-number macros for load-bearing prose numbers. CSV-derived where possible;
     constants carry provenance comments. Rendered digits are identical to the prior
     hand-typed values, so substituting the macros does not change layout."""
-    def g(model, method, ds='sujb', pt='all'):
+    def g(model, method, ds='vidore_v3', pt='all'):
         sub = df[(df.dataset == ds) & (df.point == pt) & (df.model == model)
                  & (df.method == method)]
         return float(sub.ndcg10.mean())
@@ -563,9 +646,6 @@ def tab_numbers():
         "denseVidK": f"{g('colnomic-multimodal-7b', 'dense', 'vidore_v3', '19000'):.3f}",
         "ceFullVidKf": f"{g('nemotron-colembed-v2-8b', 'full', 'vidore_v3', '19000'):.4f}",
         "cnRsRet": f"{100*cn150_rs[cn150_rs.point==150000].ndcg.iloc[0]/cn150_full[cn150_full.point==150000].ndcg.iloc[0]:.1f}",  # 99.6
-        # SUJB-study constants (runs/SUJB_REPORT.md; not in r1_frontier.csv):
-        "czRerank": "0.824",
-        "czDense": "0.749",
     }
     out = "".join(f"\\newcommand{{\\{k}}}{{{v}}}\n" for k, v in macros.items())
     (TABS / "numbers.tex").write_text(out)

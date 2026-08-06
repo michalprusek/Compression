@@ -1,0 +1,45 @@
+{
+ "what": "Does 8x binarization tolerance follow usable width, or just d? Four representations of ONE checkpoint (ColEmbed), all scored on ViDoRe 19,252 pages / 2,419 queries.",
+ "why": "Prefix truncation moves usable width and d together, so the width sweep alone cannot separate the spectral descriptor from the 1/sqrt(d) behaviour of sign codes.",
+ "rows": [
+  {
+   "repr": "native",
+   "d": 4096,
+   "usable_width_pct": 40.1,
+   "full": 0.63492,
+   "bin": 0.63582,
+   "deficit": -0.0009
+  },
+  {
+   "repr": "PCA-1641",
+   "d": 1641,
+   "usable_width_pct": 44.9,
+   "full": 0.6366,
+   "bin": 0.6366,
+   "deficit": 0.0
+  },
+  {
+   "repr": "PCA-128",
+   "d": 128,
+   "usable_width_pct": 72.4,
+   "full": 0.61232,
+   "bin": 0.59782,
+   "deficit": 0.0145
+  },
+  {
+   "repr": "prefix-256",
+   "d": 256,
+   "usable_width_pct": 72.9,
+   "full": 0.61,
+   "bin": 0.5765,
+   "deficit": 0.0335
+  }
+ ],
+ "reading": "Ordered by usable width the deficits are monotone; ordered by d they are not (128 and 256 invert). Cutting d 4096->1641 leaves tolerance unchanged though 1/sqrt(d) predicts 1.58x more sign-code noise; cutting 256->128 improves it.",
+ "limit": "Projecting onto the top k90 directions does NOT yield ~100% usable width: the kept subspace is itself anisotropic (44.9%). So no representation here occupies the large-d/high-usable-width corner, and the dissociation rests on ordering rather than on an orthogonal manipulation. A whitened projection would test that corner.",
+ "provenance": {
+  "pca1641": "kajman runs/20260804-090734_nemotron-colembed-v2-8b_vidore_v3_image_r1_all_s0_{pca1641,bin-pca1641}",
+  "usable_width": "scripts/r1_usable_width.py --pca-path _r1_fits/vidore19000s0-colembed-k1641/pca.npz --pca-dims 1641",
+  "others": "runs/r1_frontier.csv, model nemotron-colembed-v2-8b, dataset vidore_v3, point all"
+ }
+}
