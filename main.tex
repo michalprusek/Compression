@@ -253,10 +253,10 @@ excluding the shared mean; usable width $=k_{90}/(d-1)$, from 200 int8-cached Vi
 \emph{MMDocIR}~\cite{mmdocir2025} a second corpus of 20{,}395 pages and 1{,}658 queries. Size must be the only thing changing along the sweep, so, following
 CoRECT~\cite{caspari2026corect}, we hold 92 queries and their correct pages fixed and grow the
 pool with \emph{distractors}, pages answering none of them. Seven points run from 500 to 150k.
-The first four draw distractors from ViDoRe's own unjudged pages and are nested by construction;
-the last three add MMDocIR~\cite{mmdocir2025} at 39k and govdocs1~\cite{garfinkel2009govdocs}
-beyond it, so they are not subsets of one another. Queries and correct pages never change, so
-comparisons stay within-query, but only the nested prefix varies size alone. Points to 19k average three
+The first four draw distractors from ViDoRe's own unjudged pages and are nested; the last three
+add MMDocIR~\cite{mmdocir2025} at 39k and govdocs1~\cite{garfinkel2009govdocs} beyond, so they
+are not. Queries and gold pages never change, so comparisons stay within-query, but only the
+nested prefix varies size alone. Points to 19k average three
 seeds redrawing the distractors, moving scores 0.009 at the median, which is why we certify on
 paired per-query differences where those redraws cancel.
 
@@ -489,9 +489,8 @@ us raise; over its 300-fold sweep it bounds drift at 3.6 nDCG points for the wid
 2{,}419 queries survive, bounds drift at \driftCeil{} nDCG points for the worst of eleven recipes
 across three encoders and at 0.04 for the best, every one inside the margin. That re-fit runs along a
 strictly nested single-pool ladder (19{,}252 $\subset$ 39{,}252 $\subset$ 75{,}252 $\subset$
-150{,}253 pages, govdocs1 only), so its slope varies the page count and nothing else. The size sweep's
-looser ceiling also mixes a change of distractor source with the change of size, a second reason
-to read it as trajectory rather than bound. The looser ceiling from the size sweep
+150{,}253 pages, govdocs1 only), so its slope varies the page count and nothing else. The sweep's looser ceiling also mixes
+distractor source with size, a second reason to read it as trajectory. The looser ceiling from the size sweep
 reflects its query budget, not a larger effect.
 
 \begin{table}[tb]
