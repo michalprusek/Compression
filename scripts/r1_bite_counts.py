@@ -66,6 +66,7 @@ def tally(name, sel):
     over = [r for r in refused if (num(r["mean_diff"]) or 0) > MARGIN]
     recipes = len({(r["model"], r["method"]) for r in tested})
     ref_recipes = len({(r["model"], r["method"]) for r in refused})
+    over_recipes = len({(r["model"], r["method"]) for r in over})
     print(f"\n{name}")
     print(f"  configurations selected      {len(sel):5d}"
           f"   ({len(sel) - len(tested)} of them never tested, excluded below)")
@@ -73,7 +74,8 @@ def tally(name, sel):
     print(f"  convention finds no diff.    {len(ns):5d}   ({100*len(ns)/len(tested):.1f}%)")
     print(f"  of those, we refuse          {len(refused):5d}"
           f"   ({ref_recipes} distinct recipes)")
-    print(f"  of those, deficit > margin   {len(over):5d}   (no extra data would rescue them)")
+    print(f"  of those, deficit > margin   {len(over):5d}   ({over_recipes} distinct recipes)"
+          "   (no extra data would rescue them)")
     if refused:
         worst = max(refused, key=lambda r: num(r["mean_diff"]) or 0)
         print(f"  worst loss waved through     {100*(num(worst['mean_diff']) or 0):.1f} nDCG points"
@@ -121,8 +123,8 @@ def main():
     sweep = select(rows, lambda r: r["dataset"] == "vidore_v3" and r["point"] in DEEP_POINTS)
     lo, mid, hi = mde_range(sweep)
     print(f"\nSIZE-SWEEP MDE (nDCG points)   min {lo:.1f}   median {mid:.1f}   max {hi:.1f}")
-    print("  The paper said 1.3-3.1 and 'up to three points'; the worst cell is three times that,")
-    print("  which understates how underpowered the sweep is -- against its own interest.")
+    print("  Sec. 4 and Limitations both quote these; they used to say 1.3-3.1 and 'up to three")
+    print("  points', which understated the sweep's worst cell threefold.")
 
 
 if __name__ == "__main__":

@@ -103,8 +103,13 @@ def test_ambiguous_glob_is_rejected_rather_than_resolved_by_recency(tmp_path, mo
     for name in ("20260715-081114_nemotron-colembed-v2-8b_vidore_v3_image_r1_all_s0_bin",
                  "20260728-103538_nemotron-colembed-v2-8b-fp16_vidore_v3_image_r1_all_s0_bin"):
         (runs / name).mkdir(parents=True)
-    with pytest.raises(AssertionError, match="different configurations"):
+    # Its own exception type, NOT AssertionError: `main` catches AssertionError to mean
+    # "no such run" and skips, which used to swallow this guard and turn the one error it
+    # exists to raise into a silent omission from the battery.
+    from r1_cert_tests import AmbiguousRunPattern
+    with pytest.raises(AmbiguousRunPattern, match="different configurations"):
         per_query("*nemotron-colembed-v2-8b*vidore_v3_image_r1_all_s0_bin")
+    assert not issubclass(AmbiguousRunPattern, AssertionError)
 
 
 def test_two_timestamps_of_one_config_are_not_ambiguous(tmp_path, monkeypatch):
