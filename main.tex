@@ -288,17 +288,16 @@ full-precision reference, the index a deployment would hold. ColPali's and the t
 control's MMDocIR indexes are fp16, so absolute scores are not comparable across those two rows,
 though every deficit is against the same model's own uncompressed index on the same substrate. A
 parity gate recomputes nDCG@10 from freshly embedded pages in an independent implementation,
-matching within the pre-registered $\pm 0.005$. One check is weaker than we wanted: int8 against fp16
-by Spearman correlation clears our 0.999 bar for the 128-dimensional encoders ($\rho = 0.99996$)
-but reaches 0.95 for ColEmbed, which carries our headline results. On \emph{ratios} int8 is
-conservative, the same recipe against fp16 reporting twice the ratio; on \emph{quality}
-re-embedding ViDoRe at full precision and re-certifying returns every int8 verdict, the largest
-disagreement 0.004. That shortfall is a symptom of what we measure, since quantization
+matching within the pre-registered $\pm 0.005$. One check is weaker than we wanted: int8 against fp16 by Spearman
+correlation clears our 0.999 bar for the 128-dimensional encoders but reaches 0.95 for ColEmbed,
+which carries our headline results. On \emph{ratios} int8 is conservative, the same recipe against fp16
+reporting twice the ratio; on \emph{quality} re-embedding at full precision and re-certifying
+returns every int8 verdict, the largest disagreement 0.004. That shortfall is a symptom of what we measure, since quantization
 noise lands in the near-null directions a wide encoder has and a narrow one lacks: from int8 to
 fp16 ColEmbed's usable width reads down from 40.1\% to 28.6\%, a 128-dimensional encoder only
 from 78.7\% to 77.2\%, so reporting int8 understates our own contrast. The
 descriptor's \emph{level} depends on storage precision, its \emph{ordering} does not, and
-the six widths rank the same on either substrate. ColNomic and ColQwen need a loader fix under \texttt{transformers}~5.x, which silently discards their LoRA weights; community numbers under 5.x warrant caution. On latency, only \cref{eq:maxsim} scoring is ours to move, so
+the six widths rank the same on either substrate. On latency, only \cref{eq:maxsim} scoring is ours to move, so
 query encoding and corpus-side work are excluded, and each scorer full-scans a ViDoRe index at 500
 and 19{,}000 pages (batch 1, warm, resident) on an L40S GPU and its host CPU. Our scorers are not
 equally engineered, so the timings order recipes within a device, no more.
@@ -407,18 +406,16 @@ $+0.078$ at 128, crossing the margin at 59--67\% usable width.
 \emph{Is it the spectrum, or just $d$?} Sign-code error falls as $1/\sqrt{d}$, so a wide encoder
 estimates an inner product more precisely than a narrow one, and $d$ can be read off a config file
 without measuring anything. The width sweep cannot separate that from usable width, because a
-prefix moves both. Four representations of the same checkpoint can, all binarized at $8\times$ and
-scored on the high-power tier: native ColEmbed ($d = 4096$, usable width 40.1\%) loses $-0.001$;
-its own projection onto $k_{90}$ directions ($d = 1641$, 44.9\%) loses 0.000; PCA-128 (72.4\%)
-loses 0.014; prefix-256 (72.9\%) loses 0.033. Cutting $d$ by two and a half leaves tolerance
-untouched where $1/\sqrt{d}$ predicts 1.6 times the noise, and halving it again from 256 to 128
-\emph{improves} tolerance. Ordered by usable width the four deficits are monotone; ordered by $d$
-they are not. What the projection does not deliver is a wide representation that is also
-spectrally full: projecting onto the top $k_{90}$ directions leaves the kept subspace anisotropic,
-44.9\% rather than the 100\% one might expect, so the dissociation rests on the ordering of four
-points and not on an orthogonal manipulation. Within a family the descriptor also has a limit a
-prefix exposes: it discards coordinates the encoder uses while a rotation keeps their variance,
-which a spectral summary cannot see.
+prefix moves both. Four representations of one checkpoint can, all binarized at $8\times$ on the
+high-power tier. Ordered by usable width, native ColEmbed 40.1\%, its own $k_{90}$ projection
+44.9\%, PCA-128 72.4\% and prefix-256 72.9\%, the deficits are monotone: $-0.001$, 0.000, 0.014,
+0.033. Ordered by $d$, 4096, 1641, 128, 256, they are not. Cutting $d$ by two and a half leaves
+tolerance untouched where $1/\sqrt{d}$ predicts 1.6 times the noise, and halving it again from 256
+to 128 \emph{improves} it. The projection does not, however, deliver a wide representation that is
+also spectrally full: the kept subspace is itself anisotropic, 44.9\% rather than 100\%, so the
+dissociation rests on the ordering of four points rather than an orthogonal manipulation. A prefix
+also discards coordinates the encoder uses while a rotation keeps their variance, which a spectral
+summary cannot see.
 
 \begin{table}[tb]
 \centering
@@ -545,17 +542,16 @@ across both corpora, the deficit flat in the amount of fitting data (0.0016 at o
 0.0009 at two hundred), and one-page draws certify eight of eight on ViDoRe and ten of ten on
 MMDocIR. What the fit needs is tokens, not a representative sample, so how many pages
 supply them is a checkpoint property: on ColPali, which emits 2.2 times fewer tokens per page,
-only seven of ten one-page draws certify. Our default is two hundred. Finer variation is where our evidence runs out: across ViDoRe's eight
-domains, EigQ-3's group mean deficits at 150k span 0.0098. A permutation test does not reject
-homogeneity ($p = 0.31$), but we decline to read that as equivalence, the spread being as wide as
-our margin.
+only seven of ten one-page draws certify. Our default is two hundred. Finer variation is where our evidence runs out: across ViDoRe's eight domains, EigQ-3's group
+mean deficits at 150k span 0.0098, as wide as our whole margin, so eight domains cannot resolve
+a difference of the size that would matter.
 
 \section{What Follows, and What Does Not}\label{sec:production}
 
 \begin{table}[tb]
 \centering
-\caption{Production recipes at 19k pages (``full stack'' = pool50$\to$PCA256$\to$PQ64). nDCG@10
-columns: high-power set (2{,}419 q), then size sweep (92 q). KB/page = footprint at rest;
+\caption{Production recipes at 19k pages (``full stack'' = pool50$\to$PCA256$\to$PQ64). nDCG@10 is the
+high-power set (2{,}419 q); KB/page = footprint at rest;
 GPU/CPU = \emph{query-side scoring only}, ms, on the 500-page ViDoRe index (\cref{sec:setup});
 ``--'' = not timed; \textsuperscript{n} = nominal only, so EigQ-2 is ColNomic's corrected floor.}
 \label{tab:production}
@@ -575,7 +571,7 @@ decode our GPU handles poorly, though on CPU it wins by six to twenty times.
 the $8\times$ our high-power set spans. \emph{Keep binary indexes CPU-side} until
 packed kernels mature. Concretely (\cref{tab:production}): under Apache-2.0 EigQ-3 is
 the default, EigQ-2 where bytes bind. ColEmbed tolerates the larger \emph{ratio}, yet its certified
-index is still 381\,KB/page against ColNomic's 71\,KB at $4\times$, so a disk-bound deployment ships
+index is still 380\,KB/page against ColNomic's 71\,KB at $4\times$, so a disk-bound deployment ships
 $5.4\times$ the bytes for 2.8 nDCG points. Ratio tolerance follows usable width; absolute
 footprint at certified quality does not.
 
