@@ -76,8 +76,15 @@ def main():
             if not passed:
                 cells.append("--")
                 continue
-            best_m, best_v = max(passed, key=lambda mv: ratio[model].get(mv[0], 0))
-            r = ratio[model].get(best_m, 0)
+            known = {m for m, _ in passed if m in ratio[model]}
+            if not known:
+                raise SystemExit(
+                    f"{label}/{fam}: none of the certified methods {sorted(m for m, _ in passed)} "
+                    "has a compression ratio in the ledger. Rendering 0x would put a certified "
+                    "recipe in the paper at a ratio nobody measured.")
+            passed = [mv for mv in passed if mv[0] in known]
+            best_m, best_v = max(passed, key=lambda mv: ratio[model][mv[0]])
+            r = ratio[model][best_m]
             mark = "" if best_v["p"] < thr else "\\textsuperscript{n}"
             if mark:
                 n_nominal += 1
@@ -92,7 +99,7 @@ def main():
     # paper/main.tex (same text, four fewer typeset lines, which the 12-page limit needs).
     # If the battery size changes, the caption reads it from \battN in tables/numbers.tex.
     lines += ["\\bottomrule", "\\end{tabular}"]
-    Path("paper/tables/cert.tex").write_text("\n".join(lines) + "\n")
+    (Path("paper/tables/cert.tex").parent.mkdir(parents=True, exist_ok=True), Path("paper/tables/cert.tex"))[1].write_text("\n".join(lines) + "\n")
     print(f"wrote paper/tables/cert.tex  (family={len(cert)}, Bonferroni={thr:.5f}, "
           f"{n_nominal} nominal-only cells)")
     print("\n".join(lines))

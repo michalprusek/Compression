@@ -105,7 +105,7 @@ def main():
         old = OUT.read_text() if OUT.exists() else ""
         print("MATCHES the file on disk" if old == tex else "DIFFERS from the file on disk")
         raise SystemExit(0 if old == tex else 1)
-    OUT.write_text(tex)
+    (OUT.parent.mkdir(parents=True, exist_ok=True), OUT)[1].write_text(tex)
     print(f"-> {OUT}")
 
 
