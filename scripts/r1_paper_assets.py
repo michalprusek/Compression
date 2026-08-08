@@ -77,6 +77,13 @@ def deep(model: str, method: str) -> pd.DataFrame:
     return out
 
 
+def rows_at(model: str, method: str, ds: str, pt: str) -> pd.DataFrame:
+    """ALL matching rows. row_at's iloc[0] silently picks one of several seeds; where a column
+    is a physical quantity rather than a measurement of one run, average these instead."""
+    return df[(df.dataset == ds) & (df.point == pt) & (df.model == model)
+              & (df.method == method)]
+
+
 def row_at(model: str, method: str, ds: str, pt: str) -> pd.Series | None:
     sub = df[(df.dataset == ds) & (df.point == pt) & (df.model == model)
              & (df.method == method)]
@@ -458,11 +465,8 @@ def tab_production():
           ("pcapq256m64", "PCA256$\\to$PQ64 (62$\\times$)", 62),
           ("stack-pool50-pca256-m64", "full stack (124$\\times$)", 124)]),
     ]
-    import glob as _glob
-    lat = {}  # (model, method, device) -> median_ms from vid500 latency JSONs
-    for f in _glob.glob(str(ROOT / "runs" / "r1_latency" / "*_vidore_v3_500_s0_*.json")):
-        for rec in json.load(open(f)):
-            lat[(rec["model"], rec["method"], rec["device"])] = rec["median_ms"]
+    # (The per-run latency JSONs under runs/r1_latency were loaded here and never read; the
+    # timings come from the ledger below, which carries the same numbers.)
     for model, mlabel, methods in spec:
         for i, (meth, rlabel, ratio) in enumerate(methods):
             # The 2,419-query tier at 19k is keyed "all" for most recipes but "wide19k" for the
@@ -481,12 +485,16 @@ def tab_production():
             # have produced "--". Bytes/page depends on tokens/page and so is corpus-specific:
             # the one cell it actually changed is ColEmbed full, 3,050 on the old index against
             # 3,045 here.
-            v500 = row_at(model, meth, "vidore_v3", "500")
-            if v500 is None:
+            v500 = rows_at(model, meth, "vidore_v3", "500")
+            if v500.empty:
                 raise SystemExit(f"no public 500-page row for {model}/{meth}; refusing to fall "
                                  "back to another index for a column the caption attributes to "
                                  "ViDoRe-500")
-            kb = v500.bytes_page / 1024.0
+            # bytes/page is a SEED MEAN, like every other quantity in this table (see deep()).
+            # 59 of the 91 (model, method) pairs at this point disagree across their three
+            # seeds -- ColEmbed full spans 3,043-3,045 KB -- so taking iloc[0] published
+            # whichever seed the CSV happened to list first.
+            kb = float(v500.bytes_page.mean()) / 1024.0
             # LNCS house style throughout the paper is 150{,}000, not 150,000: a bare comma in
             # text mode picks up a spurious space. Emit the braced form so a regeneration does
             # not quietly restyle the table away from the prose around it.
@@ -494,19 +502,26 @@ def tab_production():
                 return f"{x:,.0f}".replace(",", "{,}")
             wtxt = f"{wide.ndcg10:.3f}" if wide is not None else "--"
             vtxt = f"{v19:.3f}" if np.isfinite(v19) else "--"
-            gpu = f"{v500.median_ms_gpu:.1f}" if np.isfinite(v500.median_ms_gpu) else "--"
-            cpu = thou(v500.median_ms_cpu) if np.isfinite(v500.median_ms_cpu) else "--"
+            # Latency is measured on one seed only, so take the timed row rather than a mean
+            # over mostly-NaN values -- and say so if more than one carries a timing.
+            timed = v500[v500.median_ms_gpu.notna() | v500.median_ms_cpu.notna()]
+            if len(timed) > 1:
+                raise SystemExit(f"{model}/{meth} has {len(timed)} timed rows at vidore_v3/500; "
+                                 "the table shows one, so pick deliberately")
+            gpu = f"{timed.iloc[0].median_ms_gpu:.1f}" if len(timed) and np.isfinite(
+                timed.iloc[0].median_ms_gpu) else "--"
+            cpu = thou(timed.iloc[0].median_ms_cpu) if len(timed) and np.isfinite(
+                timed.iloc[0].median_ms_cpu) else "--"
             first = f"\\multirow{{{len(methods)}}}{{*}}{{{mlabel}}}" if i == 0 else ""
-            rows.append(f"{first} & {rlabel} & {wtxt} & {vtxt} & {thou(kb)} & {gpu} & {cpu} \\\\")
+            rows.append(f"{first} & {rlabel} & {wtxt} & {thou(kb)} & {gpu} & {cpu} \\\\")
         rows.append("\\midrule")
     body = "\n".join(rows[:-1])
     (TABS / "production.tex").write_text(
         # ONE header row. The second row (Wide-19k / Deep-19k / GPU / CPU) plus its two
         # \cmidrules cost ~1.5 typeset lines on a page that had none to spare; the column
         # meanings now live in the caption instead. No data cell changed.
-        "\\begin{tabular}{@{}llccrrr@{}}\n\\toprule\n"
-        "Model (license) & Recipe (ratio) & \\multicolumn{2}{c}{nDCG@10} & KB/page & "
-        "GPU & CPU \\\\\n\\midrule\n"
+        "\\begin{tabular}{@{}llcrrr@{}}\n\\toprule\n"
+        "Model (license) & Recipe (ratio) & nDCG@10 & KB/page & GPU & CPU \\\\\n\\midrule\n"
         + body + "\n\\bottomrule\n\\end{tabular}\n")
 
 
@@ -667,6 +682,9 @@ def tab_numbers():
 
 
 if __name__ == "__main__":
+    # fig_deficit() is NOT called: it left main.tex on 2026-07-29 and the paper's one figure
+    # is fig_doseresp, built by scripts/r1_gen_doseresp_fig.py. Kept above because the ledger
+    # still supports it, but regenerating it would only produce an unused file.
     fig_frontier()
     fig_scale()
     fig_fde()

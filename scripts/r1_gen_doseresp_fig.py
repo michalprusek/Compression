@@ -130,21 +130,31 @@ def main():
             ax.axvspan(x[cross - 1], x[cross], color="#D55E00", alpha=0.12, lw=0, zorder=1)
             handles.append(mpl.patches.Patch(
                 color="#D55E00", alpha=0.12,
-                label=f"tolerance lost here ({x[cross-1]:.0f}–{x[cross]:.0f}%)"))
+                label=f"margin crossed, {x[cross-1]:.0f}–{x[cross]:.0f}%"))
 
         band = native_band()
+        if band is None:
+            raise SystemExit(
+                f"{SPECTRUM} missing or carries no 128-d entry: the native band is claim 3 of "
+                "this figure's own list, and dropping it silently leaves a figure that reads "
+                "as a law relating usable width to tolerance.")
         if band:
             lo, hi = min(band.values()), max(band.values())
             ax.axvspan(lo, hi, color="#0072B2", alpha=0.14, lw=0, zorder=1)
             handles.append(mpl.patches.Patch(color="#0072B2", alpha=0.14,
-                                             label="native 128-d encoders"))
+                                             label="native 128-d"))
         # legend is built after the data is plotted, below, so the series appear in it
 
         cps = contrast_points(art["model"], art["corpus"], art["point"])
+        if not cps:
+            raise SystemExit(
+                f"no PCA contrast points from {USABLE} / {LEDGER}. Without them the figure "
+                "overclaims -- it reads as a law relating usable width to tolerance, which is "
+                "more than the paper claims and more than is true.")
         if cps:
             ax.plot([c[0] for c in cps], [c[1] for c in cps], "D", color="#009E73",
                     markersize=4.5, zorder=3, clip_on=False,
-                    label="PCA rotation (same widths, different family)")
+                    label="PCA rotation (other family)")
             # Left of the leftmost, right of the rest: below would collide with the x axis (the
             # points sit near the margin, which is near zero) and stacking them centred would
             # run the two labels into each other.
@@ -165,8 +175,9 @@ def main():
                         ha="right" if r is rows[-1] else "center", fontsize=7.5, zorder=4)
 
         series, _ = ax.get_legend_handles_labels()
-        ax.legend(handles=series + handles, loc="upper left", frameon=False, handlelength=1.4,
-                  borderpad=0.1, labelspacing=0.22, handletextpad=0.5, ncol=1)
+        ax.legend(handles=series + handles, loc="upper left", frameon=False, handlelength=1.1,
+                  borderpad=0.0, labelspacing=0.15, handletextpad=0.4, ncol=1,
+                  columnspacing=0.8, fontsize=7.5)
 
         ax.set_xlabel("usable width $k_{90}/(d-1)$, int8 cache (%)")
         ax.set_ylabel("deficit at $8\\times$\n(nDCG@10 lost)")
