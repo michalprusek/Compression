@@ -145,9 +145,10 @@ scripts\ifartifact{} are at \url{\artifacturl}.\else{} will be released upon pub
 \textbf{(i)~Tolerance is set by the checkpoint, and we show it by manipulation}: usable width, the
 fraction of nominal dimensions carrying 90\% of token energy, is read from cached embeddings
 before any retrieval and predicts an encoder's regime; prefix-truncating the widest encoder moves
-its tolerance to the narrow encoders'. \textbf{(ii)~The corpus does not move it}: across a
-300-fold scale sweep, a second corpus and a text encoder outside the modality the regime holds,
-with scale-attributable drift bounded at \driftCeil{} nDCG points. \textbf{(iii)~The gap is not an
+its tolerance to the narrow encoders'. \textbf{(ii)~The corpus does not move the regime}: across a
+300-fold scale sweep, a second corpus and a text encoder outside the modality the split holds and
+scale-attributable drift is bounded at \driftCeil{} nDCG points, though recipes already sitting on
+the margin can flip verdict between corpora. \textbf{(iii)~The gap is not an
 artifact of weak operators}: an operator transplanted from transform coding lifts the narrow
 encoders from $2\times$ to $4\times$, and the regime gap survives it.
 
@@ -266,8 +267,8 @@ above the margin, so it
 \emph{describes} trajectories and cannot certify except where paired variance is near zero. The
 \emph{high-power set} is the reverse, the full 2{,}419-query ViDoRe pool at 19k, 40k and 150k
 pages plus MMDocIR, and certification along the scale axis rests on it. The two differ in level but not in deltas, sweep queries
-running 5--7 points easier because their correct pages had to fit inside the smallest pool. Those pages also crowd the smallest pools, so we treat the ${\geq}8$k
-rungs as confirmatory and the full sweep as trajectory only.
+running 5--7 points easier because their correct pages had to fit inside the smallest pool. Those pages also crowd the smallest pools, so the ${\geq}8$k rungs
+are confirmatory and the full sweep a trajectory.
 
 \emph{Encoders.} The four checkpoints of \cref{tab:models} contrast in token width, backbone and
 licensing. ColNomic is the permissively licensed one, and was the only such \emph{visual}
@@ -291,8 +292,9 @@ matching within the pre-registered $\pm 0.005$. One check fails outright: int8 a
 clears our pre-registered 0.999 bar for the 128-dimensional encoders but averages 0.955 for
 ColEmbed, with a per-query minimum of 0.69 and not one of its 2{,}419 queries above the bar. It
 is the encoder carrying our headline results. On \emph{ratios} int8 is conservative, the same recipe against fp16
-reporting twice the ratio; on \emph{quality} re-embedding at full precision returns every int8
-verdict, largest disagreement 0.004. That shortfall is a symptom of what we measure, since quantization
+reporting twice the ratio; on \emph{quality} re-embedding at full precision returns all three
+of its verdicts, largest disagreement 0.004 and every one leaving the deficit \emph{larger}, so
+the cache flatters compression rather than our refusals. That shortfall is a symptom of what we measure, since quantization
 noise lands in the near-null directions a wide encoder has and a narrow one lacks: from int8 to
 fp16 ColEmbed's usable width reads down from 40.1\% to 28.6\%, a 128-dimensional encoder only
 from 78.7\% to 77.2\%, so reporting int8 understates our own contrast. The
@@ -444,11 +446,14 @@ tries the more a surviving gap means: EigQ-3 ($2.7\times$) certifies on both cor
 MMDocIR where no classic operator certifies on \emph{any} native 128-dimensional encoder, and
 EigQ-2 ($4\times$) at every high-power size to 150k and on ColPali. Part of the wall was the
 operators, then, but the matched-$8\times$ contrast is unchanged and no 128-dimensional encoder
-certifies past $4\times$ under correction on either corpus. The second is not ours.
-H-Pool~\cite{anymodality2026compression}, the strongest \emph{training-free} compressor in this
-literature, is our pool-$p$ under another name, and is reported near-lossless at a 64-token
-budget. At that budget on ColNomic, $35.5\times$, it retains 89.3\% and loses 0.065 at $p = 1.0$:
-near-lossless by the convention, refused by the certificate at six times the margin. Two controls locate the mechanism. Sign codes alone are not enough, xb2 spending the same
+certifies past $4\times$ under correction on either corpus. The second is not ours. Three of the four
+compressors in~\cite{anymodality2026compression} learn parameters; the fourth, H-Pool, is post-hoc
+token pooling~\cite{clavie2024pooling}, our pool-$p$, and is the one inside our scope. It is
+reported at 94\% of an uncompressed index at a budget of 64 vectors per page. Held to that same
+budget, pooling reads 89\% of base on ColNomic ($35.5\times$) and 97\% on ColEmbed ($11.9\times$),
+and the certificate refuses both, at deficits of 0.065 and 0.019. Percent-of-base and
+non-inferiority are not one standard; and how far the same operator at the same budget misses is
+once more the checkpoint's property, not the operator's. Two controls locate the mechanism. Sign codes alone are not enough, xb2 spending the same
 bytes on more sign bits and plateauing at a corpus-stable 0.008 deficit, certifying nowhere
 because that deficit sits below the margin while its bound does not; nor is the eigenbasis the
 active ingredient, the Haar-random control certifying wherever EigQ-$b$ does, within 0.005
@@ -534,8 +539,8 @@ ColBERTv2~\cite{santhanam2022colbertv2} is a 128-dimensional late-interaction en
 descriptor predicts the narrow regime before any retrieval. It does: EigQ-3 certifies at 19k, 40k, 75k and 150k passages (deficits 0.001, 0.000, 0.000, 0.001) while
 EigQ-1 certifies at none (0.012 to 0.025), reproducing the split the visual 128-dimensional
 encoders show; binarization certifies to 75k and lapses at 150k at 0.007. Absolute quality falls
-from 0.904 to 0.708 across that ladder while the verdicts hold: what the corpus moves is
-difficulty, what the checkpoint fixes is tolerance.
+from 0.904 to 0.708 across that ladder while the verdicts hold: the corpus moves difficulty, the
+checkpoint fixes tolerance.
 
 \emph{Nor does the fit.} PCA, PQ and EigQ all need a basis fitted on documents; were that fit
 corpus-specific, tolerance would be too by construction. For the recipe we lead on, ColEmbed's
