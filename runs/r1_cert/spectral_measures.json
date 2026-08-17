@@ -1,0 +1,16 @@
+{
+ "what": "Does the paper's usable width (k90 of the uncentered token second moment, top eigendirection dropped) order the six ColEmbed truncation widths the same as the standard spectral measures it resembles?",
+ "why": "A reviewer will read k90 as effective rank (Roy & Vetterli) or participation ratio under a new name. If the standard measures agree, the paper should cite them and say a standard tool works -- a stronger claim than a bespoke one. If they disagree, the paper must justify its variant.",
+ "measured_on": "ColEmbed int8 cache, 200 ViDoRe pages, 152,493 tokens, prefix-truncated and re-normalised at each width",
+ "rows": [
+  {"d": 4096, "usable_width_pct": 40.1, "effective_rank": 843.7, "effective_rank_pct": 20.6, "participation_ratio": 239.6, "participation_pct": 5.9,  "stable_rank": 37.7},
+  {"d": 2048, "usable_width_pct": 50.2, "effective_rank": 646.7, "effective_rank_pct": 31.6, "participation_ratio": 224.0, "participation_pct": 10.9, "stable_rank": 33.8},
+  {"d": 1024, "usable_width_pct": 59.1, "effective_rank": 448.4, "effective_rank_pct": 43.8, "participation_ratio": 186.4, "participation_pct": 18.2, "stable_rank": 27.6},
+  {"d":  512, "usable_width_pct": 66.7, "effective_rank": 290.4, "effective_rank_pct": 56.8, "participation_ratio": 148.4, "participation_pct": 29.1, "stable_rank": 24.1},
+  {"d":  256, "usable_width_pct": 72.9, "effective_rank": 176.0, "effective_rank_pct": 69.0, "participation_ratio": 110.8, "participation_pct": 43.5, "stable_rank": 22.4},
+  {"d":  128, "usable_width_pct": 78.7, "effective_rank": 105.3, "effective_rank_pct": 82.9, "participation_ratio":  84.9, "participation_pct": 66.8, "stable_rank": 28.2}
+ ],
+ "reading": "Effective rank and participation ratio, both as a fraction of d-1, are monotone in the same direction as usable width across all six widths, so they induce the SAME ordering and the paper's descriptor is a member of that family rather than a new idea. Stable rank is NOT monotone: it falls from 37.7 to 22.4 and then turns up to 28.2 at d=128, so it would not reproduce the dose-response. Levels differ sharply (40.1 vs 20.6 vs 5.9 at d=4096), so the crossing band the paper reports is calibrated to k90 and does not transfer numerically to the others.",
+ "consequence": "Cite effective rank and participation ratio, state that they rank these widths identically, and report that stable rank does not. Keep k90 as the reported quantity because the crossing band is calibrated to it, but stop presenting it as a new construct.",
+ "reproduce": "scripts/r1_spectral_measures.py"
+}

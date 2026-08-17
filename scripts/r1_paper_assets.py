@@ -513,15 +513,15 @@ def tab_production():
             cpu = thou(timed.iloc[0].median_ms_cpu) if len(timed) and np.isfinite(
                 timed.iloc[0].median_ms_cpu) else "--"
             first = f"\\multirow{{{len(methods)}}}{{*}}{{{mlabel}}}" if i == 0 else ""
-            rows.append(f"{first} & {rlabel} & {wtxt} & {thou(kb)} & {gpu} & {cpu} \\\\")
+            rows.append(f"{first} & {rlabel} & {wtxt} & {thou(kb)} \\\\")
         rows.append("\\midrule")
     body = "\n".join(rows[:-1])
     (TABS / "production.tex").write_text(
         # ONE header row. The second row (Wide-19k / Deep-19k / GPU / CPU) plus its two
         # \cmidrules cost ~1.5 typeset lines on a page that had none to spare; the column
         # meanings now live in the caption instead. No data cell changed.
-        "\\begin{tabular}{@{}llcrrr@{}}\n\\toprule\n"
-        "Model (license) & Recipe (ratio) & nDCG@10 & KB/page & GPU & CPU \\\\\n\\midrule\n"
+        "\\begin{tabular}{@{}llcr@{}}\n\\toprule\n"
+        "Model (license) & Recipe (ratio) & nDCG@10 & KB/page \\\\\n\\midrule\n"
         + body + "\n\\bottomrule\n\\end{tabular}\n")
 
 

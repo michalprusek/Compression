@@ -1,0 +1,91 @@
+{
+  "budget_matched": [
+    {
+      "certified": false,
+      "label": "ColNomic",
+      "margin": 0.01,
+      "mean_deficit": 0.06542518445024534,
+      "method": "pool2",
+      "model": "colnomic-multimodal-7b",
+      "n": 2419,
+      "ndcg_full": 0.6106891112306777,
+      "ndcg_method": 0.5452639267804318,
+      "p": 1.0,
+      "pct_of_base": 89.28666268203158,
+      "run_full": "runs/20260715-100828_colnomic-multimodal-7b_vidore_v3_image_r1_all_s0_full",
+      "run_method": "runs/20260817-131427_colnomic-multimodal-7b_vidore_v3_image_r1_all_s0_pool2"
+    },
+    {
+      "certified": false,
+      "label": "ColEmbed",
+      "margin": 0.01,
+      "mean_deficit": 0.019336981497353682,
+      "method": "pool8",
+      "model": "nemotron-colembed-v2-8b",
+      "n": 2419,
+      "ndcg_full": 0.6349181736614696,
+      "ndcg_method": 0.6155811921641162,
+      "p": 0.99995,
+      "pct_of_base": 96.9544136080024,
+      "run_full": "runs/20260715-081114_nemotron-colembed-v2-8b_vidore_v3_image_r1_all_s0_full",
+      "run_method": "runs/20260817-131930_nemotron-colembed-v2-8b_vidore_v3_image_r1_all_s0_pool8"
+    }
+  ],
+  "budget_vectors": 64,
+  "external_claim": {
+    "not_comparable_because": "their nDCG@5 on ViDoRe v2 with their own Qwen2.5-VL-3B; ours nDCG@10 on ViDoRe v3. Compare STANDARDS, not these numbers.",
+    "operator": "H-Pool = hierarchical token pooling (Clavie et al. 2024), post-hoc; their three other methods are trained and out of our scope",
+    "reported_pct_of_base": 94.0,
+    "source": "Qin et al., SIGIR 2026 (arXiv:2602.21202), Table 3"
+  },
+  "substrate_int8_vs_fp16": [
+    {
+      "abs_diff": 0.00020137000784655444,
+      "fp16": {
+        "certified": true,
+        "mean_deficit": -0.0006585531564306938,
+        "p": 1e-05
+      },
+      "int8": {
+        "certified": true,
+        "mean_deficit": -0.0008599231642772482,
+        "p": 1e-05
+      },
+      "int8_flatters_compression": true,
+      "method": "bin",
+      "verdicts_agree": true
+    },
+    {
+      "abs_diff": 0.0020827189186954816,
+      "fp16": {
+        "certified": false,
+        "mean_deficit": 0.012138884435421644,
+        "p": 0.86433
+      },
+      "int8": {
+        "certified": false,
+        "mean_deficit": 0.010056165516726162,
+        "p": 0.50844
+      },
+      "int8_flatters_compression": true,
+      "method": "pcapq256m64",
+      "verdicts_agree": true
+    },
+    {
+      "abs_diff": 0.0035052974700730943,
+      "fp16": {
+        "certified": false,
+        "mean_deficit": 0.01574877839485364,
+        "p": 0.99639
+      },
+      "int8": {
+        "certified": false,
+        "mean_deficit": 0.012243480924780547,
+        "p": 0.86207
+      },
+      "int8_flatters_compression": true,
+      "method": "stack-pool50-pca256-m64",
+      "verdicts_agree": true
+    }
+  ]
+}
