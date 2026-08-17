@@ -27,8 +27,13 @@ claims while telling the reader nothing new about the operators. They live here 
      understates deficits it flatters compression, which makes our refusals conservative and our
      one certification the only verdict the substrate could have manufactured.
 
-    python scripts/r1_external_baseline.py            # writes the json
-    python scripts/r1_external_baseline.py --check    # compares only, writes nothing
+Like r1_cert_tests.py, this reads run directories, which are NOT in the repository -- only the
+JSON it writes is. So it regenerates where the run corpus lives, and from a fresh checkout
+`--check` will stop in per_query's `assert hits` rather than silently comparing nothing. The
+committed runs/r1_cert/external_baseline.json is the artifact the paper cites.
+
+    PYTHONPATH=src:scripts python scripts/r1_external_baseline.py            # writes the json
+    PYTHONPATH=src:scripts python scripts/r1_external_baseline.py --check    # compares only
 """
 import argparse
 import json

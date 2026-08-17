@@ -784,3 +784,65 @@ about arbitrary derived representations.
   slightly helpful, replacing "at most 1.1 points, above our margin".
 * **Anonymisation is an `\ifanon` toggle**, verified in both directions, so the author block
   cannot be left half-restored.
+
+## Round 3: the reviewer battery (points A–H)
+
+### The published near-lossless claim, held to a certificate
+
+Point A asked for a head-to-head against the strongest external compressor. Qin et al. (SIGIR
+2026) propose four; three of them learn parameters (SeqResize, MemTok, AGC) and fall outside our
+post-hoc scope. The fourth, **H-Pool, is the hierarchical token pooling of Clavié et al. (2024)** —
+literally the operator we call pool-*p*, cited to the same source — so it is directly runnable.
+
+They report it at 94% of their own uncompressed index at a budget of **64 vectors per page**. The
+budget had to be matched in *vectors*, not in ratio, and this was verified from `meta.json` rather
+than assumed: the cache is int8, so 262,076 B ÷ 4,096 = 64 for ColEmbed and 8,192 B ÷ 128 = 64 for
+ColNomic. The ratio then *follows* from each encoder's token count — 2,269.6 → 35.5× on ColNomic,
+762.6 → 11.9× on ColEmbed — which is the point rather than a confound.
+
+| checkpoint | ratio | nDCG@10 | % of base | deficit | certified |
+|---|---|---|---|---|---|
+| ColNomic (128-d) | 35.5× | 0.6107 → 0.5453 | 89.3% | +0.0654 | **no** (p = 1.0) |
+| ColEmbed (4,096-d) | 11.9× | 0.6349 → 0.6156 | 97.0% | +0.0193 | **no** (p ≈ 1.0) |
+
+**Refused on both**, and by 3.4× more on the narrow checkpoint — the same operator at the same
+budget, missing by an amount that is again the checkpoint's property.
+
+The temptation was to line up 89.3 < 94.0 < 97.0 against 128 < 2,048 < 4,096 dimensions and call
+it an external replication of the width ordering. It is not one: their 94% is nDCG@5 on ViDoRe v2
+with a Qwen2.5-VL-3B they trained. The paper therefore attributes the 94% to *its own* base and
+conditions and compares **standards**, not numbers — percent-of-base accepts what non-inferiority
+refuses. **Lesson: a number that flatters your thesis is exactly the one to check the units on.**
+
+### The substrate check, and its sign
+
+Point B asked whether the int8 cache could be manufacturing the certificates, since ColEmbed fails
+the pre-registered Spearman bar (0.955 mean, 0.69 worst query) and carries the headline results.
+Three recipes with true fp16 twins, spanning one that certifies and two that do not: **verdicts
+identical on both substrates**, largest deficit disagreement 0.0035, about a third of the margin.
+
+More useful than the magnitude is the **sign**: fp16 leaves every deficit *larger*, so int8
+flatters compression rather than our refusals. The paper already claimed "largest disagreement
+0.004"; it now also says over how many recipes and which way it leans. Delivered as prose, not the
+table originally planned — three recipes and one number did not need a float.
+
+### Smaller items
+
+* **Contribution (ii) was overclaimed.** "The corpus does not move it" contradicted our own
+  abstract, which admits four margin-sitting recipes flip verdict. It now claims the corpus does
+  not move the **regime**, with the flip stated in the same sentence.
+* **The EigQ disclosure had no bias direction.** An over-fitted EigQ flatters the *narrow*
+  encoders, so it shrinks the gap we report — the disclosure runs against us, and now says so.
+* **The four-state check passed for the wrong reason, twice.** `^\anontrue` also matches the
+  comment on line 49 that *documents* the toggle, so an unanchored regex edited the comment and
+  compiled the same state four times. Anchoring to `(?m)^\\anon(true|false)\s*$` and asserting
+  exactly one substitution fixed it. **Lesson: a config-flipping test must assert it flipped
+  something.**
+* **Page fitting is a knapsack over lines, not words.** Cutting 15 words from a paragraph that
+  ends at the right margin saves nothing; cutting 3 from one whose last line holds two words saves
+  a whole line. Scanning `pdftotext -layout` for short final lines found the five that mattered.
+* **Two probe runs stay out of the counted grid, by design.** Folding pool2/pool8 into the ledger
+  would move bite counts that are themselves paper claims while saying nothing about the
+  operators; they live in `runs/r1_cert/external_baseline.json` beside the other side evidence.
+  `tests/test_bite_counts.py` still reproduces 754/610/534/360 and 157/29/0 from the committed
+  ledger — the larger counts seen on the compute server come from uncommitted runs.
