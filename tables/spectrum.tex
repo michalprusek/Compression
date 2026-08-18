@@ -8,7 +8,8 @@ ColQwen (3B) & {\tiny\texttt{vidore/colqwen2.5-v0.2}} & 128 & non-comm. & 19k/15
 ColPali (3B) & {\tiny\texttt{vidore/colpali-v1.3}} & 128 & Gemma & --/19k & 88 & 69.3\% \\
 \midrule
 % The 1024 (k90 605, 59.1%) and 512 (k90 341, 66.7%) truncation rungs were dropped for space;
-% Table 2 sweeps all six widths (on fp16 caches, hence 59.0% / 66.5% there).
+% the dose-response sweep (fig_doseresp) runs on fp16 caches but labels all six rungs with
+% these int8-derived widths; the fp16 caches' own spectra read 51.6% / 61.6% for these rungs.
 \multicolumn{2}{@{}l}{\emph{ColEmbed prefix-truncated} (d128)} & 128 & & --/19k & 100 & 78.7\% \\
 \bottomrule
 \end{tabular}

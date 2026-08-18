@@ -232,7 +232,7 @@ each token into the uncentered eigenbasis and divides each coordinate by its sca
 $\sqrt{\lambda_i}$, then stores $b$ bits per coordinate on the Lloyd--Max grid for a unit Gaussian.
 Decoding rescales, rotates back and re-normalizes, so the code costs exactly $bd/8$ bytes. This is
 the RaBitQ design~\cite{gao2024rabitq,gao2025extrabitq} carried onto MaxSim token sets. We give it
-two controls: expanded binarization (xb2) spends the same bytes on $2d$ random sign codes
+two controls: expanded binarization (xb2) spends nearly the same bytes on $2d$ random sign codes
 rather than magnitude bits, and a Haar-random-basis variant (rq-$b$) isolates the eigenbasis.
 
 \begin{table}[tb]
@@ -443,7 +443,8 @@ the kind of ratio failure-to-reject waves through.
 compressible too, our operators unable to exploit them. Two answers, one ours and one not. The
 transplanted operator of \cref{sec:setup} is a control rather than a proposal, so the harder it
 tries the more a surviving gap means: EigQ-3 ($2.7\times$) certifies on both corpora, including
-MMDocIR where no classic operator certifies on \emph{any} native 128-dimensional encoder, and
+MMDocIR where no classic operator certifies on a native 128-dimensional encoder beyond nominal
+$2\times$ pooling, and
 EigQ-2 ($4\times$) at every high-power size to 150k and on ColPali. Part of the wall was the
 operators, then, but the matched-$8\times$ contrast is unchanged and no 128-dimensional encoder
 certifies past $4\times$ under correction on either corpus. For the second: three of the four
@@ -454,7 +455,7 @@ checkpoint and an earlier ViDoRe. Held to that same
 budget, pooling reads 89\% of base on ColNomic ($35.5\times$) and 97\% on ColEmbed ($11.9\times$),
 and the certificate refuses both, at deficits of 0.065 and 0.019. Percent-of-base and
 non-inferiority are not one standard; and how far the same operator at the same budget misses is
-once more the checkpoint's property, not the operator's. Two controls locate the mechanism. Sign codes alone are not enough, xb2 spending the same
+once more the checkpoint's property, not the operator's. Two controls locate the mechanism. Sign codes alone are not enough, xb2 spending nearly the same
 bytes on more sign bits and plateauing at a corpus-stable 0.008 deficit, certifying nowhere
 because that deficit sits below the margin while its bound does not; nor is the eigenbasis the
 active ingredient, the Haar-random control certifying wherever EigQ-$b$ does, within 0.005
@@ -527,11 +528,11 @@ ViDoRe at the permutation floor and fails on MMDocIR at 0.007. EigQ-2 is this en
 \emph{Bonferroni-corrected} certificate, so its corrected ratio drops from $4\times$ to
 $2.7\times$ across the corpus change (\cref{tab:cert}). What survives is the coarser statement:
 the \emph{regime} does not move. ColEmbed certifies $8\times$ binarization on both corpora, and
-all three 128-dimensional encoders stop between $2\times$ and $4\times$ on both. Every recipe that
-moved did so by less than a point. We name the
+all three 128-dimensional encoders stop between $2\times$ and $4\times$ on both under correction. Every recipe that
+moved did so by about a point or less. We name the
 falsifiers accordingly: an encoder changing regime between corpora, or a scale slope bounded above
 the margin at adequate power. Neither appeared at adequate power; the second did appear on the
-92-query sweep, which is why we report it on the high-power set instead.
+92-query sweep, so we report it on the high-power set instead.
 
 \emph{An out-of-modality test.} The corpus axis is thin, both corpora being page images and the
 sweep borrowing MMDocIR pages, so the descriptor lets us leave the setting.
