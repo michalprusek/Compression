@@ -171,7 +171,14 @@ def fig_frontier():
         ("nemotron-colembed-v2-8b", "pcapq256m64"): ("PCA256$\\to$PQ64", (2, 9), "center"),
     }
     # Recipes knowingly left off-canvas by the zoom below, with the reason.
-    OFF_FRAME = {("colnomic-multimodal-7b", "pca16")}  # nDCG 0.441: collapses the y-range
+    OFF_FRAME = {
+        ("colnomic-multimodal-7b", "pca16"),  # nDCG 0.441: collapses the y-range
+        # The 12-fold-pooling degenerate control (ledger rows added 2026-07-29) sits far
+        # below every real recipe on both axes: ColNomic 0.006 nDCG at 0.02 KB/page,
+        # ColEmbed 0.132 at 0.47 KB/page
+        ("colnomic-multimodal-7b", "pool50-50-50-50-50-50-50-50-50-50-50-50"),
+        ("nemotron-colembed-v2-8b", "pool50-50-50-50-50-50-50-50-50-50-50-50"),
+    }
     with plt.rc_context(FIG_RC):
         fig, axes = plt.subplots(1, 2, figsize=(7.0, 2.35), sharey=True)
         drawn = {}
@@ -685,13 +692,14 @@ if __name__ == "__main__":
     # fig_deficit() is NOT called: it left main.tex on 2026-07-29 and the paper's one figure
     # is fig_doseresp, built by scripts/r1_gen_doseresp_fig.py. Kept above because the ledger
     # still supports it, but regenerating it would only produce an unused file.
+    # tab_cert, tab_interaction and tab_numbers are NOT called: each is a tombstone that
+    # raises SystemExit pointing at its superseding generator (r1_gen_cert_table.py,
+    # r1_gen_interaction.py, and the hand-curated paper/tables/numbers.tex). Calling them
+    # here meant this script could never run to completion.
     fig_frontier()
     fig_scale()
     fig_fde()
     fig_trajectories()
     tab_production()
-    tab_cert()
-    tab_interaction()
     tab_crossfit()
-    tab_numbers()
     print("done ->", FIGS, TABS)
