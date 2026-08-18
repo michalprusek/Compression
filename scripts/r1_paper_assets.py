@@ -112,6 +112,17 @@ FIG_RC = {
 # (4.563/7.0 * 150 dpi), so the preview is a faithful legibility check, not a flattering one.
 PREVIEW_DPI = 98
 
+# ---- palette shared with scripts/r1_gen_doseresp_fig.py, so the paper's two figures read as one
+# system. Series carry a hue (one per recipe FAMILY, fixed across panels: pooling blue, EigQ
+# teal, sign codes orange, PCA->PQ crimson, the 3-op stack violet); the margin is a neutral
+# reference (dark grey, dashed) and never borrows a series colour; text is ink; shading is a
+# wash. Every 4-colour panel set was validated for all pairs (CVD dE >= 8.7, normal-vision
+# dE >= 16, contrast >= 3:1 on white). Crimson and teal never share a panel: they are the one
+# pair that would not pass (deutan dE 5.4). Marker shape still varies per series (B&W-safe).
+INK, INK2, MUTED, GRID = "#1a1a19", "#52514e", "#898781", "#e1e0d9"
+C_POOL, C_EQ, C_SIGN, C_PCAPQ, C_STACK = "#2a78d6", "#0f8f7a", "#eb6834", "#c2185b", "#4a3aa7"
+C_MARGIN = INK2
+
 # method-family styling: colour (Okabe-Ito) AND marker shape vary -> B&W-safe
 FAMILIES = [  # (key, legend label, colour, marker)
     ("full", "full (int8)", "#000000", "*"),
@@ -254,36 +265,47 @@ def fig_frontier():
 
 # ==================== Figure 1 (paper): deficit vs corpus size ====================
 def fig_deficit():
-    """NOT IN THE PAPER since 2026-07-29, and not called by __main__ -- kept only because
-    the ledger still supports it. The paper's one figure is fig_doseresp, built by
-    scripts/r1_gen_doseresp_fig.py. Compression DEFICIT (full - compressed nDCG@10) against
-    corpus size, with the certification margin drawn as a horizontal line. Deficit rather
-    than absolute quality is the point -- absolute quality falls steeply with pool size
-    (0.89 -> 0.65 for ColNomic) and would hide the flat gaps that carry the claim.
+    """Figure `fig:deficit` in the paper (Sec. 6, "Size does not move tolerance"): compression
+    DEFICIT (full - compressed nDCG@10) against corpus size on the 92-query size sweep, with
+    the certification margin drawn as a horizontal rule. Deficit rather than absolute quality
+    is the point -- absolute quality falls steeply with pool size (0.89 -> 0.65 for ColNomic)
+    and would hide the flat gaps that carry the claim.
 
-    Wide and short (7.0 x 1.85 in) so
-    the row costs ~1.4 in of a 12-page-capped body. Font sizes come from FIG_RC and are
-    already at the legibility floor after that downscale; do not shrink either alone."""
+    Included at width=\\linewidth, so a 7.0 in canvas is downscaled 0.686x on the page; the
+    fonts in FIG_RC are already at the legibility floor after that downscale, so do not shrink
+    figsize or the fonts alone.
+
+    Layout: each panel's legend sits ABOVE its axes and carries the panel title as its own
+    title, so no legend ever lands on data whatever the ladder does, and no strip of the
+    y-range is reserved for it (the previous layout kept -0.036..-0.012 empty for a 2x2
+    in-plot legend, a third of the axes height showing nothing). The margin is labelled once,
+    at the right of the ColEmbed panel, where that ladder ends at 40k and nothing is drawn."""
     PANELS = [
-        ("colnomic-multimodal-7b", [
-            ("pool50", "pool50 (2$\\times$)", "#0072B2", "s"),
-            ("eq3", "EigQ-3 (2.7$\\times$)", "#009E73", "X"),
-            ("bin", "binary (8$\\times$)", "#D55E00", "o"),
-            ("stack-pool50-pca64-m16", "3-op stack (14$\\times$)", "#CC79A7", "D"),
+        ("ColNomic (128-d)", "colnomic-multimodal-7b", [
+            ("pool50", "pool50 (2$\\times$)", C_POOL, "s"),
+            ("eq3", "EigQ-3 (2.7$\\times$)", C_EQ, "X"),
+            ("bin", "binary (8$\\times$)", C_SIGN, "o"),
+            ("stack-pool50-pca64-m16", "3-op stack (14$\\times$)", C_STACK, "D"),
         ]),
-        ("nemotron-colembed-v2-8b", [
-            ("pool50", "pool50 (2$\\times$)", "#0072B2", "s"),
-            ("bin", "binary (8$\\times$)", "#D55E00", "o"),
-            ("pcapq256m64", "PCA$\\to$PQ (62$\\times$)", "#E69F00", "^"),
-            ("stack-pool50-pca256-m64", "3-op stack (124$\\times$)", "#CC79A7", "D"),
+        ("ColEmbed (4096-d)", "nemotron-colembed-v2-8b", [
+            ("pool50", "pool50 (2$\\times$)", C_POOL, "s"),
+            ("bin", "binary (8$\\times$)", C_SIGN, "o"),
+            ("pcapq256m64", "PCA$\\to$PQ (62$\\times$)", C_PCAPQ, "^"),
+            ("stack-pool50-pca256-m64", "3-op stack (124$\\times$)", C_STACK, "D"),
         ]),
     ]
-    with plt.rc_context(FIG_RC):
+    MARGIN = 0.01
+    rc = dict(FIG_RC, **{"axes.edgecolor": MUTED, "axes.linewidth": 0.6,
+                         "xtick.color": INK2, "ytick.color": INK2, "grid.color": GRID,
+                         "legend.title_fontsize": FIG_RC["axes.titlesize"]})
+    with plt.rc_context(rc):
+        # 7.0 x 1.85 in, the same canvas as before the legends moved out of the axes, so the
+        # figure costs the 12-page body exactly what it did (1.27 in on the page).
         fig, axes = plt.subplots(1, 2, figsize=(7.0, 1.85), sharey=True)
-        for ax, (model, recipes) in zip(axes, PANELS):
-            ax.axhspan(0.01, 0.06, color="#D55E00", alpha=0.055, linewidth=0)
-            ax.axhline(0.01, color="#D55E00", lw=1.1, ls=(0, (4, 2)), zorder=2)
-            ax.axhline(0.0, color="#999999", lw=0.8, zorder=1)
+        for ax, (title, model, recipes) in zip(axes, PANELS):
+            ax.axhspan(MARGIN, 0.06, color=MUTED, alpha=0.10, linewidth=0, zorder=0.5)
+            ax.axhline(MARGIN, color=C_MARGIN, lw=1.0, ls=(0, (4, 2.5)), zorder=2)
+            ax.axhline(0.0, color="#c3c2b7", lw=0.8, zorder=1)
             for meth, lbl, col, mk in recipes:
                 sub = df[(df.dataset == "vidore_v3") & (df.model == model)
                          & (df.method == meth)
@@ -292,29 +314,32 @@ def fig_deficit():
                     continue
                 g = (sub.groupby(sub.point.astype(int)).mean_diff.mean()
                      .reset_index().sort_values("point"))
+                # filled marker with a white ring, so it stays legible where lines cross
                 ax.plot(g.point, g.mean_diff, color=col, marker=mk, label=lbl,
-                        markerfacecolor="white", markeredgewidth=1.1, markersize=4.6,
+                        markeredgecolor="white", markeredgewidth=0.9, markersize=5.2,
                         zorder=3)
             ax.set_xscale("log")
             ax.set_xlim(390, 210000)
             ax.set_xticks([500, 2000, 8000, 19000, 40000, 150000])
             ax.set_xticklabels(["0.5k", "2k", "8k", "19k", "40k", "150k"])
             ax.tick_params(axis="x", which="minor", bottom=False)
-            # Room below the lowest curve (-0.008) is reserved for a 2x2 legend, so the
-            # legend never lands on data whatever the ladder does above zero.
-            ax.set_ylim(-0.036, 0.034)
+            ax.set_ylim(-0.0135, 0.0335)
             ax.set_yticks([-0.01, 0.0, 0.01, 0.02, 0.03])
-            ax.legend(frameon=False, loc="lower left", ncol=2, fontsize=8.5,
-                      borderpad=0.1, handlelength=1.4, handletextpad=0.3,
-                      columnspacing=0.9, labelspacing=0.22, borderaxespad=0.1)
-        axes[0].set_title("ColNomic (128-d)")
-        axes[1].set_title("ColEmbed (4096-d)")
+            ax.legend(title=title, frameon=False, loc="lower center",
+                      bbox_to_anchor=(0.5, 1.0), ncol=2, fontsize=8.5,
+                      borderpad=0.0, handlelength=1.5, handletextpad=0.4,
+                      columnspacing=1.2, labelspacing=0.25, borderaxespad=0.15)
         axes[1].tick_params(labelleft=False)
-        axes[0].set_ylabel("deficit (nDCG@10)")
-        axes[1].annotate("margin $\\delta = 0.01$", (200000, 0.0112), fontsize=8.5,
-                         color="#D55E00", ha="right", va="bottom")
-        fig.supxlabel("corpus size (pages, log scale)", fontsize=11, y=0.02)
-        fig.tight_layout(pad=0.35, rect=(0, 0.06, 1, 1))
+        axes[0].set_ylabel("deficit\n(nDCG@10)")
+        # Short on purpose: at 8.5 pt "margin delta = 0.01" reaches left to ~40k and lands on
+        # the stack's 40k marker; "margin delta" ends at ~60k. The caption gives the value.
+        axes[1].annotate("margin $\\delta$", (200000, MARGIN + 0.0012), fontsize=8.5,
+                         color=INK2, ha="right", va="bottom", zorder=4)
+        fig.supxlabel("corpus size (pages, log scale)", fontsize=FIG_RC["axes.labelsize"],
+                      y=0.012)
+        # Manual margins: tight_layout does not see legends anchored outside the axes.
+        # top leaves 0.49 in for legend title + two rows; bottom 0.39 in for ticks + xlabel.
+        fig.subplots_adjust(left=0.128, right=0.992, top=0.735, bottom=0.21, wspace=0.07)
         _save(fig, "fig_deficit")
         plt.close(fig)
 
@@ -696,6 +721,9 @@ if __name__ == "__main__":
     # raises SystemExit pointing at its superseding generator (r1_gen_cert_table.py,
     # r1_gen_interaction.py, and the hand-curated paper/tables/numbers.tex). Calling them
     # here meant this script could never run to completion.
+    # fig_deficit is back in the paper (fig:deficit, Sec. 6) as of 2026-08-18; the other paper
+    # figure, fig_doseresp, is built by scripts/r1_gen_doseresp_fig.py.
+    fig_deficit()
     fig_frontier()
     fig_scale()
     fig_fde()
