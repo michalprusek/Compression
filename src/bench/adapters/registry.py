@@ -4,6 +4,7 @@ from bench.config import ModelConfig
 _ADAPTERS: dict[str, str] = {
     "qwen3_vl": "bench.adapters.qwen3_vl.Qwen3VLAdapter",
     "nemotron_colembed": "bench.adapters.nemotron_colembed.NemotronColEmbedAdapter",
+    "nemoretriever_colembed": "bench.adapters.nemoretriever_colembed.NemoRetrieverColEmbedAdapter",
     "colnomic": "bench.adapters.colnomic.ColNomicAdapter",
     "colpali": "bench.adapters.colpali.ColPaliAdapter",
     "st_text": "bench.adapters.st_text.STTextAdapter",

@@ -1,0 +1,26 @@
+# Full-precision twin of nemoret-colembed-3b-v1: IDENTICAL model, identical settings, only
+# the cache substrate differs (embed this one under BENCH_STORE_FP16=1). Everything else in
+# this file is a copy of nemoret-colembed-3b-v1.yaml and must stay one — the whole point of
+# the pair is that the two caches differ in nothing but quantization, so the int8-vs-fp16
+# comparison isolates the substrate rather than confounding it with a settings drift.
+#
+# The int8 cache under the plain name is DERIVED from this one by scripts/r1_derive_int8_cache.py
+# rather than embedded separately, so the two are the same forward pass: cleaner than a pair of
+# independent embedding runs, where bf16 nondeterminism also separates them.
+name: nemoret-colembed-3b-v1-fp16
+adapter: nemoretriever_colembed
+hf_id: nvidia/llama-nemoretriever-colembed-3b-v1
+scoring: maxsim
+dtype: bfloat16
+# sdpa is rejected by the checkpoint's own LlamaBidirectionalModel assertion.
+attn_implementation: flash_attention_2
+batch_size_text: 8
+batch_size_image: 4
+max_pixels: null  # the checkpoint does its own tiling; pre-downscaling would starve it
+extra:
+  native_dim: 3072  # asserted at load; every byte count and ratio downstream is keyed to it
+  # 64 rather than ColEmbed's 128: a chunk holds pages x tokens x dim, and at 1,792 x 3,072
+  # a 128-page chunk is a 1.4 GB fp16 npz and needs ~6 GB of RAM to quantize.
+  chunk_size: 64
+  chunk_size_text: 16
+  score_query_batch: 8

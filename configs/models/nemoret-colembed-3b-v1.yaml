@@ -1,0 +1,38 @@
+# NVIDIA llama-nemoretriever-colembed-3b-v1 (arXiv:2507.05513) — NVIDIA Non-Commercial
+# License, so research/benchmark use only, on the same footing as CC-BY-NC ColEmbed.
+#
+# Why this checkpoint is here: it is the second natively WIDE public late-interaction
+# encoder (3,072-d tokens, from the Llama-3.2-3B hidden size with no output projection —
+# `out_dimension: 512` in its config.json is a dead field, referenced nowhere in its
+# modeling code), and the only one whose LLM backbone is neither Qwen nor Gemma. Eagle2
+# architecture: a separate SigLIP2-giant-opt-patch16-384 tower feeds an `mlp1` connector
+# into a bidirectional Llama-3.2-3B.
+#
+# It tiles a page into fixed 512x512 crops (max_input_tiles=6, hard-coded in the
+# checkpoint's __init__ over the config's 8, plus a thumbnail when more than one tile is
+# used) at 256 tokens per tile, so pages carry UP TO 1,792 image tokens and, unlike the
+# native-resolution Qwen encoders, a count that varies with aspect ratio. Everything
+# downstream reads real token counts (CorpusCache strips padding rows), so that variation is
+# measured rather than assumed.
+#
+# MUST be run from a transformers-4.49 environment (/data/prusek/venvs/nemoret on kajman):
+# the checkpoint makes attention bidirectional by overriding LlamaModel._update_causal_mask,
+# a private hook transformers 5.x no longer calls. The adapter verifies the property itself
+# at load time rather than trusting the version string.
+name: nemoret-colembed-3b-v1
+adapter: nemoretriever_colembed
+hf_id: nvidia/llama-nemoretriever-colembed-3b-v1
+scoring: maxsim
+dtype: bfloat16
+# sdpa is rejected by the checkpoint's own LlamaBidirectionalModel assertion.
+attn_implementation: flash_attention_2
+batch_size_text: 8
+batch_size_image: 4
+max_pixels: null  # the checkpoint does its own tiling; pre-downscaling would starve it
+extra:
+  native_dim: 3072  # asserted at load; every byte count and ratio downstream is keyed to it
+  # 64 rather than ColEmbed's 128: a chunk holds pages x tokens x dim, and at 1,792 x 3,072
+  # a 128-page chunk is a 1.4 GB fp16 npz and needs ~6 GB of RAM to quantize.
+  chunk_size: 64
+  chunk_size_text: 16
+  score_query_batch: 8

@@ -134,3 +134,72 @@ families:
     - 1
     - 2
     - 3
+  # 3,072-d: llama-nemoretriever-colembed-3b-v1, the second natively wide encoder.
+  # Mirrors the 4096 family operator for operator, so "PCA-256" or "pool50" means the same
+  # transform on both wide checkpoints and the RATIO is left to follow from native width —
+  # the same convention the H-Pool comparison uses, where a fixed vector budget yields a
+  # different ratio per encoder because the encoders differ, which is the point.
+  # One addition: PCA-384 is exactly 8x here, the ratio at which ColEmbed's binarization
+  # certifies, so the two wide encoders also meet at a matched ratio under a second operator.
+  # (Binarization is ratio-matched by construction: 1 bit against 8, whatever d is.)
+  # No FDE: it is not reported for encoders added after the main grid — ColPali has none
+  # either — and the paper carries no FDE claim to extend.
+  '3072':
+    pca_dims:
+    - 512
+    - 384
+    - 256
+    - 128
+    pq:
+    - pca: 256
+      m: 128
+    - pca: 256
+      m: 64
+    - pca: 128
+      m: 32
+    binary:
+    - pca: 0
+    - pca: 256
+    - pca: 128
+    binary_query_also:
+    - pca: 256
+    pools:
+    - - 0.5
+    - - 0.33
+    - - 0.25
+    - - 0.125
+    - - 0.5
+      - 0.5
+      - 0.5
+      - 0.5
+      - 0.5
+      - 0.5
+      - 0.5
+      - 0.5
+      - 0.5
+      - 0.5
+      - 0.5
+      - 0.5
+    - - 0.5
+      - 0.5
+    - - 0.5
+      - 0.25
+    stacks:
+    - pool:
+      - 0.5
+      pca: 256
+      m: 64
+    - pool:
+      - 0.33
+      pca: 256
+      m: 64
+    - pool:
+      - 0.5
+      pca: 128
+      m: 32
+    - pool:
+      - 0.5
+      pca: 256
+      binary: true
+    fde: []
+    fde_rescore: []
