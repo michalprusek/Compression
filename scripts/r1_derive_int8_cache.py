@@ -63,7 +63,15 @@ def main() -> int:
     ap.add_argument("--src", required=True, help="full-precision cache dir (mv_*.npz)")
     ap.add_argument("--dst", required=True, help="int8 cache dir to create")
     ap.add_argument("--limit", type=int, default=0, help="stop after N chunks (for a dry check)")
+    # Requantizing is ~1 GB of I/O and a few seconds of numpy per chunk, and chunks are
+    # independent, so one process leaves a 96-core box idle for hours. Sharding is over the
+    # sorted file list; each shard writes only its own files, and the atomic tmp+rename means
+    # two shards cannot corrupt one output even if their ranges were to overlap.
+    ap.add_argument("--shard", type=int, default=0)
+    ap.add_argument("--n-shards", type=int, default=1)
     a = ap.parse_args()
+    if not (0 <= a.shard < a.n_shards):
+        raise SystemExit(f"--shard must be in [0, --n-shards={a.n_shards})")
 
     # A stale `export BENCH_STORE_FP16=1` in the shell would make _quantize emit fp16 into a
     # directory named for int8, and every reader would load it happily. Fail here instead.
@@ -84,6 +92,8 @@ def main() -> int:
     for i, f in enumerate(files):
         if a.limit and i >= a.limit:
             break
+        if i % a.n_shards != a.shard:
+            continue
         out = dst / f.name
         if out.exists():
             n_skipped += 1
@@ -100,7 +110,8 @@ def main() -> int:
         if n_done % 25 == 0:
             print(f"  {n_done}/{len(files)} chunks, worst abs err so far {worst:.2e}", flush=True)
 
-    print(f"derived {n_done} chunk(s), skipped {n_skipped} existing, worst abs err {worst:.2e}")
+    print(f"shard {a.shard}/{a.n_shards}: derived {n_done} chunk(s), skipped {n_skipped} "
+          f"existing, worst abs err {worst:.2e}")
     print(f"  src {src}\n  dst {dst}")
     # int8 stores a per-token absmax scale over an L2-normalized token, so the worst possible
     # error is half a step = absmax/254 <= 1/254. Anything above that is not quantization.
