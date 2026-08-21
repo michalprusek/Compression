@@ -21,8 +21,11 @@ MODEL = "nemoret-colembed-3b-v1"
 BATTERY_KEYS = {"nr-19k": "ViDoRe 19k (2,419 q)",
                 "nr-mmdocir": "MMDocIR (1,658 q)",
                 "nr-wide40k": "ViDoRe 40k (2,419 q)"}
-PRETTY = {"bin": "binarization 8x", "pca384": "PCA-384 8x", "pool50": "pool50 2x",
-          "eq1": "EigQ-1 8x", "eq2": "EigQ-2 4x", "eq3": "EigQ-3 2.7x",
+# Names only, no ratios. The ratio has its own column, computed from the ledger's bytes; a
+# nominal ratio baked into the label would sit beside it and win in a reader's memory the one
+# time the two disagree -- and this block is pasted into a file nobody may edit afterwards.
+PRETTY = {"bin": "binarization", "pca384": "PCA-384", "pool50": "pool50",
+          "eq1": "EigQ-1", "eq2": "EigQ-2", "eq3": "EigQ-3",
           "pcapq256m64": "PCA256->PQ64", "stack-pool50-pca256-m64": "full stack",
           "ss8": "spectral head 8", "ss16": "spectral head 16", "ss32": "spectral head 32"}
 
