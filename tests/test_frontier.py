@@ -249,3 +249,22 @@ def test_exclusions_are_reported_not_silent(tmp_path, capsys):
     out = capsys.readouterr().out
     assert "excluded 1 run dir" in out, out
     assert "withdrawn" in out, out
+
+
+def test_side_probes_stay_out_of_the_counted_grid(tmp_path, capsys):
+    """The budget-matched pooling probes run on released data with released fit tags, so the
+    release allowlist admits them; only the probe list keeps them out. They must not enter the
+    ledger, because the bite counts derived from it are claims in the paper's prose -- and the
+    exclusion must be reported, like every other one."""
+    from r1_frontier import collect_runs
+    qrels, full_run = synthetic_qrels_and_full_run()
+    common = dict(runs_dir=tmp_path, ts="20260710-000000", model="modelA", point="all",
+                  seed="s0", run_dict=full_run, qrels_dict=qrels, bytes_page=1000.0,
+                  dataset="vidore_v3", fit_tag="vidore19000s0-modelA")
+    _write_family_run(**{**common, "method": "full"})
+    _write_family_run(**{**common, "method": "pool50"})
+    _write_family_run(**{**common, "method": "pool8"})   # H-Pool budget probe
+    _write_family_run(**{**common, "method": "pool2"})   # H-Pool budget probe
+    df = collect_runs(tmp_path)
+    assert set(df["method"]) == {"full", "pool50"}, sorted(set(df["method"]))
+    assert "side probe" in capsys.readouterr().out

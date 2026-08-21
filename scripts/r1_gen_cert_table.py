@@ -16,18 +16,21 @@ from pathlib import Path
 CN, CE = "colnomic-multimodal-7b", "nemotron-colembed-v2-8b"
 CQ, CP = "colqwen25-3b", "colpali-v1.3"
 D128 = "nemotron-colembed-v2-8b-d128"
+NR = "nemoret-colembed-3b-v1"
 
 # (row label, model) x (column label, battery-family prefix)
-ROWS = [("ColEmbed (4096-d)", CE), ("ColNomic (128-d)", CN), ("ColQwen (128-d)", CQ),
-        ("ColPali (128-d)", CP), ("ColEmbed-d128", D128)]
+# Wide checkpoints first, then narrow, then the truncation control: the table's job is to
+# show the two regimes, so the row order should not make a reader reconstruct it.
+ROWS = [("ColEmbed (4096-d)", CE), ("NemoRet (3072-d)", NR), ("ColNomic (128-d)", CN),
+        ("ColQwen (128-d)", CQ), ("ColPali (128-d)", CP), ("ColEmbed-d128", D128)]
 COLS = [("MMDocIR", {CE: "ce-mmdocir", CN: "mmdocir", CQ: "cq-mmdocir",
-                     CP: "cp-mmdocir", D128: "d128-mmdocir"}),
+                     CP: "cp-mmdocir", D128: "d128-mmdocir", NR: "nr-mmdocir"}),
         ("19k", {CE: "ce-19k", CN: "wide19k", CQ: "cq-19k",
-                 CP: "colpali19k", D128: "d128-19k"}),
-        ("40k", {CE: "ce-wide40k", CN: "wide40k", CQ: "cq-wide40k"}),
+                 CP: "colpali19k", D128: "d128-19k", NR: "nr-19k"}),
+        ("40k", {CE: "ce-wide40k", CN: "wide40k", CQ: "cq-wide40k", NR: "nr-wide40k"}),
         ("150k", {CE: "ce-wide150k", CN: "wide150k", CQ: "cq-wide150k"})]
 
-PRETTY = {"bin": "binary", "pool50": "pool50", "pool33": "pool33", "pool25": "pool25",
+PRETTY = {"bin": "binary", "pca384": "PCA384", "pool50": "pool50", "pool33": "pool33", "pool25": "pool25",
           "eq1": "EigQ-1", "eq2": "EigQ-2", "eq3": "EigQ-3", "pcapq64m16": "PCA64$\\to$PQ16",
           "pcapq256m64": "PCA256$\\to$PQ64",
           "stack-pool50-pca256-m64": "stack", "stack-pool50-pca64-m16": "stack"}

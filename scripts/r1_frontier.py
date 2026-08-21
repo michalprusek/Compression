@@ -173,6 +173,18 @@ RELEASED_DATASETS = ("vidore_v3", "mmdocir", "beir_nq", "beir_nfcorpus", "r1_dis
 # These are the corpus tokens the released corpora produce. Listed explicitly rather than
 # derived from RELEASED_DATASETS, because the tokens are abbreviations ("vid" in ft-vid500)
 # that no rule reliably recovers from the dataset name.
+# Side probes: real runs on released data that are deliberately NOT part of the counted grid.
+# The budget-matched pooling probes (pool2 on ColNomic, pool8 on ColEmbed) hold each encoder's
+# index to the 64-vectors-per-page budget an external paper reports as near-lossless. They
+# answer a reviewer, not a research question, and folding them in would move bite counts that
+# are themselves claims in the paper's prose. They live in runs/r1_cert/external_baseline.json.
+#
+# Their run dirs sit in the run tree and carry released datasets and fit tags, so the release
+# allowlist admits them and only this list keeps them out. Listed explicitly rather than
+# inferred: a probe entering the counted grid should be somebody's decision, not a side effect
+# of a naming rule. Excluded probes are reported like every other exclusion.
+PROBE_METHODS = frozenset({"pool2", "pool8", "pool3"})
+
 RELEASED_TAG_TOKENS = ("vidore", "vid", "mmdocir", "mmd", "beir", "r1", "nemoret")
 
 
@@ -199,6 +211,8 @@ def _release_reason(meta: dict, allow) -> str | None:
     Anything unrecognised is EXCLUDED and named, never admitted by default -- an allowlist
     that fails open is a blocklist with extra steps.
     """
+    if meta.get("method") in PROBE_METHODS:
+        return f"method {meta.get('method')!r} is a side probe, not part of the counted grid"
     ds = meta.get("dataset")
     if ds not in allow:
         return f"dataset {ds!r} is not in the released set"

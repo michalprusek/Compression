@@ -80,12 +80,15 @@ if [ "$LANE" = "A" ]; then
   # The sweep's first call loads the 500-page fit; the prep chain writes the query dump and the
   # fits after the width reading that prompts the pre-registration, so both can still be absent
   # at launch. r1_grid would die on FileNotFoundError minutes in.
-  awaitfile "$VQ" data/index/_r1_fits/vidore500s0-nemoret/pqpca128_m32.npz \
-            data/index/_r1_fits/vidore19000s0-nemoret/pqpca128_m32.npz
+  awaitfile "$VQ"
 
   log "=== ViDoRe size sweep, full grid, 92 queries"
   for pt in 500 2000 8000 19000; do
     for sd in s0 s1 s2; do
+      # Per iteration, not once up front: prep writes twelve fits in sequence and this loop
+      # consumes them in the same order but faster, so waiting only for the first two leaves
+      # every later iteration free to outrun the fit it needs.
+      awaitfile "data/index/_r1_fits/vidore${pt}${sd}-nemoret/pqpca128_m32.npz"
       $PY -u scripts/r1_grid.py --transform-workers 12 --model $M --dataset vidore_v3 \
         --point "$pt" --seed "$sd" --fit-tag "vidore${pt}${sd}-nemoret" --device cuda \
         --queries-npz "$VQ" --cache-dir "$VC" || exit 1
@@ -100,8 +103,14 @@ if [ "$LANE" = "A" ]; then
   log "=== ViDoRe EigQ family at high power"
   # r1_spectral resolves <index>/<dataset>/<model>/image/mv_pooled_all itself and takes no
   # --cache-dir; it also defaults to CPU, which would be a very slow way to score 19k pages.
+  # No --point-label: leaving it at "all" puts the EigQ runs under the same label as the
+  # grid runs on the identical pages and queries, so one battery entry covers the whole
+  # encoder instead of two that a reader has to know to join. This is what ColPali does;
+  # ColNomic's split into "wide19k" is a historical artefact of when its runs were made.
+  # --with-baselines re-emits full and bin, which the grid has already written, so those two
+  # are skipped by the existing-run-dir check rather than duplicated.
   $PY -u scripts/r1_spectral.py --model $M --dataset vidore_v3 --point all --seed s0 \
-    --point-label wide19k --eq 3,2,1 --with-baselines --device cuda \
+    --eq 3,2,1 --with-baselines --device cuda \
     --transform-workers 12 --queries-npz "$VQ" || exit 1
 
   # ---- the substrate check the fp16 twin exists for --------------------------------------
@@ -135,7 +144,9 @@ else
     --queries-npz "$MQ" || exit 1
 
   log "=== extended point wide40k (19,252 ViDoRe + 20,395 MMDocIR distractors)"
+  # This stage scores ViDoRe pages with the ViDoRe fit, neither of which lane B has waited for.
   need "$VC" 301
+  awaitfile data/index/_r1_fits/vidore19000s0-nemoret/pqpca128_m32.npz
   $PY -u scripts/r1_ext_point.py --transform-workers 12 --model $M \
     --fit-tag vidore19000s0-nemoret --dist-dataset mmdocir --ladder-point all \
     --point-label wide40k --device cuda --only $ONLY \

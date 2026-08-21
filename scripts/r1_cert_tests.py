@@ -253,6 +253,11 @@ def main():
     cn = "colnomic-multimodal-7b"
     ce, cq, cp = "nemotron-colembed-v2-8b", "colqwen25-3b", "colpali-v1.3"
     d128 = "nemotron-colembed-v2-8b-d128"
+    # The second natively wide checkpoint (3,072-d, Llama-3.2 behind a SigLIP2 tower). Its
+    # -fp16 twin is deliberately NOT here: like ColEmbed's, the substrate comparison belongs
+    # in external_baseline.json, not in the Bonferroni family, because it asks whether the
+    # cache changes a verdict rather than whether a recipe is safe to ship.
+    nr = "nemoret-colembed-3b-v1"
     # (full-run glob, method-run glob template[, method list]). Each entry certifies a method
     # against the SAME checkpoint's own full-precision index at the SAME corpus size, which is
     # the only comparison the deficits in this study are ever asked to support.
@@ -263,6 +268,11 @@ def main():
     NEW_METHODS = ["eq1", "eq2", "eq3", "ss8", "ss16", "ss32", "bin", "pool50", "pcapq64m16"]
     WIDE_CE_METHODS = ["bin", "pcapq256m64", "stack-pool50-pca256-m64"]
     WIDE_CQ_METHODS = ["bin", "pool50", "pcapq64m16"]
+    # PCA-384 is exactly 8x at d=3072 -- the ratio at which ColEmbed's binarization certifies
+    # -- so this encoder carries both operators at a matched budget, which no other row does.
+    NR_METHODS = ["eq1", "eq2", "eq3", "ss8", "ss16", "ss32", "bin", "pool50", "pca384",
+                  "pcapq256m64", "stack-pool50-pca256-m64"]
+    NR_WIDE_METHODS = ["bin", "pca384", "pcapq256m64", "stack-pool50-pca256-m64", "pool50"]
     POOL_METHODS = ["pool50", "pool33", "pool25", "pool12",
                     "pool50-50-50-50-50-50-50-50-50-50-50-50"]
     corpora = {
@@ -306,6 +316,15 @@ def main():
                        f"*_{ce}_vidore_v3_image_r1_wide40k_s0_{{m}}", WIDE_CE_METHODS),
         "ce-mmdocir": (f"*_{ce}_mmdocir_image_r1_all_s0_full",
                        f"*_{ce}_mmdocir_image_r1_all_s0_{{m}}", WIDE_CE_METHODS),
+        # second wide checkpoint: both public corpora at full size plus the 40k extended
+        # point. Its EigQ runs carry no --point-label, so grid and spectral results share the
+        # "all" label and one entry covers the encoder (ColPali's arrangement, not ColNomic's).
+        "nr-19k": (f"*_{nr}_vidore_v3_image_r1_all_s0_full",
+                   f"*_{nr}_vidore_v3_image_r1_all_s0_{{m}}", NR_METHODS),
+        "nr-mmdocir": (f"*_{nr}_mmdocir_image_r1_all_s0_full",
+                       f"*_{nr}_mmdocir_image_r1_all_s0_{{m}}", NR_METHODS),
+        "nr-wide40k": (f"*_{nr}_vidore_v3_image_r1_wide40k_s0_full",
+                       f"*_{nr}_vidore_v3_image_r1_wide40k_s0_{{m}}", NR_WIDE_METHODS),
         "cq-19k": (f"*_{cq}_vidore_v3_image_r1_wide19k_s0_full",
                    f"*_{cq}_vidore_v3_image_r1_wide19k_s0_{{m}}", ["eq1", "eq2", "eq3", "bin"]),
         # token-axis (pooling) curve on the two public corpora, both encoders

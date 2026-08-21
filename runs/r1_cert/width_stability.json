@@ -1,0 +1,44 @@
+{
+ "isotropic_null": [
+  {
+   "d_nominal": 128,
+   "finite_sample_bias_pct": -0.75,
+   "flat_spectrum_ceiling_pct": 90.55,
+   "k90_no_top1": 114,
+   "label": "ColNomic-128",
+   "n_tokens": 451523,
+   "tokens_per_dim": 3527.5,
+   "usable_width_pct": 89.8
+  },
+  {
+   "d_nominal": 128,
+   "finite_sample_bias_pct": -0.75,
+   "flat_spectrum_ceiling_pct": 90.55,
+   "k90_no_top1": 114,
+   "label": "ColPali-128",
+   "n_tokens": 206200,
+   "tokens_per_dim": 1610.9,
+   "usable_width_pct": 89.8
+  },
+  {
+   "d_nominal": 3072,
+   "finite_sample_bias_pct": -1.6,
+   "flat_spectrum_ceiling_pct": 90.0,
+   "k90_no_top1": 2714,
+   "label": "NemoRet-3072",
+   "n_tokens": 360400,
+   "tokens_per_dim": 117.3,
+   "usable_width_pct": 88.4
+  },
+  {
+   "d_nominal": 4096,
+   "finite_sample_bias_pct": -3.21,
+   "flat_spectrum_ceiling_pct": 90.01,
+   "k90_no_top1": 3556,
+   "label": "ColEmbed-4096",
+   "n_tokens": 152493,
+   "tokens_per_dim": 37.2,
+   "usable_width_pct": 86.8
+  }
+ ]
+}
