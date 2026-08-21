@@ -17,7 +17,8 @@ from scripts.r1_frontier import (
 from tests.test_knee import degraded_method_run, perturbed_method_run, synthetic_qrels_and_full_run
 
 
-def _write_family_run(runs_dir, ts, model, dataset, point, seed, method, run_dict, qrels_dict, bytes_page):
+def _write_family_run(runs_dir, ts, model, dataset, point, seed, method, run_dict, qrels_dict,
+                      bytes_page, fit_tag="", tag_suffix=""):
     """Build a run.parquet/qrels.json/meta.json dir via the real write_run helper (the
     same one scripts/r1_grid.py uses), from a query_uid -> doc_id -> score dict. All
     methods in a family share the same doc-id universe here (conftest's
@@ -45,6 +46,7 @@ def _write_family_run(runs_dir, ts, model, dataset, point, seed, method, run_dic
     meta = {
         "method": method, "point": point, "seed": seed,
         "model": model, "dataset": dataset, "bytes_per_page": bytes_page,
+        "fit_tag": fit_tag, "tag_suffix": tag_suffix,
     }
     return write_run(runs_dir, run_name, query_uids, doc_ids, scores, idx, qrels_dict, meta)
 
@@ -67,7 +69,9 @@ def _build_family(tmp_path):
 
 def test_collect_runs_produces_expected_columns_and_metrics(tmp_path):
     _build_family(tmp_path)
-    df = collect_runs(tmp_path)
+    # dsA is a synthetic corpus: the release allowlist is a policy the caller supplies,
+    # so these mechanics tests supply their own.
+    df = collect_runs(tmp_path, allow_datasets=("dsA",))
 
     # collect_runs produces the base metric columns; significance columns
     # (sig_below_full, noninferior, mean_diff, mde) are added later by mark_significance
@@ -90,7 +94,9 @@ def test_collect_runs_produces_expected_columns_and_metrics(tmp_path):
 
 def test_mark_significance_flags_degraded_true_and_close_false(tmp_path):
     _build_family(tmp_path)
-    df = collect_runs(tmp_path)
+    # dsA is a synthetic corpus: the release allowlist is a policy the caller supplies,
+    # so these mechanics tests supply their own.
+    df = collect_runs(tmp_path, allow_datasets=("dsA",))
     df = mark_significance(df, tmp_path)
 
     flags = df.set_index("method")["sig_below_full"]
@@ -157,7 +163,9 @@ def test_figures_smoke(tmp_path):
     figure and knee-vs-scale figure must be written; the latency figure must be
     skipped gracefully (no latency JSONs supplied) without raising."""
     _build_family(tmp_path)
-    df = collect_runs(tmp_path)
+    # dsA is a synthetic corpus: the release allowlist is a policy the caller supplies,
+    # so these mechanics tests supply their own.
+    df = collect_runs(tmp_path, allow_datasets=("dsA",))
     df = mark_significance(df, tmp_path)
     df = join_latency(df, load_latency(tmp_path / "r1_latency"))  # no dir -> all-NaN
 
@@ -170,3 +178,74 @@ def test_figures_smoke(tmp_path):
 
     assert plot_knee_vs_scale(df, figs_dir / "knee.pdf") is True
     assert (figs_dir / "knee.pdf").exists()
+
+
+def test_released_allowlist_admits_the_public_study():
+    """Every shape of tag the released corpora actually produce must pass."""
+    from r1_frontier import RELEASED_DATASETS, _release_reason
+    for meta in [
+        {"dataset": "vidore_v3", "fit_tag": "vidore19000s0-colnomic", "tag_suffix": ""},
+        {"dataset": "vidore_v3", "fit_tag": "vidore500s0-colnomic", "tag_suffix": "ft-vid500"},
+        {"dataset": "vidore_v3", "fit_tag": "vidore19000s0-nemoret", "tag_suffix": ""},
+        {"dataset": "mmdocir", "fit_tag": "mmdocir-colembed", "tag_suffix": ""},
+        {"dataset": "beir_nq", "fit_tag": None, "tag_suffix": None},
+    ]:
+        assert _release_reason(meta, RELEASED_DATASETS) is None, meta
+
+
+def test_withdrawn_corpus_cannot_reenter_the_ledger():
+    """The run tree on the compute host still holds the withdrawn corpus's runs. Regenerating
+    the ledger there without this filter puts them back into every count the paper makes --
+    including the 38 PUBLIC runs whose basis was fitted on it, which a dataset-only filter
+    would wave through."""
+    from r1_frontier import RELEASED_DATASETS, _release_reason
+    scored_on_it = {"dataset": "sujb", "fit_tag": "sujb-colnomic", "tag_suffix": ""}
+    fitted_on_it = {"dataset": "vidore_v3", "fit_tag": "sujb-colnomic", "tag_suffix": "ft-sujb"}
+    assert _release_reason(scored_on_it, RELEASED_DATASETS) is not None
+    assert _release_reason(fitted_on_it, RELEASED_DATASETS) is not None
+
+
+def test_an_unknown_corpus_is_excluded_not_admitted():
+    """Fail closed: an allowlist that waves through what it does not recognise is a blocklist."""
+    from r1_frontier import RELEASED_DATASETS, _release_reason
+    assert _release_reason({"dataset": "some_new_corpus", "fit_tag": "", "tag_suffix": ""},
+                           RELEASED_DATASETS) is not None
+    assert _release_reason({"dataset": "vidore_v3", "fit_tag": "othercorpus-colnomic",
+                            "tag_suffix": ""}, RELEASED_DATASETS) is not None
+
+
+def test_collect_runs_actually_applies_the_allowlist(tmp_path):
+    """The policy being right is not the same as the policy being CALLED. Three run dirs on
+    disk -- one released, one scored on a withdrawn corpus, one PUBLIC but carrying a basis
+    fitted on it -- and only the first may reach the ledger."""
+    from r1_frontier import collect_runs
+    qrels, full_run = synthetic_qrels_and_full_run()
+    ts = "20260710-000000"
+    common = dict(runs_dir=tmp_path, ts=ts, model="modelA", point="500", seed="s0",
+                  run_dict=full_run, qrels_dict=qrels, bytes_page=1000.0, method="full")
+    _write_family_run(**{**common, "dataset": "vidore_v3", "fit_tag": "vidore500s0-modelA"})
+    _write_family_run(**{**common, "dataset": "withdrawn", "fit_tag": "withdrawn-modelA",
+                         "method": "bin"})
+    _write_family_run(**{**common, "dataset": "vidore_v3", "fit_tag": "withdrawn-modelA",
+                         "tag_suffix": "ft-withdrawn", "method": "pool50"})
+    df = collect_runs(tmp_path)
+    assert set(df["method"]) == {"full"}, f"allowlist not applied: {sorted(set(df['method']))}"
+    assert set(df["dataset"]) == {"vidore_v3"}
+
+
+def test_exclusions_are_reported_not_silent(tmp_path, capsys):
+    """A filter that drops runs without saying so is indistinguishable from runs that were
+    never made -- which is how the ledger came to be filtered by hand with no record in the
+    script that produced it. The count and the reason must reach stdout."""
+    from r1_frontier import collect_runs
+    qrels, full_run = synthetic_qrels_and_full_run()
+    common = dict(runs_dir=tmp_path, ts="20260710-000000", model="modelA", point="500",
+                  seed="s0", run_dict=full_run, qrels_dict=qrels, bytes_page=1000.0)
+    _write_family_run(**{**common, "dataset": "vidore_v3", "fit_tag": "vidore500s0-modelA",
+                         "method": "full"})
+    _write_family_run(**{**common, "dataset": "withdrawn", "fit_tag": "withdrawn-modelA",
+                         "method": "bin"})
+    collect_runs(tmp_path)
+    out = capsys.readouterr().out
+    assert "excluded 1 run dir" in out, out
+    assert "withdrawn" in out, out

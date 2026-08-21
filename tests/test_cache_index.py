@@ -86,3 +86,43 @@ def test_padded_kind_roundtrip_strips_padding(tmp_path, rng):
     for i, n in enumerate(lens):
         assert got[i].shape == (n, 16)  # padding rows stripped, not left at Tmax=6
         assert torch.allclose(got[i], pages[i], atol=0.02)  # int8 quantization tolerance
+
+
+def _mk_chunk(d, lo, hi, dim=4, tmp=False):
+    """One cache chunk in the on-disk (codes, scale) shape, optionally as an unfinished tmp."""
+    import numpy as np
+    n = hi - lo
+    q = np.ones((n, 2, dim), dtype=np.int8)
+    scale = np.ones((n, 2, 1), dtype=np.float16)
+    name = f"mv_{lo // (hi - lo):05d}_{lo}_{hi}.npz"
+    if tmp:
+        name = name.replace(".npz", ".tmp.npz")
+    np.savez(d / name, kind="padded", q=q, scale=scale)
+
+
+def test_unfinished_tmp_chunk_is_not_read_as_a_chunk(tmp_path):
+    """_save_chunk writes <name>.tmp.npz then renames, and that name matches mv_*.npz. Before
+    this was handled, globbing a cache mid-write parsed '64.tmp' as an int and died."""
+    from bench.mvcomp.cache_index import CorpusCache
+    _mk_chunk(tmp_path, 0, 64)
+    _mk_chunk(tmp_path, 64, 128, tmp=True)
+    assert CorpusCache([tmp_path]).n_pages == 64
+
+
+def test_a_gap_between_chunks_is_refused(tmp_path):
+    """A missing middle chunk does not shorten the index, it shifts every later page onto the
+    wrong document -- the failure mode that once cost this study four runs. Must raise."""
+    import pytest
+    from bench.mvcomp.cache_index import CorpusCache
+    _mk_chunk(tmp_path, 0, 64)
+    _mk_chunk(tmp_path, 128, 192)  # 64-128 missing
+    with pytest.raises(FileNotFoundError, match="not contiguous"):
+        CorpusCache([tmp_path])
+
+
+def test_contiguous_chunks_still_load(tmp_path):
+    """The guard must be a no-op on every cache that was already fine."""
+    from bench.mvcomp.cache_index import CorpusCache
+    for lo in (0, 64, 128):
+        _mk_chunk(tmp_path, lo, lo + 64)
+    assert CorpusCache([tmp_path]).n_pages == 192

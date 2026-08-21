@@ -50,18 +50,38 @@ fi
 log "pre-registration present ($(wc -l < "$PREREG") lines, last modified $(date -r "$PREREG" '+%F %T'))"
 
 need () {  # <dir> <expected chunks>
-  local d=$1 n=$2 have
+  local d=$1 n=$2 have tmp
   while :; do
-    have=$(ls "$d"/mv_*.npz 2>/dev/null | wc -l)
-    [ "$have" -ge "$n" ] && { log "$d complete ($have/$n chunks)"; return 0; }
-    log "waiting for $d ($have/$n chunks)"
+    # Count only FINISHED chunks. _save_chunk (and r1_derive_int8_cache) write
+    # <name>.tmp.npz and rename, and that temporary name matches mv_*.npz -- so a naive count
+    # can reach the target while two chunks are still mid-write, and the next stage then globs
+    # a half-written cache. Require the target in real files AND no tmp left behind.
+    have=$(ls "$d"/mv_*.npz 2>/dev/null | grep -cv '\.tmp\.npz$')
+    tmp=$(ls "$d"/*.tmp.npz 2>/dev/null | wc -l)
+    [ "$have" -ge "$n" ] && [ "$tmp" -eq 0 ] && { log "$d complete ($have/$n chunks)"; return 0; }
+    log "waiting for $d ($have/$n chunks, $tmp still being written)"
     sleep 120
+  done
+}
+
+# Wait for a specific artifact rather than for a chain to announce itself: the fits and query
+# dumps a lane consumes are written by a different process, in an order that is not this one's.
+awaitfile () {
+  local f
+  for f in "$@"; do
+    while [ ! -f "$f" ]; do log "waiting for $f"; sleep 120; done
+    log "have $f"
   done
 }
 
 if [ "$LANE" = "A" ]; then
   export CUDA_VISIBLE_DEVICES=0
   need "$VC" 301
+  # The sweep's first call loads the 500-page fit; the prep chain writes the query dump and the
+  # fits after the width reading that prompts the pre-registration, so both can still be absent
+  # at launch. r1_grid would die on FileNotFoundError minutes in.
+  awaitfile "$VQ" data/index/_r1_fits/vidore500s0-nemoret/pqpca128_m32.npz \
+            data/index/_r1_fits/vidore19000s0-nemoret/pqpca128_m32.npz
 
   log "=== ViDoRe size sweep, full grid, 92 queries"
   for pt in 500 2000 8000 19000; do
@@ -102,6 +122,7 @@ if [ "$LANE" = "A" ]; then
 else
   export CUDA_VISIBLE_DEVICES=1
   need "$MC" 319
+  awaitfile "$MQ" data/index/_r1_fits/mmdocir-nemoret/pqpca128_m32.npz
 
   log "=== MMDocIR high-power point"
   $PY -u scripts/r1_grid.py --transform-workers 12 --model $M --dataset mmdocir \

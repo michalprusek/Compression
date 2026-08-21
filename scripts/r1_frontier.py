@@ -156,7 +156,60 @@ def _run_dict_from_parquet(path: Path) -> dict[str, dict[str, float]]:
     return run
 
 
-def collect_runs(runs_dir) -> pd.DataFrame:
+# The corpora this study releases results on. Everything else that may sit in a run tree --
+# in particular the in-domain corpus withdrawn from the release, and the fit-transfer runs that
+# score a PUBLIC corpus with a basis fitted on it -- is excluded here.
+#
+# This is an ALLOWLIST rather than a blocklist on purpose. The run tree on the compute host
+# still holds 184 rows tied to the withdrawn corpus (146 of them scored on it, 38 public runs
+# carrying its fit tag), and the committed ledger was filtered of them by hand. A blocklist has
+# to be told each new name; an allowlist cannot silently admit one, and regenerating the ledger
+# on that host without either would quietly put the withdrawn corpus back into every count the
+# paper makes.
+RELEASED_DATASETS = ("vidore_v3", "mmdocir", "beir_nq", "beir_nfcorpus", "r1_distractors")
+
+
+# A fit tag is "<corpus-token><size><seed>-<model>" and a tag suffix "ft-<corpus-token>...".
+# These are the corpus tokens the released corpora produce. Listed explicitly rather than
+# derived from RELEASED_DATASETS, because the tokens are abbreviations ("vid" in ft-vid500)
+# that no rule reliably recovers from the dataset name.
+RELEASED_TAG_TOKENS = ("vidore", "vid", "mmdocir", "mmd", "beir", "r1", "nemoret")
+
+
+def _tag_corpus_token(tag: str) -> str:
+    """The corpus token a fit tag or tag suffix names, lowercased; '' for an unlabelled run."""
+    tag = str(tag or "").strip().lower()
+    if not tag:
+        return ""
+    tag = tag.removeprefix("ft-")
+    # stop at the first digit or separator: vidore19000s0-colnomic -> vidore, ft-vid500 -> vid
+    out = []
+    for ch in tag:
+        if ch.isdigit() or ch in "-_":
+            break
+        out.append(ch)
+    return "".join(out)
+
+
+def _release_reason(meta: dict, allow) -> str | None:
+    """None when the run belongs to the released study; otherwise why it does not.
+
+    A run qualifies only if it is scored on a released corpus AND fitted on one: a public
+    corpus scored with a basis fitted on the withdrawn corpus is still that corpus's result.
+    Anything unrecognised is EXCLUDED and named, never admitted by default -- an allowlist
+    that fails open is a blocklist with extra steps.
+    """
+    ds = meta.get("dataset")
+    if ds not in allow:
+        return f"dataset {ds!r} is not in the released set"
+    for field in ("fit_tag", "tag_suffix"):
+        token = _tag_corpus_token(meta.get(field))
+        if token and token not in RELEASED_TAG_TOKENS:
+            return f"{field}={meta.get(field)!r} names corpus token {token!r}"
+    return None
+
+
+def collect_runs(runs_dir, allow_datasets=None) -> pd.DataFrame:
     """Scan `<runs_dir>/*_r1_*` for completed run dirs (meta.json present -- write_run
     writes it last, so a partial dir from a crash is silently skipped) and compute
     nDCG@10 / recall@10 / MRR@10 from each run.parquet + qrels.json via ranx.
@@ -175,7 +228,8 @@ def collect_runs(runs_dir) -> pd.DataFrame:
     from ranx import Qrels, Run, evaluate
 
     runs_dir = Path(runs_dir)
-    rows = []
+    allow = tuple(allow_datasets or RELEASED_DATASETS)
+    rows, excluded = [], []
     for d in sorted(runs_dir.glob(RUN_GLOB)):
         if not d.is_dir() or not (d / "meta.json").exists():
             continue
@@ -183,6 +237,10 @@ def collect_runs(runs_dir) -> pd.DataFrame:
         if not (run_pq.exists() and qrels_json.exists()):
             continue
         meta = json.loads((d / "meta.json").read_text())
+        why = _release_reason(meta, allow)
+        if why is not None:
+            excluded.append((d.name, why))
+            continue
         run_dict = _run_dict_from_parquet(run_pq)
         qrels_dict = json.loads(qrels_json.read_text())
         q = {k: v for k, v in qrels_dict.items() if k in run_dict}
@@ -204,6 +262,16 @@ def collect_runs(runs_dir) -> pd.DataFrame:
             "recall10": float(scores["recall@10"]),
             "mrr10": float(scores["mrr@10"]),
         })
+    if excluded:
+        # Never silent. An exclusion that prints nothing is indistinguishable from a run that
+        # was never made, and this filter exists precisely because a silent one already
+        # happened once -- by hand, leaving no record in the script that produced the ledger.
+        by_reason = {}
+        for name, why in excluded:
+            by_reason.setdefault(why, []).append(name)
+        print(f"[frontier] excluded {len(excluded)} run dir(s) as outside the released study:")
+        for why, names in sorted(by_reason.items(), key=lambda kv: -len(kv[1])):
+            print(f"    {len(names):4d}  {why}   e.g. {names[0]}")
     cols = ["run_dir", "model", "dataset", "point", "seed", "method",
             "fit_tag", "tag_suffix", "bytes_page", "ndcg10", "recall10", "mrr10"]
     return pd.DataFrame(rows, columns=cols)

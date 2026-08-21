@@ -25,12 +25,27 @@ echo $$ > data/logs/c18b.pid
 # one child exits, which is not the same as the cache being complete. 19252/64 -> 301 chunks,
 # 20395/64 -> 319.
 need () {  # <dir> <expected chunks>
-  local d=$1 n=$2 have
+  local d=$1 n=$2 have tmp
   while :; do
-    have=$(ls "$d"/mv_*.npz 2>/dev/null | wc -l)
-    [ "$have" -ge "$n" ] && { log "$d complete ($have/$n chunks)"; return 0; }
-    log "waiting for $d ($have/$n chunks)"
+    # Count only FINISHED chunks. _save_chunk (and r1_derive_int8_cache) write
+    # <name>.tmp.npz and rename, and that temporary name matches mv_*.npz -- so a naive count
+    # can reach the target while two chunks are still mid-write, and the next stage then globs
+    # a half-written cache. Require the target in real files AND no tmp left behind.
+    have=$(ls "$d"/mv_*.npz 2>/dev/null | grep -cv '\.tmp\.npz$')
+    tmp=$(ls "$d"/*.tmp.npz 2>/dev/null | wc -l)
+    [ "$have" -ge "$n" ] && [ "$tmp" -eq 0 ] && { log "$d complete ($have/$n chunks)"; return 0; }
+    log "waiting for $d ($have/$n chunks, $tmp still being written)"
     sleep 120
+  done
+}
+
+# Wait for a specific artifact rather than for a chain to announce itself: the fits and query
+# dumps a lane consumes are written by a different process, in an order that is not this one's.
+awaitfile () {
+  local f
+  for f in "$@"; do
+    while [ ! -f "$f" ]; do log "waiting for $f"; sleep 120; done
+    log "have $f"
   done
 }
 
@@ -46,7 +61,9 @@ CUDA_VISIBLE_DEVICES=0 $PY -u scripts/r1_dump_queries.py --model $M --dataset vi
   --languages english || exit 1
 
 log "=== ViDoRe fits: 19k plus the ladder points, three seeds each"
-for pt in 19000 8000 2000 500; do
+# Fitted in the order the campaign CONSUMES them (the sweep starts at 500), so a
+# lane waiting on the first fit waits minutes instead of the whole fitting pass.
+for pt in 500 2000 8000 19000; do
   for sd in s0 s1 s2; do
     tag="vidore${pt}${sd}-nemoret"
     if [ -f "data/index/_r1_fits/$tag/pqpca128_m32.npz" ]; then log "  skip $tag"; continue; fi
