@@ -1,4 +1,34 @@
 {
+ "nemoret-colembed-3b-v1": {
+  "cache_pages": 19252,
+  "d_nominal": 3072,
+  "k90_all_directions": 629,
+  "k90_no_top1": 1188,
+  "label": "nemoret-colembed-3b-v1",
+  "lambda_top1_share": 0.5163101553916931,
+  "n_pages_fit": 200,
+  "n_tokens": 360400,
+  "seed": 0,
+  "sources": [
+   "data/index/vidore_v3/nemoret-colembed-3b-v1/image/mv_pooled_all"
+  ],
+  "usable_width_pct": 38.7
+ },
+ "nemoret-colembed-3b-v1-fp16": {
+  "cache_pages": 19252,
+  "d_nominal": 3072,
+  "k90_all_directions": 628,
+  "k90_no_top1": 1187,
+  "label": "nemoret-colembed-3b-v1-fp16",
+  "lambda_top1_share": 0.5163711309432983,
+  "n_pages_fit": 200,
+  "n_tokens": 360400,
+  "seed": 0,
+  "sources": [
+   "data/index/vidore_v3/nemoret-colembed-3b-v1-fp16/image/mv_pooled_all"
+  ],
+  "usable_width_pct": 38.7
+ },
  "nemotron-colembed-v2-8b-f1024": {
   "cache_pages": 19252,
   "d_nominal": 1024,
