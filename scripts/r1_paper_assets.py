@@ -31,35 +31,36 @@ FIGS.mkdir(parents=True, exist_ok=True)
 TABS.mkdir(parents=True, exist_ok=True)
 PREVIEW.mkdir(parents=True, exist_ok=True)
 
-# ---- style: LNCS text width is ~12.2 cm = 4.80 in; colorblind-safe Okabe-Ito ----
-mpl.rcParams.update({
+# ---- style: LNCS text width is ~12.2 cm = 4.80 in. Colours and chrome come from
+# scripts/r1_palette.py, the one colour system every figure in the study draws from.
+from r1_palette import (A_SEED_BAND, AXIS, C_EQ, C_MARGIN, C_PCAPQ, C_POOL, C_REF, C_SIGN,
+                        C_STACK, FAMILY, FDE_RAMP, HOLLOW, INK2, LS_MARGIN, M_FDE, MARKER,
+                        MUTED, RC_CHROME, family_of, hue_of)
+
+mpl.rcParams.update(dict(RC_CHROME, **{
     "font.size": 10,
     "axes.titlesize": 10,
     "axes.labelsize": 10,
     "legend.fontsize": 8.5,
     "xtick.labelsize": 8.5,
     "ytick.labelsize": 8.5,
-    "pdf.fonttype": 42,
-    "axes.spines.top": False,
-    "axes.spines.right": False,
     "axes.grid": True,
-    "grid.color": "#dddddd",
-    "grid.linewidth": 0.5,
     "lines.linewidth": 1.4,
     "lines.markersize": 4.5,
-})
-C_MODEL = {"colnomic-multimodal-7b": "#0072B2",
-           "nemotron-colembed-v2-8b": "#D55E00",
-           "colqwen25-3b": "#009E73"}
+}))
 LBL_MODEL = {"colnomic-multimodal-7b": "ColNomic (128-d)",
              "nemotron-colembed-v2-8b": "ColEmbed (4096-d)",
              "colqwen25-3b": "ColQwen (128-d)"}
-C_METHOD = {"full": "#000000", "pool50": "#0072B2", "bin": "#D55E00",
-            "eq3": "#009E73",
-            "fde": "#CC79A7", "fde-rs20": "#E69F00", "fde-rs100": "#009E73"}
-M_METHOD = {"full": "o", "pool50": "s", "bin": "^",
-            "eq3": "X",
-            "fde": "v", "fde-rs20": "D", "fde-rs100": "P"}
+
+
+def _style(method: str) -> tuple[str, str]:
+    """(hue, marker) for a ledger method name: the family's hue and marker, except the FDE
+    variants, which take their ramp step and their own markers."""
+    fam = family_of(method)
+    if fam == "fde":
+        key = next((k for k in ("fde-rs100", "fde-rs20") if method.endswith(k[3:])), "fde")
+        return FDE_RAMP[key], M_FDE[key]
+    return hue_of(method), MARKER.get(fam, "o")
 
 df = pd.read_csv(CSV)
 df = df[df["tag_suffix"].isna() | (df["tag_suffix"] == "")]  # native fits only
@@ -112,46 +113,15 @@ FIG_RC = {
 # (4.563/7.0 * 150 dpi), so the preview is a faithful legibility check, not a flattering one.
 PREVIEW_DPI = 98
 
-# ---- palette shared with scripts/r1_gen_doseresp_fig.py, so the paper's two figures read as one
-# system. Series carry a hue (one per recipe FAMILY, fixed across panels: pooling blue, EigQ
-# teal, sign codes orange, PCA->PQ crimson, the 3-op stack violet); the margin is a neutral
-# reference (dark grey, dashed) and never borrows a series colour; text is ink; shading is a
-# wash. Every 4-colour panel set was validated for all pairs (CVD dE >= 8.7, normal-vision
-# dE >= 16, contrast >= 3:1 on white). Crimson and teal never share a panel: they are the one
-# pair that would not pass (deutan dE 5.4). Marker shape still varies per series (B&W-safe).
-INK, INK2, MUTED, GRID = "#1a1a19", "#52514e", "#898781", "#e1e0d9"
-C_POOL, C_EQ, C_SIGN, C_PCAPQ, C_STACK = "#2a78d6", "#0f8f7a", "#eb6834", "#c2185b", "#4a3aa7"
-C_MARGIN = INK2
-
-# method-family styling: colour (Okabe-Ito) AND marker shape vary -> B&W-safe
-FAMILIES = [  # (key, legend label, colour, marker)
-    ("full", "full (int8)", "#000000", "*"),
-    ("pool", "pool50", "#0072B2", "s"),
-    ("pca", "PCA", "#56B4E9", "D"),
-    ("pcapq", "PCA$\\to$PQ", "#E69F00", "^"),
-    ("sign", "sign (bin/xb)", "#D55E00", "o"),
-    ("eq", "EigQ-$b$", "#009E73", "X"),
-    ("rq", "rq-$b$ (control)", "#888888", "P"),
-]
+# Series carry a hue (one per recipe FAMILY, fixed across every figure -- see r1_palette.py for
+# the assignment and the validator record); the margin is a neutral reference (dark grey,
+# dashed) and never borrows a series colour; text is ink; shading is a wash. Marker shape varies
+# per family as well, so the figures survive greyscale print.
+# fig_frontier's legend, in the order the families appear on the page.
+FAMILIES = [(k, FAMILY[k][2], FAMILY[k][0], FAMILY[k][1])  # (key, legend label, hue, marker)
+            for k in ("full", "pool", "pca", "pcapq", "sign", "eq", "rq")]
 FAM_STYLE = {k: (c, m) for k, _, c, m in FAMILIES}
-
-
-def _family(method: str) -> str:
-    if method == "full":
-        return "full"
-    if method.startswith("pool"):
-        return "pool"
-    if method.startswith("pcapq"):
-        return "pcapq"
-    if method.startswith("pca"):
-        return "pca"
-    if method in ("bin",) or method.startswith("xb"):
-        return "sign"
-    if method.startswith("eq"):
-        return "eq"
-    if method.startswith("rq"):
-        return "rq"
-    return "other"
+_family = family_of
 
 
 def _save(fig, stem: str):
@@ -205,22 +175,23 @@ def fig_frontier():
             # it degenerates to the single most expensive point on the ColEmbed panel.)
             pts = sub[["kb", "ndcg10"]].sort_values(["kb", "ndcg10"]).values
             mask = pts[:, 1] >= np.maximum.accumulate(pts[:, 1]) - 1e-12
-            ax.plot(pts[mask, 0], pts[mask, 1], color="#bbbbbb", lw=1.3, zorder=1)
+            ax.plot(pts[mask, 0], pts[mask, 1], color=AXIS, lw=1.3, zorder=1)
             # rq-b is the Haar-random control for eq-b and the two land almost on top of
             # each other. Draw it hollow and ON TOP: it must stay readable exactly where
             # it beats eq (MMDocIR 19.4 KB/page: rq2 0.673 vs eq2 0.669), which is the
-            # comparison the control exists to make.
+            # comparison the control exists to make. PCA is hollow too (r1_palette.HOLLOW):
+            # it shares midnight with full and must not read as a second reference.
             fam_z = {"full": 6, "rq": 5.8, "eq": 5.5, "sign": 5, "pool": 4.8,
                      "pcapq": 4.4, "pca": 4}
             for _, r in sub.iterrows():
                 fam = _family(r.method)
                 col, mk = FAM_STYLE[fam]
-                # pca diamonds drawn a bit larger: their corners stay visible under
+                # pca triangles drawn a bit larger: their corners stay visible under
                 # coincident markers (ColEmbed binary vs PCA-512 differ by 0.001)
                 size = {"full": 170, "rq": 78, "pca": 66}.get(fam, 52)
-                if fam == "rq":
+                if fam in HOLLOW:
                     ax.scatter([r.kb], [r.ndcg10], marker=mk, s=size, facecolors="none",
-                               edgecolors=col, linewidths=1.3, zorder=fam_z["rq"])
+                               edgecolors=col, linewidths=1.3, zorder=fam_z[fam])
                 else:
                     ax.scatter([r.kb], [r.ndcg10], marker=mk, s=size,
                                color=col, edgecolors="white", linewidths=0.7,
@@ -230,7 +201,7 @@ def fig_frontier():
                     lbl, off, ha = annots[key]
                     ax.annotate(lbl, (r.kb, r.ndcg10), textcoords="offset points",
                                 xytext=off, ha=ha, va="center", fontsize=9,
-                                color="#333333", zorder=7)
+                                color=INK2, zorder=7)
             drawn[ax] = ([(r.kb, r.ndcg10, r.method) for _, r in sub.iterrows()],
                          sum((model, r.method) in OFF_FRAME for _, r in sub.iterrows()))
             ax.set_xscale("log")
@@ -250,9 +221,9 @@ def fig_frontier():
             _assert_on_canvas(ax, pts_ax, n_off)
         handles = [mpl.lines.Line2D([], [], ls="", marker=m, color=c,
                                     markersize=9 if k == "full" else 6.5,
-                                    markerfacecolor="none" if k == "rq" else c,
-                                    markeredgecolor=c if k == "rq" else "white",
-                                    markeredgewidth=1.3 if k == "rq" else 0.7, label=lbl)
+                                    markerfacecolor="none" if k in HOLLOW else c,
+                                    markeredgecolor=c if k in HOLLOW else "white",
+                                    markeredgewidth=1.3 if k in HOLLOW else 0.7, label=lbl)
                    for k, lbl, c, m in FAMILIES]
         axes[1].legend(handles=handles, loc="lower right", frameon=False, ncol=2,
                        borderpad=0.1, handletextpad=0.15, columnspacing=0.7,
@@ -280,32 +251,30 @@ def fig_deficit():
     y-range is reserved for it (the previous layout kept -0.036..-0.012 empty for a 2x2
     in-plot legend, a third of the axes height showing nothing). The margin is labelled once,
     at the right of the ColEmbed panel, where that ladder ends at 40k and nothing is drawn."""
-    PANELS = [
+    PANELS = [  # hue and marker are the family's, from r1_palette (one meaning per hue)
         ("ColNomic (128-d)", "colnomic-multimodal-7b", [
-            ("pool50", "pool50 (2$\\times$)", C_POOL, "s"),
-            ("eq3", "EigQ-3 (2.7$\\times$)", C_EQ, "X"),
-            ("bin", "binary (8$\\times$)", C_SIGN, "o"),
-            ("stack-pool50-pca64-m16", "3-op stack (14$\\times$)", C_STACK, "D"),
+            ("pool50", "pool50 (2$\\times$)", C_POOL, MARKER["pool"]),
+            ("eq3", "EigQ-3 (2.7$\\times$)", C_EQ, MARKER["eq"]),
+            ("bin", "binary (8$\\times$)", C_SIGN, MARKER["sign"]),
+            ("stack-pool50-pca64-m16", "3-op stack (14$\\times$)", C_STACK, MARKER["stack"]),
         ]),
         ("ColEmbed (4096-d)", "nemotron-colembed-v2-8b", [
-            ("pool50", "pool50 (2$\\times$)", C_POOL, "s"),
-            ("bin", "binary (8$\\times$)", C_SIGN, "o"),
-            ("pcapq256m64", "PCA$\\to$PQ (62$\\times$)", C_PCAPQ, "^"),
-            ("stack-pool50-pca256-m64", "3-op stack (124$\\times$)", C_STACK, "D"),
+            ("pool50", "pool50 (2$\\times$)", C_POOL, MARKER["pool"]),
+            ("bin", "binary (8$\\times$)", C_SIGN, MARKER["sign"]),
+            ("pcapq256m64", "PCA$\\to$PQ (62$\\times$)", C_PCAPQ, MARKER["pcapq"]),
+            ("stack-pool50-pca256-m64", "3-op stack (124$\\times$)", C_STACK, MARKER["stack"]),
         ]),
     ]
     MARGIN = 0.01
-    rc = dict(FIG_RC, **{"axes.edgecolor": MUTED, "axes.linewidth": 0.6,
-                         "xtick.color": INK2, "ytick.color": INK2, "grid.color": GRID,
-                         "legend.title_fontsize": FIG_RC["axes.titlesize"]})
+    rc = dict(FIG_RC, **{"legend.title_fontsize": FIG_RC["axes.titlesize"]})
     with plt.rc_context(rc):
         # 7.0 x 1.85 in, the same canvas as before the legends moved out of the axes, so the
         # figure costs the 12-page body exactly what it did (1.27 in on the page).
         fig, axes = plt.subplots(1, 2, figsize=(7.0, 1.85), sharey=True)
         for ax, (title, model, recipes) in zip(axes, PANELS):
             ax.axhspan(MARGIN, 0.06, color=MUTED, alpha=0.10, linewidth=0, zorder=0.5)
-            ax.axhline(MARGIN, color=C_MARGIN, lw=1.0, ls=(0, (4, 2.5)), zorder=2)
-            ax.axhline(0.0, color="#c3c2b7", lw=0.8, zorder=1)
+            ax.axhline(MARGIN, color=C_MARGIN, lw=1.0, ls=LS_MARGIN, zorder=2)
+            ax.axhline(0.0, color=AXIS, lw=0.8, zorder=1)
             for meth, lbl, col, mk in recipes:
                 sub = df[(df.dataset == "vidore_v3") & (df.model == model)
                          & (df.method == meth)
@@ -351,10 +320,17 @@ def fig_scale():
     for model, ax in panels:
         for meth, lbl in [("full", "full"), ("pool50", "pool50 (2x)"), ("bin", "binary (8x)")]:
             d = deep(model, meth)
-            ax.plot(d.point, d.ndcg, color=C_METHOD[meth], marker=M_METHOD[meth],
-                    label=lbl, markerfacecolor="white", markeredgewidth=1.0)
-            ax.fill_between(d.point, d.lo, d.hi, color=C_METHOD[meth], alpha=0.15,
-                            linewidth=0)
+            col, mk = _style(meth)
+            if meth == "full":
+                # the uncompressed run is the reference in every panel of every figure: a
+                # dashed midnight line, no marker (as in the FDE panels), so nothing else
+                # competes with the recipes' markers
+                ax.plot(d.point, d.ndcg, color=C_REF, ls="--", lw=1.2, label=lbl, zorder=2.5)
+            else:
+                # filled marker with a white ring, so it stays legible where lines cross
+                ax.plot(d.point, d.ndcg, color=col, marker=mk, label=lbl,
+                        markeredgecolor="white", markeredgewidth=0.8)
+            ax.fill_between(d.point, d.lo, d.hi, color=col, alpha=A_SEED_BAND, linewidth=0)
         ax.set_xscale("log")
         ax.set_title(LBL_MODEL[model], fontsize=10)
         ax.set_xlabel("corpus size (pages, log)")
@@ -375,16 +351,16 @@ def fig_fde():
     for model, ax in [("nemotron-colembed-v2-8b", axes[0]), ("colnomic-multimodal-7b", axes[1])]:
         base = cfg[model]
         d = deep(model, "full")
-        ax.plot(d.point, d.ndcg, color="#000000", ls="--", lw=1.0, label="full (ref.)")
+        ax.plot(d.point, d.ndcg, color=C_REF, ls="--", lw=1.0, label="full (ref.)")
         for suff, key, lbl in [("", "fde", "FDE only"),
                                ("-rs20", "fde-rs20", "FDE→rescore-20"),
                                ("-rs100", "fde-rs100", "FDE→rescore-100")]:
             d = deep(model, base + suff)
             if d.empty:
                 continue
-            ax.plot(d.point, d.ndcg, color=C_METHOD[key], marker=M_METHOD[key],
-                    label=lbl, markerfacecolor="white", markeredgewidth=1.0)
-            ax.fill_between(d.point, d.lo, d.hi, color=C_METHOD[key], alpha=0.15,
+            ax.plot(d.point, d.ndcg, color=FDE_RAMP[key], marker=M_FDE[key],
+                    label=lbl, markeredgecolor="white", markeredgewidth=0.8)
+            ax.fill_between(d.point, d.lo, d.hi, color=FDE_RAMP[key], alpha=A_SEED_BAND,
                             linewidth=0)
         ax.set_xscale("log")
         ax.set_title(LBL_MODEL[model], fontsize=10)
@@ -421,10 +397,16 @@ def fig_trajectories():
                 d = deep(model, meth)
                 if d.empty:
                     continue
-                ax.plot(d.point, d.ndcg, color=C_METHOD[meth], marker=M_METHOD[meth],
-                        label=lbl, markerfacecolor="white", markeredgewidth=1.1,
-                        markersize=4.6)
-                ax.fill_between(d.point, d.lo, d.hi, color=C_METHOD[meth], alpha=0.15,
+                col, mk = _style(meth)
+                if meth == "full":
+                    # the reference, dashed and unmarked as in panels (c)/(d)
+                    ax.plot(d.point, d.ndcg, color=C_REF, ls="--", lw=1.2, label=lbl,
+                            zorder=2.5)
+                else:
+                    # filled marker with a white ring, so it stays legible where lines cross
+                    ax.plot(d.point, d.ndcg, color=col, marker=mk, label=lbl,
+                            markeredgecolor="white", markeredgewidth=0.8, markersize=4.6)
+                ax.fill_between(d.point, d.lo, d.hi, color=col, alpha=A_SEED_BAND,
                                 linewidth=0)
         ax1.set_title("ColNomic (128-d)")
         ax2.set_title("ColEmbed (4096-d)")
@@ -434,16 +416,16 @@ def fig_trajectories():
         for model, ax in [("nemotron-colembed-v2-8b", ax3), ("colnomic-multimodal-7b", ax4)]:
             base = cfg[model]
             d = deep(model, "full")
-            ax.plot(d.point, d.ndcg, color="#000000", ls="--", lw=1.2, label="full (ref.)")
+            ax.plot(d.point, d.ndcg, color=C_REF, ls="--", lw=1.2, label="full (ref.)")
             for suff, key, lbl in [("", "fde", "FDE only"), ("-rs20", "fde-rs20", "FDE$\\to$rs20"),
                                    ("-rs100", "fde-rs100", "FDE$\\to$rs100")]:
                 d = deep(model, base + suff)
                 if d.empty:
                     continue
-                ax.plot(d.point, d.ndcg, color=C_METHOD[key], marker=M_METHOD[key],
-                        label=lbl, markerfacecolor="white", markeredgewidth=1.1,
+                ax.plot(d.point, d.ndcg, color=FDE_RAMP[key], marker=M_FDE[key],
+                        label=lbl, markeredgecolor="white", markeredgewidth=0.8,
                         markersize=4.6)
-                ax.fill_between(d.point, d.lo, d.hi, color=C_METHOD[key], alpha=0.15,
+                ax.fill_between(d.point, d.lo, d.hi, color=FDE_RAMP[key], alpha=A_SEED_BAND,
                                 linewidth=0)
         ax3.set_title("ColEmbed: FDE")
         ax4.set_title("ColNomic: FDE")

@@ -23,6 +23,9 @@ from pathlib import Path
 import matplotlib as mpl
 import matplotlib.pyplot as plt
 
+from r1_palette import (A_NEUTRAL, A_SIGNAL, C_MARGIN, C_PCA, C_SIGNAL, GRID, INK, INK2,
+                        LS_MARGIN, MARKER, RC_CHROME, WASH_NEUTRAL, WASH_SIGNAL)
+
 ART = Path("runs/r1_cert/doseresp.json")
 SPECTRUM = Path("runs/r1_cert/spectrum.json")
 USABLE = Path("runs/r1_cert/usable_width.json")
@@ -44,31 +47,23 @@ CONTRAST = [("nemotron-colembed-v2-8b-pca128", "pca128", "bin-pca128", "PCA-128"
 # left that could give them without losing a result; taking it from the canvas rather than from
 # \linewidth is what keeps the 8 pt labels at 8 pt instead of shrinking them to 7.4.
 # If main.tex changes the 0.93, change the figsize below by the same factor.
-RC = {
+RC = dict(RC_CHROME, **{
     "font.size": 8,
     "axes.labelsize": 8.5,
     "xtick.labelsize": 8,
     "ytick.labelsize": 8,
     "legend.fontsize": 7.5,
-    "pdf.fonttype": 42,          # TrueType, not Type 3: Springer rejects Type 3
-    "axes.spines.top": False,
-    "axes.spines.right": False,
-    "axes.edgecolor": "#898781",
-    "axes.linewidth": 0.6,
-    "xtick.color": "#52514e",
-    "ytick.color": "#52514e",
-    "axes.labelcolor": "#0b0b0b",
     "lines.linewidth": 1.5,
     "lines.markersize": 5.5,
-}
-# Shared with fig_deficit in scripts/r1_paper_assets.py so the paper's two figures read as one
-# system: series carry a hue, the margin is a neutral reference (dark grey, dashed -- it must not
-# borrow a series colour), text is ink, and shading is a wash. The PCA points take the PCA
-# family's crimson from that figure. Palette validated (all pairs, CVD + 3:1 on white).
-INK, INK2, MUTED, GRID = "#1a1a19", "#52514e", "#898781", "#e1e0d9"
-C_LINE, C_PCA, C_MARGIN = INK, "#c2185b", INK2
-C_CROSS, A_CROSS = MUTED, 0.22       # crossing band: an interval, so a neutral wash
-C_NATIVE, A_NATIVE = "#2a78d6", 0.13  # native 128-d band: a category, so a hue
+})
+# Colours come from scripts/r1_palette.py, the study's one system (the sujbot-papers Nordic
+# palette: one accent). The truncation curve is the signal -- fjord; the band where it crosses
+# the margin is the located result, so it takes the signal wash; the native 128-d band is a
+# reference, so a neutral wash; the margin is a dashed neutral rule; the PCA rotations are a
+# contrast, drawn as hollow midnight markers (the PCA family's marker everywhere); text is ink.
+C_LINE = C_SIGNAL
+C_CROSS, A_CROSS = WASH_SIGNAL, A_SIGNAL        # crossing band: the result, so the signal wash
+C_NATIVE, A_NATIVE = WASH_NEUTRAL, A_NEUTRAL    # native 128-d band: a reference, so neutral
 
 
 def native_band():
@@ -134,8 +129,8 @@ def main():
         # no legend text prints over a wash, and the strip under it holds only the two flat
         # rungs and their labels (top < 0.015). Two columns would reach 65% of the width.
         handles = []
-        ax.axhline(margin, color=C_MARGIN, lw=0.9, ls=(0, (4, 2.5)), zorder=2)
-        handles.append(mpl.lines.Line2D([], [], color=C_MARGIN, lw=0.9, ls=(0, (4, 2.5)),
+        ax.axhline(margin, color=C_MARGIN, lw=0.9, ls=LS_MARGIN, zorder=2)
+        handles.append(mpl.lines.Line2D([], [], color=C_MARGIN, lw=0.9, ls=LS_MARGIN,
                                         label=f"margin $\\delta$ = {margin:g}"))
 
         # The crossing is the band between the two bracketing rungs, never a point: the sweep
@@ -167,8 +162,8 @@ def main():
                 "overclaims -- it reads as a law relating usable width to tolerance, which is "
                 "more than the paper claims and more than is true.")
         if cps:
-            ax.plot([c[0] for c in cps], [c[1] for c in cps], "D", color=C_PCA,
-                    markersize=5, markeredgecolor="white", markeredgewidth=0.8,
+            ax.plot([c[0] for c in cps], [c[1] for c in cps], MARKER["pca"], color=C_PCA,
+                    markersize=5.5, markerfacecolor="white", markeredgewidth=1.1,
                     ls="", zorder=4, clip_on=False, label="PCA rotation")
             # The two points sit within a text-height of the margin rule, so a label centred on
             # either would be struck through by it. The lower one (PCA-192, ~0.006) is labelled

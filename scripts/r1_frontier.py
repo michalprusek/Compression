@@ -102,49 +102,14 @@ CSV_COLUMNS = [
     "median_ms_gpu", "median_ms_cpu",
 ]
 
-# Fixed categorical hue order (dataviz skill, references/palette.md) -- assigned by
-# METHOD FAMILY, never by insertion order or cycled, so a color always means the same
-# thing across every figure this script produces.
-FAMILY_COLORS = {
-    "full": "#2a78d6",      # blue
-    "pca": "#1baf7a",       # aqua
-    "pq": "#eda100",        # yellow
-    "binary": "#008300",    # green
-    "pool": "#4a3aa7",      # violet
-    "stack": "#e34948",     # red
-    "fde": "#e87ba4",       # magenta
-    "baseline": "#eb6834",  # orange
-}
-OTHER_COLOR = "#898781"  # muted ink -- any family beyond the fixed 8 folds into "other"
-INK = "#0b0b0b"
-GRIDLINE = "#e1e0d9"
-AXIS = "#c3c2b7"
-MUTED = "#898781"
+# Colours and markers come from scripts/r1_palette.py, the one colour system every figure in
+# the study shares (paper figures included): a hue is assigned by METHOD FAMILY, never by
+# insertion order or cycled, so a colour means the same thing on every page.
+from r1_palette import (AXIS, BASELINE_METHODS, C_BASELINE, C_OTHER, CATEGORICAL, GRID, INK,
+                        MARKER, MUTED, family_of, hue_of)
 
-BASELINE_METHODS = {"dense", "dense_rerank"}
-
-
-def method_family(method: str) -> str:
-    """Map a MethodSpec.name (see scripts/r1_grid.py's expand_grid) to a fixed color
-    family. Order of checks matters: 'pcapq...' (PCA-then-PQ stacks) must be tested
-    before the plain 'pca...' prefix, since it also starts with 'pca'."""
-    if method == "full":
-        return "full"
-    if method in BASELINE_METHODS:
-        return "baseline"
-    if method.startswith("pcapq") or method.startswith("pq"):
-        return "pq"
-    if method.startswith("pca"):
-        return "pca"
-    if method.startswith("bin"):  # bin, binsym, bin-pcaN, binsym-pcaN
-        return "binary"
-    if method.startswith("pool"):
-        return "pool"
-    if method.startswith("stack"):
-        return "stack"
-    if method.startswith("fde"):
-        return "fde"
-    return "other"
+GRIDLINE = GRID
+method_family = family_of
 
 
 def _run_dict_from_parquet(path: Path) -> dict[str, dict[str, float]]:
@@ -380,12 +345,13 @@ def _plot_one_facet(ax, sub: pd.DataFrame, x_col: str) -> None:
     seen_families = []
     for _, r in points.iterrows():
         fam = method_family(r["method"])
-        color = FAMILY_COLORS.get(fam, OTHER_COLOR)
+        color = hue_of(r["method"]) if fam != "other" else C_OTHER
         hollow = bool(r.get("sig_below_full", False))
+        # marker shape is the family's too (B&W-safe), so hue never carries identity alone
         ax.scatter(
             [r[x_col]], [r["ndcg10"]],
             s=46 if fam != "full" else 70,
-            marker="*" if fam == "full" else "o",
+            marker=MARKER.get(fam, "o"),
             facecolors="none" if hollow else color,
             edgecolors=color,
             linewidths=1.4,
@@ -400,8 +366,10 @@ def _plot_one_facet(ax, sub: pd.DataFrame, x_col: str) -> None:
         ax.plot(front[x_col], front["ndcg10"], color=INK, linewidth=1.2,
                  linestyle="--", zorder=2, label="Pareto front")
 
+    # dense / dense+rerank are references, not recipes: a neutral dash-dot rule, named in
+    # the legend, never a series hue
     for _, r in baselines.iterrows():
-        ax.axhline(r["ndcg10"], color=FAMILY_COLORS["baseline"], linewidth=1.4,
+        ax.axhline(r["ndcg10"], color=C_BASELINE, linewidth=1.4,
                     linestyle="-.", zorder=2, label=r["method"])
 
     if points.empty and baselines.empty:
@@ -442,8 +410,10 @@ def plot_frontier(df: pd.DataFrame, x_col: str, xlabel: str, out_path: Path) -> 
 
 
 def _model_dataset_colors(pairs) -> dict:
-    palette = list(FAMILY_COLORS.values())
-    return {p: palette[i % len(palette)] for i, p in enumerate(sorted(pairs))}
+    """Fixed categorical order, assigned in sequence and never cycled: a pair past the
+    list folds into the muted 'other' ink rather than re-using an earlier hue."""
+    return {p: CATEGORICAL[i] if i < len(CATEGORICAL) else C_OTHER
+            for i, p in enumerate(sorted(pairs))}
 
 
 def plot_knee_vs_scale(df: pd.DataFrame, out_path: Path) -> bool:
