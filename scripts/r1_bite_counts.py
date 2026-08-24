@@ -80,7 +80,15 @@ def tally(name, sel):
         worst = max(refused, key=lambda r: num(r["mean_diff"]) or 0)
         print(f"  worst loss waved through     {100*(num(worst['mean_diff']) or 0):.1f} nDCG points"
               f"   ({worst['model']}/{worst['method']} @ {worst['point']})")
-    return len(tested), len(ns), len(refused), len(over)
+    # The other direction, which Sec. 4 quotes and which used to be typed into the prose as
+    # bare digits rather than macros: configurations the paired test calls significantly worse
+    # and the equivalence test still certifies. Reported from the SAME selected population, so
+    # it cannot drift from the four counts above the way a separate script would.
+    worse = [r for r in tested if truthy(r["sig_below_full"])]
+    rescued = [r for r in worse if truthy(r["noninferior"])]
+    print(f"  paired test calls worse      {len(worse):5d}"
+          f"   of which we certify {len(rescued)}")
+    return len(tested), len(ns), len(refused), len(over), len(worse), len(rescued)
 
 
 def margin_sensitivity(hp, deltas=(0.005, 0.01, 0.02)):
@@ -113,7 +121,7 @@ def main():
     rows = list(csv.DictReader(LEDGER.open()))
     tally("SIZE SWEEP (vidore_v3, seven nested points)",
           select(rows, lambda r: r["dataset"] == "vidore_v3" and r["point"] in DEEP_POINTS))
-    _, _, hi_ref, _ = tally("HIGH-POWER SET (2,419-query ViDoRe at 19k/40k/150k, plus MMDocIR)",
+    _, _, hi_ref, *_ = tally("HIGH-POWER SET (2,419-query ViDoRe at 19k/40k/150k, plus MMDocIR)",
                             select(rows, lambda r: (r["dataset"], r["point"]) in HIGH_CELLS))
     hp = [r for r in select(rows, lambda r: (r["dataset"], r["point"]) in HIGH_CELLS)
           if (r["mean_diff"] or "").strip()]

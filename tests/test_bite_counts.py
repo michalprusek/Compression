@@ -38,7 +38,7 @@ def test_untested_rows_are_not_counted_as_refusals():
         _row("c", "0.001", "False", "True"),          # tested: both agree it is fine
         _row("d", "0.05", "True", "False"),           # tested: convention finds a difference
     ]
-    tested, ns, refused, over = tally("fixture", select(rows, lambda r: True))
+    tested, ns, refused, over, *_ = tally("fixture", select(rows, lambda r: True))
     assert tested == 3, "an untested row was counted as a configuration"
     assert ns == 2
     assert refused == 1, (
@@ -54,7 +54,7 @@ def test_a_row_with_no_verdict_columns_at_all_is_still_excluded():
             {"model": "m", "dataset": HIGH[0], "point": HIGH[1], "method": "b",
              "tag_suffix": "", "seed": "s0", "mean_diff": "", "mde": "",
              "sig_below_full": "", "noninferior": ""}]
-    tested, _, refused, _ = tally("fixture", select(rows, lambda r: True))
+    tested, _, refused, _, *_ = tally("fixture", select(rows, lambda r: True))
     assert tested == 1 and refused == 1
 
 
@@ -64,7 +64,7 @@ def test_baselines_from_other_families_are_excluded():
     rows = [_row("bin", "0.02", "False", "False"),
             _row("dense", "0.02", "False", "False"),
             _row("fde-r16k5p64", "0.02", "False", "False")]
-    tested, _, _, _ = tally("fixture", select(rows, lambda r: True))
+    tested, _, _, _, *_ = tally("fixture", select(rows, lambda r: True))
     assert tested == 1
 
 
@@ -82,13 +82,13 @@ def test_the_shipped_counts_still_reproduce_from_the_committed_ledger():
     sweep = select(rows, lambda r: r["dataset"] == "vidore_v3" and r["point"] in DEEP_POINTS)
     high = select(rows, lambda r: (r["dataset"], r["point"]) in HIGH_CELLS)
 
-    assert tally("sweep", sweep) == (754, 610, 534, 360), "the size-sweep counts moved"
-    assert tally("high", high) == (157, 29, 0, 0), (
+    assert tally("sweep", sweep)[:4] == (1027, 844, 750, 502), "the size-sweep counts moved"
+    assert tally("high", high)[:4] == (216, 57, 0, 0), (
         "the high-power counts moved; the refusal count in particular is a paper claim")
 
     hp = [r for r in high if (r["mean_diff"] or "").strip()]
-    assert margin_sensitivity(hp) == [(0.005, 17), (0.01, 41), (0.02, 86)]
+    assert margin_sensitivity(hp) == [(0.005, 34), (0.01, 71), (0.02, 126)]
 
     lo, mid, hi = mde_range(sweep)
-    assert (round(lo, 1), round(mid, 1), round(hi, 1)) == (0.6, 2.7, 10.0), (
+    assert (round(lo, 1), round(mid, 1), round(hi, 1)) == (0.6, 2.7, 10.9), (
         "the MDE range moved; Sec. 4 and Limitations both quote it")
