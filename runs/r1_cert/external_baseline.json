@@ -53,6 +53,7 @@
       },
       "int8_flatters_compression": true,
       "method": "bin",
+      "model": "nemotron-colembed-v2-8b",
       "verdicts_agree": true
     },
     {
@@ -69,6 +70,7 @@
       },
       "int8_flatters_compression": true,
       "method": "pcapq256m64",
+      "model": "nemotron-colembed-v2-8b",
       "verdicts_agree": true
     },
     {
@@ -85,7 +87,12 @@
       },
       "int8_flatters_compression": true,
       "method": "stack-pool50-pca256-m64",
+      "model": "nemotron-colembed-v2-8b",
       "verdicts_agree": true
     }
-  ]
+  ],
+  "substrate_scope": {
+    "measured_on": "nemotron-colembed-v2-8b (ColEmbed) only: the one encoder that fails the pre-registered 0.999 Spearman bar, so the one whose certificates are substrate-scoped and were recomputed on fp16.",
+    "sign_is_per_encoder": "On these three ColEmbed twins fp16 leaves every deficit larger, so the int8 cache flatters compression and the refusals are conservative -- for ColEmbed. NemoRet (llama-nemoretriever-colembed-3b-v1), which passes the Spearman bar on all 2,419 queries, leans the other way on its own fp16 twin: its binarization deficit shrinks by 0.0014 at full precision, so int8 is its harsher substrate and its reported certificate the conservative one (paper Sec. 3; twin runs not yet in this artifact). Do not read this file's sign as a property of int8 caching."
+  }
 }
