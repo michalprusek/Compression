@@ -29,15 +29,20 @@
 %
 % Unit: EVALUATIONS (one per model x point x method x seed), with the distinct-recipe count
 % beside it, which is what the prose promises when it says it reports both.
-\newcommand{\biteDeepN}{754}         % tested compressed evaluations on the size sweep
-\newcommand{\biteDeepNS}{610}        % of those, sig_below_full == False (80.9%)
-\newcommand{\biteDeepRef}{534}       % of those \biteDeepNS, noninferior == False
-\newcommand{\biteDeepOver}{360}      % of those \biteDeepRef, mean_diff > 0.01 (no data cures)
+\newcommand{\biteDeepN}{1027}         % tested compressed evaluations on the size sweep
+\newcommand{\biteDeepNS}{844}        % of those, sig_below_full == False (80.9%)
+\newcommand{\biteDeepRef}{750}       % of those \biteDeepNS, noninferior == False
+\newcommand{\biteDeepOver}{502}      % of those \biteDeepRef, mean_diff > 0.01 (no data cures)
 % worst mean_diff among the refusals: colqwen25-3b / vidore_v3 / 500 / pcapq32m8 = 0.0504.
 \newcommand{\biteWorst}{5.0}
 % HIGH-POWER tier = vidore_v3 points {all, wide40k, wide150k} + mmdocir point "all".
-\newcommand{\biteWideN}{157}          % compressed configurations
-\newcommand{\biteWideNS}{29}          % sig_below_full == False (18.5%)
+\newcommand{\biteWideN}{216}          % compressed configurations
+\newcommand{\biteWideNS}{57}
+% The other direction, previously typed into Sec. 4 as bare digits and therefore
+% invisible to any recount: high-power configurations the paired test calls worse,
+% and how many of those an equivalence test still certifies.
+\newcommand{\biteWideWorse}{159}
+\newcommand{\biteWideRescued}{14}          % sig_below_full == False (18.5%)
 % --- margin sensitivity (Sec. 3.2) ---
 % Verdicts recomputed on the \biteWideN{} high-power configurations under the normal approx.
 % to the same one-sided test, certified iff mean_diff + 1.645/2.8016 * mde < delta (mde is
@@ -85,8 +90,8 @@
 % alias so wide19k methods pair against the "all" full run they were always meant to. Both
 % moved verdicts, hence the counts above. Distinct-recipe counts, which the prose now reports
 % alongside the row counts so replicates are not passed off as configurations:
-\newcommand{\biteDeepRecipes}{56}      % distinct (model, method) on the deep ladder
-\newcommand{\biteRefRecipes}{52}       % distinct recipes among the refusals
+\newcommand{\biteDeepRecipes}{78}      % distinct (model, method) on the deep ladder
+\newcommand{\biteRefRecipes}{73}       % distinct recipes among the refusals
 \newcommand{\biteOverRecipes}{45}      % distinct recipes refused for effect size
 % CORRECTED 2026-08-03, and it was a false claim, not a stale one. This macro was 3, and the
 % prose read "we still refuse 3" at high power. All three rows -- and 23 in total across the
