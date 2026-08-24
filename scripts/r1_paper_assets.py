@@ -33,9 +33,9 @@ PREVIEW.mkdir(parents=True, exist_ok=True)
 
 # ---- style: LNCS text width is ~12.2 cm = 4.80 in. Colours and chrome come from
 # scripts/r1_palette.py, the one colour system every figure in the study draws from.
-from r1_palette import (A_SEED_BAND, AXIS, C_EQ, C_MARGIN, C_PCAPQ, C_POOL, C_REF, C_SIGN,
-                        C_STACK, FAMILY, FDE_RAMP, HOLLOW, INK2, LS_MARGIN, M_FDE, MARKER,
-                        MUTED, RC_CHROME, family_of, hue_of)
+from r1_palette import (A_SEED_BAND, AXIS, C_EQ, C_MARGIN, C_PCA, C_PCAPQ, C_POOL, C_REF,
+                        C_SIGN, C_STACK, FAMILY, FDE_RAMP, HOLLOW, INK2, LS_MARGIN, M_FDE,
+                        MARKER, MUTED, RC_CHROME, family_of, hue_of)
 
 mpl.rcParams.update(dict(RC_CHROME, **{
     "font.size": 10,
@@ -48,9 +48,16 @@ mpl.rcParams.update(dict(RC_CHROME, **{
     "lines.linewidth": 1.4,
     "lines.markersize": 4.5,
 }))
+# The second wide checkpoint (nvidia/llama-nemoretriever-colembed-3b-v1, 3072-d), in the
+# paper as of 2026-08-24 (tables and prose) but not yet in runs/r1_frontier.csv: its runs
+# live on kajman. Consumers key on this constant and skip, with a printed note, while the
+# ledger has no such rows -- confirm the spelling against the ledger's model column the day
+# the rows land, since this name is a guess at a convention, not a fact about the artifact.
+NEMORET = "nemoretriever-colembed-3b-v1"
 LBL_MODEL = {"colnomic-multimodal-7b": "ColNomic (128-d)",
              "nemotron-colembed-v2-8b": "ColEmbed (4096-d)",
-             "colqwen25-3b": "ColQwen (128-d)"}
+             "colqwen25-3b": "ColQwen (128-d)",
+             NEMORET: "NemoRet (3072-d)"}
 
 
 def _style(method: str) -> tuple[str, str]:
@@ -250,7 +257,17 @@ def fig_deficit():
     title, so no legend ever lands on data whatever the ladder does, and no strip of the
     y-range is reserved for it (the previous layout kept -0.036..-0.012 empty for a 2x2
     in-plot legend, a third of the axes height showing nothing). The margin is labelled once,
-    at the right of the ColEmbed panel, where that ladder ends at 40k and nothing is drawn."""
+    at the right of the last panel, whose ladder ends earliest and leaves that corner empty
+    (ColEmbed's at 40k today; NemoRet's at 19k once its panel exists).
+
+    The NemoRet panel draws itself the day runs/r1_frontier.csv gains rows for NEMORET;
+    until then the figure is the two-panel layout, unchanged. When the rows land: confirm
+    NEMORET and the method names against the ledger, re-check ylim against the PCA-384
+    deficits (_assert_on_canvas turns a silently clipped point into a failure), and treat
+    any NemoRet row at 39600 with suspicion -- Table 1 says its sweep ends at 19k and 40k is
+    the high-power set, a different query set than this figure's 92. The caption in
+    paper/main.tex must gain the third panel in the same commit, and the page budget is
+    zero: a third panel divides the canvas, which is free, but a longer caption is not."""
     PANELS = [  # hue and marker are the family's, from r1_palette (one meaning per hue)
         ("ColNomic (128-d)", "colnomic-multimodal-7b", [
             ("pool50", "pool50 (2$\\times$)", C_POOL, MARKER["pool"]),
@@ -264,51 +281,89 @@ def fig_deficit():
             ("pcapq256m64", "PCA$\\to$PQ (62$\\times$)", C_PCAPQ, MARKER["pcapq"]),
             ("stack-pool50-pca256-m64", "3-op stack (124$\\times$)", C_STACK, MARKER["stack"]),
         ]),
+        # The second wide checkpoint: binary is its certified headline, PCA-384 the
+        # byte-matched control that certifies nowhere (3072 int8 B/token over 384 is 8x for
+        # both), pool50 the parallel to the other panels if it was swept at all.
+        (LBL_MODEL[NEMORET], NEMORET, [
+            ("pool50", "pool50 (2$\\times$)", C_POOL, MARKER["pool"]),
+            ("bin", "binary (8$\\times$)", C_SIGN, MARKER["sign"]),
+            ("pca384", "PCA-384 (8$\\times$)", C_PCA, MARKER["pca"]),
+        ]),
     ]
     MARGIN = 0.01
+    on_ladder = df[(df.dataset == "vidore_v3")
+                   & df.point.isin([str(p) for p in DEEP_POINTS])]
+    present = [p for p in PANELS if not on_ladder[on_ladder.model == p[1]].empty]
+    for title, model, _ in PANELS:
+        if not any(model == q[1] for q in present):
+            print(f"fig_deficit: no ladder rows for {model}; {title} panel not drawn")
     rc = dict(FIG_RC, **{"legend.title_fontsize": FIG_RC["axes.titlesize"]})
     with plt.rc_context(rc):
         # 7.0 x 1.85 in, the same canvas as before the legends moved out of the axes, so the
-        # figure costs the 12-page body exactly what it did (1.27 in on the page).
-        fig, axes = plt.subplots(1, 2, figsize=(7.0, 1.85), sharey=True)
-        for ax, (title, model, recipes) in zip(axes, PANELS):
+        # figure costs the 12-page body exactly what it did (1.27 in on the page). A third
+        # panel divides the width rather than adding height, so it costs the body nothing.
+        # What it does cost is horizontal room: at ~1.95 in per panel the 2x2 legends and
+        # the 19k/40k tick pair collide at the two-panel metrics, so three-panel mode
+        # tightens the legends, drops "3-op " from the stack label, and staggers the 40k
+        # tick label a line down. None of it touches the two-panel rendering.
+        three = len(present) >= 3
+        fig, axes = plt.subplots(1, len(present), figsize=(7.0, 1.85), sharey=True)
+        axes = np.atleast_1d(axes)
+        for ax, (title, model, recipes) in zip(axes, present):
             ax.axhspan(MARGIN, 0.06, color=MUTED, alpha=0.10, linewidth=0, zorder=0.5)
             ax.axhline(MARGIN, color=C_MARGIN, lw=1.0, ls=LS_MARGIN, zorder=2)
             ax.axhline(0.0, color=AXIS, lw=0.8, zorder=1)
+            pts = []
             for meth, lbl, col, mk in recipes:
                 sub = df[(df.dataset == "vidore_v3") & (df.model == model)
                          & (df.method == meth)
                          & df.point.isin([str(p) for p in DEEP_POINTS])]
                 if sub.empty:
+                    print(f"fig_deficit: no ladder rows for {model}/{meth}; series dropped")
                     continue
                 g = (sub.groupby(sub.point.astype(int)).mean_diff.mean()
                      .reset_index().sort_values("point"))
-                # filled marker with a white ring, so it stays legible where lines cross
+                # filled marker with a white ring, so it stays legible where lines cross;
+                # PCA hollow, as in every other figure (r1_palette.HOLLOW)
+                hollow = family_of(meth) in HOLLOW
+                if three:  # "stack (124x)" reads; the "3-op" is in the caption and text
+                    lbl = lbl.replace("3-op ", "")
                 ax.plot(g.point, g.mean_diff, color=col, marker=mk, label=lbl,
-                        markeredgecolor="white", markeredgewidth=0.9, markersize=5.2,
+                        markerfacecolor="none" if hollow else col,
+                        markeredgecolor=col if hollow else "white",
+                        markeredgewidth=1.3 if hollow else 0.9, markersize=5.2,
                         zorder=3)
+                pts += [(x, y, meth) for x, y in zip(g.point, g.mean_diff)]
             ax.set_xscale("log")
             ax.set_xlim(390, 210000)
             ax.set_xticks([500, 2000, 8000, 19000, 40000, 150000])
             ax.set_xticklabels(["0.5k", "2k", "8k", "19k", "40k", "150k"])
             ax.tick_params(axis="x", which="minor", bottom=False)
+            if three:  # 19k and 40k touch at ~1.95 in panels; stagger, don't shrink
+                ax.xaxis.get_major_ticks()[4].set_pad(11)
             ax.set_ylim(-0.0135, 0.0335)
             ax.set_yticks([-0.01, 0.0, 0.01, 0.02, 0.03])
+            _assert_on_canvas(ax, pts)
             ax.legend(title=title, frameon=False, loc="lower center",
                       bbox_to_anchor=(0.5, 1.0), ncol=2, fontsize=8.5,
-                      borderpad=0.0, handlelength=1.5, handletextpad=0.4,
-                      columnspacing=1.2, labelspacing=0.25, borderaxespad=0.15)
-        axes[1].tick_params(labelleft=False)
+                      borderpad=0.0, handlelength=1.2 if three else 1.5,
+                      handletextpad=0.3 if three else 0.4,
+                      columnspacing=0.8 if three else 1.2, labelspacing=0.25,
+                      borderaxespad=0.15)
+        for ax in axes[1:]:
+            ax.tick_params(labelleft=False)
         axes[0].set_ylabel("deficit\n(nDCG@10)")
         # Short on purpose: at 8.5 pt "margin delta = 0.01" reaches left to ~40k and lands on
         # the stack's 40k marker; "margin delta" ends at ~60k. The caption gives the value.
-        axes[1].annotate("margin $\\delta$", (200000, MARGIN + 0.0012), fontsize=8.5,
-                         color=INK2, ha="right", va="bottom", zorder=4)
+        axes[-1].annotate("margin $\\delta$", (200000, MARGIN + 0.0012), fontsize=8.5,
+                          color=INK2, ha="right", va="bottom", zorder=4)
         fig.supxlabel("corpus size (pages, log scale)", fontsize=FIG_RC["axes.labelsize"],
                       y=0.012)
         # Manual margins: tight_layout does not see legends anchored outside the axes.
-        # top leaves 0.49 in for legend title + two rows; bottom 0.39 in for ticks + xlabel.
-        fig.subplots_adjust(left=0.128, right=0.992, top=0.735, bottom=0.21, wspace=0.07)
+        # top leaves 0.49 in for legend title + two rows; bottom 0.39 in for ticks + xlabel,
+        # except in three-panel mode, where the staggered 40k label needs its own line.
+        fig.subplots_adjust(left=0.128, right=0.992, top=0.735,
+                            bottom=0.26 if three else 0.21, wspace=0.07)
         _save(fig, "fig_deficit")
         plt.close(fig)
 
