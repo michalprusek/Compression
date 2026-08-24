@@ -264,7 +264,7 @@ paired per-query differences where those redraws cancel.
 
 \emph{Two populations, because power differs.} The \emph{size sweep} is deep in size and thin in queries: seven sizes, 92 queries
 (the scale of several BEIR suites~\cite{thakur2021beir}). Its minimum detectable effect, median
-2.7 nDCG points and worst cell 10, is far above the margin, so it
+2.7 nDCG points and worst cell 11, is far above the margin, so it
 \emph{describes} trajectories and cannot certify except where paired variance is near zero. The
 \emph{high-power set} is the reverse, the full 2{,}419-query ViDoRe pool at 19k, 40k and 150k
 pages plus MMDocIR, and certification along the scale axis rests on it. The two differ in level but not in deltas: sweep queries
@@ -341,9 +341,9 @@ $8\times$ is exactly the wall is not.
 recipe within a cell, and report the family rather than a selection: \battReject{} reject at
 $\alpha = 0.05$, \battFloor{} at the permutation floor, \battCorrected{} survive Bonferroni
 ($0.05/\battN{}$). We correct across this family and no wider one. Bonferroni is conservative under
-dependence, but a step-down would buy nothing because the $p$-values are bimodal: 30 sit at or
-below $2\times10^{-4}$ and the next at 0.0019, three-fold above Holm's most lenient threshold,
-while the permutation floor sits fifteen-fold below the Bonferroni threshold. The other \battNominal{} clear the nominal level but not the
+dependence, but a step-down would buy nothing because the $p$-values are bimodal: \battCorrected{} sit at or
+below $3\times10^{-4}$ and the next at 0.0019, three-fold above Holm's threshold at that rank,
+while the permutation floor sits twelve-fold below the Bonferroni threshold. The other \battNominal{} clear the nominal level but not the
 corrected one ($p$ from 0.0019 to 0.036), marked in \cref{tab:cert} and concentrated where
 expected: EigQ-2 at $4\times$ for the narrow encoders, pooling for the truncation control. So on
 ViDoRe $4\times$ is ColNomic's corrected ratio. A certificate concerns a margin, not equality, and
