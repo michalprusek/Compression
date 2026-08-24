@@ -517,6 +517,22 @@ strictly nested single-pool ladder (19{,}252 $\subset$ 39{,}252 $\subset$ 75{,}2
 pages are not inert: they take 2.6\%, 4.6\% and 7.5\% of top-10 slots at the three larger rungs,
 and by 150k a quarter of queries retrieve at least one, so the growing pool competes.
 
+% TODO(fig:deficit): this figure shows ONE wide ladder while the text now claims both wide
+% checkpoints certify -- a reviewer will flag the mismatch. The fix is armed on repro-fixes
+% (scripts/r1_paper_assets.py): fig_deficit grows a third panel (NemoRet: binary, PCA-384
+% hollow, pool50 if swept) the moment runs/r1_frontier.csv gains its sweep rows. That is the
+% ONLY data it needs: dataset=vidore_v3, model=<NemoRet key>, methods bin/pca384(/pool50),
+% points 500/2k/8k/19k, per-seed ndcg10 + mean_diff. When the panel ships, this caption
+% becomes (one caption line longer -- pay for it):
+%   "Paired deficit (uncompressed minus compressed nDCG@10, seed means) against corpus size
+%   on the 92-query size sweep; dashed line = margin $\delta = 0.01$. ColEmbed's ladder ends
+%   at 40k, ColNomic's EigQ-3 and all of NemoRet's at 19k; PCA-384 (hollow) is NemoRet's
+%   byte-matched control. Slopes, bounds and $p$-values are in the text. All five encoders,
+%   on both corpora, are certified in \cref{tab:cert}."
+% Fallback if the rows cannot land before the deadline: keep two panels and append the one
+% clause "One encoder per regime is shown; all five, on both corpora, are certified in
+% \cref{tab:cert}." so the scope reads as a stated choice, not an omission. Either way the
+% figure stays ViDoRe-only: the corpus half of the claim lives in \cref{tab:cert}.
 \begin{figure}[tb]
 \centering
 \includegraphics[width=\linewidth]{figures/fig_deficit}
