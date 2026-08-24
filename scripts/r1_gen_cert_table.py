@@ -58,6 +58,15 @@ def ratios_from_ledger(path="runs/r1_frontier.csv"):
 
 def main():
     cert = json.load(open("runs/r1_cert/noninferiority.json"))
+    meta = cert.pop("_meta", None)
+    # The paper's certification spec is 10^5 permutations. A battery built at the script's
+    # 10^4 default yields p-values that bottom out at 1e-4 instead of 1e-5, which changes how
+    # many tests sit at the floor and, at a large enough family, could change what survives
+    # correction. Refuse rather than render a table under a spec the artifact does not meet.
+    if meta and meta.get("n_perm", 0) < 100_000:
+        raise SystemExit(
+            f"battery was built at {meta['n_perm']:,} permutations; the paper claims 10^5. "
+            "Rebuild with BENCH_CERT_NPERM=100000 before generating the table.")
     thr = 0.05 / len(cert)
     ratio = ratios_from_ledger()
 
@@ -86,7 +95,14 @@ def main():
                     "has a compression ratio in the ledger. Rendering 0x would put a certified "
                     "recipe in the paper at a ratio nobody measured.")
             passed = [mv for mv in passed if mv[0] in known]
-            best_m, best_v = max(passed, key=lambda mv: ratio[model][mv[0]])
+            # Ties on ratio are common -- binarization and EigQ-1 are both exactly 8x, at any
+            # width -- and plain max() would break them by dict order. The cell claims "the
+            # largest ratio certified", so when two recipes reach it, the one carrying the
+            # stronger evidence must represent it: a Bonferroni-corrected certificate rather
+            # than a nominal-only one. Breaking the tie the other way marks the cell with a
+            # superscript it has not earned and understates our own result.
+            best_m, best_v = max(passed,
+                                 key=lambda mv: (ratio[model][mv[0]], mv[1]["p"] < thr))
             r = ratio[model][best_m]
             mark = "" if best_v["p"] < thr else "\\textsuperscript{n}"
             if mark:

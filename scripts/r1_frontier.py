@@ -169,10 +169,6 @@ def _run_dict_from_parquet(path: Path) -> dict[str, dict[str, float]]:
 RELEASED_DATASETS = ("vidore_v3", "mmdocir", "beir_nq", "beir_nfcorpus", "r1_distractors")
 
 
-# A fit tag is "<corpus-token><size><seed>-<model>" and a tag suffix "ft-<corpus-token>...".
-# These are the corpus tokens the released corpora produce. Listed explicitly rather than
-# derived from RELEASED_DATASETS, because the tokens are abbreviations ("vid" in ft-vid500)
-# that no rule reliably recovers from the dataset name.
 # Side probes: real runs on released data that are deliberately NOT part of the counted grid.
 # The budget-matched pooling probes (pool2 on ColNomic, pool8 on ColEmbed) hold each encoder's
 # index to the 64-vectors-per-page budget an external paper reports as near-lossless. They
@@ -185,16 +181,34 @@ RELEASED_DATASETS = ("vidore_v3", "mmdocir", "beir_nq", "beir_nfcorpus", "r1_dis
 # of a naming rule. Excluded probes are reported like every other exclusion.
 PROBE_METHODS = frozenset({"pool2", "pool8", "pool3"})
 
+# A fit tag always names the corpus its basis was fitted on:
+#   vidore19000s0-colnomic, mmdocir-colpali, beir_nq-text, vidore_v3-spectail
+# A tag SUFFIX does not. It labels whichever axis a variant run varies, and only the
+# fit-transfer form names a corpus at all:
+#   ft-mmdocir, ft-vid500   -> a corpus, and the one that must be checked
+#   fs1r0, fs16r0, fs1domphysics -> fit SIZE and fit DOMAIN
+#   lfrench, lgermanfs1r2        -> query LANGUAGE
+#   xfit-cn, xfit-cq             -> a cross-model fit; names a MODEL
+# Reading a corpus out of the others is how a first version of this filter dropped 130
+# committed rows -- turning "fs1r0" into the corpus "fs" and refusing it. Dropping a real row
+# is the worse direction of this filter's two possible errors, because the rows it silently
+# removes are the evidence for claims the paper makes.
 RELEASED_TAG_TOKENS = ("vidore", "vid", "mmdocir", "mmd", "beir", "r1", "nemoret")
 
+# Suffix prefixes that make a corpus claim. Anything else varies some other axis and is
+# passed through untouched.
+CORPUS_CLAIMING_SUFFIX = "ft-"
 
-def _tag_corpus_token(tag: str) -> str:
-    """The corpus token a fit tag or tag suffix names, lowercased; '' for an unlabelled run."""
+
+def _corpus_token(tag: str) -> str:
+    """The corpus a fit tag names, lowercased; '' when the tag names no corpus.
+
+    Stops at the first digit or separator, which is what turns vidore19000s0-colnomic into
+    'vidore' and beir_nq-text into 'beir'.
+    """
     tag = str(tag or "").strip().lower()
     if not tag:
         return ""
-    tag = tag.removeprefix("ft-")
-    # stop at the first digit or separator: vidore19000s0-colnomic -> vidore, ft-vid500 -> vid
     out = []
     for ch in tag:
         if ch.isdigit() or ch in "-_":
@@ -208,18 +222,23 @@ def _release_reason(meta: dict, allow) -> str | None:
 
     A run qualifies only if it is scored on a released corpus AND fitted on one: a public
     corpus scored with a basis fitted on the withdrawn corpus is still that corpus's result.
-    Anything unrecognised is EXCLUDED and named, never admitted by default -- an allowlist
-    that fails open is a blocklist with extra steps.
+    An unrecognised CORPUS is excluded and named -- an allowlist that fails open is a
+    blocklist with extra steps -- but an unrecognised suffix axis is not a corpus claim and
+    is not treated as one.
     """
     if meta.get("method") in PROBE_METHODS:
         return f"method {meta.get('method')!r} is a side probe, not part of the counted grid"
     ds = meta.get("dataset")
     if ds not in allow:
         return f"dataset {ds!r} is not in the released set"
-    for field in ("fit_tag", "tag_suffix"):
-        token = _tag_corpus_token(meta.get(field))
+    token = _corpus_token(meta.get("fit_tag"))
+    if token and token not in RELEASED_TAG_TOKENS:
+        return f"fit_tag={meta.get('fit_tag')!r} names corpus token {token!r}"
+    suffix = str(meta.get("tag_suffix") or "").strip().lower()
+    if suffix.startswith(CORPUS_CLAIMING_SUFFIX):
+        token = _corpus_token(suffix[len(CORPUS_CLAIMING_SUFFIX):])
         if token and token not in RELEASED_TAG_TOKENS:
-            return f"{field}={meta.get(field)!r} names corpus token {token!r}"
+            return f"tag_suffix={meta.get('tag_suffix')!r} names corpus token {token!r}"
     return None
 
 

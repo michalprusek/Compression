@@ -375,7 +375,15 @@ def main():
               f"not {len(cert) + len(skipped)}:")
         for cn, mn, why in skipped:
             print(f"     {cn}/{mn}: {why}")
+    # Record the permutation count IN the artifact. The paper claims 10^5 and quotes a floor
+    # of 10^-5; the default here is 10^4, so a rebuild that forgets BENCH_CERT_NPERM produces a
+    # battery whose p-values bottom out an order of magnitude higher than the text says --
+    # silently, because every verdict still looks reasonable. It happened once. Downstream
+    # readers can now check rather than assume.
+    n_perm = int(os.environ.get("BENCH_CERT_NPERM", 10_000))
+    cert["_meta"] = {"n_perm": n_perm, "p_floor": 1.0 / n_perm, "n_tests": len(cert)}
     (out / "noninferiority.json").write_text(json.dumps(cert, indent=1))
+    print(f"\nbattery: {len(cert)} tests at {n_perm:,} permutations (p-floor {1/n_perm:.0e})")
 
     # All nine deep-ladder recipes, not just the two new operators. The other seven were
     # previously computed outside the repo, so the table they feed could not be regenerated;

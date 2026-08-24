@@ -180,17 +180,45 @@ def test_figures_smoke(tmp_path):
     assert (figs_dir / "knee.pdf").exists()
 
 
-def test_released_allowlist_admits_the_public_study():
-    """Every shape of tag the released corpora actually produce must pass."""
+# EVERY tag shape present in the committed ledger and in a full regeneration, enumerated from
+# the data rather than imagined. A first version of the filter read a corpus out of the suffix
+# axis and dropped 130 committed rows -- the fit-size, language, domain and cross-model
+# variants below are exactly those rows.
+LEDGER_FIT_TAGS = [
+    "vidore19000s0-colnomic", "vidore500s0-colembed", "vidore19000s0-colembed-k1641",
+    "vidore19000s0-nemoret", "mmdocir-colembed", "mmdocir-colnomic", "mmdocir-colpali",
+    "mmdocir-colqwen", "mmdocir-d128", "mmdocir-nemoret", "mmdocir-spectail",
+    "vidore_v3-spectail", "beir_nq-text", "beir_nfcorpus-text", "",
+]
+LEDGER_SUFFIXES = [
+    "", "ft-vid500", "ft-vid19k", "ft-mmdocir",          # fit transfer: names a corpus
+    "fs1r0", "fs16r0", "fs2r0",                          # fit SIZE
+    "fs1domphysics", "fs1domfinance_enr2",               # fit DOMAIN
+    "lfrench", "lgerman", "lspanishfs1r3",               # query LANGUAGE
+    "xfit-cn", "xfit-cq",                                # cross-MODEL fit
+]
+
+
+def test_released_allowlist_admits_every_tag_shape_the_ledger_holds():
+    """Dropping a real row is the worse of this filter's two possible errors: the rows it
+    removes are evidence for claims the paper makes, and it removes them silently."""
     from r1_frontier import RELEASED_DATASETS, _release_reason
-    for meta in [
-        {"dataset": "vidore_v3", "fit_tag": "vidore19000s0-colnomic", "tag_suffix": ""},
-        {"dataset": "vidore_v3", "fit_tag": "vidore500s0-colnomic", "tag_suffix": "ft-vid500"},
-        {"dataset": "vidore_v3", "fit_tag": "vidore19000s0-nemoret", "tag_suffix": ""},
-        {"dataset": "mmdocir", "fit_tag": "mmdocir-colembed", "tag_suffix": ""},
-        {"dataset": "beir_nq", "fit_tag": None, "tag_suffix": None},
-    ]:
-        assert _release_reason(meta, RELEASED_DATASETS) is None, meta
+    for fit in LEDGER_FIT_TAGS:
+        for suf in LEDGER_SUFFIXES:
+            meta = {"dataset": "vidore_v3", "fit_tag": fit, "tag_suffix": suf}
+            assert _release_reason(meta, RELEASED_DATASETS) is None, meta
+
+
+def test_only_the_fit_transfer_suffix_makes_a_corpus_claim():
+    """fs/l/xfit suffixes vary a different axis. Reading a corpus name out of them is what
+    turned "fs1r0" into the corpus "fs"."""
+    from r1_frontier import RELEASED_DATASETS, _release_reason
+    # a withdrawn corpus named through the fit-transfer form must still be caught
+    assert _release_reason({"dataset": "vidore_v3", "fit_tag": "vidore19000s0-colnomic",
+                            "tag_suffix": "ft-withdrawn"}, RELEASED_DATASETS) is not None
+    # the same string on a non-corpus axis must not be
+    assert _release_reason({"dataset": "vidore_v3", "fit_tag": "vidore19000s0-colnomic",
+                            "tag_suffix": "fswithdrawn"}, RELEASED_DATASETS) is None
 
 
 def test_withdrawn_corpus_cannot_reenter_the_ledger():
@@ -201,8 +229,13 @@ def test_withdrawn_corpus_cannot_reenter_the_ledger():
     from r1_frontier import RELEASED_DATASETS, _release_reason
     scored_on_it = {"dataset": "sujb", "fit_tag": "sujb-colnomic", "tag_suffix": ""}
     fitted_on_it = {"dataset": "vidore_v3", "fit_tag": "sujb-colnomic", "tag_suffix": "ft-sujb"}
-    assert _release_reason(scored_on_it, RELEASED_DATASETS) is not None
-    assert _release_reason(fitted_on_it, RELEASED_DATASETS) is not None
+    # The two fields must be checked independently. With both set, either check alone catches
+    # the row, so a test that only ever sets both certifies nothing about either one.
+    fit_tag_only = {"dataset": "vidore_v3", "fit_tag": "sujb-colnomic", "tag_suffix": ""}
+    suffix_only = {"dataset": "vidore_v3", "fit_tag": "vidore19000s0-colnomic",
+                   "tag_suffix": "ft-sujb"}
+    for meta in (scored_on_it, fitted_on_it, fit_tag_only, suffix_only):
+        assert _release_reason(meta, RELEASED_DATASETS) is not None, meta
 
 
 def test_an_unknown_corpus_is_excluded_not_admitted():
