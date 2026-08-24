@@ -167,7 +167,8 @@ must be stored: $n_d \cdot d \cdot b$ bytes per page for $n_d$ patches of $d$ di
 bytes each, 0.1--5.5\,MB against roughly 8\,KB for a dense bi-encoder. Quality is nDCG@10
 throughout, which moves only when compression changes the top-ten ranking. Our margin $\delta$
 is one point of it, 0.01: the scale on which a pool's irrelevant pages moving around already
-shifts a score, and smaller than the uncompressed-quality difference between any two encoders we test.
+shifts a score, and below the spread across our encoders, whose closest two sit half a margin
+apart.
 
 \emph{The deployment setting.} Deployments in scope hold $10^2$ to $10^5$ pages and
 answer in about a second by exhaustive exact scan, so approximate
@@ -382,14 +383,13 @@ cannot reach that size: its corrected certificate stops at \cnFloorKB{}\,KB/page
 \emph{What the difference is, and what it is not.} Token width is only a proxy for how much of
 it an encoder spends, which is readable from the checkpoint. \Cref{tab:models}
 reports the fraction of nominal dimensions carrying 90\% of token energy, an encoder's
-\emph{usable width}: ColEmbed spends 40.1\%, the three 128-dimensional checkpoints 69--80\%. An
-encoder already using nearly all its dimensions has nothing to give a dimensionality-reducing
-operator. This is the effective-rank family~\cite{roy2007effectiverank,garrido2023rankme},
-and over the six widths of \cref{fig:doseresp} effective rank and the participation
-ratio induce the same ordering (stable rank does not, turning up again at 128); we report
-$k_{90}$ because the crossing band is calibrated to it. It drops the top eigendirection, which
-carries 87\% of ColEmbed's token energy against 6--13\% of the others', so that one choice
-makes the widths comparable at all.
+\emph{usable width}: 38.7\% and 40.1\% for the wide checkpoints, 69--80\% for the narrow. An
+encoder using nearly all its dimensions has nothing to give a dimensionality-reducing
+operator. This is the effective-rank family~\cite{roy2007effectiverank,garrido2023rankme}, and
+effective rank and the participation ratio order the checkpoints the same way, stable rank does
+not, and we report $k_{90}$ because the crossing band is calibrated to it. It drops the top
+eigendirection, which carries 6--13\% of the narrow checkpoints' token energy but 52\% and 87\%
+of the wide ones', so that one choice makes the widths comparable at all.
 
 Two bins is all it buys. Among the three native 128-dimensional encoders the descriptor's order
 is the reverse of the observed one: ColPali has the most headroom at 69.3\% and loses 0.018 to
