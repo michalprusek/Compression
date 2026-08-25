@@ -23,6 +23,9 @@ from pathlib import Path
 import matplotlib as mpl
 import matplotlib.pyplot as plt
 
+from r1_palette import (A_NEUTRAL, A_SIGNAL, C_MARGIN, C_PCA, C_SIGNAL, GRID, INK, INK2,
+                        LS_MARGIN, MARKER, RC_CHROME, WASH_NEUTRAL, WASH_SIGNAL)
+
 ART = Path("runs/r1_cert/doseresp.json")
 SPECTRUM = Path("runs/r1_cert/spectrum.json")
 USABLE = Path("runs/r1_cert/usable_width.json")
@@ -44,18 +47,23 @@ CONTRAST = [("nemotron-colembed-v2-8b-pca128", "pca128", "bin-pca128", "PCA-128"
 # left that could give them without losing a result; taking it from the canvas rather than from
 # \linewidth is what keeps the 8 pt labels at 8 pt instead of shrinking them to 7.4.
 # If main.tex changes the 0.93, change the figsize below by the same factor.
-RC = {
+RC = dict(RC_CHROME, **{
     "font.size": 8,
     "axes.labelsize": 8.5,
     "xtick.labelsize": 8,
     "ytick.labelsize": 8,
     "legend.fontsize": 7.5,
-    "pdf.fonttype": 42,          # TrueType, not Type 3: Springer rejects Type 3
-    "axes.spines.top": False,
-    "axes.spines.right": False,
-    "lines.linewidth": 1.4,
-    "lines.markersize": 5,
-}
+    "lines.linewidth": 1.5,
+    "lines.markersize": 5.5,
+})
+# Colours come from scripts/r1_palette.py, the study's one system (the sujbot-papers Nordic
+# palette: one accent). The truncation curve is the signal -- fjord; the band where it crosses
+# the margin is the located result, so it takes the signal wash; the native 128-d band is a
+# reference, so a neutral wash; the margin is a dashed neutral rule; the PCA rotations are a
+# contrast, drawn as hollow midnight markers (the PCA family's marker everywhere); text is ink.
+C_LINE = C_SIGNAL
+C_CROSS, A_CROSS = WASH_SIGNAL, A_SIGNAL        # crossing band: the result, so the signal wash
+C_NATIVE, A_NATIVE = WASH_NEUTRAL, A_NEUTRAL    # native 128-d band: a reference, so neutral
 
 
 def native_band():
@@ -117,19 +125,21 @@ def main():
         # room for in-plot labels: at 1.4 in the margin caption collided with the d=2,048 point
         # and the band label was struck through by the margin rule. The upper left is reliably
         # empty here -- the curve is flat and near zero at low usable width -- so the legend
-        # goes there and survives a change of aspect ratio.
+        # goes there, in ONE column: a single column ends left of the crossing band (59%), so
+        # no legend text prints over a wash, and the strip under it holds only the two flat
+        # rungs and their labels (top < 0.015). Two columns would reach 65% of the width.
         handles = []
-        ax.axhline(margin, color="#D55E00", lw=1.0, ls="--", zorder=2)
-        handles.append(mpl.lines.Line2D([], [], color="#D55E00", lw=1.0, ls="--",
+        ax.axhline(margin, color=C_MARGIN, lw=0.9, ls=LS_MARGIN, zorder=2)
+        handles.append(mpl.lines.Line2D([], [], color=C_MARGIN, lw=0.9, ls=LS_MARGIN,
                                         label=f"margin $\\delta$ = {margin:g}"))
 
         # The crossing is the band between the two bracketing rungs, never a point: the sweep
         # localises it to that gap and says nothing finer.
         cross = next((i for i in range(1, len(y)) if y[i - 1] < margin <= y[i]), None)
         if cross:
-            ax.axvspan(x[cross - 1], x[cross], color="#D55E00", alpha=0.12, lw=0, zorder=1)
+            ax.axvspan(x[cross - 1], x[cross], color=C_CROSS, alpha=A_CROSS, lw=0, zorder=1)
             handles.append(mpl.patches.Patch(
-                color="#D55E00", alpha=0.12,
+                color=C_CROSS, alpha=A_CROSS,
                 label=f"margin crossed, {x[cross-1]:.0f}–{x[cross]:.0f}%"))
 
         band = native_band()
@@ -140,8 +150,8 @@ def main():
                 "as a law relating usable width to tolerance.")
         if band:
             lo, hi = min(band.values()), max(band.values())
-            ax.axvspan(lo, hi, color="#0072B2", alpha=0.14, lw=0, zorder=1)
-            handles.append(mpl.patches.Patch(color="#0072B2", alpha=0.14,
+            ax.axvspan(lo, hi, color=C_NATIVE, alpha=A_NATIVE, lw=0, zorder=1)
+            handles.append(mpl.patches.Patch(color=C_NATIVE, alpha=A_NATIVE,
                                              label="native 128-d"))
         # legend is built after the data is plotted, below, so the series appear in it
 
@@ -152,38 +162,60 @@ def main():
                 "overclaims -- it reads as a law relating usable width to tolerance, which is "
                 "more than the paper claims and more than is true.")
         if cps:
-            ax.plot([c[0] for c in cps], [c[1] for c in cps], "D", color="#009E73",
-                    markersize=4.5, zorder=3, clip_on=False,
-                    label="PCA rotation (other family)")
-            # Left of the leftmost, right of the rest: below would collide with the x axis (the
-            # points sit near the margin, which is near zero) and stacking them centred would
-            # run the two labels into each other.
+            ax.plot([c[0] for c in cps], [c[1] for c in cps], MARKER["pca"], color=C_PCA,
+                    markersize=5.5, markerfacecolor="white", markeredgewidth=1.1,
+                    ls="", zorder=4, clip_on=False, label="PCA rotation")
+            # The two points sit within a text-height of the margin rule, so a label centred on
+            # either would be struck through by it. The lower one (PCA-192, ~0.006) is labelled
+            # to its LEFT and nudged DOWN, into the strip between the rule and the axis floor
+            # (the floor sits below zero for exactly this reason, see set_ylim); the upper one
+            # (PCA-128, ~0.014) to its RIGHT and nudged UP, clear of the rule from above. Both
+            # keep clear of the curve, which is >0.03 right of 73% and <0.02 left of 67%.
             for i, (cx, cy, disp) in enumerate(sorted(cps)):
                 left = i == 0
-                ax.annotate(disp, xy=(cx, cy), xytext=(-6 if left else 6, -3),
+                ax.annotate(disp, xy=(cx, cy),
+                            xytext=(-5, -4.5) if left else (5, 2.5),
                             textcoords="offset points", ha="right" if left else "left",
-                            va="center", fontsize=7.5, color="#00674c", zorder=4)
+                            va="center", fontsize=7, color=INK2, zorder=5)
 
-        ax.plot(x, y, "-o", color="#000000", zorder=3, clip_on=False,
-                label="prefix truncation")
+        ax.plot(x, y, "-o", color=C_LINE, markeredgecolor="white", markeredgewidth=0.8,
+                zorder=3, clip_on=False, label="prefix truncation")
         # Label every point with the width it was truncated to -- the manipulated variable.
-        # All above the curve: below, the two flat rungs collide with the x tick labels.
-        for r in rows:
+        # Above the curve where the curve is flat; where it climbs steeply (the last three
+        # rungs) a label straight above lands on the segment leaving the point, so those go
+        # up-and-left, into the empty space above the shallower segment arriving at it.
+        # Below is never an option: the two flat rungs would collide with the x tick labels.
+        # The flat rungs sit within a text-height UNDER the margin rule, so a label lifted the
+        # usual 6.5 pt is struck through by it; those go up 10 pt, to sit just above the rule.
+        n = len(rows)
+        for i, r in enumerate(rows):
+            if i >= n - 3:
+                dx, dy, ha = -3, 6, "right"
+            elif r["deficit"] < margin * 0.6:
+                dx, dy, ha = 0, 10, "center"
+            else:
+                dx, dy, ha = 0, 6.5, "center"
+            if i == n - 1:  # top-right point: label to its left, level with it
+                dx, dy, ha = -6, 0.5, "right"
             ax.annotate(f"$d$={r['width']}", xy=(r["usable_width_pct"], r["deficit"]),
-                        xytext=(4, 6) if r is rows[-1] else (0, 7),
-                        textcoords="offset points",
-                        ha="right" if r is rows[-1] else "center", fontsize=7.5, zorder=4)
+                        xytext=(dx, dy), textcoords="offset points",
+                        ha=ha, va="center", fontsize=7.5, color=INK, zorder=5)
 
         series, _ = ax.get_legend_handles_labels()
-        ax.legend(handles=series + handles, loc="upper left", frameon=False, handlelength=1.1,
-                  borderpad=0.0, labelspacing=0.15, handletextpad=0.4, ncol=1,
-                  columnspacing=0.8, fontsize=7.5)
+        ax.legend(handles=series + handles, loc="upper left", frameon=False, handlelength=1.3,
+                  borderpad=0.0, labelspacing=0.12, handletextpad=0.5, ncol=1,
+                  fontsize=7.5, borderaxespad=0.15, labelcolor=INK2)
 
         ax.set_xlabel("usable width $k_{90}/(d-1)$, int8 cache (%)")
         ax.set_ylabel("deficit at $8\\times$\n(nDCG@10 lost)")
-        ax.set_ylim(0, max(y) * 1.24)
+        # The floor sits a little below zero: between the margin rule (0.010) and zero there
+        # is less than one text-height, and the PCA-192 label lives in that strip. Zero itself
+        # is drawn as a hairline so the axis still reads from it.
+        ax.set_ylim(-0.0075, max(y) * 1.24)
+        ax.set_yticks([0.0, 0.025, 0.05, 0.075])
+        ax.axhline(0, color=GRID, lw=0.6, zorder=0.5)
         ax.set_xlim(min(x) - 4.5, max(x) + 3)
-        ax.grid(axis="y", color="#dddddd", lw=0.5)
+        ax.grid(axis="y", color=GRID, lw=0.5)
         ax.set_axisbelow(True)
 
         OUT.parent.mkdir(parents=True, exist_ok=True)

@@ -1,0 +1,170 @@
+{
+  "nemotron-colembed-v2-8b-fp16-d100/vidore_v3": {
+    "d_nominal": 100,
+    "n_tokens": 152627,
+    "n_pages": 200,
+    "tokens_per_page": 763.135,
+    "stable_rank": 2.432123205928961,
+    "participation_ratio": 5.73944397417528,
+    "entropy_rank": 26.416531302280493,
+    "k90": 67,
+    "k95": 82,
+    "lambda_top1_share": 0.41116338085267573,
+    "no_top1": {
+      "stable_rank": 24.364625318583318,
+      "participation_ratio": 66.96730443827894,
+      "entropy_rank": 82.26126669133868,
+      "k90": 78,
+      "k95": 88,
+      "lambda_top1_share": 0.04104311012069136
+    },
+    "usable_width_fraction": 0.7878787878787878
+  },
+  "nemotron-colembed-v2-8b-fp16-d128/vidore_v3": {
+    "d_nominal": 128,
+    "n_tokens": 152627,
+    "n_pages": 200,
+    "tokens_per_page": 763.135,
+    "stable_rank": 2.5438859936936904,
+    "participation_ratio": 6.284140487460752,
+    "entropy_rank": 32.34713371844385,
+    "k90": 84,
+    "k95": 103,
+    "lambda_top1_share": 0.3930993772830254,
+    "no_top1": {
+      "stable_rank": 26.43041021821406,
+      "participation_ratio": 80.00822347601775,
+      "entropy_rank": 101.91805461897948,
+      "k90": 98,
+      "k95": 111,
+      "lambda_top1_share": 0.037835205422232426
+    },
+    "usable_width_fraction": 0.7716535433070866
+  },
+  "nemotron-colembed-v2-8b-fp16-d200/vidore_v3": {
+    "d_nominal": 200,
+    "n_tokens": 152627,
+    "n_pages": 200,
+    "tokens_per_page": 763.135,
+    "stable_rank": 2.5268441926379612,
+    "participation_ratio": 6.24853674266494,
+    "entropy_rank": 39.934620240175846,
+    "k90": 121,
+    "k95": 155,
+    "lambda_top1_share": 0.39575055831045336,
+    "no_top1": {
+      "stable_rank": 31.731367220277377,
+      "participation_ratio": 106.7918275098936,
+      "entropy_rank": 147.1281453378616,
+      "k90": 146,
+      "k95": 170,
+      "lambda_top1_share": 0.03151455760030937
+    },
+    "usable_width_fraction": 0.7336683417085427
+  },
+  "nemotron-colembed-v2-8b-fp16-d256/vidore_v3": {
+    "d_nominal": 256,
+    "n_tokens": 152627,
+    "n_pages": 200,
+    "tokens_per_page": 763.135,
+    "stable_rank": 1.5041361569116656,
+    "participation_ratio": 2.2567449579666645,
+    "entropy_rank": 10.506342958727325,
+    "k90": 93,
+    "k95": 152,
+    "lambda_top1_share": 0.6648334297429748,
+    "no_top1": {
+      "stable_rank": 20.507882298774202,
+      "participation_ratio": 100.9676834391413,
+      "entropy_rank": 166.41379078924152,
+      "k90": 178,
+      "k95": 212,
+      "lambda_top1_share": 0.048761738800293976
+    },
+    "usable_width_fraction": 0.6980392156862745
+  },
+  "nemotron-colembed-v2-8b-fp16-d512/vidore_v3": {
+    "d_nominal": 512,
+    "n_tokens": 152627,
+    "n_pages": 200,
+    "tokens_per_page": 763.135,
+    "stable_rank": 1.6658614965445282,
+    "participation_ratio": 2.765831725423089,
+    "entropy_rank": 18.283841153031705,
+    "k90": 170,
+    "k95": 284,
+    "lambda_top1_share": 0.6002900013442205,
+    "no_top1": {
+      "stable_rank": 22.350974258247394,
+      "participation_ratio": 132.38880450066765,
+      "entropy_rank": 266.89622381475954,
+      "k90": 315,
+      "k95": 395,
+      "lambda_top1_share": 0.04474077901239608
+    },
+    "usable_width_fraction": 0.6164383561643836
+  },
+  "nemotron-colembed-v2-8b-fp16-d1024/vidore_v3": {
+    "d_nominal": 1024,
+    "n_tokens": 152627,
+    "n_pages": 200,
+    "tokens_per_page": 763.135,
+    "stable_rank": 1.9165816851061759,
+    "participation_ratio": 3.65431278445204,
+    "entropy_rank": 34.889895013159126,
+    "k90": 298,
+    "k95": 516,
+    "lambda_top1_share": 0.5217622644372716,
+    "no_top1": {
+      "stable_rank": 25.10526616729768,
+      "participation_ratio": 161.8161541946958,
+      "entropy_rank": 395.55275447899595,
+      "k90": 528,
+      "k95": 712,
+      "lambda_top1_share": 0.03983228034055293
+    },
+    "usable_width_fraction": 0.5161290322580645
+  },
+  "nemotron-colembed-v2-8b-fp16-d2048/vidore_v3": {
+    "d_nominal": 2048,
+    "n_tokens": 152627,
+    "n_pages": 200,
+    "tokens_per_page": 763.135,
+    "stable_rank": 1.1517077483967946,
+    "participation_ratio": 1.3262730449952975,
+    "entropy_rank": 3.3894039660675435,
+    "k90": 22,
+    "k95": 166,
+    "lambda_top1_share": 0.8682758289957019,
+    "no_top1": {
+      "stable_rank": 30.87096141559557,
+      "participation_ratio": 193.56945133533043,
+      "entropy_rank": 549.3079022760744,
+      "k90": 829,
+      "k95": 1222,
+      "lambda_top1_share": 0.03239290110008736
+    },
+    "usable_width_fraction": 0.4049829018075232
+  },
+  "nemotron-colembed-v2-8b-fp16/vidore_v3": {
+    "d_nominal": 4096,
+    "n_tokens": 152627,
+    "n_pages": 200,
+    "tokens_per_page": 763.135,
+    "stable_rank": 1.1322338792214885,
+    "participation_ratio": 1.2818444874983788,
+    "entropy_rank": 3.071217897047633,
+    "k90": 10,
+    "k95": 143,
+    "lambda_top1_share": 0.8832097487557861,
+    "no_top1": {
+      "stable_rank": 34.553424892984786,
+      "participation_ratio": 205.50219524361978,
+      "entropy_rank": 679.2825116255151,
+      "k90": 1171,
+      "k95": 1922,
+      "lambda_top1_share": 0.028940691207806298
+    },
+    "usable_width_fraction": 0.28595848595848594
+  }
+}

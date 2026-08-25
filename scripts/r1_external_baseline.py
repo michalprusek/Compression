@@ -1,5 +1,7 @@
-"""Regenerate runs/r1_cert/external_baseline.json: the two checks in Section 5 that answer
-reviewers rather than the research questions, and so are not part of the certified recipe grid.
+"""Regenerate runs/r1_cert/external_baseline.json: two checks that answer reviewers rather
+than the research questions -- the H-Pool budget match behind Sec. 5 and the int8/fp16
+substrate check behind Sec. 3's substrate paragraph -- so neither is part of the certified
+recipe grid.
 
 Both are deliberately OUTSIDE the grid the bite counts summarise (scripts/r1_bite_counts.py). They
 probe the grid from the side, and folding them in would move counts that are themselves paper
@@ -23,9 +25,18 @@ claims while telling the reader nothing new about the operators. They live here 
   2. SUBSTRATE. Every compression in the paper is applied to int8-cached embeddings. ColEmbed
      fails the pre-registered Spearman bar against fp16 (0.955 mean, 0.69 worst query), and it
      carries the headline results, so the certificates are recomputed on a true fp16 index for
-     that encoder. This reports the largest disagreement and, more usefully, its SIGN: if int8
-     understates deficits it flatters compression, which makes our refusals conservative and our
-     one certification the only verdict the substrate could have manufactured.
+     that encoder. This reports the largest disagreement and, more usefully, its SIGN: on every
+     twin here int8 understates the deficit, so the cache flatters compression, which makes
+     ColEmbed's refusals conservative and its one certification the only verdict the substrate
+     could have manufactured.
+
+     That sign is the CHECKPOINT'S, not the substrate's, and this file must not be read as the
+     universal direction. NemoRet -- the other wide encoder, which passes the Spearman bar on
+     all 2,419 queries -- leans the other way on its own fp16 twin: its binarization deficit
+     SHRINKS by 0.0014 at full precision, so int8 is its harsher substrate and its reported
+     certificate the conservative one (paper Sec. 3; those twin runs are not yet in this
+     artifact). When they land, SUBSTRATE_MODEL becomes a per-encoder list and new rows arrive
+     carrying their own model field.
 
 Like r1_cert_tests.py, this reads run directories, which are NOT in the repository -- only the
 JSON it writes is. So it regenerates where the run corpus lives, and from a fresh checkout
@@ -52,7 +63,26 @@ BUDGET_ARMS = [("ColNomic", "colnomic-multimodal-7b", "pool2"),
                ("ColEmbed", "nemotron-colembed-v2-8b", "pool8")]
 # Recipes with a true fp16 twin. Spanning the range on purpose: one that certifies, two that do not.
 SUBSTRATE_RECIPES = ["bin", "pcapq256m64", "stack-pool50-pca256-m64"]
+# ColEmbed only until NemoRet's fp16 twin runs land in the run corpus; see the docstring.
 SUBSTRATE_MODEL = "nemotron-colembed-v2-8b"
+# The scope note shipped inside the JSON, where a reviewer reads the numbers. Written as a
+# constant so build() and the committed file stay equal under --check without a kajman
+# regeneration; the strings must match the committed JSON byte for byte.
+SUBSTRATE_SCOPE = {
+    "measured_on": "nemotron-colembed-v2-8b (ColEmbed) only: the one encoder that fails the "
+                   "pre-registered 0.999 Spearman bar, so the one whose certificates are "
+                   "substrate-scoped and were recomputed on fp16.",
+    "sign_is_per_encoder": "On these three ColEmbed twins fp16 leaves every deficit larger, "
+                           "so the int8 cache flatters compression and the refusals are "
+                           "conservative -- for ColEmbed. NemoRet "
+                           "(llama-nemoretriever-colembed-3b-v1), which passes the Spearman "
+                           "bar on all 2,419 queries, leans the other way on its own fp16 "
+                           "twin: its binarization deficit shrinks by 0.0014 at full "
+                           "precision, so int8 is its harsher substrate and its reported "
+                           "certificate the conservative one (paper Sec. 3; twin runs not "
+                           "yet in this artifact). Do not read this file's sign as a "
+                           "property of int8 caching.",
+}
 
 
 def arm(model, method):
@@ -70,18 +100,26 @@ def arm(model, method):
 
 
 def build():
+    # Tripwire: SUBSTRATE_SCOPE is a static string claiming ColEmbed-only coverage and "twin
+    # runs not yet in this artifact". Extending the arms without rewriting it would ship a
+    # scope note that contradicts the rows beside it, which is worse than no note.
+    assert SUBSTRATE_MODEL == "nemotron-colembed-v2-8b", (
+        "substrate arms extended -- rewrite SUBSTRATE_SCOPE before regenerating")
+
     budget = [dict(arm(model, method), label=label) for label, model, method in BUDGET_ARMS]
 
     substrate = []
     for meth in SUBSTRATE_RECIPES:
         int8, fp16 = arm(SUBSTRATE_MODEL, meth), arm(f"{SUBSTRATE_MODEL}-fp16", meth)
-        substrate.append({"method": meth,
+        substrate.append({"method": meth, "model": SUBSTRATE_MODEL,
                           "int8": {k: int8[k] for k in ("mean_deficit", "p", "certified")},
                           "fp16": {k: fp16[k] for k in ("mean_deficit", "p", "certified")},
                           "abs_diff": abs(int8["mean_deficit"] - fp16["mean_deficit"]),
                           "verdicts_agree": int8["certified"] == fp16["certified"],
                           # True when fp16 is the HARSHER substrate, i.e. caching in int8 makes
-                          # compression look better than it is. The paper leans on this sign.
+                          # compression look better than it is. The paper leans on this sign
+                          # FOR COLEMBED; NemoRet's twin leans the other way (Sec. 3), so the
+                          # sign is per-encoder and never quantified over checkpoints.
                           "int8_flatters_compression": fp16["mean_deficit"] > int8["mean_deficit"]})
 
     return {"budget_vectors": BUDGET_VECTORS,
@@ -95,7 +133,8 @@ def build():
                                                          "ViDoRe v3. Compare STANDARDS, not "
                                                          "these numbers."},
             "budget_matched": budget,
-            "substrate_int8_vs_fp16": substrate}
+            "substrate_int8_vs_fp16": substrate,
+            "substrate_scope": SUBSTRATE_SCOPE}
 
 
 def main():
@@ -112,8 +151,8 @@ def main():
     worst = max(r["abs_diff"] for r in art["substrate_int8_vs_fp16"])
     agree = all(r["verdicts_agree"] for r in art["substrate_int8_vs_fp16"])
     flat = all(r["int8_flatters_compression"] for r in art["substrate_int8_vs_fp16"])
-    print(f"substrate: {len(art['substrate_int8_vs_fp16'])} recipes, verdicts agree={agree}, "
-          f"largest |deficit diff|={worst:.4f}, int8 flatters compression everywhere={flat}")
+    print(f"substrate: {len(art['substrate_int8_vs_fp16'])} ColEmbed twins, verdicts agree={agree}, "
+          f"largest |deficit diff|={worst:.4f}, int8 flatters compression on every twin={flat}")
     if not agree:
         raise SystemExit("a verdict changed between int8 and fp16 -- Section 3's claim is stale")
 

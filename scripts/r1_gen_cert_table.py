@@ -10,22 +10,29 @@ carried no p-value at all.
 Controls (rq-b, sba) are excluded: they exist to attribute the mechanism, not to be shipped.
 """
 import csv, json
+import sys
 from collections import defaultdict
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from r1_table_guard import write_table  # noqa: E402
 
 CN, CE = "colnomic-multimodal-7b", "nemotron-colembed-v2-8b"
 CQ, CP = "colqwen25-3b", "colpali-v1.3"
 D128 = "nemotron-colembed-v2-8b-d128"
 
-# (row label, model) x (column label, battery-family prefix)
+# (row label, model) x (column label, battery-family prefixes). A cell may be tested by more
+# than one family -- the pooling ladders (pool-*) run on the same encoder and test set as the
+# main families -- and the (+k) count must see all of them, or it under-counts (ColNomic-19k
+# read (+2) while the prose counted pool50 as certified there).
 ROWS = [("ColEmbed (4096-d)", CE), ("ColNomic (128-d)", CN), ("ColQwen (128-d)", CQ),
         ("ColPali (128-d)", CP), ("ColEmbed-d128", D128)]
-COLS = [("MMDocIR", {CE: "ce-mmdocir", CN: "mmdocir", CQ: "cq-mmdocir",
-                     CP: "cp-mmdocir", D128: "d128-mmdocir"}),
-        ("19k", {CE: "ce-19k", CN: "wide19k", CQ: "cq-19k",
-                 CP: "colpali19k", D128: "d128-19k"}),
-        ("40k", {CE: "ce-wide40k", CN: "wide40k", CQ: "cq-wide40k"}),
-        ("150k", {CE: "ce-wide150k", CN: "wide150k", CQ: "cq-wide150k"})]
+COLS = [("MMDocIR", {CE: ("ce-mmdocir", "pool-ce-mmdocir"), CN: ("mmdocir", "pool-cn-mmdocir"),
+                     CQ: ("cq-mmdocir",), CP: ("cp-mmdocir",), D128: ("d128-mmdocir",)}),
+        ("19k", {CE: ("ce-19k", "pool-ce-vidore"), CN: ("wide19k", "pool-cn-vidore"),
+                 CQ: ("cq-19k",), CP: ("colpali19k",), D128: ("d128-19k",)}),
+        ("40k", {CE: ("ce-wide40k",), CN: ("wide40k",), CQ: ("cq-wide40k",)}),
+        ("150k", {CE: ("ce-wide150k",), CN: ("wide150k",), CQ: ("cq-wide150k",)})]
 
 PRETTY = {"bin": "binary", "pool50": "pool50", "pool33": "pool33", "pool25": "pool25",
           "eq1": "EigQ-1", "eq2": "EigQ-2", "eq3": "EigQ-3", "pcapq64m16": "PCA64$\\to$PQ16",
@@ -66,13 +73,19 @@ def main():
     for label, model in ROWS:
         cells = []
         for _, fam_of in COLS:
-            fam = fam_of.get(model)
-            if fam is None:
+            fams = fam_of.get(model)
+            if fams is None:
                 cells.append("--")
                 continue
-            passed = [(k.split("/", 1)[1], v) for k, v in cert.items()
-                      if k.split("/")[0] == fam and v["certified"]
-                      and not k.split("/", 1)[1].startswith(CONTROLS)]
+            # dedupe by method across families, keeping the smallest p, so a method tested by
+            # both its main family and a pooling ladder is counted once
+            by_method = {}
+            for k, v in cert.items():
+                fam, m = k.split("/", 1)
+                if fam in fams and v["certified"] and not m.startswith(CONTROLS):
+                    if m not in by_method or v["p"] < by_method[m]["p"]:
+                        by_method[m] = v
+            passed = list(by_method.items())
             if not passed:
                 cells.append("--")
                 continue
@@ -99,7 +112,12 @@ def main():
     # paper/main.tex (same text, four fewer typeset lines, which the 12-page limit needs).
     # If the battery size changes, the caption reads it from \battN in tables/numbers.tex.
     lines += ["\\bottomrule", "\\end{tabular}"]
-    (Path("paper/tables/cert.tex").parent.mkdir(parents=True, exist_ok=True), Path("paper/tables/cert.tex"))[1].write_text("\n".join(lines) + "\n")
+    out = Path("paper/tables/cert.tex")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    # The committed table may name an encoder this battery has no tests for (the paper's
+    # tables are rebuilt on kajman); then the guard keeps it and this run is a failure.
+    if not write_table(out, "\n".join(lines) + "\n"):
+        raise SystemExit(1)
     print(f"wrote paper/tables/cert.tex  (family={len(cert)}, Bonferroni={thr:.5f}, "
           f"{n_nominal} nominal-only cells)")
     print("\n".join(lines))

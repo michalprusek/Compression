@@ -7,6 +7,11 @@ computed by analysis scripts on kajman (interaction slopes, permutation p-values
 
 Usage: .venv/bin/python scripts/r1_paper_assets.py
 Outputs: paper/figures/*.pdf, paper/tables/*.tex
+
+Tables go through scripts/r1_table_guard.py: a regeneration that would drop an encoder
+the committed table names is refused and the file left as committed (the paper's tables
+are rebuilt on kajman, whose evidence this checkout can lag), and the script then exits
+non-zero after finishing its other outputs. R1_FORCE_TABLES=1 overrides.
 """
 from __future__ import annotations
 
@@ -31,35 +36,44 @@ FIGS.mkdir(parents=True, exist_ok=True)
 TABS.mkdir(parents=True, exist_ok=True)
 PREVIEW.mkdir(parents=True, exist_ok=True)
 
-# ---- style: LNCS text width is ~12.2 cm = 4.80 in; colorblind-safe Okabe-Ito ----
-mpl.rcParams.update({
+# ---- style: LNCS text width is ~12.2 cm = 4.80 in. Colours and chrome come from
+# scripts/r1_palette.py, the one colour system every figure in the study draws from.
+from r1_palette import (A_SEED_BAND, AXIS, C_EQ, C_MARGIN, C_PCA, C_PCAPQ, C_POOL, C_REF,
+                        C_SIGN, C_STACK, FAMILY, FDE_RAMP, HOLLOW, INK2, LS_MARGIN, M_FDE,
+                        MARKER, MUTED, RC_CHROME, family_of, hue_of)
+from r1_table_guard import write_table
+
+mpl.rcParams.update(dict(RC_CHROME, **{
     "font.size": 10,
     "axes.titlesize": 10,
     "axes.labelsize": 10,
     "legend.fontsize": 8.5,
     "xtick.labelsize": 8.5,
     "ytick.labelsize": 8.5,
-    "pdf.fonttype": 42,
-    "axes.spines.top": False,
-    "axes.spines.right": False,
     "axes.grid": True,
-    "grid.color": "#dddddd",
-    "grid.linewidth": 0.5,
     "lines.linewidth": 1.4,
     "lines.markersize": 4.5,
-})
-C_MODEL = {"colnomic-multimodal-7b": "#0072B2",
-           "nemotron-colembed-v2-8b": "#D55E00",
-           "colqwen25-3b": "#009E73"}
+}))
+# The second wide checkpoint (nvidia/llama-nemoretriever-colembed-3b-v1, 3072-d), in the
+# paper as of 2026-08-24 (tables and prose) but not yet in runs/r1_frontier.csv: its runs
+# live on kajman. Consumers key on this constant and skip, with a printed note, while the
+# ledger has no such rows -- confirm the spelling against the ledger's model column the day
+# the rows land, since this name is a guess at a convention, not a fact about the artifact.
+NEMORET = "nemoretriever-colembed-3b-v1"
 LBL_MODEL = {"colnomic-multimodal-7b": "ColNomic (128-d)",
              "nemotron-colembed-v2-8b": "ColEmbed (4096-d)",
-             "colqwen25-3b": "ColQwen (128-d)"}
-C_METHOD = {"full": "#000000", "pool50": "#0072B2", "bin": "#D55E00",
-            "eq3": "#009E73",
-            "fde": "#CC79A7", "fde-rs20": "#E69F00", "fde-rs100": "#009E73"}
-M_METHOD = {"full": "o", "pool50": "s", "bin": "^",
-            "eq3": "X",
-            "fde": "v", "fde-rs20": "D", "fde-rs100": "P"}
+             "colqwen25-3b": "ColQwen (128-d)",
+             NEMORET: "NemoRet (3072-d)"}
+
+
+def _style(method: str) -> tuple[str, str]:
+    """(hue, marker) for a ledger method name: the family's hue and marker, except the FDE
+    variants, which take their ramp step and their own markers."""
+    fam = family_of(method)
+    if fam == "fde":
+        key = next((k for k in ("fde-rs100", "fde-rs20") if method.endswith(k[3:])), "fde")
+        return FDE_RAMP[key], M_FDE[key]
+    return hue_of(method), MARKER.get(fam, "o")
 
 df = pd.read_csv(CSV)
 df = df[df["tag_suffix"].isna() | (df["tag_suffix"] == "")]  # native fits only
@@ -112,35 +126,15 @@ FIG_RC = {
 # (4.563/7.0 * 150 dpi), so the preview is a faithful legibility check, not a flattering one.
 PREVIEW_DPI = 98
 
-# method-family styling: colour (Okabe-Ito) AND marker shape vary -> B&W-safe
-FAMILIES = [  # (key, legend label, colour, marker)
-    ("full", "full (int8)", "#000000", "*"),
-    ("pool", "pool50", "#0072B2", "s"),
-    ("pca", "PCA", "#56B4E9", "D"),
-    ("pcapq", "PCA$\\to$PQ", "#E69F00", "^"),
-    ("sign", "sign (bin/xb)", "#D55E00", "o"),
-    ("eq", "EigQ-$b$", "#009E73", "X"),
-    ("rq", "rq-$b$ (control)", "#888888", "P"),
-]
+# Series carry a hue (one per recipe FAMILY, fixed across every figure -- see r1_palette.py for
+# the assignment and the validator record); the margin is a neutral reference (dark grey,
+# dashed) and never borrows a series colour; text is ink; shading is a wash. Marker shape varies
+# per family as well, so the figures survive greyscale print.
+# fig_frontier's legend, in the order the families appear on the page.
+FAMILIES = [(k, FAMILY[k][2], FAMILY[k][0], FAMILY[k][1])  # (key, legend label, hue, marker)
+            for k in ("full", "pool", "pca", "pcapq", "sign", "eq", "rq")]
 FAM_STYLE = {k: (c, m) for k, _, c, m in FAMILIES}
-
-
-def _family(method: str) -> str:
-    if method == "full":
-        return "full"
-    if method.startswith("pool"):
-        return "pool"
-    if method.startswith("pcapq"):
-        return "pcapq"
-    if method.startswith("pca"):
-        return "pca"
-    if method in ("bin",) or method.startswith("xb"):
-        return "sign"
-    if method.startswith("eq"):
-        return "eq"
-    if method.startswith("rq"):
-        return "rq"
-    return "other"
+_family = family_of
 
 
 def _save(fig, stem: str):
@@ -171,7 +165,14 @@ def fig_frontier():
         ("nemotron-colembed-v2-8b", "pcapq256m64"): ("PCA256$\\to$PQ64", (2, 9), "center"),
     }
     # Recipes knowingly left off-canvas by the zoom below, with the reason.
-    OFF_FRAME = {("colnomic-multimodal-7b", "pca16")}  # nDCG 0.441: collapses the y-range
+    OFF_FRAME = {
+        ("colnomic-multimodal-7b", "pca16"),  # nDCG 0.441: collapses the y-range
+        # The 12-fold-pooling degenerate control (ledger rows added 2026-07-29) sits far
+        # below every real recipe on both axes: ColNomic 0.006 nDCG at 0.02 KB/page,
+        # ColEmbed 0.132 at 0.47 KB/page
+        ("colnomic-multimodal-7b", "pool50-50-50-50-50-50-50-50-50-50-50-50"),
+        ("nemotron-colembed-v2-8b", "pool50-50-50-50-50-50-50-50-50-50-50-50"),
+    }
     with plt.rc_context(FIG_RC):
         fig, axes = plt.subplots(1, 2, figsize=(7.0, 2.35), sharey=True)
         drawn = {}
@@ -187,22 +188,23 @@ def fig_frontier():
             # it degenerates to the single most expensive point on the ColEmbed panel.)
             pts = sub[["kb", "ndcg10"]].sort_values(["kb", "ndcg10"]).values
             mask = pts[:, 1] >= np.maximum.accumulate(pts[:, 1]) - 1e-12
-            ax.plot(pts[mask, 0], pts[mask, 1], color="#bbbbbb", lw=1.3, zorder=1)
+            ax.plot(pts[mask, 0], pts[mask, 1], color=AXIS, lw=1.3, zorder=1)
             # rq-b is the Haar-random control for eq-b and the two land almost on top of
             # each other. Draw it hollow and ON TOP: it must stay readable exactly where
             # it beats eq (MMDocIR 19.4 KB/page: rq2 0.673 vs eq2 0.669), which is the
-            # comparison the control exists to make.
+            # comparison the control exists to make. PCA is hollow too (r1_palette.HOLLOW):
+            # it shares midnight with full and must not read as a second reference.
             fam_z = {"full": 6, "rq": 5.8, "eq": 5.5, "sign": 5, "pool": 4.8,
                      "pcapq": 4.4, "pca": 4}
             for _, r in sub.iterrows():
                 fam = _family(r.method)
                 col, mk = FAM_STYLE[fam]
-                # pca diamonds drawn a bit larger: their corners stay visible under
+                # pca triangles drawn a bit larger: their corners stay visible under
                 # coincident markers (ColEmbed binary vs PCA-512 differ by 0.001)
                 size = {"full": 170, "rq": 78, "pca": 66}.get(fam, 52)
-                if fam == "rq":
+                if fam in HOLLOW:
                     ax.scatter([r.kb], [r.ndcg10], marker=mk, s=size, facecolors="none",
-                               edgecolors=col, linewidths=1.3, zorder=fam_z["rq"])
+                               edgecolors=col, linewidths=1.3, zorder=fam_z[fam])
                 else:
                     ax.scatter([r.kb], [r.ndcg10], marker=mk, s=size,
                                color=col, edgecolors="white", linewidths=0.7,
@@ -212,7 +214,7 @@ def fig_frontier():
                     lbl, off, ha = annots[key]
                     ax.annotate(lbl, (r.kb, r.ndcg10), textcoords="offset points",
                                 xytext=off, ha=ha, va="center", fontsize=9,
-                                color="#333333", zorder=7)
+                                color=INK2, zorder=7)
             drawn[ax] = ([(r.kb, r.ndcg10, r.method) for _, r in sub.iterrows()],
                          sum((model, r.method) in OFF_FRAME for _, r in sub.iterrows()))
             ax.set_xscale("log")
@@ -232,9 +234,9 @@ def fig_frontier():
             _assert_on_canvas(ax, pts_ax, n_off)
         handles = [mpl.lines.Line2D([], [], ls="", marker=m, color=c,
                                     markersize=9 if k == "full" else 6.5,
-                                    markerfacecolor="none" if k == "rq" else c,
-                                    markeredgecolor=c if k == "rq" else "white",
-                                    markeredgewidth=1.3 if k == "rq" else 0.7, label=lbl)
+                                    markerfacecolor="none" if k in HOLLOW else c,
+                                    markeredgecolor=c if k in HOLLOW else "white",
+                                    markeredgewidth=1.3 if k in HOLLOW else 0.7, label=lbl)
                    for k, lbl, c, m in FAMILIES]
         axes[1].legend(handles=handles, loc="lower right", frameon=False, ncol=2,
                        borderpad=0.1, handletextpad=0.15, columnspacing=0.7,
@@ -247,67 +249,127 @@ def fig_frontier():
 
 # ==================== Figure 1 (paper): deficit vs corpus size ====================
 def fig_deficit():
-    """NOT IN THE PAPER since 2026-07-29, and not called by __main__ -- kept only because
-    the ledger still supports it. The paper's one figure is fig_doseresp, built by
-    scripts/r1_gen_doseresp_fig.py. Compression DEFICIT (full - compressed nDCG@10) against
-    corpus size, with the certification margin drawn as a horizontal line. Deficit rather
-    than absolute quality is the point -- absolute quality falls steeply with pool size
-    (0.89 -> 0.65 for ColNomic) and would hide the flat gaps that carry the claim.
+    """Figure `fig:deficit` in the paper (Sec. 6, "Size does not move tolerance"): compression
+    DEFICIT (full - compressed nDCG@10) against corpus size on the 92-query size sweep, with
+    the certification margin drawn as a horizontal rule. Deficit rather than absolute quality
+    is the point -- absolute quality falls steeply with pool size (0.89 -> 0.65 for ColNomic)
+    and would hide the flat gaps that carry the claim.
 
-    Wide and short (7.0 x 1.85 in) so
-    the row costs ~1.4 in of a 12-page-capped body. Font sizes come from FIG_RC and are
-    already at the legibility floor after that downscale; do not shrink either alone."""
-    PANELS = [
-        ("colnomic-multimodal-7b", [
-            ("pool50", "pool50 (2$\\times$)", "#0072B2", "s"),
-            ("eq3", "EigQ-3 (2.7$\\times$)", "#009E73", "X"),
-            ("bin", "binary (8$\\times$)", "#D55E00", "o"),
-            ("stack-pool50-pca64-m16", "3-op stack (14$\\times$)", "#CC79A7", "D"),
+    Included at width=\\linewidth, so a 7.0 in canvas is downscaled 0.686x on the page; the
+    fonts in FIG_RC are already at the legibility floor after that downscale, so do not shrink
+    figsize or the fonts alone.
+
+    Layout: each panel's legend sits ABOVE its axes and carries the panel title as its own
+    title, so no legend ever lands on data whatever the ladder does, and no strip of the
+    y-range is reserved for it (the previous layout kept -0.036..-0.012 empty for a 2x2
+    in-plot legend, a third of the axes height showing nothing). The margin is labelled once,
+    at the right of the last panel, whose ladder ends earliest and leaves that corner empty
+    (ColEmbed's at 40k today; NemoRet's at 19k once its panel exists).
+
+    The NemoRet panel draws itself the day runs/r1_frontier.csv gains rows for NEMORET;
+    until then the figure is the two-panel layout, unchanged. When the rows land: confirm
+    NEMORET and the method names against the ledger, re-check ylim against the PCA-384
+    deficits (_assert_on_canvas turns a silently clipped point into a failure), and treat
+    any NemoRet row at 39600 with suspicion -- Table 1 says its sweep ends at 19k and 40k is
+    the high-power set, a different query set than this figure's 92. The caption in
+    paper/main.tex must gain the third panel in the same commit, and the page budget is
+    zero: a third panel divides the canvas, which is free, but a longer caption is not."""
+    PANELS = [  # hue and marker are the family's, from r1_palette (one meaning per hue)
+        ("ColNomic (128-d)", "colnomic-multimodal-7b", [
+            ("pool50", "pool50 (2$\\times$)", C_POOL, MARKER["pool"]),
+            ("eq3", "EigQ-3 (2.7$\\times$)", C_EQ, MARKER["eq"]),
+            ("bin", "binary (8$\\times$)", C_SIGN, MARKER["sign"]),
+            ("stack-pool50-pca64-m16", "3-op stack (14$\\times$)", C_STACK, MARKER["stack"]),
         ]),
-        ("nemotron-colembed-v2-8b", [
-            ("pool50", "pool50 (2$\\times$)", "#0072B2", "s"),
-            ("bin", "binary (8$\\times$)", "#D55E00", "o"),
-            ("pcapq256m64", "PCA$\\to$PQ (62$\\times$)", "#E69F00", "^"),
-            ("stack-pool50-pca256-m64", "3-op stack (124$\\times$)", "#CC79A7", "D"),
+        ("ColEmbed (4096-d)", "nemotron-colembed-v2-8b", [
+            ("pool50", "pool50 (2$\\times$)", C_POOL, MARKER["pool"]),
+            ("bin", "binary (8$\\times$)", C_SIGN, MARKER["sign"]),
+            ("pcapq256m64", "PCA$\\to$PQ (62$\\times$)", C_PCAPQ, MARKER["pcapq"]),
+            ("stack-pool50-pca256-m64", "3-op stack (124$\\times$)", C_STACK, MARKER["stack"]),
+        ]),
+        # The second wide checkpoint: binary is its certified headline, PCA-384 the
+        # byte-matched control that certifies nowhere (3072 int8 B/token over 384 is 8x for
+        # both), pool50 the parallel to the other panels if it was swept at all.
+        (LBL_MODEL[NEMORET], NEMORET, [
+            ("pool50", "pool50 (2$\\times$)", C_POOL, MARKER["pool"]),
+            ("bin", "binary (8$\\times$)", C_SIGN, MARKER["sign"]),
+            ("pca384", "PCA-384 (8$\\times$)", C_PCA, MARKER["pca"]),
         ]),
     ]
-    with plt.rc_context(FIG_RC):
-        fig, axes = plt.subplots(1, 2, figsize=(7.0, 1.85), sharey=True)
-        for ax, (model, recipes) in zip(axes, PANELS):
-            ax.axhspan(0.01, 0.06, color="#D55E00", alpha=0.055, linewidth=0)
-            ax.axhline(0.01, color="#D55E00", lw=1.1, ls=(0, (4, 2)), zorder=2)
-            ax.axhline(0.0, color="#999999", lw=0.8, zorder=1)
+    MARGIN = 0.01
+    on_ladder = df[(df.dataset == "vidore_v3")
+                   & df.point.isin([str(p) for p in DEEP_POINTS])]
+    present = [p for p in PANELS if not on_ladder[on_ladder.model == p[1]].empty]
+    for title, model, _ in PANELS:
+        if not any(model == q[1] for q in present):
+            print(f"fig_deficit: no ladder rows for {model}; {title} panel not drawn")
+    rc = dict(FIG_RC, **{"legend.title_fontsize": FIG_RC["axes.titlesize"]})
+    with plt.rc_context(rc):
+        # 7.0 x 1.85 in, the same canvas as before the legends moved out of the axes, so the
+        # figure costs the 12-page body exactly what it did (1.27 in on the page). A third
+        # panel divides the width rather than adding height, so it costs the body nothing.
+        # What it does cost is horizontal room: at ~1.95 in per panel the 2x2 legends and
+        # the 19k/40k tick pair collide at the two-panel metrics, so three-panel mode
+        # tightens the legends, drops "3-op " from the stack label, and staggers the 40k
+        # tick label a line down. None of it touches the two-panel rendering.
+        three = len(present) >= 3
+        fig, axes = plt.subplots(1, len(present), figsize=(7.0, 1.85), sharey=True)
+        axes = np.atleast_1d(axes)
+        for ax, (title, model, recipes) in zip(axes, present):
+            ax.axhspan(MARGIN, 0.06, color=MUTED, alpha=0.10, linewidth=0, zorder=0.5)
+            ax.axhline(MARGIN, color=C_MARGIN, lw=1.0, ls=LS_MARGIN, zorder=2)
+            ax.axhline(0.0, color=AXIS, lw=0.8, zorder=1)
+            pts = []
             for meth, lbl, col, mk in recipes:
                 sub = df[(df.dataset == "vidore_v3") & (df.model == model)
                          & (df.method == meth)
                          & df.point.isin([str(p) for p in DEEP_POINTS])]
                 if sub.empty:
+                    print(f"fig_deficit: no ladder rows for {model}/{meth}; series dropped")
                     continue
                 g = (sub.groupby(sub.point.astype(int)).mean_diff.mean()
                      .reset_index().sort_values("point"))
+                # filled marker with a white ring, so it stays legible where lines cross;
+                # PCA hollow, as in every other figure (r1_palette.HOLLOW)
+                hollow = family_of(meth) in HOLLOW
+                if three:  # "stack (124x)" reads; the "3-op" is in the caption and text
+                    lbl = lbl.replace("3-op ", "")
                 ax.plot(g.point, g.mean_diff, color=col, marker=mk, label=lbl,
-                        markerfacecolor="white", markeredgewidth=1.1, markersize=4.6,
+                        markerfacecolor="none" if hollow else col,
+                        markeredgecolor=col if hollow else "white",
+                        markeredgewidth=1.3 if hollow else 0.9, markersize=5.2,
                         zorder=3)
+                pts += [(x, y, meth) for x, y in zip(g.point, g.mean_diff)]
             ax.set_xscale("log")
             ax.set_xlim(390, 210000)
             ax.set_xticks([500, 2000, 8000, 19000, 40000, 150000])
             ax.set_xticklabels(["0.5k", "2k", "8k", "19k", "40k", "150k"])
             ax.tick_params(axis="x", which="minor", bottom=False)
-            # Room below the lowest curve (-0.008) is reserved for a 2x2 legend, so the
-            # legend never lands on data whatever the ladder does above zero.
-            ax.set_ylim(-0.036, 0.034)
+            if three:  # 19k and 40k touch at ~1.95 in panels; stagger, don't shrink
+                ax.xaxis.get_major_ticks()[4].set_pad(11)
+            ax.set_ylim(-0.0135, 0.0335)
             ax.set_yticks([-0.01, 0.0, 0.01, 0.02, 0.03])
-            ax.legend(frameon=False, loc="lower left", ncol=2, fontsize=8.5,
-                      borderpad=0.1, handlelength=1.4, handletextpad=0.3,
-                      columnspacing=0.9, labelspacing=0.22, borderaxespad=0.1)
-        axes[0].set_title("ColNomic (128-d)")
-        axes[1].set_title("ColEmbed (4096-d)")
-        axes[1].tick_params(labelleft=False)
-        axes[0].set_ylabel("deficit (nDCG@10)")
-        axes[1].annotate("margin $\\delta = 0.01$", (200000, 0.0112), fontsize=8.5,
-                         color="#D55E00", ha="right", va="bottom")
-        fig.supxlabel("corpus size (pages, log scale)", fontsize=11, y=0.02)
-        fig.tight_layout(pad=0.35, rect=(0, 0.06, 1, 1))
+            _assert_on_canvas(ax, pts)
+            ax.legend(title=title, frameon=False, loc="lower center",
+                      bbox_to_anchor=(0.5, 1.0), ncol=2, fontsize=8.5,
+                      borderpad=0.0, handlelength=1.2 if three else 1.5,
+                      handletextpad=0.3 if three else 0.4,
+                      columnspacing=0.8 if three else 1.2, labelspacing=0.25,
+                      borderaxespad=0.15)
+        for ax in axes[1:]:
+            ax.tick_params(labelleft=False)
+        axes[0].set_ylabel("deficit\n(nDCG@10)")
+        # Short on purpose: at 8.5 pt "margin delta = 0.01" reaches left to ~40k and lands on
+        # the stack's 40k marker; "margin delta" ends at ~60k. The caption gives the value.
+        axes[-1].annotate("margin $\\delta$", (200000, MARGIN + 0.0012), fontsize=8.5,
+                          color=INK2, ha="right", va="bottom", zorder=4)
+        fig.supxlabel("corpus size (pages, log scale)", fontsize=FIG_RC["axes.labelsize"],
+                      y=0.012)
+        # Manual margins: tight_layout does not see legends anchored outside the axes.
+        # top leaves 0.49 in for legend title + two rows; bottom 0.39 in for ticks + xlabel,
+        # except in three-panel mode, where the staggered 40k label needs its own line.
+        fig.subplots_adjust(left=0.128, right=0.992, top=0.735,
+                            bottom=0.26 if three else 0.21, wspace=0.07)
         _save(fig, "fig_deficit")
         plt.close(fig)
 
@@ -319,10 +381,17 @@ def fig_scale():
     for model, ax in panels:
         for meth, lbl in [("full", "full"), ("pool50", "pool50 (2x)"), ("bin", "binary (8x)")]:
             d = deep(model, meth)
-            ax.plot(d.point, d.ndcg, color=C_METHOD[meth], marker=M_METHOD[meth],
-                    label=lbl, markerfacecolor="white", markeredgewidth=1.0)
-            ax.fill_between(d.point, d.lo, d.hi, color=C_METHOD[meth], alpha=0.15,
-                            linewidth=0)
+            col, mk = _style(meth)
+            if meth == "full":
+                # the uncompressed run is the reference in every panel of every figure: a
+                # dashed midnight line, no marker (as in the FDE panels), so nothing else
+                # competes with the recipes' markers
+                ax.plot(d.point, d.ndcg, color=C_REF, ls="--", lw=1.2, label=lbl, zorder=2.5)
+            else:
+                # filled marker with a white ring, so it stays legible where lines cross
+                ax.plot(d.point, d.ndcg, color=col, marker=mk, label=lbl,
+                        markeredgecolor="white", markeredgewidth=0.8)
+            ax.fill_between(d.point, d.lo, d.hi, color=col, alpha=A_SEED_BAND, linewidth=0)
         ax.set_xscale("log")
         ax.set_title(LBL_MODEL[model], fontsize=10)
         ax.set_xlabel("corpus size (pages, log)")
@@ -343,16 +412,16 @@ def fig_fde():
     for model, ax in [("nemotron-colembed-v2-8b", axes[0]), ("colnomic-multimodal-7b", axes[1])]:
         base = cfg[model]
         d = deep(model, "full")
-        ax.plot(d.point, d.ndcg, color="#000000", ls="--", lw=1.0, label="full (ref.)")
+        ax.plot(d.point, d.ndcg, color=C_REF, ls="--", lw=1.0, label="full (ref.)")
         for suff, key, lbl in [("", "fde", "FDE only"),
                                ("-rs20", "fde-rs20", "FDE→rescore-20"),
                                ("-rs100", "fde-rs100", "FDE→rescore-100")]:
             d = deep(model, base + suff)
             if d.empty:
                 continue
-            ax.plot(d.point, d.ndcg, color=C_METHOD[key], marker=M_METHOD[key],
-                    label=lbl, markerfacecolor="white", markeredgewidth=1.0)
-            ax.fill_between(d.point, d.lo, d.hi, color=C_METHOD[key], alpha=0.15,
+            ax.plot(d.point, d.ndcg, color=FDE_RAMP[key], marker=M_FDE[key],
+                    label=lbl, markeredgecolor="white", markeredgewidth=0.8)
+            ax.fill_between(d.point, d.lo, d.hi, color=FDE_RAMP[key], alpha=A_SEED_BAND,
                             linewidth=0)
         ax.set_xscale("log")
         ax.set_title(LBL_MODEL[model], fontsize=10)
@@ -389,10 +458,16 @@ def fig_trajectories():
                 d = deep(model, meth)
                 if d.empty:
                     continue
-                ax.plot(d.point, d.ndcg, color=C_METHOD[meth], marker=M_METHOD[meth],
-                        label=lbl, markerfacecolor="white", markeredgewidth=1.1,
-                        markersize=4.6)
-                ax.fill_between(d.point, d.lo, d.hi, color=C_METHOD[meth], alpha=0.15,
+                col, mk = _style(meth)
+                if meth == "full":
+                    # the reference, dashed and unmarked as in panels (c)/(d)
+                    ax.plot(d.point, d.ndcg, color=C_REF, ls="--", lw=1.2, label=lbl,
+                            zorder=2.5)
+                else:
+                    # filled marker with a white ring, so it stays legible where lines cross
+                    ax.plot(d.point, d.ndcg, color=col, marker=mk, label=lbl,
+                            markeredgecolor="white", markeredgewidth=0.8, markersize=4.6)
+                ax.fill_between(d.point, d.lo, d.hi, color=col, alpha=A_SEED_BAND,
                                 linewidth=0)
         ax1.set_title("ColNomic (128-d)")
         ax2.set_title("ColEmbed (4096-d)")
@@ -402,16 +477,16 @@ def fig_trajectories():
         for model, ax in [("nemotron-colembed-v2-8b", ax3), ("colnomic-multimodal-7b", ax4)]:
             base = cfg[model]
             d = deep(model, "full")
-            ax.plot(d.point, d.ndcg, color="#000000", ls="--", lw=1.2, label="full (ref.)")
+            ax.plot(d.point, d.ndcg, color=C_REF, ls="--", lw=1.2, label="full (ref.)")
             for suff, key, lbl in [("", "fde", "FDE only"), ("-rs20", "fde-rs20", "FDE$\\to$rs20"),
                                    ("-rs100", "fde-rs100", "FDE$\\to$rs100")]:
                 d = deep(model, base + suff)
                 if d.empty:
                     continue
-                ax.plot(d.point, d.ndcg, color=C_METHOD[key], marker=M_METHOD[key],
-                        label=lbl, markerfacecolor="white", markeredgewidth=1.1,
+                ax.plot(d.point, d.ndcg, color=FDE_RAMP[key], marker=M_FDE[key],
+                        label=lbl, markeredgecolor="white", markeredgewidth=0.8,
                         markersize=4.6)
-                ax.fill_between(d.point, d.lo, d.hi, color=C_METHOD[key], alpha=0.15,
+                ax.fill_between(d.point, d.lo, d.hi, color=FDE_RAMP[key], alpha=A_SEED_BAND,
                                 linewidth=0)
         ax3.set_title("ColEmbed: FDE")
         ax4.set_title("ColNomic: FDE")
@@ -516,7 +591,7 @@ def tab_production():
             rows.append(f"{first} & {rlabel} & {wtxt} & {thou(kb)} \\\\")
         rows.append("\\midrule")
     body = "\n".join(rows[:-1])
-    (TABS / "production.tex").write_text(
+    return write_table(TABS / "production.tex",
         # ONE header row. The second row (Wide-19k / Deep-19k / GPU / CPU) plus its two
         # \cmidrules cost ~1.5 typeset lines on a page that had none to spare; the column
         # meanings now live in the caption instead. No data cell changed.
@@ -637,7 +712,7 @@ def tab_crossfit():
             print(mlabel, flabel, cells)
         lines.append("\\midrule")
     body = "\n".join(lines[:-1])
-    (TABS / "crossfit.tex").write_text(
+    return write_table(TABS / "crossfit.tex",
         "\\begin{tabular}{@{}lcc@{}}\n\\toprule\n"
         "Basis & ViDoRe-19k & MMDocIR \\\\\n\\midrule\n"
         + body + "\n\\bottomrule\n\\end{tabular}\n")
@@ -685,13 +760,24 @@ if __name__ == "__main__":
     # fig_deficit() is NOT called: it left main.tex on 2026-07-29 and the paper's one figure
     # is fig_doseresp, built by scripts/r1_gen_doseresp_fig.py. Kept above because the ledger
     # still supports it, but regenerating it would only produce an unused file.
+    # tab_cert, tab_interaction and tab_numbers are NOT called: each is a tombstone that
+    # raises SystemExit pointing at its superseding generator (r1_gen_cert_table.py,
+    # r1_gen_interaction.py, and the hand-curated paper/tables/numbers.tex). Calling them
+    # here meant this script could never run to completion.
+    # fig_deficit is back in the paper (fig:deficit, Sec. 6) as of 2026-08-18; the other paper
+    # figure, fig_doseresp, is built by scripts/r1_gen_doseresp_fig.py.
+    fig_deficit()
     fig_frontier()
     fig_scale()
     fig_fde()
     fig_trajectories()
-    tab_production()
-    tab_cert()
-    tab_interaction()
-    tab_crossfit()
-    tab_numbers()
+    # Each table writer reports whether it wrote or was refused (see r1_table_guard). A
+    # refusal is not an error in the other outputs, so they all still run; it is an error
+    # in the exit status, so `r1_paper_assets.py && <commit>` cannot treat a partially
+    # regenerated asset set as a complete one.
+    kept = [name for name, wrote in (
+        ("production.tex", tab_production()), ("crossfit.tex", tab_crossfit())) if not wrote]
     print("done ->", FIGS, TABS)
+    if kept:
+        raise SystemExit(f"{len(kept)} table(s) left as committed: {', '.join(kept)} -- "
+                         "see the REFUSED lines above")
