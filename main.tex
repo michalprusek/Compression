@@ -139,10 +139,10 @@ implementations, the result ledger, the pre-registration, the \battN{}-test batt
 scores and the table scripts\ifartifact{} are at \url{\artifacturl}.\else{} will be released upon
 publication.\fi}
 \textbf{(i)~Tolerance is set by the checkpoint, and we show it by manipulation}: the encoders
-fall into two regimes, the 4{,}096-dimensional one certifying $8\times$ and the three
+fall into two regimes, the 4{,}096- and 3{,}072-dimensional ones certifying $8\times$ and the three
 128-dimensional ones stopping between $2\times$ and $4\times$ under correction; usable width, the fraction of
 nominal dimensions carrying 90\% of token energy, is read from cached embeddings before any
-retrieval and predicts which; prefix-truncating the wide encoder moves it into the narrow regime.
+retrieval and predicts which; prefix-truncating the wider one moves it into the narrow regime.
 \textbf{(ii)~The corpus does not move the regime}: across a 300-fold scale sweep and a second
 corpus the split holds, recipes on the margin aside, and scale-attributable drift is bounded at \driftCeil{} nDCG points, and a
 text encoder outside the modality behaves the same way across an 8-fold ladder.
@@ -335,7 +335,7 @@ cannot be bounded below it, which more queries might. The certified \emph{levels
 $\delta \in \{0.005, 0.01, 0.02\}$ our \biteWideN{} high-power configurations yield
 \certAtHalf{}, \certAtDelta{} and \certAtDouble{} certificates, and at $0.02$ ColNomic reaches
 the $8\times$ that separates the regimes at $0.01$. What survives every margin is the
-\emph{ordering} and the gap: that the wide encoder tolerates more is $\delta$-robust, that
+\emph{ordering} and the gap: that ColEmbed tolerates more is $\delta$-robust, that
 $8\times$ is exactly the wall is not.
 
 \emph{Multiplicity.} We ran \battN{} tests, covering every cell of \cref{tab:cert} and every
@@ -394,8 +394,8 @@ of the wide ones', so that one choice makes the widths comparable at all.
 Two bins is all it buys. Among the three native 128-dimensional encoders the descriptor's order
 is the reverse of the observed one: ColPali has the most headroom at 69.3\% and loses 0.018 to
 $8\times$ binarization, ColQwen 75.6\% and 0.019, ColNomic 80.3\% and 0.011. So usable width
-separates the wide encoder from the narrow band and does not rank within it: we claim the split,
-not a predictor of position, and the wide bin holds one public checkpoint.
+separates the wide encoders from the narrow band and does not rank within it: we claim the split,
+not a predictor of position.
 
 That this is a property of \emph{width} rather than provenance can be tested by prefix-truncating
 ColEmbed, whose usable width rises monotonically as it narrows, from 40.1\% at 4096 to 78.7\% at
