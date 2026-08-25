@@ -10,8 +10,12 @@ carried no p-value at all.
 Controls (rq-b, sba) are excluded: they exist to attribute the mechanism, not to be shipped.
 """
 import csv, json
+import sys
 from collections import defaultdict
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from r1_table_guard import write_table  # noqa: E402
 
 CN, CE = "colnomic-multimodal-7b", "nemotron-colembed-v2-8b"
 CQ, CP = "colqwen25-3b", "colpali-v1.3"
@@ -108,7 +112,12 @@ def main():
     # paper/main.tex (same text, four fewer typeset lines, which the 12-page limit needs).
     # If the battery size changes, the caption reads it from \battN in tables/numbers.tex.
     lines += ["\\bottomrule", "\\end{tabular}"]
-    (Path("paper/tables/cert.tex").parent.mkdir(parents=True, exist_ok=True), Path("paper/tables/cert.tex"))[1].write_text("\n".join(lines) + "\n")
+    out = Path("paper/tables/cert.tex")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    # The committed table may name an encoder this battery has no tests for (the paper's
+    # tables are rebuilt on kajman); then the guard keeps it and this run is a failure.
+    if not write_table(out, "\n".join(lines) + "\n"):
+        raise SystemExit(1)
     print(f"wrote paper/tables/cert.tex  (family={len(cert)}, Bonferroni={thr:.5f}, "
           f"{n_nominal} nominal-only cells)")
     print("\n".join(lines))

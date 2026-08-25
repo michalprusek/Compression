@@ -7,6 +7,11 @@ computed by analysis scripts on kajman (interaction slopes, permutation p-values
 
 Usage: .venv/bin/python scripts/r1_paper_assets.py
 Outputs: paper/figures/*.pdf, paper/tables/*.tex
+
+Tables go through scripts/r1_table_guard.py: a regeneration that would drop an encoder
+the committed table names is refused and the file left as committed (the paper's tables
+are rebuilt on kajman, whose evidence this checkout can lag), and the script then exits
+non-zero after finishing its other outputs. R1_FORCE_TABLES=1 overrides.
 """
 from __future__ import annotations
 
@@ -36,6 +41,7 @@ PREVIEW.mkdir(parents=True, exist_ok=True)
 from r1_palette import (A_SEED_BAND, AXIS, C_EQ, C_MARGIN, C_PCA, C_PCAPQ, C_POOL, C_REF,
                         C_SIGN, C_STACK, FAMILY, FDE_RAMP, HOLLOW, INK2, LS_MARGIN, M_FDE,
                         MARKER, MUTED, RC_CHROME, family_of, hue_of)
+from r1_table_guard import write_table
 
 mpl.rcParams.update(dict(RC_CHROME, **{
     "font.size": 10,
@@ -585,7 +591,7 @@ def tab_production():
             rows.append(f"{first} & {rlabel} & {wtxt} & {thou(kb)} \\\\")
         rows.append("\\midrule")
     body = "\n".join(rows[:-1])
-    (TABS / "production.tex").write_text(
+    return write_table(TABS / "production.tex",
         # ONE header row. The second row (Wide-19k / Deep-19k / GPU / CPU) plus its two
         # \cmidrules cost ~1.5 typeset lines on a page that had none to spare; the column
         # meanings now live in the caption instead. No data cell changed.
@@ -706,7 +712,7 @@ def tab_crossfit():
             print(mlabel, flabel, cells)
         lines.append("\\midrule")
     body = "\n".join(lines[:-1])
-    (TABS / "crossfit.tex").write_text(
+    return write_table(TABS / "crossfit.tex",
         "\\begin{tabular}{@{}lcc@{}}\n\\toprule\n"
         "Basis & ViDoRe-19k & MMDocIR \\\\\n\\midrule\n"
         + body + "\n\\bottomrule\n\\end{tabular}\n")
@@ -765,6 +771,13 @@ if __name__ == "__main__":
     fig_scale()
     fig_fde()
     fig_trajectories()
-    tab_production()
-    tab_crossfit()
+    # Each table writer reports whether it wrote or was refused (see r1_table_guard). A
+    # refusal is not an error in the other outputs, so they all still run; it is an error
+    # in the exit status, so `r1_paper_assets.py && <commit>` cannot treat a partially
+    # regenerated asset set as a complete one.
+    kept = [name for name, wrote in (
+        ("production.tex", tab_production()), ("crossfit.tex", tab_crossfit())) if not wrote]
     print("done ->", FIGS, TABS)
+    if kept:
+        raise SystemExit(f"{len(kept)} table(s) left as committed: {', '.join(kept)} -- "
+                         "see the REFUSED lines above")
