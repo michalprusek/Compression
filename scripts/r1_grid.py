@@ -278,6 +278,8 @@ def main() -> None:
     ap.add_argument("--dataset", required=True)
     ap.add_argument("--point", required=True, help="ladder size (e.g. '2000') or 'all'")
     ap.add_argument("--seed", default="s0")
+    ap.add_argument("--family", default=None,
+                    help="override the native-dim grid family (see configs/r1_grid.yaml)")
     ap.add_argument("--fit-tag", required=True, help="which corpus's PCA/PQ fits to load")
     ap.add_argument("--tag-suffix", default="",
                     help="appended to the run-dir tag (r1_<point>_<seed>_<method>_<suffix>); "
@@ -319,7 +321,11 @@ def main() -> None:
     # native token dim from the first cached page -> which grid family to expand
     _, first_page = next(cache.iter_pages([0], device="cpu"))
     d_native = int(first_page.shape[-1])
-    family = str(d_native)
+    # --family overrides the native-dim dispatch. Used by the PCA-curve run (item F), which
+    # needs a spec list that must NOT become part of what a normal ColEmbed run expands to:
+    # the canonical family defines the grid the ledger counts come from, so growing it would
+    # move numbers the paper quotes. Default is unchanged.
+    family = a.family or str(d_native)
     grid = yaml.safe_load(open(paths.CONFIGS_DIR / "r1_grid.yaml"))
     if family not in grid["families"]:
         raise SystemExit(f"no grid family for native dim {d_native}; have {list(grid['families'])}")

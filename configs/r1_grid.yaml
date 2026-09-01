@@ -72,6 +72,66 @@ families:
     - 0
     - 20
     - 100
+  # 2,560-d: nemotron-colembed-vl-4b-v2, the first RELEASED checkpoint in the gap between the
+  # wide bin (3,072-4,096) and the narrow one (128). Mirrors the 3072 family operator for
+  # operator so a name means the same transform on every wide checkpoint and the ratio follows
+  # from native width. PCA-320 is the addition: 2560/8 = 320, so binarization and PCA meet at
+  # an identical byte budget inside this encoder, as PCA-384 does on NemoRet at 3,072.
+  '2560':
+    pca_dims:
+    - 512
+    - 384
+    - 320
+    - 256
+    - 128
+    pq:
+    - pca: 256
+      m: 128
+    - pca: 256
+      m: 64
+    - pca: 128
+      m: 32
+    binary:
+    - pca: 0
+    - pca: 256
+    - pca: 128
+    binary_query_also:
+    - pca: 256
+    pools:
+    - - 0.5
+    - - 0.33
+    - - 0.25
+    - - 0.125
+    stacks:
+    - pool: 0.5
+      pca: 256
+      m: 64
+  # PCA-CURVE ONLY (item F). Not reachable by native-dim dispatch: r1_grid picks a family from
+  # the cached width, which for ColEmbed is '4096'. This one is selected explicitly with
+  # --family 4096f, so adding dims here cannot change what a normal ColEmbed grid run expands
+  # to, nor the ledger counts the paper quotes. Every k below is <= 1641, the width of the
+  # components in the vidore19000s0-colembed-k1641 fit, so no refit is needed. Purpose: put a
+  # full PCA-k trajectory beside the prefix-truncation curve in Fig. 1, so the dissociation
+  # between usable width and d rests on two trajectories rather than on four ordered points.
+  '4096f':
+    pca_dims:
+    - 1641
+    - 1024
+    - 512
+    - 256
+    - 192
+    - 128
+    pq: []
+    binary:
+    - pca: 1641
+    - pca: 1024
+    - pca: 512
+    - pca: 256
+    - pca: 192
+    - pca: 128
+    binary_query_also: []
+    pools: []
+    stacks: []
   '128':
     pca_dims:
     - 64

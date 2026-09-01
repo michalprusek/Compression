@@ -18,7 +18,12 @@
 set -u
 MIN_FREE_MIB=${MIN_FREE_MIB:-30000}
 POLL=${POLL:-180}
-OURS_RE=${OURS_RE:-'_c19_|r1_grid|r1_spectral|r1_embed_corpus|r1_ext_point|_c19_smoke'}
+# Match on the repo path AND on our script names, because a process launched from the repo
+# root carries only a RELATIVE script path in its cmdline. Listing individual stages here
+# was a bug waiting to happen: the first draft omitted r1_dump_queries and r1_int8_check,
+# so one lane would have counted the other lane's query dump as foreign work and waited
+# on it. These two patterns cover every stage of every chain, present and future.
+OURS_RE=${OURS_RE:-'SUJBOT_benchmarks|scripts/r1_|scripts/_c19'}
 
 gate_log () { echo "$(date '+%m-%d %H:%M:%S') [gate] $*"; }
 
