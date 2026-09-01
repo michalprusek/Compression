@@ -55,6 +55,8 @@ need () {  # <dir> <expected chunks> -- count only FINISHED chunks (writers use 
   done
 }
 
+# Lane V holds GPU 0, lane M GPU 1. Named before the gate so it waits on the right device.
+GATE_GPU=$([ "$LANE" = "V" ] && echo 0 || echo 1)
 wait_for_gpus
 
 if [ "$LANE" = "V" ]; then

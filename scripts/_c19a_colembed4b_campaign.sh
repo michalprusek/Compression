@@ -52,6 +52,7 @@ need () {
   done
 }
 
+GATE_GPU=0
 wait_for_gpus
 export CUDA_VISIBLE_DEVICES=0
 need "$VC" 151

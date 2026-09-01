@@ -35,6 +35,7 @@ FIT=data/index/_r1_fits/vidore19000s0-colembed-k1641
 log () { echo "$(date '+%m-%d %H:%M:%S') [F] $*"; }
 echo $$ > data/logs/c19f.pid
 
+GATE_GPU=${GPU:-1}
 wait_for_gpus
 export CUDA_VISIBLE_DEVICES=${GPU:-1}
 

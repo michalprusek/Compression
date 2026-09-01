@@ -52,6 +52,7 @@ need () {
   done
 }
 
+GATE_GPU=${GPU:-1}
 wait_for_gpus
 export CUDA_VISIBLE_DEVICES=${GPU:-1}
 
