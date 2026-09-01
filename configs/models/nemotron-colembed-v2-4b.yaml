@@ -1,0 +1,30 @@
+# CC-BY-NC-4.0 license — research/benchmark use only, not for production.
+#
+# The first RELEASED checkpoint in the mid-width gap: 2,560 dimensions per token, between the
+# study's wide bin (3,072-4,096) and its narrow one (128). Figure 1's 59-67% crossing band has
+# so far been calibrated only on prefix truncations of the 8B sibling, so this is the first
+# native encoder that can test the band rather than assume it. The prediction is pre-registered
+# in runs/r1_cert/PREREGISTRATION_colembed4b{,_RULE}.md and the scoring chain refuses to start
+# without it.
+name: nemotron-colembed-v2-4b
+adapter: nemotron_colembed
+hf_id: nvidia/nemotron-colembed-vl-4b-v2
+scoring: maxsim
+dtype: bfloat16
+# sdpa, not flash_attention_2, and the reason is an environment fact rather than a choice:
+# this checkpoint's remote code imports Qwen3VLForConditionalGeneration, which needs
+# transformers>=5, and the only venv here that has it (colnomic) has no flash-attn build.
+# Both are exact attention, so this changes throughput and not arithmetic; in particular it
+# cannot bias a deficit, which compares two compressions of ONE forward pass.
+attn_implementation: sdpa
+batch_size_text: 16
+batch_size_image: 8
+max_pixels: null
+extra:
+  native_dim: 2560  # asserted at load; every byte count and ratio downstream is keyed to it
+  # 128 as on the 8B sibling: a chunk holds pages x tokens x dim, and at 2,560 dims that is
+  # smaller than the 8B's chunk at 4,096, so the RAM ceiling that forced NemoRet down to 64
+  # does not bind here.
+  chunk_size: 128
+  chunk_size_text: 32
+  score_query_batch: 16

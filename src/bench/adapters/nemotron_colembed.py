@@ -92,7 +92,43 @@ class NemotronColEmbedAdapter(EmbeddingAdapter):
                 torch_dtype=getattr(torch, self.cfg.dtype),
                 attn_implementation=self.cfg.attn_implementation or "flash_attention_2",
             ).eval()
+            self._assert_native_dim()
         return self._model
+
+    def _assert_native_dim(self) -> None:
+        """Refuse a checkpoint whose token width is not the one the config declares.
+
+        Every byte count, compression ratio and usable-width reading downstream is keyed to
+        this number, and nothing recomputes it from the weights. The v2 family now spans two
+        widths (8b-v2 at 4,096, 4b-v2 at 2,560), so a config pointed at the wrong hf_id would
+        otherwise produce a complete, plausible and wrong set of ratios. The sibling
+        NemoRetriever adapter has carried this guard since it was the only multi-width one.
+        """
+        expected = self.cfg.extra.get("native_dim")
+        if expected is None:
+            return
+        cfg = self._model.config
+        # Where the token width lives moved between the two family members: 8b-v2 exposes
+        # llm_config, 4b-v2 a Qwen3VLTextConfig under text_config. Look in both, and NEVER at
+        # vision_config, which sits right beside them and holds the vision tower's width
+        # (1,024 on 4b-v2) -- picking it would produce exactly the plausible wrong number this
+        # guard exists to catch. Refuse when no candidate is found rather than skipping the
+        # check, so a third layout cannot silently disable it.
+        got = None
+        for holder in ("llm_config", "text_config"):
+            sub = getattr(cfg, holder, None)
+            if sub is not None and getattr(sub, "hidden_size", None) is not None:
+                got = int(sub.hidden_size)
+                break
+        if got is None:
+            got = getattr(cfg, "hidden_size", None)
+        if got is None or int(got) != int(expected):
+            raise RuntimeError(
+                f"{self.cfg.hf_id} emits {got}-dimensional tokens but the config declares "
+                f"native_dim={expected}. Every byte count, ratio and usable-width reading "
+                "downstream is keyed to that width, so this is refused rather than recorded."
+            )
+        log.info("native token dim verified: %s", got)
 
     def embed_texts(self, texts: list[str], is_query: bool = False):
         if not is_query:

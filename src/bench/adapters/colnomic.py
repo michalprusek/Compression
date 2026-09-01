@@ -84,14 +84,24 @@ class ColNomicAdapter(EmbeddingAdapter):
             # is inert, re-inject the trained weights with remapped keys. This is a no-op if a
             # future transformers pin makes the native keys match (norm already live). The final
             # assert makes the silent zero-lora_B failure impossible to ship unnoticed.
-            lora_b_norm = self._lora_b_norm()
-            if lora_b_norm < 1.0:
-                self._reinject_lora()
+            #
+            # `lora_expected` exists because not every checkpoint on this load path IS a LoRA:
+            # ColModernVBERT ships full weights, so the probe would read 0 and the assert would
+            # fire on a perfectly healthy model. It defaults to True, so every encoder that
+            # carried this guard before still carries it; a subclass that turns it off asserts
+            # the OPPOSITE instead (see colmodernvbert.py), so neither kind of checkpoint can
+            # load silently wrong.
+            if self.lora_expected:
                 lora_b_norm = self._lora_b_norm()
-                log.info("LoRA re-injected (remapped keys for transformers-5.x); sum|lora_B|=%.4f", lora_b_norm)
+                if lora_b_norm < 1.0:
+                    self._reinject_lora()
+                    lora_b_norm = self._lora_b_norm()
+                    log.info("LoRA re-injected (remapped keys for transformers-5.x); sum|lora_B|=%.4f", lora_b_norm)
+                else:
+                    log.info("LoRA native-ok (keys matched); sum|lora_B|=%.4f", lora_b_norm)
+                assert lora_b_norm > 1.0, "LoRA adapter failed to apply (transformers version key mismatch?)"
             else:
-                log.info("LoRA native-ok (keys matched); sum|lora_B|=%.4f", lora_b_norm)
-            assert lora_b_norm > 1.0, "LoRA adapter failed to apply (transformers version key mismatch?)"
+                self._assert_no_lora()
 
             self._proc = proc_cls.from_pretrained(self.cfg.hf_id)
             # ColNomic's default 602K-px cap (~736 visual tokens) blurs dense document text;
@@ -103,6 +113,23 @@ class ColNomicAdapter(EmbeddingAdapter):
                 ip.size = {"shortest_edge": se, "longest_edge": int(mp)}
                 log.info("processor resolution -> longest_edge=%d (was 602112)", int(mp))
         return self._model, self._proc
+
+    # Whether this checkpoint is a LoRA adapter whose liveness must be probed. True for every
+    # encoder that existed when the guard was written; see the guard in _load.
+    lora_expected = True
+
+    def _assert_no_lora(self) -> None:
+        """The mirror image of the liveness guard, for full-weight checkpoints.
+
+        A checkpoint declared LoRA-free that turns out to carry LoRA modules would be running
+        with whatever those modules hold -- including a dead lora_B=0 -- and nothing downstream
+        would say so. Assert the absence rather than assume it."""
+        found = [n for n, _ in self._model.named_parameters() if "lora_" in n]
+        assert not found, (
+            f"{self.cfg.name} declares lora_expected=False but carries {len(found)} LoRA "
+            f"parameters (e.g. {found[0]}); the liveness guard applies after all."
+        )
+        log.info("no LoRA modules present, as declared (lora_expected=False)")
 
     def _lora_b_norm(self) -> float:
         """sum|lora_B| over the transformer-layer LoRA modules, excluding custom_text_proj.

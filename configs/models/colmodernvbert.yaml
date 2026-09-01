@@ -1,0 +1,25 @@
+# MIT — the second permissively licensed visual late-interaction checkpoint in the study, and
+# the only 128-dimensional one that is NOT a LoRA fine-tune of a multi-billion-parameter
+# decoder LLM. 250M parameters, bidirectional, no LLM decoder: it exists here to test whether
+# the narrow bin's behaviour is a fact about width or about the Qwen/PaliGemma LoRA family
+# that currently fills it.
+name: colmodernvbert
+adapter: colmodernvbert
+hf_id: ModernVBERT/colmodernvbert
+scoring: maxsim
+dtype: bfloat16
+# The model card recommends flash_attention_2 for throughput; sdpa is the portable fallback and
+# is what a 250M model can well afford. Kept on sdpa so a FA2 build mismatch cannot silently
+# change the encoder between this study's runs.
+attn_implementation: sdpa
+batch_size_text: 32
+batch_size_image: 16   # 250M params: far more page headroom per batch than the 3-8B siblings
+max_pixels: null
+extra:
+  native_dim: 128  # asserted at load; every byte count and ratio downstream is keyed to it
+  # No processor_max_pixels: that override raises a Qwen image processor's area cap, and this
+  # checkpoint does not use one. Leaving it unset keeps the model at its own default geometry.
+  chunk_size: 256  # 128-d tokens are small; a bigger chunk cuts npz count without RAM strain
+  chunk_size_text: 64
+  score_query_batch: 16
+  cache_multivector: true

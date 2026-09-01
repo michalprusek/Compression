@@ -7,6 +7,7 @@ _ADAPTERS: dict[str, str] = {
     "nemoretriever_colembed": "bench.adapters.nemoretriever_colembed.NemoRetrieverColEmbedAdapter",
     "colnomic": "bench.adapters.colnomic.ColNomicAdapter",
     "colpali": "bench.adapters.colpali.ColPaliAdapter",
+    "colmodernvbert": "bench.adapters.colmodernvbert.ColModernVBertAdapter",
     "st_text": "bench.adapters.st_text.STTextAdapter",
 }
 

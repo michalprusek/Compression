@@ -9,6 +9,7 @@ batch_size_text: 16
 batch_size_image: 8
 max_pixels: null
 extra:
+  native_dim: 4096  # asserted at load; every byte count and ratio downstream is keyed to it
   chunk_size: 128
   chunk_size_text: 32
   score_query_batch: 16
