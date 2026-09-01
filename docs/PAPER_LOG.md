@@ -325,6 +325,44 @@ on every anchor and writes at the end **loses all its successful edits when one 
 verdict, *then* run retrieval. Nothing was launched -- `/data` on kajman was at 89% as of
 2026-08-26.
 
+### Addendum: two sessions fixed this in parallel, and how it was reconciled
+
+The Overleaf push went through, then `git push github main:paper` was rejected non-fast-forward:
+**`github/paper` was three commits ahead of Overleaf**, and one of them was another Claude
+session (Fable 5, `983d868`/`d8ee783`/`46e3f50`) fixing the same fifth-encoder inconsistencies.
+Overleaf had read 0-ahead/0-behind, so checking only the source of truth said "nobody else is
+here". **Rule 1b now says fetch BOTH remotes before editing.** Reconciled by rebasing this line
+onto theirs, keeping the union; `9c2a227` is on all three refs.
+
+Three sentences conflicted:
+
+| sentence | kept | why |
+|---|---|---|
+| Contribution (i) | **theirs** | "the 4,096- and 3,072-dimensional ones" parallels "the three 128-dimensional ones" beside it, and "the wider one" is right for a bin of two |
+| Sec. 5 wide-bin clause | **theirs** (shorter) | Limitations now carries the NVIDIA provenance confound with its defence, so the clause was redundant |
+| Sec. 4 delta-robustness | **ours** (plural) | see below |
+
+**The delta-robustness claim is plural, and here is the evidence, because their commit message
+says it is not derivable.** They left it as "that ColEmbed tolerates more is delta-robust",
+reasoning that the delta sweep was read off ColEmbed and NemoRet's behaviour at delta = 0.005 was
+not derivable from their checkout. It *is* derivable from the ledger, under numbers.tex's own
+rule (certified iff `mean_diff + 1.645/2.8016 * mde < delta`), and the two wide checkpoints
+behave identically:
+
+| checkpoint | cell | deficit | mde | δ=.005 | δ=.01 | δ=.02 |
+|---|---|---|---|---|---|---|
+| ColEmbed | ViDoRe all / 40k / 150k | −0.0009 / −0.0022 / −0.0000 | ~0.0042 | **yes** | yes | yes |
+| ColEmbed | MMDocIR | +0.0022 | 0.0061 | no | yes | yes |
+| NemoRet | ViDoRe all / 40k | +0.0024 / +0.0020 | ~0.0033 | **yes** | yes | yes |
+| NemoRet | MMDocIR | +0.0037 | 0.0049 | no | yes | yes |
+
+Both certify 8x at half the margin on ViDoRe and both lose it on MMDocIR, so the delta claim
+belongs to the **bin**, not to its first member. NemoRet clears δ = 0.005 by 0.0007 and is
+therefore margin-sitting: if the ColEmbed-only wording ever comes back, it should come back with
+*this* table beside it, not on the grounds that the question is unanswerable.
+
+**Do not revert the plural to singular without re-reading this table.**
+
 ---
 
 ## 5. Standing rules (do not violate)
