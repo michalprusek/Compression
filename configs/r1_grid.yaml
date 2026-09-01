@@ -78,6 +78,8 @@ families:
   # from native width. PCA-320 is the addition: 2560/8 = 320, so binarization and PCA meet at
   # an identical byte budget inside this encoder, as PCA-384 does on NemoRet at 3,072.
   '2560':
+    fde: []
+    fde_rescore: []
     pca_dims:
     - 512
     - 384
@@ -103,7 +105,11 @@ families:
     - - 0.25
     - - 0.125
     stacks:
-    - pool: 0.5
+    # `pool` is a LIST of successive ratios, not a scalar -- a scalar makes expand_grid raise
+    # 'float object is not iterable' inside _pool_tag. Caught by a dry expansion before the
+    # campaign, which is why the dry expansion exists.
+    - pool:
+      - 0.5
       pca: 256
       m: 64
   # PCA-CURVE ONLY (item F). Not reachable by native-dim dispatch: r1_grid picks a family from
@@ -114,6 +120,8 @@ families:
   # full PCA-k trajectory beside the prefix-truncation curve in Fig. 1, so the dissociation
   # between usable width and d rests on two trajectories rather than on four ordered points.
   '4096f':
+    fde: []
+    fde_rescore: []
     pca_dims:
     - 1641
     - 1024

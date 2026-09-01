@@ -153,3 +153,39 @@ def test_run_grid_tag_suffix_avoids_skip_glob_collision(tmp_path, rng):
     rerun = run_grid(ts="20260303-000000", fit_tag="foreign", tag_suffix="foreign", **common)
     assert rerun == []
     assert len(list(runs.iterdir())) == 4
+
+
+def test_every_grid_family_expands_and_campaign_only_lists_resolve():
+    """Every family in r1_grid.yaml expands, and each campaign's --only names exist in it.
+
+    Both halves of this caught a real bug when the 2560 and 4096f families were added for the
+    C19 campaign, and both bugs were of the kind that surfaces only at the scoring stage --
+    hours of embedding later, on a machine one is not watching:
+
+      * `stacks: [{pool: 0.5, ...}]` raised "float object is not iterable" inside _pool_tag,
+        because `pool` is a LIST of successive ratios and a scalar is not one;
+      * a family without `fde: []` raised KeyError, because expand_grid indexes f["fde"]
+        unconditionally rather than treating the section as optional.
+
+    A --only name that does not exist in its family is the same class of failure: r1_grid would
+    run, match nothing, and write no runs, which reads as "already done" rather than as an error.
+    """
+    repo_root = Path(__file__).resolve().parents[1]
+    grid = yaml.safe_load((repo_root / "configs" / "r1_grid.yaml").read_text())
+
+    # What each C19 chain passes as --only, keyed by the family its encoder dispatches to.
+    campaign_only = {
+        "2560": "full,bin,bin-pca256,pca320,pcapq256m64,stack-pool50-pca256-m64,pool50",
+        "128": "full,bin,pca64,pcapq64m16,pool50,pool25",
+    }
+
+    for family in grid["families"]:
+        specs = expand_grid(grid, family, fit_tag="FIT")
+        assert specs, f"family {family} expanded to nothing"
+        names = {s.name for s in specs}
+        assert len(names) == len(specs), f"family {family} has duplicate spec names"
+
+    for family, only in campaign_only.items():
+        names = {s.name for s in expand_grid(grid, family, fit_tag="FIT")}
+        missing = [n for n in only.split(",") if n not in names]
+        assert not missing, f"family {family}: --only names absent from the grid: {missing}"
