@@ -203,6 +203,130 @@ Removed as a results corpus (`54343a1`) and then completely (`4e4129d`). Consequ
 
 ---
 
+## Round 4: the reviewer battery (2026-09-01)
+
+A second reviewer pass, worked top to bottom. Two of its four "hard errors" were real, one was
+the reviewer's own mistake, and the biggest single win came from a ledger query nobody had run.
+
+### The NemoRet sweep that never happened
+
+Adding the fifth encoder (2026-08-24) made three sentences false and only one of them had been
+fixed. The abstract still said **"only the 4,096-dimensional encoder certifying 8x"** while
+Table 2 and Sec. 6 said both wide checkpoints certify it, and Sec. 5 still said **"the wide bin
+holds one public checkpoint"** three pages before Limitations said it has two. Contribution (i)
+and the delta-robustness sentence carried the same singular. **Lesson: adding a checkpoint is a
+whole-paper edit, and the sweep for it has to be by grep, not by memory** — the one spot that
+had been fixed was the one the author happened to be looking at.
+
+### The intro's "16--381x" was stale, not miscomputed
+
+Both endpoints were once right: 381x is ColEmbed (3,050.5 KB/page over the dense 8,192 B) and
+16x is ColPali (128.9 KB). The range predates NemoRet, which is **narrower at 3,072-d yet carries
+the largest index in the study**, 5,406 KB/page = **676x**, because Eagle2 tiling emits ~2.3x
+more tokens per page. Width does not determine footprint; token count matters as much. The
+range is now `\ratioLo--\ratioHi` from `scripts/r1_index_footprint.py`, the per-page endpoints
+are macros shared with Sec. 2 (which had drifted to a hand-typed "0.1--5.5 MB"), and the 44/469/
+1.2 GB figures are scoped to the encoders actually taken to 150k.
+
+### The licence complaint was wrong, and checking said so
+
+The reviewer reported ColEmbed's card as `customized-nscl-v1` against our CC-BY-NC. Fetched all
+five cards: `nemotron-colembed-vl-8b-v2` is `license: cc-by-nc-4.0` verbatim, so **Table 1 was
+right**; `customized-nscl-v1` is *NemoRet's* (`llama-nemoretriever-colembed-3b-v1`, governing
+terms "NVIDIA Non-Commercial License"), which the table had as the vaguer "non-comm." and now
+names. The audit also exposed an unstated convention: ColQwen's card says `license: mit` for its
+adapters while its Qwen2.5-VL-3B backbone is research-only, so the column reports the **most
+restrictive governing term** — now said in the caption, where a reviewer checking a card will
+look. **Lesson: verify the correction, not just the claim it corrects.**
+
+### The buffer rule: the reviewer guessed delta/2, the ledger said no such buffer exists
+
+The softest point in the paper is that four recipes flipped verdict between corpora while the
+title says "ship the recipe with the checkpoint". `scripts/r1_buffer_rule.py` asks the
+constructive question over both transfer axes (ViDoRe 19k -> MMDocIR, and 19k -> 150k): the
+largest deficit `b` at which every carried certificate survived.
+
+| operators | smallest non-transferring deficit | b |
+|---|---|---|
+| all | **0.0008** (ColEmbed pool25) | none exists |
+| pooling exempt | 0.0032 (ColNomic EigQ-2) | **0.003** = delta/3, covering 10 of 10 |
+
+The guessed delta/2 = 0.005 fails outright: **pool25 held a certificate at one-twelfth of the
+margin and still flipped.** The honest rule needs the pooling exemption Sec. 6 already justifies
+(how far a page pools is a layout fact), and it is stated as an operating threshold, not a
+bound, because six flips cannot support more.
+
+**A semantic inversion nearly shipped inside this fix.** While compressing, the Sec. 7 rule
+became "re-certify any recipe certified *within b of the margin*" -- i.e. deficit >= 0.007 --
+which would have shipped EigQ-2 (deficit 0.0032) unre-certified, the very recipe that flipped.
+The safe zone is deficit <= b; the re-certify zone is *above* it. **Lesson: a rule written as a
+distance can invert silently when the reference point is the margin rather than zero.**
+
+### The substrate hole was already half-closed in the ledger
+
+Point (B) asked for ColEmbed's headline certificate on a true fp16 substrate. It was already
+there: `nemotron-colembed-v2-8b-fp16` on ViDoRe wide 19k gives binary 8x at **-0.0007** against
+int8's -0.0009, both certified, and the two fp16 twins int8 refuses are refused at full
+precision too. Sec. 3 now names the reproduced cell and scopes the caveat to ColEmbed's MMDocIR
+and >=40k cells instead of all of its certificates. No compute was needed; the number was
+sitting in the CSV.
+
+### The mechanism paragraph, and where it belongs
+
+Point (D) asked why low usable width buys sign-code tolerance. Written from ingredients already
+in the paper (top eigendirection at 52%/87% wide against 6--13% narrow), with the
+descriptor-vs-codec separation the reviewer specifically wanted, so the EigQ-whitening paradox is
+disarmed rather than left for a reader to spot. It was first placed before Table 2 and
+**forward-referenced controls introduced two pages later**; it now continues the controls
+paragraph itself.
+
+### Fitting it: the knapsack, and how it fails
+
+Everything above plus the NVIDIA-provenance sentence (E) and the residual-quantization omission
+(G) came to ~2,500 chars against a body that was **exactly 12/12 pages with no slack**. The three
+cuts the reviewer licensed (latency to three sentences, xb2/rq-b condensed, two-populations by a
+third) freed only ~600 -- those paragraphs were already tight.
+
+The rest came from the line-level knapsack, and the first pass **saved nothing** for a reason
+worth recording: several edits only moved newlines in `main.tex`. **LaTeX rewraps prose, so
+editing source line breaks changes the PDF by zero.** A line dies only when the paragraph loses
+at least as many characters as its final line holds. Done properly, 22 spill lines closed for
+~900 chars across six passes, ~40 chars per line saved -- an order of magnitude cheaper than
+uniform densification.
+
+Two process notes: anchors copied from the source go stale the moment an earlier edit rewraps
+the paragraph, so replacement now matches on whitespace-collapsed text; and a batch that asserts
+on every anchor and writes at the end **loses all its successful edits when one anchor misses**
+(this silently dropped item (G) twice before it was caught).
+
+### Smaller items
+
+* **`\bufferCovered` was used in prose and never defined** -- it rendered as *nothing*, and the
+  page count was verified against a sentence reading "holds for all certificates it covers".
+  Only `main.log` caught it. **A clean `check_pages.sh` is not a clean build; grep the log for
+  `Undefined control sequence` too.**
+* **Abstract, intro and conclusion now close the one-claim sentence verbatim.** The abstract said
+  "shipped with the checkpoint" where the other two said "with the weights"; the fix was also
+  worth 8 characters.
+* **The dose-response paragraph's k95/k99 sensitivity** survives at one clause: the four encoders
+  with full spectra rank identically at all three thresholds. NemoRet has no k95/k99 on disk.
+* **12/12 pages verified in all four anon x artifact states**, not just the one being edited.
+
+### Deferred, and why (all compute, none of it paper edits)
+
+| Item | What it buys | Cost |
+|---|---|---|
+| (A) `nemotron-colembed-vl-4b-v2`, 2560-d | **the largest single strengthening available**: a released mid-width checkpoint turns Fig. 1's band from a truncation artifact into a prediction. Verified to exist, Qwen3-VL-4B, CC-BY-NC | embed 19k + 20k pages, ~hours to low tens on an L40S |
+| (B, MMDocIR half) | removes the last substrate-scoped cell | one fp16 index + battery re-run |
+| (F) full PCA-k curve | closes the spectrum-vs-d dissociation properly | cached embeddings, ~hours |
+| (H) ColModernVBERT | a fourth narrow point outside LLM backbones | cheap, 250M model |
+
+(A) must follow its own preregistration order: read k90 from 200 cached pages, file the banded
+verdict, *then* run retrieval. Nothing was launched -- `/data` on kajman was at 89% as of
+2026-08-26.
+
+---
+
 ## 5. Standing rules (do not violate)
 
 1. **Push to Overleaf after EVERY paper edit, without asking**: `git push origin main` **and**
