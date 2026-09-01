@@ -365,6 +365,87 @@ therefore margin-sitting: if the ColEmbed-only wording ever comes back, it shoul
 
 ---
 
+## Round 5: the C19 campaign (launched 2026-09-01, gated)
+
+Four items from the reviewer battery that needed compute, launched together behind a GPU gate.
+**Nothing about the results is written here yet.** This section records the design and the
+traps found during setup, so that reading it later does not require reconstructing why each
+guard exists.
+
+### What is running
+
+| item | what it buys | scope |
+|---|---|---|
+| (A) `nemotron-colembed-vl-4b-v2`, 2,560-d | the first RELEASED checkpoint in the gap between the wide bin (3,072-4,096) and the narrow one (128). Fig. 1's 59-67% crossing band has only ever been tested on prefix truncations of ColEmbed, which is the reviewer's objection to it | ViDoRe fp16+int8, MMDocIR int8, EigQ, wide40k, 92-query sweep |
+| (H) ColModernVBERT, 128-d, 250M, MIT | the narrow bin is entirely LoRA fine-tunes of multi-billion-parameter decoder LLMs, so "narrow encoders behave alike" could be a fact about that family | both corpora, EigQ, sweep |
+| (B) ColEmbed fp16 MMDocIR | the last substrate-scoped cells. ViDoRe 19k is already closed by a twin in the ledger | fp16 twin, 4 methods |
+| (F) PCA-k curve | replaces "the dissociation rests on the ordering of four points" with a second trajectory | 6 widths, scoring only |
+
+Stop at wide40k for (A), as for NemoRet, and for the same physical reason: past 40k the ladder
+draws on the govdocs pool, ~260 GB at this width on top of everything else.
+
+### Preregistration, and why the ordering is checkable
+
+Both rules were committed **before their checkpoint's index existed** -- 4b-v2 at
+2026-09-01T15:45:33Z, ColModernVBERT at 16:11:44Z -- and both campaigns refuse to score until a
+prediction file exists. The kajman working copy is an rsync target, not a git repository, so the
+local commits are the timestamps that establish rule-before-measurement.
+
+ColModernVBERT's rule carries a falsifier no other checkpoint can: if it reads narrow, as three
+native 128-d checkpoints do, **and 8x binarization certifies anyway**, the narrow wall was never
+about width but about the LLM-backbone family filling the bin, and the paper's central contrast
+is confounded. That is the most damaging result this campaign could produce, which is why it is
+worth 4.5 GB and twenty minutes.
+
+### Five traps, all caught before a single campaign hour was spent
+
+* **ColModernVBERT is a LoRA fine-tune**, though its card presents full weights. The adapter was
+  written with `lora_expected = False`, and the mirror-image assertion that turning the liveness
+  guard off requires -- assert the ABSENCE rather than assume it -- found 178 live LoRA
+  parameters on the first smoke run. **A guard you switch off must be replaced by its opposite,
+  not by nothing.**
+* **The `native_dim` guard read the wrong field.** 4b-v2 keeps its token width in
+  `text_config.hidden_size`; `vision_config.hidden_size` sits right beside it holding 1,024, and
+  picking that would have produced a complete, plausible, wrong set of ratios for every recipe.
+* **The smoke's cache round-trip assumed right-padding.** ColModernVBERT pads on the LEFT, so a
+  positional `[:real]` slice compared cache row k against a source pad row and reported 0.53
+  error on a cache that was correct. MaxSim maxes over document tokens, so their order carries
+  no meaning: compare the surviving tokens, which now reads 1.5e-3.
+* **Two grid families were malformed** in ways that raise only at the scoring stage, hours of
+  embedding later: `stacks: [{pool: 0.5}]` (pool is a LIST) and a missing `fde: []` (indexed
+  unconditionally). A dry expansion found both in seconds and is now a mutation-tested test.
+* **The GPU gate starved its own second lane.** It waited on the MINIMUM free memory across both
+  devices, correct exactly once -- while a foreign job holds both -- and self-defeating the
+  moment our own work starts. Now per-device, resolving compute contexts by GPU UUID.
+
+### Two things known in advance, so they are not surprises later
+
+**`vidore19000s0-colembed/pca.npz` holds only 192 components today**, though `pca256` scores
+0.6255 against `pca192`'s 0.6198 -- so it was refit smaller after those runs. Slicing `[:512]`
+on it would silently yield 192 dims. Item (F) therefore runs under `--tag-suffix pcacurve`, which
+gives it disjoint run dirs (nothing is skipped, all six points share ONE basis) and keeps the
+rows out of every `tag_suffix == ""` filter, so no count the paper quotes can move. The MMDocIR
+fit was checked for the same trap and is fine at 512.
+
+**Exactly one existing certificate will demote when the battery grows.** `scripts/r1_battery_sensitivity.py`:
+NemoRet EigQ-2 at ViDoRe 19k sits at p = 3.00e-4 and drops below the Bonferroni threshold once
+the battery exceeds 166 tests, which this campaign will pass. Every other corrected certificate
+has at least 3.5x headroom and 31 of 41 sit at the 1e-5 floor. Expect one Table 2 superscript to
+change on a row this campaign did not touch, and do not mistake it for a result.
+
+### Close-out checklist (in order)
+
+1. `r1_frontier.py` rebuild, then `r1_cert_tests.py`, then `r1_gen_cert_table.py` -- cert.tex is
+   generated from `noninferiority.json`, never by hand (standing rule 2).
+2. `r1_bite_counts.py` and `r1_battery_sensitivity.py`; update every count in `tables/numbers.tex`.
+3. `r1_gen_doseresp_fig.py` picks up the PCA trajectory automatically once the suffixed rows exist.
+4. Table 1 gains two rows; the "ColNomic is the permissively licensed one" sentence is false once
+   ColModernVBERT lands, whatever the results say; Limitations' bin counts change.
+5. Page budget: the additions need another knapsack round. Two sources of slack come free -- (B)
+   shortens the substrate caveat, and (F) replaces the "ordering of four points" concession.
+
+---
+
 ## 5. Standing rules (do not violate)
 
 1. **Push to Overleaf after EVERY paper edit, without asking**: `git push origin main` **and**
