@@ -48,8 +48,23 @@ for k in 1641 1024 512 256 192 128; do
 done
 
 log "=== score the PCA-k curve at high power (2,419 queries, 19,252 pages)"
+# --tag-suffix pcacurve, for two independent reasons, both load-bearing.
+#
+# ONE BASIS. r1_grid skips any spec whose run dir already exists, and the dir is keyed by
+# (model, dataset, point, seed, method) WITHOUT the fit tag. ColEmbed already has pca128,
+# pca160, pca192, pca256 at this point from the vidore19000s0-colembed fit -- which today holds
+# only 192 components, though those runs plainly used more (pca256 scores 0.6255 against
+# pca192's 0.6198, so it was refit smaller afterwards). Without a suffix, four of the six points
+# would be skipped and silently keep a basis this curve did not fit, while the other two came
+# from k1641. A trajectory assembled from two bases is not a trajectory.
+#
+# COUNTS. Every ledger analysis in this study filters tag_suffix == "" for the main grid, so a
+# suffixed run cannot move \biteWideN, the certification battery, or any count the paper quotes.
+# These points are a side analysis of ColEmbed's own geometry, not new frontier configurations,
+# and they should not be counted as if they were.
 $PY -u scripts/r1_grid.py --transform-workers 12 --model $M --dataset vidore_v3 \
   --point all --seed s0 --family 4096f --fit-tag vidore19000s0-colembed-k1641 \
+  --tag-suffix pcacurve \
   --device cuda --queries-npz "$VQ" --cache-dir "$VC" || exit 1
 
 log "=== C19F_DONE"

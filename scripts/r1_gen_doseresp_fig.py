@@ -29,11 +29,19 @@ USABLE = Path("runs/r1_cert/usable_width.json")
 LEDGER = Path("runs/r1_frontier.csv")
 OUT = Path("paper/figures/fig_doseresp.pdf")
 
-# PCA-reduced representations, plotted as OFF-CURVE points. Without them the figure reads as a law
-# relating usable width to tolerance, which is more than the paper claims and more than is true:
-# PCA-128 sits at essentially the same usable width as the prefix-256 rung and tolerates more than
-# twice as much. Usable width orders tolerance within a family of representations, not across them,
-# and a figure that hides that is the wrong figure.
+# The PCA-k trajectory, plotted as a SECOND CURVE beside the prefix one. Without it the figure
+# reads as a law relating usable width to tolerance, which is more than the paper claims and more
+# than is true: PCA-128 sits at essentially the same usable width as the prefix-256 rung and
+# tolerates more than twice as much. Usable width orders tolerance within a family of
+# representations, not across them, and a figure that hides that is the wrong figure.
+#
+# Two points used to carry that job. Six make it a trajectory, which is the difference between
+# "these four ordered points dissociate width from d" -- what Sec. 5 currently has to concede --
+# and two curves that reach the same d by different routes and land at different tolerances.
+PCA_CURVE_KS = [1641, 1024, 512, 256, 192, 128]
+PCA_SUFFIX = "pcacurve"   # see scripts/_c19f_pca_curve.sh for why these runs are suffixed
+# Fallback for a tree where the curve has not been run yet: the two points that predate it, on
+# the main grid (empty tag_suffix). Keeps this script working on an older checkout.
 CONTRAST = [("nemotron-colembed-v2-8b-pca128", "pca128", "bin-pca128", "PCA-128"),
             ("nemotron-colembed-v2-8b-pca192", "pca192", "bin-pca192", "PCA-192")]
 
@@ -75,29 +83,49 @@ def native_band():
     return out or None
 
 
+def _ledger_rows(model, dataset, point, suffix):
+    import csv
+    return {r["method"]: r for r in csv.DictReader(LEDGER.open())
+            if r["model"] == model and r["dataset"] == dataset and r["point"] == point
+            and r["tag_suffix"].strip() == suffix}
+
+
 def contrast_points(model, dataset, point):
-    """(usable width, deficit, label) for the PCA rotations, from the two committed artifacts.
+    """(usable width, deficit, label) for the PCA trajectory, from the committed artifacts.
 
     Deficits come from the ledger the rest of the paper uses; usable widths from
     runs/r1_cert/usable_width.json, measured on the PCA-projected AND re-normalised vectors --
     which is what the recipe stores. Reading them off the raw eigenvalue spectrum instead skips
     that re-normalisation and reports 72.8% where the stored representation is 68.1%.
+
+    Prefers the suffixed PCA-curve runs, which share ONE basis by construction. Falls back to
+    the two pre-existing main-grid points so this script still works on a tree where the curve
+    has not been run. The two are never mixed: a trajectory assembled from two bases is not a
+    trajectory, and the fallback is labelled differently in the figure so nobody reads a
+    two-point fallback as the six-point result.
     """
     if not (USABLE.exists() and LEDGER.exists()):
-        return []
-    import csv
+        return [], False
     uw = json.loads(USABLE.read_text())
-    rows = [r for r in csv.DictReader(LEDGER.open())
-            if r["model"] == model and r["dataset"] == dataset and r["point"] == point
-            and not r["tag_suffix"].strip()]
-    by_method = {r["method"]: r for r in rows}
+
+    curve = _ledger_rows(model, dataset, point, PCA_SUFFIX)
+    out = []
+    for k in PCA_CURVE_KS:
+        key, full_m, comp_m = f"{model}-pca{k}", f"pca{k}", f"bin-pca{k}"
+        if key in uw and full_m in curve and comp_m in curve:
+            deficit = float(curve[full_m]["ndcg10"]) - float(curve[comp_m]["ndcg10"])
+            out.append((uw[key]["usable_width_pct"], deficit, f"{k}"))
+    if len(out) >= 3:
+        return sorted(out), True
+
+    base = _ledger_rows(model, dataset, point, "")
     out = []
     for label_key, full_m, comp_m, disp in CONTRAST:
-        if label_key not in uw or full_m not in by_method or comp_m not in by_method:
+        if label_key not in uw or full_m not in base or comp_m not in base:
             continue
-        deficit = float(by_method[full_m]["ndcg10"]) - float(by_method[comp_m]["ndcg10"])
+        deficit = float(base[full_m]["ndcg10"]) - float(base[comp_m]["ndcg10"])
         out.append((uw[label_key]["usable_width_pct"], deficit, disp))
-    return out
+    return sorted(out), False
 
 
 def main():
@@ -145,20 +173,33 @@ def main():
                                              label="native 128-d"))
         # legend is built after the data is plotted, below, so the series appear in it
 
-        cps = contrast_points(art["model"], art["corpus"], art["point"])
+        cps, is_curve = contrast_points(art["model"], art["corpus"], art["point"])
         if not cps:
             raise SystemExit(
                 f"no PCA contrast points from {USABLE} / {LEDGER}. Without them the figure "
                 "overclaims -- it reads as a law relating usable width to tolerance, which is "
                 "more than the paper claims and more than is true.")
-        if cps:
+        if is_curve:
+            # A connected trajectory: the whole point is that PCA and prefix reach the same d by
+            # different routes and land at different usable widths, so the eye must be able to
+            # follow each route. Only the endpoints are labelled -- six labels do not fit in
+            # 1.28 inches, and the interior points carry no argument the ends do not.
+            ax.plot([c[0] for c in cps], [c[1] for c in cps], "-D", color="#009E73",
+                    markersize=4, zorder=3, clip_on=False, label="PCA rotation")
+            for i in (0, len(cps) - 1):
+                cx, cy, disp = cps[i]
+                left = i == 0
+                ax.annotate(f"$d$={disp}", xy=(cx, cy), xytext=(-5 if left else 5, -4),
+                            textcoords="offset points", ha="right" if left else "left",
+                            va="center", fontsize=7.5, color="#00674c", zorder=4)
+        else:
             ax.plot([c[0] for c in cps], [c[1] for c in cps], "D", color="#009E73",
                     markersize=4.5, zorder=3, clip_on=False,
                     label="PCA rotation (other family)")
             # Left of the leftmost, right of the rest: below would collide with the x axis (the
             # points sit near the margin, which is near zero) and stacking them centred would
             # run the two labels into each other.
-            for i, (cx, cy, disp) in enumerate(sorted(cps)):
+            for i, (cx, cy, disp) in enumerate(cps):
                 left = i == 0
                 ax.annotate(disp, xy=(cx, cy), xytext=(-6 if left else 6, -3),
                             textcoords="offset points", ha="right" if left else "left",
@@ -181,8 +222,10 @@ def main():
 
         ax.set_xlabel("usable width $k_{90}/(d-1)$, int8 cache (%)")
         ax.set_ylabel("deficit at $8\\times$\n(nDCG@10 lost)")
-        ax.set_ylim(0, max(y) * 1.24)
-        ax.set_xlim(min(x) - 4.5, max(x) + 3)
+        # Both series bound the axes now: with six PCA points the trajectory can leave the
+        # prefix curve's range, and a clipped point would read as a missing one.
+        ax.set_ylim(0, max(y + [c[1] for c in cps]) * 1.24)
+        ax.set_xlim(min(x + [c[0] for c in cps]) - 4.5, max(x + [c[0] for c in cps]) + 3)
         ax.grid(axis="y", color="#dddddd", lw=0.5)
         ax.set_axisbelow(True)
 
