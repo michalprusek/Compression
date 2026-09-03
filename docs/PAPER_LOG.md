@@ -1366,3 +1366,83 @@ with twins: ColEmbed's deficits *grow* at full precision (int8 flatters compress
 and 4b-v2's *shrink* (int8 is harsher). The paper's existing sentence -- "the cache does not
 lean one way twice" -- is now supported by three checkpoints rather than two, with two of three
 leaning conservative.
+
+---
+
+## Round 8: the third corpus (launched 2026-09-03 evening)
+
+The review's most exposed point was that half the title stands on two similar page-image
+corpora and one switch. The user chose to spend compute here rather than on item B, and this
+round is the campaign. **Everything below the corpus facts is pre-registered in
+`runs/r1_cert/PREREGISTRATION_slides_corpus.md`, committed (6ca69be) before any slide was
+embedded.**
+
+### The corpus: REAL-MM-RAG slides
+
+`ibm-research/REAL-MM-RAG_FinSlides` + `_TechSlides`, test split only, as one corpus with two
+subsets. Measured from the parquets, not the card: **126 decks, 4,243 pages, 2,406 queries**,
+one gold page per query, every gold present. CDLA-Permissive-2.0, not gated. Loader
+`src/bench/datasets/realmmrag_slides.py`, eight tests including a mutation that empties the
+corpus and confirms the missing-gold guard fires.
+
+Why it and not ViDoRe v2: v2 is the same family and layout as v3 and would not answer the
+objection. Why not item B: see below -- its environment cannot be reproduced.
+
+Two caveats the paper must carry: queries are VLM-generated and LLM-filtered, not human
+labels; relevance is binary and single-gold, so a near-identical sibling slide from another
+quarter is an unlabeled near-relevant page. Both cancel to first order in a paired within-query
+certificate; neither cancels exactly.
+
+### What is predicted (regime per encoder, at-risk recipes, cross-fit band, battery family)
+
+Three wide checkpoints certify $8\times$ binarization on slides under correction; four narrow
+ones do not and certify EigQ-3 at $2.7\times$. Named as allowed to lapse without falsifying
+anything: ColNomic EigQ-2 (+0.0032), NemoRet EigQ-2 (+0.0038), ColModernVBERT EigQ-3 (+0.0032),
+and every pooling certificate -- slides are the layout that should stress pooling hardest.
+Falsifier: any encoder changes regime. The 83-cell battery family is fixed in the file so the
+Bonferroni denominator cannot shrink afterwards; sensitivity at the projected ~270 tests demotes
+only NemoRet EigQ-2 (predicted in Round 5) and the control `mmdocir/rq2`.
+
+### ColEmbed's environment cannot be reproduced, and the size of that is now measured
+
+Every published ColEmbed 8B index was embedded before 2026-08-25 in an environment with
+flash-attention; both venvs were rebuilt that day, the checkpoint's remote code now needs a
+transformers-5 class, and the venv that has it has no flash-attn. `_c20_env_equivalence.py`
+embedded the first 16 ViDoRe pages under transformers 5.12 + SDPA and compared them with the
+full-precision twin cache from 2026-07-28:
+
+| quantity | value |
+|---|---|
+| token-count mismatches | 0 |
+| per-token cosine, mean / min | 0.9986 / **0.862** |
+| relative Frobenius difference | **5.1%** |
+| MaxSim, 64 queries: Spearman mean / min | 0.991 / 0.971 |
+| top-1 agreement | 95.3% |
+
+**Not equivalent.** The reference I chose for a noise floor -- the same SDPA pass with a
+different batch split -- came out bit-identical (SDPA is deterministic), so "ratio to noise"
+was uninformative; the honest comparator is int8 quantization, whose relative error the paper
+already measured at 6.2%. The environment change perturbs embeddings about as much as the cache
+does. Three consequences, all applied:
+
+1. **ColEmbed joins the slides corpus under the `-sdpa` config**, a distinct name so no SDPA
+   index can be passed off as a published flash-attention one. Every deficit is within one
+   index, so the certificate is clean; only the cross-corpus comparison of *absolute* scores
+   would be confounded, and the paper never makes one.
+2. **ColEmbed's cross-fit is skipped**, exactly as the pre-registration made conditional.
+3. **Item B is dead**, not deferred: a full-precision MMDocIR twin embedded today would differ
+   from its int8 counterpart by environment about as much as by precision.
+
+And a fourth for the paper: the artifact cannot bit-reproduce the ColEmbed rows. That needs
+one quantified sentence in the reproducibility statement, not silence. A ViDoRe re-embed under
+SDPA (~29 GB int8, ~1 GPU-hour on the freed GPU) would answer the sharper question -- does the
+*certificate* survive the environment change -- and is the natural follow-up once slides land.
+
+### Campaign
+
+`scripts/_c20_slides.sh <smoke|run|crossfit> <models...>`: per-encoder venv (no single
+environment loads every checkpoint any more), a smoke stage on eight slides through the real
+call path before any embed, every stage idempotent so it can be relaunched on either GPU.
+Order: the four narrow encoders first (cheap, and ColModernVBERT's behaviour on a third corpus
+is the most informative single cell), then 4b-v2, NemoRet, ColEmbed-SDPA. Estimated total
+~5--6 GPU-hours, ~45 GB.
