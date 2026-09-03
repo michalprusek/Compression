@@ -273,6 +273,24 @@ def main():
     NR_METHODS = ["eq1", "eq2", "eq3", "ss8", "ss16", "ss32", "bin", "pool50", "pca384",
                   "pcapq256m64", "stack-pool50-pca256-m64"]
     NR_WIDE_METHODS = ["bin", "pca384", "pcapq256m64", "stack-pool50-pca256-m64", "pool50"]
+    # The two checkpoints from the C19 campaign (2026-09-03). 4b-v2 mirrors NemoRet's lists
+    # with PCA-320 as its byte-matched partner for 8x binarization (2560/8); ColModernVBERT is
+    # a 128-d encoder and carries the narrow list ColPali and the truncation control carry.
+    c4b, cmvb = "nemotron-colembed-v2-4b", "colmodernvbert"
+    C4B_METHODS = ["eq1", "eq2", "eq3", "ss8", "ss16", "ss32", "bin", "pool50", "pca320",
+                   "pcapq256m64", "stack-pool50-pca256-m64"]
+    C4B_WIDE_METHODS = ["bin", "pca320", "pcapq256m64", "stack-pool50-pca256-m64", "pool50"]
+    # The third corpus (REAL-MM-RAG slides, C20). Family FIXED IN ADVANCE in
+    # runs/r1_cert/PREREGISTRATION_slides_corpus.md, so the Bonferroni denominator was decided
+    # before any p-value existed and cannot have been trimmed to flatter a result. ColEmbed's
+    # slides index is the -sdpa config (see configs/models/nemotron-colembed-v2-8b-sdpa.yaml):
+    # its published flash-attention environment no longer exists, and the two differ by about
+    # as much as int8 quantization (runs/r1_cert/env_equivalence_colembed8b.json).
+    ces = "nemotron-colembed-v2-8b-sdpa"
+    def _slides_wide(pca): return ["bin", "pool50", "pool33", "pool25", pca, "pcapq256m64",
+                                   "stack-pool50-pca256-m64", "eq1", "eq2", "eq3", "ss8", "ss16", "ss32"]
+    SLIDES_NARROW = ["eq1", "eq2", "eq3", "ss8", "ss16", "ss32", "bin", "pool50", "pool33",
+                     "pool25", "pcapq64m16"]
     POOL_METHODS = ["pool50", "pool33", "pool25", "pool12",
                     "pool50-50-50-50-50-50-50-50-50-50-50-50"]
     corpora = {
@@ -336,6 +354,32 @@ def main():
                             f"*_{cn}_mmdocir_image_r1_all_s0_{{m}}", POOL_METHODS),
         "pool-ce-mmdocir": (f"*_{ce}_mmdocir_image_r1_all_s0_full",
                             f"*_{ce}_mmdocir_image_r1_all_s0_{{m}}", POOL_METHODS),
+        # --- C19: the mid-width checkpoint and the non-LLM narrow one ---
+        "c4b-19k": (f"*_{c4b}_vidore_v3_image_r1_all_s0_full",
+                    f"*_{c4b}_vidore_v3_image_r1_all_s0_{{m}}", C4B_METHODS),
+        "c4b-wide40k": (f"*_{c4b}_vidore_v3_image_r1_wide40k_s0_full",
+                        f"*_{c4b}_vidore_v3_image_r1_wide40k_s0_{{m}}", C4B_WIDE_METHODS),
+        "c4b-mmdocir": (f"*_{c4b}_mmdocir_image_r1_all_s0_full",
+                        f"*_{c4b}_mmdocir_image_r1_all_s0_{{m}}", C4B_METHODS),
+        "cmvb-19k": (f"*_{cmvb}_vidore_v3_image_r1_all_s0_full",
+                     f"*_{cmvb}_vidore_v3_image_r1_all_s0_{{m}}", NEW_METHODS),
+        "cmvb-mmdocir": (f"*_{cmvb}_mmdocir_image_r1_all_s0_full",
+                         f"*_{cmvb}_mmdocir_image_r1_all_s0_{{m}}", NEW_METHODS),
+        # --- C20: the third corpus, every encoder at point "all" ---
+        "slides-ce": (f"*_{ces}_realmmrag_slides_image_r1_all_s0_full",
+                      f"*_{ces}_realmmrag_slides_image_r1_all_s0_{{m}}", _slides_wide("pca512")),
+        "slides-nr": (f"*_{nr}_realmmrag_slides_image_r1_all_s0_full",
+                      f"*_{nr}_realmmrag_slides_image_r1_all_s0_{{m}}", _slides_wide("pca384")),
+        "slides-4b": (f"*_{c4b}_realmmrag_slides_image_r1_all_s0_full",
+                      f"*_{c4b}_realmmrag_slides_image_r1_all_s0_{{m}}", _slides_wide("pca320")),
+        "slides-cn": (f"*_{cn}_realmmrag_slides_image_r1_all_s0_full",
+                      f"*_{cn}_realmmrag_slides_image_r1_all_s0_{{m}}", SLIDES_NARROW),
+        "slides-cq": (f"*_{cq}_realmmrag_slides_image_r1_all_s0_full",
+                      f"*_{cq}_realmmrag_slides_image_r1_all_s0_{{m}}", SLIDES_NARROW),
+        "slides-cp": (f"*_{cp}_realmmrag_slides_image_r1_all_s0_full",
+                      f"*_{cp}_realmmrag_slides_image_r1_all_s0_{{m}}", SLIDES_NARROW),
+        "slides-cmvb": (f"*_{cmvb}_realmmrag_slides_image_r1_all_s0_full",
+                        f"*_{cmvb}_realmmrag_slides_image_r1_all_s0_{{m}}", SLIDES_NARROW),
     }
     cert = {}
     skipped = []

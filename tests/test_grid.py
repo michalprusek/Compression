@@ -178,6 +178,15 @@ def test_every_grid_family_expands_and_campaign_only_lists_resolve():
         "2560": "full,bin,bin-pca256,pca320,pcapq256m64,stack-pool50-pca256-m64,pool50",
         "128": "full,bin,pca64,pcapq64m16,pool50,pool25",
     }
+    # _c20_slides.sh (the third corpus) passes one list per family; each must expand too.
+    c20_only = {
+        "128": "full,bin,pca64,pcapq64m16,pool50,pool33,pool25",
+        "2560": "full,bin,bin-pca256,pca320,pcapq256m64,stack-pool50-pca256-m64,pool50,pool33,pool25",
+        "3072": "full,bin,pca384,pcapq256m64,stack-pool50-pca256-m64,pool50,pool33,pool25",
+        "4096": "full,bin,bin-pca256,pca512,pcapq256m64,stack-pool50-pca256-m64,pool50,pool33,pool25",
+    }
+    for fam, only in c20_only.items():
+        campaign_only[fam] = campaign_only.get(fam, "") + ("," if fam in campaign_only else "") + only
 
     for family in grid["families"]:
         specs = expand_grid(grid, family, fit_tag="FIT")

@@ -17,6 +17,13 @@ CN, CE = "colnomic-multimodal-7b", "nemotron-colembed-v2-8b"
 CQ, CP = "colqwen25-3b", "colpali-v1.3"
 D128 = "nemotron-colembed-v2-8b-d128"
 NR = "nemoret-colembed-3b-v1"
+C4B, CMVB = "nemotron-colembed-v2-4b", "colmodernvbert"
+# ColEmbed's slides index was embedded under the -sdpa config (its published flash-attention
+# environment no longer exists). The ROW is still ColEmbed -- same weights -- but the ledger
+# rows carrying its slides ratios live under the -sdpa name, so that one cell looks them up
+# under that name. Nothing else about the checkpoint changes.
+CES = "nemotron-colembed-v2-8b-sdpa"
+CELL_MODEL = {("Slides", "nemotron-colembed-v2-8b"): CES}
 
 # (row label, model) x (column label, battery-family prefixes).
 #
@@ -27,19 +34,24 @@ NR = "nemoret-colembed-3b-v1"
 # as the main families -- so each entry is a tuple and the (+k) count sees all of them. With a
 # bare string it under-counted: ColNomic-19k read (+2) while the prose counted pool50 as
 # certified there. NemoRet carries no pooling ladder of its own, hence its 1-tuples.
-ROWS = [("ColEmbed (4096-d)", CE), ("NemoRet (3072-d)", NR), ("ColNomic (128-d)", CN),
-        ("ColQwen (128-d)", CQ), ("ColPali (128-d)", CP), ("ColEmbed-d128", D128)]
-COLS = [("MMDocIR", {CE: ("ce-mmdocir", "pool-ce-mmdocir"), NR: ("nr-mmdocir",),
+ROWS = [("ColEmbed (4096-d)", CE), ("NemoRet (3072-d)", NR), ("4b-v2 (2560-d)", C4B),
+        ("ColNomic (128-d)", CN), ("ColQwen (128-d)", CQ), ("ColPali (128-d)", CP),
+        ("ColModernVBERT (128-d)", CMVB), ("ColEmbed-d128", D128)]
+# Columns: the two other corpora first, then the ViDoRe scale ladder. "Slides" is the third
+# corpus (REAL-MM-RAG, C20); its families are fixed in PREREGISTRATION_slides_corpus.md.
+COLS = [("MMDocIR", {CE: ("ce-mmdocir", "pool-ce-mmdocir"), NR: ("nr-mmdocir",), C4B: ("c4b-mmdocir",),
                      CN: ("mmdocir", "pool-cn-mmdocir"), CQ: ("cq-mmdocir",),
-                     CP: ("cp-mmdocir",), D128: ("d128-mmdocir",)}),
-        ("19k", {CE: ("ce-19k", "pool-ce-vidore"), NR: ("nr-19k",),
+                     CP: ("cp-mmdocir",), CMVB: ("cmvb-mmdocir",), D128: ("d128-mmdocir",)}),
+        ("Slides", {CE: ("slides-ce",), NR: ("slides-nr",), C4B: ("slides-4b",), CN: ("slides-cn",),
+                    CQ: ("slides-cq",), CP: ("slides-cp",), CMVB: ("slides-cmvb",)}),
+        ("19k", {CE: ("ce-19k", "pool-ce-vidore"), NR: ("nr-19k",), C4B: ("c4b-19k",),
                  CN: ("wide19k", "pool-cn-vidore"), CQ: ("cq-19k",),
-                 CP: ("colpali19k",), D128: ("d128-19k",)}),
-        ("40k", {CE: ("ce-wide40k",), NR: ("nr-wide40k",), CN: ("wide40k",),
+                 CP: ("colpali19k",), CMVB: ("cmvb-19k",), D128: ("d128-19k",)}),
+        ("40k", {CE: ("ce-wide40k",), NR: ("nr-wide40k",), C4B: ("c4b-wide40k",), CN: ("wide40k",),
                  CQ: ("cq-wide40k",)}),
         ("150k", {CE: ("ce-wide150k",), CN: ("wide150k",), CQ: ("cq-wide150k",)})]
 
-PRETTY = {"bin": "binary", "pca384": "PCA384", "pool50": "pool50", "pool33": "pool33", "pool25": "pool25",
+PRETTY = {"bin": "binary", "pca384": "PCA384", "pca320": "PCA320", "pca512": "PCA512", "pool50": "pool50", "pool33": "pool33", "pool25": "pool25",
           "eq1": "EigQ-1", "eq2": "EigQ-2", "eq3": "EigQ-3", "pcapq64m16": "PCA64$\\to$PQ16",
           "pcapq256m64": "PCA256$\\to$PQ64",
           "stack-pool50-pca256-m64": "stack", "stack-pool50-pca64-m16": "stack"}
@@ -79,15 +91,16 @@ def main():
     thr = 0.05 / len(cert)
     ratio = ratios_from_ledger()
 
-    lines = ["\\begin{tabular}{@{}lllll@{}}", "\\toprule",
-             " & MMDocIR & \\multicolumn{3}{c@{}}{ViDoRe wide (2{,}419 q)} \\\\",
-             "\\cmidrule(lr){2-2}\\cmidrule(l){3-5}",
-             "Encoder & (1{,}658 q) & 19k & 40k & 150k \\\\", "\\midrule"]
+    lines = ["\\begin{tabular}{@{}llllll@{}}", "\\toprule",
+             " & MMDocIR & Slides & \\multicolumn{3}{c@{}}{ViDoRe wide (2{,}419 q)} \\\\",
+             "\\cmidrule(lr){2-2}\\cmidrule(lr){3-3}\\cmidrule(l){4-6}",
+             "Encoder & (1{,}658 q) & (2{,}406 q) & 19k & 40k & 150k \\\\", "\\midrule"]
     n_nominal = 0
     for label, model in ROWS:
         cells = []
-        for _, fam_of in COLS:
+        for col_label, fam_of in COLS:
             fams = fam_of.get(model)
+            ledger_model = CELL_MODEL.get((col_label, model), model)
             if fams is None:
                 cells.append("--")
                 continue
@@ -103,7 +116,7 @@ def main():
             if not passed:
                 cells.append("--")
                 continue
-            known = {m for m, _ in passed if m in ratio[model]}
+            known = {m for m, _ in passed if m in ratio[ledger_model]}
             if not known:
                 raise SystemExit(
                     f"{label}/{fams}: none of the certified methods {sorted(m for m, _ in passed)} "
@@ -117,8 +130,8 @@ def main():
             # than a nominal-only one. Breaking the tie the other way marks the cell with a
             # superscript it has not earned and understates our own result.
             best_m, best_v = max(passed,
-                                 key=lambda mv: (ratio[model][mv[0]], mv[1]["p"] < thr))
-            r = ratio[model][best_m]
+                                 key=lambda mv: (ratio[ledger_model][mv[0]], mv[1]["p"] < thr))
+            r = ratio[ledger_model][best_m]
             mark = "" if best_v["p"] < thr else "\\textsuperscript{n}"
             if mark:
                 n_nominal += 1
