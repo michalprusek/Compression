@@ -1206,3 +1206,59 @@ filed prediction -- and was committed while both new checkpoints' indexes were s
 git proves the mapping predates the measurement. Eighteen tests, including one asserting the
 script's thresholds against the RULE file's own prose so the two cannot drift apart.
 `scripts/_c19_lane0.sh` records the lane that was previously an inline command.
+
+### Round 6 addendum: the check pass, and what re-reading my own diff caught
+
+Asked to verify the round above, I re-read every changed sentence against the artifacts rather
+than against memory. That found **one error introduced by the round itself** and **three more
+stale macros**, all of the same class as the 128/12 defect.
+
+**The error I introduced.** Compressing a paragraph for space turned "one-page draws certify
+eight of eight and ten of ten" into "only seven of ten on ColPali, against ten of ten on
+ColEmbed". Wrong twice: `fitsize.json` holds **ColNomic only**, and its 8/8 and 10/10 are the
+two **corpora** (ViDoRe wide19k and MMDocIR), not two encoders. Restored, and the paragraph now
+*names* ColNomic — which it never did, though its subject is ColEmbed's PCA basis, so every
+reader was being invited to attribute the fit-size study to the wrong checkpoint.
+**Lesson: compressing a sentence that carries two numbers is a numbers edit, not a prose edit,
+and has to be re-sourced like one.**
+
+**Three more stale macros, found by regenerating rather than reading.** Running
+`scripts/r1_bite_counts.py` confirmed `\biteWideWorse` = 159 and `\biteWideRescued` = 14 (so the
+round's headline fix was right) and exposed:
+
+| macro | was | is | why |
+|---|---|---|---|
+| `\certAtHalf` | 17 | **34** | computed at 157 tested high-power configurations |
+| `\certAtDelta` | 41 | **71** | population is now 216 |
+| `\certAtDouble` | 86 | **126** | " |
+| `\biteOverRecipes` | 45 | **64** | never referenced until this round wired it in |
+
+The first three are one defect: `\biteWideN` was regenerated when the population grew from 157
+to 216, and these three were not, so Sec. 4 paired a 216-configuration population with counts
+drawn from a 157-configuration one. **The old `\certAtDelta` was 41 and `\battCorrected` is
+also 41** — unrelated quantities, and almost certainly why the staleness survived several
+read-throughs. The macro file now records that coincidence in place.
+
+`\biteOverRecipes` is the sharpest instance: this round wired a *defined-but-unreferenced* macro
+into the prose to honour the "we report both" promise, and in doing so promoted a stale number
+to load-bearing. **A macro that nothing references has never been checked by anything. Regenerate
+before citing it, not after.**
+
+**Two trimming omissions restored**: "post-hoc" in the novelty claim (it scopes the claim to the
+compressors we actually compare against, and dropping it silently broadened an unfalsifiable-
+sounding sentence), and the Wilcoxon result on the sweep — a test that *did* fire, and therefore
+exactly the kind of result a compression pass must not quietly drop.
+
+**Verified against artifacts and unchanged** (recorded so the next round need not redo it): all
+five battery macros (134 / 55 / 31 / 41 / 14 from `noninferiority.json`); every Table 1 usable
+width and $k_{90}$ from `spectrum.json`; ColBERTv2's 71.7% on NQ; the top-eigendirection shares
+(NemoRet 51.6%, ColEmbed 87.4%, narrow 6.1--13.2%, so "52% and 87%" against "6--13%" is right);
+the H-Pool figures (89.3% / 97.0% of base, deficits 0.0654 / 0.0193, both refused); the deep
+ladder's nine slopes and their $t$/Wilcoxon values; and that ColNomic genuinely reaches $8\times$
+at $\delta = 0.02$ while missing it at $0.01$.
+
+**One artifact/ledger drift noted, not acted on.** `fitsize.json` records 8 one-page draws on
+ViDoRe; the ledger now carries 15, all certified. The paper's "eight of eight" matches the
+committed artifact and is conservative, so it stands until the campaign close-out regenerates
+both together. ColQwen's one-page draws are 8/10, which would strengthen the checkpoint-property
+argument if it were reported.
