@@ -29,7 +29,13 @@ export TOKENIZERS_PARALLELISM=false
 PY=/data/prusek/venvs/nemoret/bin/python
 CPU=/data/prusek/SUJBOT_benchmarks/.venv/bin/python
 M=nemotron-colembed-v2-8b
-VC=data/index/vidore_v3/$M/image/mv_pooled_all
+# ColEmbed's ViDoRe cache is PER-SUBSET, not pooled, and the order is load-bearing: CorpusCache
+# concatenates the dirs as given and every page index downstream is positional, so a different
+# order silently scores the wrong pages. This is the same ORDER _c13/_c14/_c15 use. The first
+# version of this script assumed mv_pooled_all and died on a missing directory -- which is the
+# good failure; the bad one would have been a pooled cache existing in the wrong order.
+ORDER=(finance_fr finance_en computer_science hr energy industrial pharmaceuticals physics)
+VCARGS=(); for s in "${ORDER[@]}"; do VCARGS+=(--cache-dir "data/index/vidore_v3/$M/image/mv_subset_$s"); done
 VQ=data/index/vidore_v3/$M/_queries_english.npz
 FIT=data/index/_r1_fits/vidore19000s0-colembed-k1641
 log () { echo "$(date '+%m-%d %H:%M:%S') [F] $*"; }
@@ -43,7 +49,7 @@ log "=== usable width of each PCA-k representation (CPU, no model)"
 # The descriptor reading for the projected representation, not for the native one: this is the
 # x-axis of the new trajectory, and it is read the same way as every row of Table 1.
 for k in 1641 1024 512 256 192 128; do
-  $CPU -u scripts/r1_usable_width.py --cache-dir "$VC" --label "$M-pca$k" \
+  $CPU -u scripts/r1_usable_width.py "${VCARGS[@]}" --label "$M-pca$k" \
     --pca-path "$FIT/pca.npz" --pca-dims "$k" \
     --out runs/r1_cert/usable_width.json || exit 1
 done
@@ -66,6 +72,6 @@ log "=== score the PCA-k curve at high power (2,419 queries, 19,252 pages)"
 $PY -u scripts/r1_grid.py --transform-workers 12 --model $M --dataset vidore_v3 \
   --point all --seed s0 --family 4096f --fit-tag vidore19000s0-colembed-k1641 \
   --tag-suffix pcacurve \
-  --device cuda --queries-npz "$VQ" --cache-dir "$VC" || exit 1
+  --device cuda --queries-npz "$VQ" "${VCARGS[@]}" || exit 1
 
 log "=== C19F_DONE"
