@@ -1,0 +1,25 @@
+# CC-BY-NC-4.0 license — research/benchmark use only, not for production
+#
+# WHY A SECOND CONFIG FOR THE SAME WEIGHTS. Every published ColEmbed number was embedded under
+# transformers 4.x with flash-attention, in an environment that no longer exists on any host:
+# both venvs were rebuilt 2026-08-25, and the checkpoint's remote code now imports a Qwen3-VL
+# class that only transformers 5 provides, while the venv that has transformers 5 has no
+# flash-attn. This config is the only way the checkpoint loads today: SDPA attention under
+# transformers 5. It carries a distinct name so nothing in the ledger can silently pass an
+# SDPA index off as one of the published flash-attention ones. scripts/_c20_env_equivalence.py
+# measures how much the two environments actually differ, on the same pages, before any
+# corpus is embedded with this config.
+name: nemotron-colembed-v2-8b-sdpa
+adapter: nemotron_colembed
+hf_id: nvidia/nemotron-colembed-vl-8b-v2
+scoring: maxsim
+dtype: bfloat16
+attn_implementation: sdpa
+batch_size_text: 16
+batch_size_image: 8
+max_pixels: null
+extra:
+  native_dim: 4096  # asserted at load; every byte count and ratio downstream is keyed to it
+  chunk_size: 128
+  chunk_size_text: 32
+  score_query_batch: 16
