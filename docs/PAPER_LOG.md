@@ -1262,3 +1262,80 @@ ViDoRe; the ledger now carries 15, all certified. The paper's "eight of eight" m
 committed artifact and is conservative, so it stands until the campaign close-out regenerates
 both together. ColQwen's one-page draws are 8/10, which would strengthen the checkpoint-property
 argument if it were reported.
+
+---
+
+## Round 7: the descriptor's primary falsifier fired (2026-09-03)
+
+**ColModernVBERT falsified the pre-registered prediction, and it is not close.** The rule read
+its usable width as **55.9%**, below the 59% edge, and therefore licensed the WIDE branch:
+$8\times$ binarization certifies. Filed 12:41 UTC, before a single page was scored.
+
+| corpus | uncompressed | binary $8\times$ | deficit |
+|---|---|---|---|
+| ViDoRe, 2,419 q | 0.4264 | 0.3888 | **+0.0376** = 3.8x the margin |
+| MMDocIR, 1,658 q | 0.5816 | 0.5459 | **+0.0357** = 3.6x the margin |
+
+This is the falsifier exactly as `PREREGISTRATION_colmodernvbert_RULE.md` wrote it: *"a
+checkpoint below 59% that cannot certify 8x binarization"*.
+
+**It is robust to the one caveat the rule itself raised.** That file warned that a 250M encoder
+might have a degenerate per-query distribution and that its MDE should be read beside its
+verdict. That caveat does not apply here: the deficit *itself* exceeds the margin by nearly
+fourfold, so this is an effect-size refusal, which no amount of power would cure. A power
+argument could rescue a near-miss; it cannot rescue this.
+
+### What the checkpoint actually does: it behaves narrow
+
+| ViDoRe recipe | deficit | |
+|---|---|---|
+| EigQ-3, $2.7\times$ | +0.0032 | inside |
+| pool50, $2\times$ | +0.0072 | inside |
+| EigQ-2, $4\times$ | +0.0171 | outside |
+| PCA-64, $2\times$ | +0.0203 | outside |
+| binary, $8\times$ | +0.0376 | outside |
+| EigQ-1, $8\times$ | +0.0682 | outside |
+
+EigQ-3 at $2.7\times$ and pooling at $2\times$, nothing beyond: the same shape as ColNomic,
+ColQwen and ColPali.
+
+### The two consequences point in opposite directions, and both are real
+
+1. **The confound test PASSES, in the reassuring direction.** The narrow bin was entirely LoRA
+   fine-tunes of multi-billion-parameter decoder LLMs, so "narrow encoders behave alike" could
+   have been a fact about that family. ColModernVBERT is a 250M bidirectional encoder with no
+   LLM decoder, MIT-licensed, and it behaves narrow anyway. The reviewer's point 2 objection to
+   the narrow bin is answered.
+2. **The descriptor's THRESHOLD does not transfer.** Usable width said wide at 55.9% and was
+   wrong. The 59--67% band was calibrated on prefix truncations of one checkpoint, and this is
+   the first native checkpoint to test it from below. It fails.
+
+### The mechanism was right where the descriptor was wrong
+
+Section 5 explains the wall by *where the magnitude sits*: a sign code discards magnitude,
+cheap exactly when magnitude lives in the few directions the surviving signs resolve, and the
+top eigendirection carries 52% and 87% of the wide checkpoints' energy against 6--13% of the
+narrow ones'. **ColModernVBERT's top eigendirection carries 6.9%** -- narrow-like -- while its
+usable width says wide. The two signals had never disagreed before; here they do, and the
+mechanism predicted correctly while the descriptor did not.
+
+That is a better paper than the one we had, and it is only available because the prediction was
+filed first. Section 5 needs rewriting around it: usable width separates the bins *among the
+checkpoints it was calibrated on* and its numeric threshold is not portable; the
+top-eigendirection share is the better candidate and should be reported as such, with the
+caveat that it is now a post-hoc reading on this checkpoint.
+
+### What still has to happen before any of this reaches the paper
+
+The deficits above are aggregate nDCG differences, not certificates. `r1_cert_tests.py` must
+rebuild the battery with these cells in it before Table 2 or any count moves, and that battery
+also decides the NemoRet EigQ-2 demotion already predicted in Round 5.
+
+### The run also crashed, after the decisive part
+
+The descriptive 92-query sweep died on
+`FileNotFoundError: data/index/_r1_fits/vidore500s0-cmvb/ss.npz`. The prep stage fits PCA and
+PQ per ladder point but **not a spectral basis**, while the 128-family grid expands `eq1/2/3`,
+which need one. Every decisive high-power cell on both corpora had already been written, so
+nothing that bears on the prediction is missing -- only the trajectory. Fix before re-running:
+either fit `ss.npz` per point in prep, or pass `--only` to the sweep so it expands no eq specs.
