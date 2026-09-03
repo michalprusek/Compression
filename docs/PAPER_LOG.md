@@ -1089,3 +1089,120 @@ table originally planned — three recipes and one number did not need a float.
   operators; they live in `runs/r1_cert/external_baseline.json` beside the other side evidence.
   `tests/test_bite_counts.py` still reproduces 754/610/534/360 and 157/29/0 from the committed
   ledger — the larger counts seen on the compute server come from uncommitted runs.
+
+---
+
+## Round 6: the ten-point review (2026-09-03)
+
+A ten-point critique arrived, estimating "borderline to weak accept" in the present form. Its
+summary of the likely reviewer reaction is worth keeping verbatim, because it names the two
+attacks the paper is most exposed to: half the title stands on two very similar corpora and one
+switch, and the wide regime is confounded with NVIDIA lineage.
+
+Points were verified against the repository before acting. Two turned up defects the critique
+itself had not spotted; two were argued down.
+
+### The best finding was not in the critique: Sec. 6 refuted its own opening sentence
+
+The section opened *"The scale test finds no drift: no recipe's per-query OLS slope ... differs
+robustly from zero."* That is failure-to-reject used as evidence of absence -- the exact
+inference the paper is built to replace -- and worse, **the paper's own high-power re-fit
+contradicts it**. On the nested 2,419-query ladder three of eleven slopes are individually
+non-zero:
+
+| recipe | slope/doubling | upper95 | ceiling | t p |
+|---|---|---|---|---|
+| ColEmbed PCA-256→PQ-64 | +0.00076 | +0.00107 | **0.32 pt** | 5.5e-5 |
+| ColEmbed stack (124×) | +0.00053 | +0.00083 | 0.25 pt | 3.5e-3 |
+| ColNomic EigQ-1 | +0.00054 | +0.00093 | 0.28 pt | 2.3e-2 |
+
+The other eight are null; the worst ceiling over all eleven is 0.32 nDCG points against a
+1.0-point margin. So the honest statement is **stronger** than the one that stood: drift with
+scale is *real and certified negligible*, not undetected. Rewritten to lead with the bound,
+which is a certificate of the same shape as every other in the paper -- an upper bound below the
+margin -- with the significant slopes disclosed as what makes the bound worth having.
+**Lesson: the instrument a paper sells must be turned on the paper's own null results first;
+this one had been left in the old idiom for two rounds.**
+
+### A stale count, with its replacement macros already sitting unused
+
+Sec. 4 read *"Of the 128 the paired test calls significantly worse, 12 certify as
+non-inferior"* -- bare digits, against `\biteWideWorse` = 159 and `\biteWideRescued` = 14, which
+`numbers.tex` had defined *specifically to replace them* and which nothing referenced. The prose
+also contradicted its own neighbours: the same sentence quotes 216 configurations and 57 with no
+significant difference, and 216 − 57 = 159, not 128. Recount from the ledger confirms 14
+rescued and both named examples (ColNomic pool50 at all three ViDoRe sizes, ColPali EigQ-2 at
+19k). Now read from the macros, as does the distinct-recipe count beside `\biteDeepOver` that
+"we report both" had promised and never delivered.
+**Lesson: defining a macro is not using it. An audit that lists macros defined-but-unreferenced
+would have caught this the day it was written** -- there are seven others, all deliberate
+("kept, not deleted"), so the check has to be read, not automated into a failure.
+
+### The 300-fold overclaim, conceded
+
+The abstract said growing the corpus 300-fold leaves every regime unchanged. The *certified*
+span along scale is the high-power nested ladder, 19,252 → 150,253 pages = **7.8-fold**, 2.96
+doublings; the 300-fold sweep is descriptive at an MDE of 2.7--11 points. Both halves now carry
+their tier, in the abstract and in contribution (ii).
+
+### Accepted and done
+
+* **Latency claim was false for the wide encoders.** "Answer in about a second by exhaustive
+  exact scan" holds for a 128-d index; ColEmbed's 150k index is 469 GB and exceeds one
+  accelerator. Scoped, and turned into motivation for compression rather than a caveat.
+* **Dense baseline and reranker named** (Qwen3-VL-Embedding-8B and its 8B reranker sibling),
+  with the hardware, so 7.1 s is attributable.
+* **"44 GB for the two 128-dimensional ones"** read as combined; it is 44 GB *each*.
+* **Fig. 2 showed one wide ladder while the text claimed two.** Caption now states one encoder
+  per regime is shown and points at Table 2, the fallback its own TODO specified.
+* **EigQ's post-hoc disclosure** now names ColPali, NemoRet and the truncation control as
+  added *after* the 17-candidate search and therefore outside its sample, which is the
+  held-out question the critique asked.
+* **Reimers & Gurevych (ACL 2021) added** -- the curse of low-dimensional retrieval at large
+  index sizes. This was the critique's best scientific point: without a mechanism predicting
+  that compression *should* degrade with scale, our null reads as expected rather than
+  informative. It now has a prior to contradict.
+
+### Argued down
+
+* **"Add explicit RQ1--RQ3."** Refused. The paper is deliberately single-claim, with the ping
+  verbatim in intro and conclusion (standing user constraint). Three research questions would
+  dilute exactly the structure that was built on purpose, and ECIR does not require them.
+* **"Move key numbers from prose into compact tables."** Refused as stated: the paper carries
+  only two floats, and `crossfit.tex` / `interaction.tex` / `production.tex` were already cut
+  for space and ship with the artifact. Adding a table *costs* page budget, it does not save it.
+
+### The page budget is the binding constraint, and it priced everything
+
+The paper was at exactly 12/12 with no slack. The additions above pushed it to 13 (653 chars of
+body spilling past the References heading), and getting back to 12 took **four trimming passes
+over seventeen paragraphs** plus a 6--7% reduction of both figures. Spill went 653 → 376 → 302 →
+176 → 0. This is why the critique's remaining literature asks (anisotropy / rogue dimensions,
+ScaNN, LVQ, Lakens, WARP, ColBERTer, BPR) were **not** added: each is a real citation, and there
+is no page to put it on without cutting a result.
+
+**Tooling lesson, recorded because it worked**: the trim passes ran through a script that
+applies each exact-match rewrite and **writes the file after every hit**, printing per-anchor
+ok/MISS. The failure this avoids is in Round 4 -- a batch asserting on every anchor and writing
+at the end loses every successful edit when one anchor misses, and anchors go stale the moment
+an earlier edit reflows a paragraph. Four passes, seventeen anchors, zero misses.
+
+### Deferred to compute (the two strongest points, both blocked on runs)
+
+The critique's points 2 (wide regime confounded with NVIDIA lineage) and 5 (int8 substrate) are
+exactly what the C19 campaign was built to answer, and it had been stopped on 2026-09-01 with
+its partial index cleaned up. **Relaunched 2026-09-03**, both lanes, after the VPN came back.
+Also still open and needing runs: the grid holes (point 4), an unrotated scalar-quantization
+baseline (point 3), a third corpus, and the ColBERTv2 ladder past 150k passages.
+
+### One change to how the campaign runs
+
+The prediction step between the embed and the scoring was a **human** step: read the measured
+usable width, hand-write the prediction the rule turns it into. That stalls an unattended chain
+for hours and, worse, hands a person the number before they write the prediction it is meant to
+precede. `scripts/_c19_file_prediction.py` now applies the committed rule mechanically -- the
+59/67 band as constants, the only input a number it does not produce, refusing to overwrite a
+filed prediction -- and was committed while both new checkpoints' indexes were still empty, so
+git proves the mapping predates the measurement. Eighteen tests, including one asserting the
+script's thresholds against the RULE file's own prose so the two cannot drift apart.
+`scripts/_c19_lane0.sh` records the lane that was previously an inline command.
