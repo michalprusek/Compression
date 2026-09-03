@@ -201,12 +201,11 @@ them~\cite{weaviaterq2026}; here the codes are the whole index, with no full-pre
 rescore against.
 
 \emph{Scale, and what counts as evidence.} Only dense text retrieval has asked whether compression
-survives corpus growth, and there is a mechanism predicting it should not: as a collection grows
-the score gaps around the top ranks narrow, so a low-dimensional index loses accuracy a
-full-width one keeps~\cite{reimers2021curse}. CoRECT sweeps 10\,K--100\,M passages for
-single-vector text bi-encoders and finds the best method model-dependent~\cite{caspari2026corect};
-its ladder design shapes ours, but it asks which method wins rather than how far a checkpoint can
-be pushed, and its safety verdict rests on no significant difference, the inference
+survives corpus growth, and a mechanism predicts it should not: as a collection grows the score
+gaps around the top ranks narrow, so a low-dimensional index loses accuracy a full-width one
+keeps~\cite{reimers2021curse}. CoRECT sweeps 10\,K--100\,M passages for single-vector text
+bi-encoders and finds the best method model-dependent~\cite{caspari2026corect}; its ladder
+shapes ours, but it asks which method wins rather than how far a checkpoint can be pushed, and its safety verdict rests on no significant difference, the inference
 \cref{sec:cert} replaces, as elsewhere~\cite{reneuir2022,hakaribench2026,colbandit2026}. IR's
 evaluation literature has made both halves of that case, that a non-significant result at low
 power says little~\cite{sakai2016power,urbano2019significance} and that a family of tests needs
@@ -214,8 +213,8 @@ correction~\cite{carterette2012multiple}, and has proposed non-inferiority tests
 cheaper-system claim~\cite{sakai2025equiv}; the certificate builds on all three. One pruning
 study applies a two-sided equivalence test at $\pm0.05$ nDCG@10 to pruned text
 ColBERT~\cite{schlatt2026pruning}; ours is one-sided, pre-registered at $0.01$ and swept over
-scale. We know of no work combining visual late interaction, swept scale, composed recipes and
-certification~\cite{lirworkshop2026}.%
+scale. We know of no work combining visual late interaction, swept scale, composed post-hoc
+recipes and certification~\cite{lirworkshop2026}.
 
 \section{Operators, Encoders and Corpora}\label{sec:setup}
 
@@ -514,7 +513,8 @@ worth having: three of the eleven slopes are individually non-zero ($p = 5\times
 0.023), so drift with scale is real here and certified negligible, not merely undetected. The
 92-query sweep bounds it at 1.9--3.6 points instead, above the margin, which is that sweep's
 power and not a steeper slope: its nine slopes run $-0.0010$ to $+0.0029$ per doubling, three
-nominally significant by permutation and none surviving a per-query $t$ test.
+nominally significant by permutation and none surviving a per-query $t$ test, though
+Wilcoxon fires for one.
 
 % TODO(fig:deficit): this figure shows ONE wide ladder while the text now claims both wide
 % checkpoints certify -- a reviewer will flag the mismatch. The fix is armed on repro-fixes
@@ -577,14 +577,14 @@ wrong about sign codes, more tolerant here than on any visual 128-dimensional en
 \emph{Nor does the fit.} PCA, PQ and EigQ need a basis fitted on documents; were that fit
 corpus-specific, tolerance would be too by construction. ColEmbed's PCA-256 basis fitted on one
 public corpus and applied to the other lands within $-0.005$ to $+0.002$ of its in-domain
-counterpart, and transfers between sibling fine-tunes of Qwen2.5-VL~\cite{qwen25vl} too, scoring
-each with the other's basis costing $-0.004$ to $+0.006$ across three recipes, twice slightly
-\emph{helpful}. It also saturates almost immediately: refitting the EigQ basis on 1 to 200 pages
+counterpart, and transfers between sibling fine-tunes of Qwen2.5-VL~\cite{qwen25vl} too, each
+scored with the other's basis costing $-0.004$ to $+0.006$ over three recipes, twice slightly
+\emph{helpful}. It also saturates at once: refitting ColNomic's EigQ basis on 1 to 200 pages
 certifies in all twelve cases across both corpora, the deficit flat in the fitting data (0.0016
-at one page, 0.0009 at two hundred). The fit needs tokens, not a representative sample, so how
-many pages supply them is a checkpoint property: on ColPali, emitting 2.2 times fewer tokens per
-page, only seven of ten one-page draws certify, against ten of ten on ColEmbed, and our default
-is two hundred. Finer variation is where our evidence runs out: EigQ-3's group mean
+at one page, 0.0009 at two hundred), its one-page draws certifying eight of eight on ViDoRe and
+ten of ten on MMDocIR. The fit needs tokens, not a representative sample, so how many pages
+supply them is a checkpoint property: on ColPali, emitting 2.2 times fewer tokens per page, only
+seven of ten certify, and our default is two hundred. Finer variation is where our evidence runs out: EigQ-3's group mean
 deficits across ViDoRe's eight domains span 0.0098 at 150k, as wide as the margin.
 
 \section{What Follows, and What Does Not}\label{sec:production}
@@ -623,7 +623,7 @@ about late-interaction indexes, not whether to hold one: a dense
 Qwen3-VL-Embedding-8B~\cite{qwen3vlembed} index at a third the bytes of ColEmbed's $124\times$
 stack, reranked at depth 20 by its 8B reranker sibling, reaches \rerankWide{} against late
 interaction's \ceFullWide{}, winning on quality and bytes but costing a second model and 7.1\,s
-against 47.6\,ms on one L40S, a $150\times$ gap that settles it wherever search is interactive.
+against 47.6\,ms, a $150\times$ gap that settles it wherever search is interactive.
 
 \emph{Conclusion.} Compression tolerance belongs to the checkpoint, not to the corpus: a recipe can be certified once and shipped with the weights, and the sharpest evidence is
 a manipulation inside one checkpoint.
