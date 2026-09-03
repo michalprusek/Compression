@@ -31,7 +31,7 @@ PREREG=runs/r1_cert/PREREGISTRATION_slides_corpus.md
 CPU=/data/prusek/SUJBOT_benchmarks/.venv/bin/python
 COLNOMIC=/data/prusek/venvs/colnomic/bin/python
 NEMORET=/data/prusek/venvs/nemoret/bin/python
-MODE=${1:?usage: _c20_slides.sh <smoke|run|crossfit> <model> [model ...]}; shift
+MODE=${1:?usage: _c20_slides.sh <smoke|run|crossfit|crossfit-reverse> <model> [model ...]}; shift
 log () { echo "$(date '+%m-%d %H:%M:%S') [C20-$MODE] $*"; }
 echo $$ > "data/logs/c20_${MODE}_gpu${GPU:-x}.pid"
 
@@ -73,16 +73,29 @@ for M in "$@"; do
     log "smoke OK $M"; continue
   fi
 
-  if [ "$MODE" = crossfit ]; then
-    # ViDoRe basis applied to slides. The reverse direction (slides basis on ViDoRe) needs the
-    # encoder's ViDoRe cache in corpus order and is run by _c20_crossfit_reverse.sh.
+  # Cross-fit, pre-registered in both directions. Suffixes follow the ledger's convention
+  # (ft-<where the basis was fitted>), so `tag_suffix == ""` filters keep excluding them and no
+  # count the paper quotes can move. ColEmbed is excluded from both directions by the caller:
+  # its ViDoRe basis was fitted on flash-attention embeddings and its slides index is SDPA,
+  # so a cross-fit would confound basis transfer with the environment change.
+  PCA_ONLY="$(echo "${ONLY[$M]}" | tr , '\n' | grep -E 'pca|stack' | paste -sd,)"
+  if [ "$MODE" = crossfit ]; then           # ViDoRe basis -> slides
     VTAG=vidore19000s0-${SHORT[$M]}
     [ -f "data/index/_r1_fits/$VTAG/pca.npz" ] || { log "skip crossfit $M: no $VTAG fit"; continue; }
     [ -f "$QNPZ" ] || { log "skip crossfit $M: no query dump yet"; continue; }
     $PY -u scripts/r1_grid.py --transform-workers 8 --model "$M" --dataset $DS --point all \
-      --seed s0 --fit-tag "$VTAG" --tag-suffix ft-vidore --device cuda \
-      --only "$(echo "${ONLY[$M]}" | tr , '\n' | grep -E 'pca|stack' | paste -sd,)" \
-      --queries-npz "$QNPZ" || log "!! crossfit grid failed $M"
+      --seed s0 --fit-tag "$VTAG" --tag-suffix ft-vid19k --device cuda \
+      --only "$PCA_ONLY" --queries-npz "$QNPZ" || log "!! crossfit grid failed $M"
+    continue
+  fi
+  if [ "$MODE" = crossfit-reverse ]; then   # slides basis -> ViDoRe at 19k (point all)
+    [ -f "data/index/_r1_fits/$TAG/pca.npz" ] || { log "skip reverse $M: no $TAG fit yet"; continue; }
+    VQ=data/index/vidore_v3/$M/_queries_english.npz
+    [ -f "$VQ" ] || { log "skip reverse $M: no ViDoRe query dump"; continue; }
+    # r1_grid resolves the ViDoRe cache itself (pooled, else the per-subset dirs in block order)
+    $PY -u scripts/r1_grid.py --transform-workers 8 --model "$M" --dataset vidore_v3 --point all \
+      --seed s0 --fit-tag "$TAG" --tag-suffix ft-slides --device cuda \
+      --only "$PCA_ONLY" --queries-npz "$VQ" || log "!! reverse crossfit failed $M"
     continue
   fi
 
