@@ -1339,3 +1339,30 @@ PQ per ladder point but **not a spectral basis**, while the 128-family grid expa
 which need one. Every decisive high-power cell on both corpora had already been written, so
 nothing that bears on the prediction is missing -- only the trajectory. Fix before re-running:
 either fit `ss.npz` per point in prep, or pass `--only` to the sweep so it expands no eq specs.
+
+### Round 7 addendum: 4b-v2's substrate check, and a second failure of the parity bar
+
+**4b-v2 fails the pre-registered int8 parity bar, as ColEmbed does** -- and by almost the same
+amount: Spearman mean **0.9551** against the 0.999 threshold, 2,416 of 2,419 queries below it,
+worst query 0.514. So the two Qwen3-VL-based wide checkpoints both fail it while NemoRet
+(Llama-3.2) passes at 0.9993 and every 128-d encoder passes. That looks like a property of the
+backbone family, not of width.
+
+**But the fp16 twin confirms the verdict, and int8 is the harsher substrate here:**
+
+| substrate | full | binary $8\times$ | deficit |
+|---|---|---|---|
+| int8 | 0.6172 | 0.6148 | +0.0024 |
+| fp16 | 0.6169 | 0.6167 | **+0.0002** |
+
+At full precision the binarization deficit is essentially zero. So failing the parity bar does
+not put the certificate in doubt; it obliges the substrate check, and the check passes twice
+over -- the verdict is identical and int8 *understates* the recipe.
+
+This materially strengthens the answer to the review's substrate point. The paper currently
+rests that argument on one checkpoint's fp16 twin (ColEmbed at ViDoRe 19k). It now has a second,
+on a different checkpoint, in the conservative direction. Tally across the three checkpoints
+with twins: ColEmbed's deficits *grow* at full precision (int8 flatters compression), NemoRet's
+and 4b-v2's *shrink* (int8 is harsher). The paper's existing sentence -- "the cache does not
+lean one way twice" -- is now supported by three checkpoints rather than two, with two of three
+leaning conservative.
