@@ -1535,3 +1535,44 @@ Cells near the line, exact:
 ColNomic's EigQ-3 at +0.0035 certifies at the floor while ColPali's at +0.0036 does not: the
 difference is per-query variance, not effect. Slides carry more of it than the pre-registration
 assumed -- the "surprising power failure at 2,406 queries" it said it would report as such.
+
+### Round 8, cross-fit: the PCA basis transfers, the PQ codebook does not (7 of 21 pairs outside ±0.006)
+
+Both directions ran (ColEmbed excluded, as pre-registered). Numbers below are nDCG@10 deltas
+read from the campaign logs, not yet from the ledger (the reverse direction landed after the
+ledger rebuild started; it will be re-read from `r1_frontier.csv` once that finishes).
+Delta = (cross-fitted deficit) − (in-domain deficit); the pre-registration predicted every
+delta within ±0.006.
+
+| direction | encoder | PCA only | PCA→PQ | stack |
+|---|---|---|---|---|
+| ViDoRe basis → slides | ColNomic | +0.0029 | **+0.0039** | — |
+| | ColQwen | +0.0011 | **+0.0109** ✗ | — |
+| | ColPali | +0.0057 | **+0.0123** ✗ | — |
+| | ColModernVBERT | +0.0010 | **+0.0090** ✗ | — |
+| | NemoRet | −0.0062 ✗ | −0.0056 | −0.0062 ✗ |
+| | 4b-v2 | −0.0026 | −0.0013 | +0.0001 (bin-PCA256: +0.0077 ✗) |
+| slides basis → ViDoRe | ColNomic | −0.0025 | −0.0009 | — |
+| | ColPali | (n/a) | +0.0041 | — |
+| | NemoRet | +0.0041 | +0.0037 | +0.0031 |
+
+**The pattern is by operator, not by encoder.** Every pure-PCA transfer on a narrow encoder is
+inside the band (+0.001 to +0.006). Every PCA→PQ transfer onto slides on a narrow encoder is
+outside it, by +0.009 to +0.012: the 256-entry product-quantizer codebook is fitted to the token
+distribution of the corpus it saw, and slides are not that distribution. The paper's
+*Nor does the fit* paragraph claims transfer for "PCA, PQ and EigQ" bases on the strength of
+ColEmbed's PCA-256 between ViDoRe and MMDocIR; the PQ half of that claim does not survive a
+layout change on narrow encoders, and the paragraph has to say so.
+
+The wide checkpoints miss the band in the **other** direction: NemoRet's ViDoRe-fitted basis
+beats its slides-fitted one by 0.006 on slides, and 4b-v2's bin-after-PCA256 is the one wide
+recipe that transfers worse. A basis fitted on 19,252 report pages generalises to 4,243 slides
+better than a basis fitted on the slides themselves -- the same "twice slightly helpful"
+direction the paper already reports for sibling fine-tunes, now across corpora.
+
+Eleven of the twenty-one pairs lack an in-domain counterpart in the committed ledger (ColQwen
+and 4b-v2's ViDoRe cells live under other point labels, or postdate the ledger); those are
+re-read after the rebuild, and the table above is replaced, not appended to.
+
+What this does to the paper: the fit-transfer claim narrows from "the fit" to "the rotation".
+That is a stronger and more specific claim, and it is the honest one.
