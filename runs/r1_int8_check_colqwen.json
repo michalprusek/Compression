@@ -1,0 +1,69 @@
+{
+  "model": "colqwen25-3b",
+  "dataset": "vidore_v3",
+  "n_pages": 120,
+  "n_queries": 2419,
+  "dim": 128,
+  "fde_config": {
+    "reps": 16,
+    "ksim": 5,
+    "dproj": 32,
+    "fde_dim": 16384
+  },
+  "int8_rel_l2_err": {
+    "mean": 0.0064175366424024105,
+    "p99": 0.008841739036142826,
+    "max": 0.011804762296378613
+  },
+  "maxsim": {
+    "metric": "MaxSim",
+    "n_queries_scored": 2419,
+    "n_queries_with_valid_spearman": 2419,
+    "spearman_mean": 0.9998311692209139,
+    "spearman_median": 0.9998749913188415,
+    "spearman_min": 0.9527482767036971,
+    "spearman_p01": 0.9994734356552538,
+    "threshold": 0.999,
+    "n_queries_below_threshold": 6,
+    "pass_mean": true,
+    "top10_overlap_mean": 0.993840429929723,
+    "top10_overlap_min": 0.9,
+    "n_queries_with_gold_in_subset": 9,
+    "max_relevant_rank_flip": 68,
+    "mean_top10union_rank_flip": 0.36585365853658536
+  },
+  "binary_asym": {
+    "metric": "BinaryAsym",
+    "n_queries_scored": 2419,
+    "n_queries_with_valid_spearman": 2419,
+    "spearman_mean": 0.9912096196190965,
+    "spearman_median": 0.9921036183068268,
+    "spearman_min": 0.9339190221543162,
+    "spearman_p01": 0.975003819709702,
+    "threshold": 0.99,
+    "n_queries_below_threshold": 722,
+    "pass_mean": true,
+    "top10_overlap_mean": 0.9204216618437371,
+    "top10_overlap_min": 0.7,
+    "n_queries_with_gold_in_subset": 9,
+    "max_relevant_rank_flip": 38,
+    "mean_top10union_rank_flip": 3.732534105002067
+  },
+  "fde": {
+    "metric": "FDE",
+    "n_queries_scored": 2419,
+    "n_queries_with_valid_spearman": 2419,
+    "spearman_mean": 0.9986969233098539,
+    "spearman_median": 0.9988818667963051,
+    "spearman_min": 0.9858323494687131,
+    "spearman_p01": 0.9958310993819013,
+    "threshold": 0.99,
+    "n_queries_below_threshold": 1,
+    "pass_mean": true,
+    "top10_overlap_mean": 0.9744109136006616,
+    "top10_overlap_min": 0.8,
+    "n_queries_with_gold_in_subset": 9,
+    "max_relevant_rank_flip": 19,
+    "mean_top10union_rank_flip": 1.236047953699876
+  }
+}
