@@ -238,7 +238,7 @@ an unsupervised transform of the document side only, fitted on cached embeddings
 encoder, with no retraining. Token pooling~\cite{clavie2024tokenpooling} merges patch vectors
 that resemble one another, by agglomerative clustering on cosine similarity, and keeps $p\%$ of
 them (pool-$p$), cutting $n_d$. PCA-$k$~\cite{dimreduction2024} projects every vector onto the
-$k$ directions of largest variance, cutting $d$. Product
+$k$ directions carrying the most energy, cutting $d$. Product
 quantization~\cite{jegou2011pq,santhanam2022colbertv2} splits a vector into $M$ sub-vectors and
 replaces each by the index of its nearest entry in a 256-entry codebook, one byte per
 sub-vector, and 1-bit binarization keeps only the sign of every coordinate; both cut $b$, and
@@ -384,7 +384,7 @@ largest effect in the study is that the checkpoint decides what a compressed ind
 At $8\times$ binarization, with only the encoder varied, the three wide checkpoints lose
 between $-0.001$ and $+0.004$ and all certify, while the four 128-dimensional ones lose 0.011 to
 0.047 and none does. Under the four classic operators the 128-dimensional encoders certify
-nothing beyond pooling at $2\times$, while ColEmbed still holds \stackRetWide{}\% of its quality at
+nothing beyond pooling at $2\times$ under correction, while ColEmbed still holds \stackRetWide{}\% of its quality at
 $124\times$ (25\,KB per page; uncertified, deficit 0.012).
 \Cref{tab:cert} gives the largest certified
 ratio for every encoder and corpus. The margin is a real line: ColNomic's binarization crosses
@@ -465,8 +465,9 @@ and on two in $d$: the spectrum, not the dimension count, does the work.
 
 \emph{Is the wall the encoder or the operators?} The objection is that the narrow encoders may
 be compressible too, and our operators merely unable to exploit them. EigQ (\cref{sec:setup})
-is the answer: the harder a control tries, the more a surviving gap means. EigQ-3 at $2.7\times$ certifies under correction on all four narrow encoders and both
-document corpora, and EigQ-2 at $4\times$ does so for ColNomic at every ViDoRe size to 150k.
+is the answer: the harder a control tries, the more a surviving gap means. EigQ-3 at $2.7\times$ certifies under correction on all four narrow encoders on ViDoRe and
+on three of them on MMDocIR (nominally on ColModernVBERT), and EigQ-2 at $4\times$ does so
+for ColNomic at every ViDoRe size to 150k.
 Part of the wall was the operators; but the $8\times$ contrast that opens this section stands,
 and no 128-dimensional encoder certifies past $4\times$ under correction on any corpus. The two
 controls locate the mechanism: xb2, which spends nearly the same bytes on more sign bits,
@@ -476,8 +477,8 @@ decorrelating rotation, and they are cheap for the reason above: magnitude conce
 search on it, so it was not pre-registered; the bias runs against us, an over-fitted EigQ
 flattering the narrow encoders, and ColPali, NemoRet and the truncation control were added
 after that search. An
-external check agrees: the pooling that~\cite{anymodality2026compression} reports near-lossless
-at 64 vectors per page reads 89\% of base on ColNomic and 97\% on ColEmbed here, and the
+external check agrees: the pooling that~\cite{anymodality2026compression} reports at 94\% of its
+own index at 64 vectors per page reads 89\% of base on ColNomic and 97\% on ColEmbed here, and the
 certificate refuses both; percent-of-base and non-inferiority are not one standard.
 
 \section{And Not to the Corpus}\label{sec:corpus}
@@ -491,10 +492,10 @@ of the test family, so that the correction could not shrink afterwards. All \sli
 held. The three wide checkpoints certify $8\times$ binarization under correction
 (deficits \slidesBinCE{}, \slidesBinNR{} and \slidesBinFourB{}, the last the tightest
 certificate in the battery at $p=\slidesFourBp{}$); the four narrow ones do not
-(\slidesBinNarrowLo{}--\slidesBinNarrowHi{}) and certify EigQ-3 at $2.7\times$. Only recipes
-the pre-registration had named as at risk lapsed, save two narrow EigQ-3 certificates that
-missed correction on power rather than effect, their deficits under 0.005 at \slidesQueries{}
-queries. Every narrow deficit is \emph{larger} on this easier corpus: quarterly decks share
+(\slidesBinNarrowLo{}--\slidesBinNarrowHi{}). Only recipes the pre-registration had named as
+at risk lapsed, ColModernVBERT's EigQ-3 among them, and two narrow EigQ-3 certificates
+(ColQwen, ColPali) hold nominally only, missing correction on power rather than effect with
+deficits under 0.005 at \slidesQueries{} queries. Every narrow deficit is \emph{larger} on this easier corpus: quarterly decks share
 templates, so one swap of the gold slide for a near-duplicate costs more at rank one than the
 same swap costs deeper down. The levels moved; the regime did not.
 
@@ -536,7 +537,7 @@ is shown; all seven, across the three corpora, are certified in \cref{tab:cert}.
 
 \emph{An out-of-modality test.} All three corpora are image collections, so we also leave the
 modality. ColBERTv2~\cite{santhanam2022colbertv2}, a 128-dimensional late-interaction encoder
-over \emph{text} tokens, shares nothing with the encoders above. Over
+over \emph{text} tokens, shares no weights or training data with the encoders above. Over
 19k to 150k passages of Natural Questions its quality falls from 0.904 to 0.708, and its
 verdicts hold: EigQ-3 certifies at every size and $8\times$ binarization at all but the last,
 where it is still inside the margin. Its usable width, 71.7\%, sits in the narrow band, and the
