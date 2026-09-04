@@ -277,6 +277,13 @@ def main():
     # with PCA-320 as its byte-matched partner for 8x binarization (2560/8); ColModernVBERT is
     # a 128-d encoder and carries the narrow list ColPali and the truncation control carry.
     c4b, cmvb = "nemotron-colembed-v2-4b", "colmodernvbert"
+    # C24: the fourth narrow family (SmolVLM / Idefics3). Its family is FIXED in
+    # runs/r1_cert/PREREGISTRATION_colsmol_RULE.md: the nine ViDoRe cells every narrow encoder
+    # gets, and FIVE slide cells (not SLIDES_NARROW's eleven), so that the battery stops at 276
+    # and no existing corrected certificate demotes by family growth. MMDocIR is deliberately
+    # absent for the same reason.
+    cs = "colsmol-500m"
+    SLIDES_CS = ["bin", "eq3", "pool50", "pool33", "pool25"]
     C4B_METHODS = ["eq1", "eq2", "eq3", "ss8", "ss16", "ss32", "bin", "pool50", "pca320",
                    "pcapq256m64", "stack-pool50-pca256-m64"]
     C4B_WIDE_METHODS = ["bin", "pca320", "pcapq256m64", "stack-pool50-pca256-m64", "pool50"]
@@ -380,6 +387,11 @@ def main():
                       f"*_{cp}_realmmrag_slides_image_r1_all_s0_{{m}}", SLIDES_NARROW),
         "slides-cmvb": (f"*_{cmvb}_realmmrag_slides_image_r1_all_s0_full",
                         f"*_{cmvb}_realmmrag_slides_image_r1_all_s0_{{m}}", SLIDES_NARROW),
+        # --- C24: ColSmol, both descriptors pre-registered (see the RULE file for the family) ---
+        "cs-19k": (f"*_{cs}_vidore_v3_image_r1_all_s0_full",
+                   f"*_{cs}_vidore_v3_image_r1_all_s0_{{m}}", NEW_METHODS),
+        "slides-cs": (f"*_{cs}_realmmrag_slides_image_r1_all_s0_full",
+                      f"*_{cs}_realmmrag_slides_image_r1_all_s0_{{m}}", SLIDES_CS),
     }
     cert = {}
     skipped = []

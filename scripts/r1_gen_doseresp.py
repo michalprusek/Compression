@@ -22,6 +22,13 @@ from pathlib import Path
 
 CE = "nemotron-colembed-v2-8b"
 WIDTHS = [4096, 2048, 1024, 512, 256, 128]
+# C23 (2026-09-04): the same ladder on the two other wide checkpoints, pre-registered in
+# runs/r1_cert/PREREGISTRATION_trunc_ladders.md. Same schema, per-model artifacts.
+LADDERS = {
+    "nemotron-colembed-v2-8b": ([4096, 2048, 1024, 512, 256, 128], "doseresp"),
+    "nemoret-colembed-3b-v1": ([3072, 1536, 768, 384, 192, 128], "doseresp_nemoret"),
+    "nemotron-colembed-v2-4b": ([2560, 1280, 640, 320, 160, 128], "doseresp_colembed4b"),
+}
 # Usable width is READ FROM THE ARTIFACT, never hardcoded: scripts/r1_usable_width.py writes
 # runs/r1_cert/usable_width.json keyed by model label. The earlier hardcoded table held the int8
 # figures (40.1/50.2/59.1/66.7/...) while the shipped table is fp16 (40.0/50.1/59.0/66.5/...),
@@ -78,6 +85,14 @@ def latest(model: str, method: str):
 
 
 def main() -> None:
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--model", default="nemotron-colembed-v2-8b", choices=sorted(LADDERS))
+    a = ap.parse_args()
+    global CE, WIDTHS
+    CE = a.model
+    WIDTHS, stem = LADDERS[a.model]
+    tex_out, json_out = Path(f"paper/tables/{stem}.tex"), Path(f"runs/r1_cert/{stem}.json")
     usable = {}
     ua = Path(USABLE_ARTIFACT)
     if ua.exists():
@@ -128,8 +143,7 @@ def main() -> None:
                    "run_compressed": os.path.basename(latest(model_for(w), "bin"))}
                   for w, u, f, b, d in rows]}, indent=1))
     print("\n".join(lines))
-    print(f"\nwrote paper/tables/doseresp.tex and runs/r1_cert/doseresp.json "
-          f"with {len(rows)} width(s)")
+    print(f"\nwrote {tex_out} and {json_out} with {len(rows)} width(s)")
 
 
 if __name__ == "__main__":

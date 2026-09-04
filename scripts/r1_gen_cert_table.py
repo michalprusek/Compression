@@ -16,6 +16,7 @@ from pathlib import Path
 CN, CE = "colnomic-multimodal-7b", "nemotron-colembed-v2-8b"
 CQ, CP = "colqwen25-3b", "colpali-v1.3"
 D128 = "nemotron-colembed-v2-8b-d128"
+CS = "colsmol-500m"   # C24, fourth narrow family; ViDoRe 19k + slides only (see its RULE file)
 NR = "nemoret-colembed-3b-v1"
 C4B, CMVB = "nemotron-colembed-v2-4b", "colmodernvbert"
 # ColEmbed's slides index was embedded under the -sdpa config (its published flash-attention
@@ -38,17 +39,17 @@ CELL_MODEL = {("Slides", "nemotron-colembed-v2-8b"): CES}
 # regime is carried by row ORDER (wide, then narrow, then the truncation control).
 ROWS = [("ColEmbed", CE), ("NemoRet", NR), ("4b-v2", C4B),
         ("ColNomic", CN), ("ColQwen", CQ), ("ColPali", CP),
-        ("ColModernVBERT", CMVB), ("ColEmbed-d128", D128)]
+        ("ColModernVBERT", CMVB), ("ColSmol", CS), ("ColEmbed-d128", D128)]
 # Columns: the two other corpora first, then the ViDoRe scale ladder. "Slides" is the third
 # corpus (REAL-MM-RAG, C20); its families are fixed in PREREGISTRATION_slides_corpus.md.
 COLS = [("MMDocIR", {CE: ("ce-mmdocir", "pool-ce-mmdocir"), NR: ("nr-mmdocir",), C4B: ("c4b-mmdocir",),
                      CN: ("mmdocir", "pool-cn-mmdocir"), CQ: ("cq-mmdocir",),
                      CP: ("cp-mmdocir",), CMVB: ("cmvb-mmdocir",), D128: ("d128-mmdocir",)}),
         ("Slides", {CE: ("slides-ce",), NR: ("slides-nr",), C4B: ("slides-4b",), CN: ("slides-cn",),
-                    CQ: ("slides-cq",), CP: ("slides-cp",), CMVB: ("slides-cmvb",)}),
+                    CQ: ("slides-cq",), CP: ("slides-cp",), CMVB: ("slides-cmvb",), CS: ("slides-cs",)}),
         ("19k", {CE: ("ce-19k", "pool-ce-vidore"), NR: ("nr-19k",), C4B: ("c4b-19k",),
                  CN: ("wide19k", "pool-cn-vidore"), CQ: ("cq-19k",),
-                 CP: ("colpali19k",), CMVB: ("cmvb-19k",), D128: ("d128-19k",)}),
+                 CP: ("colpali19k",), CMVB: ("cmvb-19k",), CS: ("cs-19k",), D128: ("d128-19k",)}),
         ("40k", {CE: ("ce-wide40k",), NR: ("nr-wide40k",), C4B: ("c4b-wide40k",), CN: ("wide40k",),
                  CQ: ("cq-wide40k",)}),
         ("150k", {CE: ("ce-wide150k",), CN: ("wide150k",), CQ: ("cq-wide150k",)})]
