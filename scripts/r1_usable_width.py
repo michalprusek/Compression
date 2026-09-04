@@ -51,6 +51,24 @@ def usable_width(X: np.ndarray) -> dict:
     }
 
 
+def prefix_truncate(X: np.ndarray, width: int, requantize: bool = True) -> np.ndarray:
+    """Keep the first ``width`` coordinates of every token and L2-renormalise, then (by default)
+    round-trip through the per-token absmax int8 grid of ``r1_make_trunc_cache.py``'s int8 path.
+    Why the round trip: Figure 1 labels every rung with the usable width of the INT8 slice
+    ("widths on the int8 cache"), and re-quantising after the slice sets a fresh grid per width,
+    which moves the spectrum by several points (ColEmbed f1024: 59.1% int8 against 51.6% fp16).
+    Measuring the fp16 slice would silently change substrate relative to the shipped ladder.
+    ``width >= d`` is a no-op apart from the round trip, so the native rung is measured on the
+    same footing as every other rung."""
+    x = X.astype(np.float32)[..., :width]
+    x = x / np.maximum(np.linalg.norm(x, axis=-1, keepdims=True), 1e-9)
+    if requantize:
+        s = np.abs(x).max(axis=-1, keepdims=True) / 127.0
+        s[s == 0] = 1.0
+        x = np.clip(np.round(x / s), -127, 127) * s
+    return x
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -67,7 +85,14 @@ def main() -> None:
     ap.add_argument("--pca-path", default=None,
                     help="npz with 'mean' and 'components'; measure the PCA-reduced vectors")
     ap.add_argument("--pca-dims", type=int, default=None, help="keep this many components")
+    ap.add_argument("--prefix-width", type=int, default=None,
+                    help="measure the prefix-truncated, renormalised, int8-requantised vectors "
+                         "(the substrate Figure 1's usable widths are read on)")
+    ap.add_argument("--no-requantize", action="store_true",
+                    help="with --prefix-width: skip the int8 round trip (fp16-slice substrate)")
     a = ap.parse_args()
+    if a.prefix_width and a.pca_path:
+        raise SystemExit("--prefix-width and --pca-path are different manipulations; pick one")
 
     from bench.mvcomp.cache_index import CorpusCache
 
@@ -92,6 +117,10 @@ def main() -> None:
         X /= np.maximum(np.linalg.norm(X, axis=-1, keepdims=True), 1e-9)
         pca_meta = {"pca_path": a.pca_path, "pca_dims": a.pca_dims}
 
+    if a.prefix_width:
+        X = prefix_truncate(X, a.prefix_width, requantize=not a.no_requantize)
+        pca_meta = {"prefix_width": a.prefix_width,
+                    "substrate": "fp16-slice" if a.no_requantize else "int8-slice"}
     rec = usable_width(X)
     rec.update({"label": a.label, "n_pages_fit": n, "seed": a.seed,
                 "cache_pages": int(cache.n_pages), "sources": list(a.cache_dir), **pca_meta})
