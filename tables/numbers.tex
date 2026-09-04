@@ -66,6 +66,8 @@
 % 4x certificate (EigQ-2) is 70.9 KB/page; the most aggressive recipe run on this encoder,
 % stack-pool50-pca64-m16 (14x, 19.9 KB/page), has deficit 0.0240 (0.0247 at wide150k).
 \newcommand{\cnFloorKB}{71}
+% cnStackKB and cnStackDef are unreferenced since the 2026-09-04 prose rewrite (the byte
+% contrast was cut for the page budget); kept, not deleted. cnFloorKB is still load-bearing.
 \newcommand{\cnStackKB}{20}
 \newcommand{\cnStackDef}{0.024}
 % qwen3-vl-embedding-8b/vidore_v3/wide19k/s0, dense_rerank (= depth 20) 0.64989.
@@ -100,7 +102,7 @@
 % moved verdicts, hence the counts above. Distinct-recipe counts, which the prose now reports
 % alongside the row counts so replicates are not passed off as configurations:
 \newcommand{\biteDeepRecipes}{104}      % distinct (model, method) on the deep ladder
-\newcommand{\biteRefRecipes}{91}       % distinct recipes among the refusals
+\newcommand{\biteRefRecipes}{91}       % distinct recipes among the refusals (unreferenced since the 2026-09-04 prose rewrite; kept, not deleted)
 \newcommand{\biteOverRecipes}{74}      % distinct recipes refused for effect size
 % (was 45, stale for the same reason: defined, never referenced, so no read-through caught it.
 % Sec. 4 now cites it, so it is load-bearing and regenerated with the rest.)

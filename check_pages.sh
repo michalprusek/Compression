@@ -20,8 +20,10 @@ REFPAGE=$(awk 'BEGIN{p=1} /^References[[:space:]]*$/{print p; exit} /\f/{p++}' "
 PAGETXT=$(mktemp)
 pdftotext -f "$REFPAGE" -l "$REFPAGE" "$PDF" "$PAGETXT" 2>/dev/null
 # strip the running head, the page number and the heading itself; anything left is body text
-BODY_ON_REFPAGE=$(sed -e '1,2d' "$PAGETXT" | sed -n "1,/^References[[:space:]]*$/p" \
-                  | sed '$d' | tr -d '[:space:]' | wc -c)
+# (awk, not a sed range: "1,/pat/" never tests the pattern on line 1, so a page whose first
+# line after the head IS the heading was counted as a full page of body text.)
+BODY_ON_REFPAGE=$(sed -e '1,2d' "$PAGETXT" | awk '/^References[[:space:]]*$/{exit} {print}' \
+                  | tr -d '[:space:]' | wc -c)
 
 if [ "$BODY_ON_REFPAGE" -gt 40 ]; then
   BODY=$REFPAGE
