@@ -34,9 +34,11 @@ CELL_MODEL = {("Slides", "nemotron-colembed-v2-8b"): CES}
 # as the main families -- so each entry is a tuple and the (+k) count sees all of them. With a
 # bare string it under-counted: ColNomic-19k read (+2) while the prose counted pool50 as
 # certified there. NemoRet carries no pooling ladder of its own, hence its 1-tuples.
-ROWS = [("ColEmbed (4096-d)", CE), ("NemoRet (3072-d)", NR), ("4b-v2 (2560-d)", C4B),
-        ("ColNomic (128-d)", CN), ("ColQwen (128-d)", CQ), ("ColPali (128-d)", CP),
-        ("ColModernVBERT (128-d)", CMVB), ("ColEmbed-d128", D128)]
+# Widths are in Table 1; repeating them here cost the six-column table 79pt of overflow. The
+# regime is carried by row ORDER (wide, then narrow, then the truncation control).
+ROWS = [("ColEmbed", CE), ("NemoRet", NR), ("4b-v2", C4B),
+        ("ColNomic", CN), ("ColQwen", CQ), ("ColPali", CP),
+        ("ColModernVBERT", CMVB), ("ColEmbed-d128", D128)]
 # Columns: the two other corpora first, then the ViDoRe scale ladder. "Slides" is the third
 # corpus (REAL-MM-RAG, C20); its families are fixed in PREREGISTRATION_slides_corpus.md.
 COLS = [("MMDocIR", {CE: ("ce-mmdocir", "pool-ce-mmdocir"), NR: ("nr-mmdocir",), C4B: ("c4b-mmdocir",),
@@ -51,7 +53,7 @@ COLS = [("MMDocIR", {CE: ("ce-mmdocir", "pool-ce-mmdocir"), NR: ("nr-mmdocir",),
                  CQ: ("cq-wide40k",)}),
         ("150k", {CE: ("ce-wide150k",), CN: ("wide150k",), CQ: ("cq-wide150k",)})]
 
-PRETTY = {"bin": "binary", "pca384": "PCA384", "pca320": "PCA320", "pca512": "PCA512", "pool50": "pool50", "pool33": "pool33", "pool25": "pool25",
+PRETTY = {"bin": "bin", "pca384": "PCA384", "pca320": "PCA320", "pca512": "PCA512", "pool50": "pool50", "pool33": "pool33", "pool25": "pool25",
           "eq1": "EigQ-1", "eq2": "EigQ-2", "eq3": "EigQ-3", "pcapq64m16": "PCA64$\\to$PQ16",
           "pcapq256m64": "PCA256$\\to$PQ64",
           "stack-pool50-pca256-m64": "stack", "stack-pool50-pca64-m16": "stack"}
@@ -136,10 +138,10 @@ def main():
             if mark:
                 n_nominal += 1
             extra = len(passed) - 1
-            tail = f" {{\\scriptsize({extra:+d})}}" if extra else ""
+            tail = f"\\,{{\\tiny({extra:+d})}}" if extra else ""
             # integers bare, everything else to one decimal, so 2.666.. prints as the 2.7 the
             # prose uses rather than 2.67
-            rs = f"{r:.0f}" if abs(r - round(r)) < 0.05 else f"{r:.1f}"
+            rs = f"{r:.0f}" if (abs(r - round(r)) < 0.05 or r >= 10) else f"{r:.1f}"
             cells.append(f"{PRETTY.get(best_m, best_m)}{mark} {rs}$\\times$" + tail)
         lines.append(f"{label} & " + " & ".join(cells) + " \\\\")
     # The legend used to be a \multicolumn row here; it now lives in the \caption in
