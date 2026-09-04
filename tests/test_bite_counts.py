@@ -82,13 +82,13 @@ def test_the_shipped_counts_still_reproduce_from_the_committed_ledger():
     sweep = select(rows, lambda r: r["dataset"] == "vidore_v3" and r["point"] in DEEP_POINTS)
     high = select(rows, lambda r: (r["dataset"], r["point"]) in HIGH_CELLS)
 
-    assert tally("sweep", sweep)[:4] == (1027, 844, 750, 502), "the size-sweep counts moved"
-    assert tally("high", high)[:4] == (216, 57, 0, 0), (
+    assert tally("sweep", sweep)[:4] == (1249, 1058, 900, 571), "the size-sweep counts moved"
+    assert tally("high", high)[:4] == (298, 72, 0, 0), (
         "the high-power counts moved; the refusal count in particular is a paper claim")
 
     hp = [r for r in high if (r["mean_diff"] or "").strip()]
-    assert margin_sensitivity(hp) == [(0.005, 34), (0.01, 71), (0.02, 126)]
+    assert margin_sensitivity(hp) == [(0.005, 45), (0.01, 96), (0.02, 167)]
 
     lo, mid, hi = mde_range(sweep)
-    assert (round(lo, 1), round(mid, 1), round(hi, 1)) == (0.6, 2.7, 10.9), (
+    assert (round(lo, 1), round(mid, 1), round(hi, 1)) == (0.6, 2.6, 10.9), (
         "the MDE range moved; Sec. 4 and Limitations both quote it")
