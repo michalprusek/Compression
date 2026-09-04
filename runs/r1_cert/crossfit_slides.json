@@ -1,0 +1,290 @@
+{
+ "band": 0.006,
+ "all": {
+  "n": 27,
+  "outside_band": 9,
+  "max_abs_delta": 0.01422029634468125,
+  "max_delta": 0.01422029634468125,
+  "min_delta": -0.006218904441631645
+ },
+ "rotation_only": {
+  "n": 10,
+  "outside_band": 1,
+  "max_abs_delta": 0.0062045476007547284,
+  "max_delta": 0.005674878008338657,
+  "min_delta": -0.0062045476007547284
+ },
+ "with_codebook": {
+  "n": 17,
+  "outside_band": 8,
+  "max_abs_delta": 0.01422029634468125,
+  "max_delta": 0.01422029634468125,
+  "min_delta": -0.006218904441631645
+ },
+ "pairs": [
+  {
+   "direction": "vidore_basis_on_slides",
+   "model": "colnomic-multimodal-7b",
+   "method": "pca64",
+   "in_domain_deficit": 0.007753843829283347,
+   "crossfit_deficit": 0.010714794492481472,
+   "delta": 0.0029609506631981253,
+   "rotation_only": true
+  },
+  {
+   "direction": "vidore_basis_on_slides",
+   "model": "colnomic-multimodal-7b",
+   "method": "pcapq64m16",
+   "in_domain_deficit": 0.015512857603339203,
+   "crossfit_deficit": 0.01935194442348076,
+   "delta": 0.0038390868201415573,
+   "rotation_only": false
+  },
+  {
+   "direction": "vidore_basis_on_slides",
+   "model": "colmodernvbert",
+   "method": "pca64",
+   "in_domain_deficit": 0.007770110461767565,
+   "crossfit_deficit": 0.008824997406138402,
+   "delta": 0.0010548869443708364,
+   "rotation_only": true
+  },
+  {
+   "direction": "vidore_basis_on_slides",
+   "model": "colmodernvbert",
+   "method": "pcapq64m16",
+   "in_domain_deficit": 0.0271407362102144,
+   "crossfit_deficit": 0.036112860847180794,
+   "delta": 0.008972124636966394,
+   "rotation_only": false
+  },
+  {
+   "direction": "vidore_basis_on_slides",
+   "model": "colqwen25-3b",
+   "method": "pca64",
+   "in_domain_deficit": 0.013197319223382187,
+   "crossfit_deficit": 0.014288091360071142,
+   "delta": 0.0010907721366889556,
+   "rotation_only": true
+  },
+  {
+   "direction": "vidore_basis_on_slides",
+   "model": "colqwen25-3b",
+   "method": "pcapq64m16",
+   "in_domain_deficit": 0.023890048280127307,
+   "crossfit_deficit": 0.03480490114571355,
+   "delta": 0.010914852865586244,
+   "rotation_only": false
+  },
+  {
+   "direction": "vidore_basis_on_slides",
+   "model": "colpali-v1.3",
+   "method": "pca64",
+   "in_domain_deficit": 0.016048715763356203,
+   "crossfit_deficit": 0.02172359377169486,
+   "delta": 0.005674878008338657,
+   "rotation_only": true
+  },
+  {
+   "direction": "vidore_basis_on_slides",
+   "model": "colpali-v1.3",
+   "method": "pcapq64m16",
+   "in_domain_deficit": 0.03300351455396333,
+   "crossfit_deficit": 0.04532463793180197,
+   "delta": 0.012321123377838639,
+   "rotation_only": false
+  },
+  {
+   "direction": "vidore_basis_on_slides",
+   "model": "nemotron-colembed-v2-4b",
+   "method": "bin-pca256",
+   "in_domain_deficit": 0.008498864693068597,
+   "crossfit_deficit": 0.0162020580495843,
+   "delta": 0.007703193356515703,
+   "rotation_only": false
+  },
+  {
+   "direction": "vidore_basis_on_slides",
+   "model": "nemotron-colembed-v2-4b",
+   "method": "pca320",
+   "in_domain_deficit": -0.0013930999759450557,
+   "crossfit_deficit": -0.004034515414981454,
+   "delta": -0.0026414154390363986,
+   "rotation_only": true
+  },
+  {
+   "direction": "vidore_basis_on_slides",
+   "model": "nemotron-colembed-v2-4b",
+   "method": "pcapq256m64",
+   "in_domain_deficit": 0.0005335531091221757,
+   "crossfit_deficit": -0.0007060714521771594,
+   "delta": -0.001239624561299335,
+   "rotation_only": false
+  },
+  {
+   "direction": "vidore_basis_on_slides",
+   "model": "nemotron-colembed-v2-4b",
+   "method": "stack-pool50-pca256-m64",
+   "in_domain_deficit": 0.003597123986548767,
+   "crossfit_deficit": 0.0036658596188309245,
+   "delta": 6.873563228215751e-05,
+   "rotation_only": false
+  },
+  {
+   "direction": "vidore_basis_on_slides",
+   "model": "nemoret-colembed-3b-v1",
+   "method": "pca384",
+   "in_domain_deficit": 0.0016340629807510831,
+   "crossfit_deficit": -0.004570484620003645,
+   "delta": -0.0062045476007547284,
+   "rotation_only": true
+  },
+  {
+   "direction": "vidore_basis_on_slides",
+   "model": "nemoret-colembed-3b-v1",
+   "method": "pcapq256m64",
+   "in_domain_deficit": 0.007049232498834268,
+   "crossfit_deficit": 0.0014523265773097593,
+   "delta": -0.005596905921524509,
+   "rotation_only": false
+  },
+  {
+   "direction": "vidore_basis_on_slides",
+   "model": "nemoret-colembed-3b-v1",
+   "method": "stack-pool50-pca256-m64",
+   "in_domain_deficit": 0.007400782947094231,
+   "crossfit_deficit": 0.0011818785054625858,
+   "delta": -0.006218904441631645,
+   "rotation_only": false
+  },
+  {
+   "direction": "slides_basis_on_vidore",
+   "model": "colnomic-multimodal-7b",
+   "method": "pca64",
+   "in_domain_deficit": 0.017043020750243443,
+   "crossfit_deficit": 0.014635427960686731,
+   "delta": -0.0024075927895567117,
+   "rotation_only": true
+  },
+  {
+   "direction": "slides_basis_on_vidore",
+   "model": "colnomic-multimodal-7b",
+   "method": "pcapq64m16",
+   "in_domain_deficit": 0.01888774994143505,
+   "crossfit_deficit": 0.017995796030679023,
+   "delta": -0.000891953910756027,
+   "rotation_only": false
+  },
+  {
+   "direction": "slides_basis_on_vidore",
+   "model": "colmodernvbert",
+   "method": "pca64",
+   "in_domain_deficit": 0.020230466411935655,
+   "crossfit_deficit": 0.022249240262499914,
+   "delta": 0.0020187738505642594,
+   "rotation_only": true
+  },
+  {
+   "direction": "slides_basis_on_vidore",
+   "model": "colmodernvbert",
+   "method": "pcapq64m16",
+   "in_domain_deficit": 0.031284094664467965,
+   "crossfit_deficit": 0.033793023980502435,
+   "delta": 0.0025089293160344694,
+   "rotation_only": false
+  },
+  {
+   "direction": "slides_basis_on_vidore",
+   "model": "colqwen25-3b",
+   "method": "pca64",
+   "delta": null,
+   "note": "no in-domain counterpart in ledger"
+  },
+  {
+   "direction": "slides_basis_on_vidore",
+   "model": "colqwen25-3b",
+   "method": "pcapq64m16",
+   "delta": null,
+   "note": "no in-domain counterpart in ledger"
+  },
+  {
+   "direction": "slides_basis_on_vidore",
+   "model": "colpali-v1.3",
+   "method": "pca64",
+   "delta": null,
+   "note": "no in-domain counterpart in ledger"
+  },
+  {
+   "direction": "slides_basis_on_vidore",
+   "model": "colpali-v1.3",
+   "method": "pcapq64m16",
+   "in_domain_deficit": 0.021571960967166737,
+   "crossfit_deficit": 0.025650000026626207,
+   "delta": 0.004078039059459471,
+   "rotation_only": false
+  },
+  {
+   "direction": "slides_basis_on_vidore",
+   "model": "nemotron-colembed-v2-4b",
+   "method": "bin-pca256",
+   "in_domain_deficit": 0.01552577228758445,
+   "crossfit_deficit": 0.022015672984189272,
+   "delta": 0.006489900696604822,
+   "rotation_only": false
+  },
+  {
+   "direction": "slides_basis_on_vidore",
+   "model": "nemotron-colembed-v2-4b",
+   "method": "pca320",
+   "in_domain_deficit": 0.005806089614320831,
+   "crossfit_deficit": 0.011247928718673417,
+   "delta": 0.005441839104352586,
+   "rotation_only": true
+  },
+  {
+   "direction": "slides_basis_on_vidore",
+   "model": "nemotron-colembed-v2-4b",
+   "method": "pcapq256m64",
+   "in_domain_deficit": 0.005879365176580831,
+   "crossfit_deficit": 0.01842604131532377,
+   "delta": 0.01254667613874294,
+   "rotation_only": false
+  },
+  {
+   "direction": "slides_basis_on_vidore",
+   "model": "nemotron-colembed-v2-4b",
+   "method": "stack-pool50-pca256-m64",
+   "in_domain_deficit": 0.006203581131744351,
+   "crossfit_deficit": 0.0204238774764256,
+   "delta": 0.01422029634468125,
+   "rotation_only": false
+  },
+  {
+   "direction": "slides_basis_on_vidore",
+   "model": "nemoret-colembed-3b-v1",
+   "method": "pca384",
+   "in_domain_deficit": 0.009710201185393008,
+   "crossfit_deficit": 0.013810626752573829,
+   "delta": 0.004100425567180821,
+   "rotation_only": true
+  },
+  {
+   "direction": "slides_basis_on_vidore",
+   "model": "nemoret-colembed-3b-v1",
+   "method": "pcapq256m64",
+   "in_domain_deficit": 0.0175317882876026,
+   "crossfit_deficit": 0.02123989631841794,
+   "delta": 0.003708108030815338,
+   "rotation_only": false
+  },
+  {
+   "direction": "slides_basis_on_vidore",
+   "model": "nemoret-colembed-3b-v1",
+   "method": "stack-pool50-pca256-m64",
+   "in_domain_deficit": 0.01810686859425059,
+   "crossfit_deficit": 0.021176716260323136,
+   "delta": 0.003069847666072545,
+   "rotation_only": false
+  }
+ ]
+}

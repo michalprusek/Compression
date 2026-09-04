@@ -1576,3 +1576,22 @@ re-read after the rebuild, and the table above is replaced, not appended to.
 
 What this does to the paper: the fit-transfer claim narrows from "the fit" to "the rotation".
 That is a stronger and more specific claim, and it is the honest one.
+
+### Round 8, cross-fit from the ledger (replaces the log-based table above)
+
+`scripts/r1_crossfit_slides.py`, reading `r1_frontier.csv` with the two filters the quick tally
+got wrong (forward direction selected by dataset, since July's ViDoRe→MMDocIR cross-fits share
+the `ft-vid19k` suffix; ColQwen's in-domain counterpart under its `wide19k` label):
+
+| pairs | n | outside ±0.006 | delta range |
+|---|---|---|---|
+| all | 27 | 9 | [−0.0062, +0.0142] |
+| **rotation only** (PCA-*k*) | 10 | **1** | [−0.0062, +0.0057] |
+| **with a learned codebook** (PCA→PQ, stack, binary-after-PCA) | 17 | **8** | [−0.0062, +0.0142] |
+
+The one rotation-only miss is NemoRet's PCA-384, −0.0062, in the *favourable* direction (the
+ViDoRe basis beats the slides one). So: the rotation transfers across a layout change in both
+directions within the pre-registered band, with one favourable exception at the edge of it; the
+codebook does not, in either direction, on narrow and wide checkpoints alike. Macros
+`\xfitN, \xfitOut, \xfitRotN, \xfitRotOut, \xfitCbN, \xfitCbOut` = 27, 9, 10, 1, 17, 8.
+Artifact: `runs/r1_cert/crossfit_slides.json`.
