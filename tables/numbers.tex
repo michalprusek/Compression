@@ -50,9 +50,10 @@
 % actual `noninferior` verdicts in the ledger (the five misses are size-sweep rows) and all
 % 157 tested configurations in this subset, so the counts at delta = 0.01 are exact and the
 % other two columns are the same rule at another margin.
-% REGENERATED 2026-09-03 by scripts/r1_bite_counts.py. The previous values (17 / 41 / 86) were
-% computed when the high-power population held 157 tested configurations; it now holds 216, the
-% growth coming from the checkpoints added since. \biteWideN was regenerated at the time and
+% REGENERATED 2026-09-03 by scripts/r1_bite_counts.py (and again 2026-09-04 with the final
+% ledger: 298 configurations, of which 45/96/167 certify). The previous values (17 / 41 / 86)
+% were computed when the high-power population held 157 tested configurations; the growth came
+% from the checkpoints added since. \biteWideN was regenerated at the time and
 % these three were not, so Sec. 4 paired a 216-configuration population with counts drawn from a
 % 157-configuration one. BEWARE ONE COINCIDENCE: the old \certAtDelta was 41 and \battCorrected
 % is also 41, which is why the staleness survived two read-throughs. They are unrelated --
@@ -105,7 +106,7 @@
 \newcommand{\biteRefRecipes}{91}       % distinct recipes among the refusals (unreferenced since the 2026-09-04 prose rewrite; kept, not deleted)
 \newcommand{\biteOverRecipes}{74}      % distinct recipes refused for effect size
 % (was 45, stale for the same reason: defined, never referenced, so no read-through caught it.
-% Sec. 4 now cites it, so it is load-bearing and regenerated with the rest.)
+% Regenerated with the rest; since the 2026-09-04 prose rewrite it is again unreferenced.)
 % CORRECTED 2026-08-03, and it was a false claim, not a stale one. This macro was 3, and the
 % prose read "we still refuse 3" at high power. All three rows -- and 23 in total across the
 % high-power cells -- carry EMPTY mean_diff and mde: they were never tested. An untested row's
