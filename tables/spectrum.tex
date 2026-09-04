@@ -4,9 +4,15 @@ Encoder & Checkpoint & $d$ & License & Max scale & $k_{90}$ & Usable \\
 \midrule
 ColEmbed (8B) & {\tiny\texttt{nemotron-colembed-vl-8b-v2}} & 4096 & CC-BY-NC & 40k/150k & 1641 & 40.1\% \\
 NemoRet (4B) & {\tiny\texttt{llama-nemoretriever-colembed-3b-v1}} & 3072 & NVIDIA NC & 19k/40k & 1188 & 38.7\% \\
+% 2026-09-04: the mid-width release, Qwen3-VL-4B backbone; k90 and usable width from
+% runs/r1_cert/usable_width.json (int8, 200 ViDoRe pages, seed 0), prediction filed before scoring.
+4b-v2 (4B) & {\tiny\texttt{nemotron-colembed-vl-4b-v2}} & 2560 & CC-BY-NC & 19k/40k & 860 & 33.6\% \\
 ColNomic (7B) & {\tiny\texttt{colnomic-embed-multimodal-7b}} & 128 & Apache-2.0 & 150k/150k & 102 & 80.3\% \\
 ColQwen (3B) & {\tiny\texttt{vidore/colqwen2.5-v0.2}} & 128 & non-comm. & 19k/150k & 96 & 75.6\% \\
 ColPali (3B) & {\tiny\texttt{vidore/colpali-v1.3}} & 128 & Gemma & --/19k & 88 & 69.3\% \\
+% 2026-09-04: the one encoder with no LLM decoder (250M bidirectional); its 55.9% sits below the
+% wide/narrow boundary the truncation ladder calibrated, and it certifies like a narrow encoder.
+ColModernVBERT (250M) & {\tiny\texttt{ModernVBERT/colmodernvbert}} & 128 & MIT & --/19k & 71 & 55.9\% \\
 \midrule
 % The 1024 (k90 605, 59.1%) and 512 (k90 341, 66.7%) truncation rungs were dropped for space;
 % the dose-response sweep (fig_doseresp) runs on fp16 caches but labels all six rungs with
