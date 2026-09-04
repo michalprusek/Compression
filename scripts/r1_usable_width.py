@@ -65,7 +65,11 @@ def prefix_truncate(X: np.ndarray, width: int, requantize: bool = True) -> np.nd
     if requantize:
         s = np.abs(x).max(axis=-1, keepdims=True) / 127.0
         s[s == 0] = 1.0
-        x = np.clip(np.round(x / s), -127, 127) * s
+        q = np.clip(np.round(x / s), -127, 127)
+        # the cache stores the scale as fp16 and dequantises with THAT value; keeping the fp32
+        # scale here read ColEmbed f4096 as k90 = 1639 against the shipped 1641 (40.0 vs 40.1%)
+        # ...and the cache dequantises in fp16, so the product is rounded to fp16 as well
+        x = (q * s.astype(np.float16).astype(np.float32)).astype(np.float16).astype(np.float32)
     return x
 
 
