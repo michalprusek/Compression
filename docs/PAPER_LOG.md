@@ -1595,3 +1595,101 @@ directions within the pre-registered band, with one favourable exception at the 
 codebook does not, in either direction, on narrow and wide checkpoints alike. Macros
 `\xfitN, \xfitOut, \xfitRotN, \xfitRotOut, \xfitCbN, \xfitCbOut` = 27, 9, 10, 1, 17, 8.
 Artifact: `runs/r1_cert/crossfit_slides.json`.
+
+---
+
+## Round 9: the prose rewrite around three claims (2026-09-04, afternoon)
+
+User instruction: go through the paper thoroughly and tidy it textually, everything explained
+in detail with no repeated parts, readable by anyone in AI; sharpen a few clear claims and build
+the paper around them, not a salami paper. Paper commits `ac90ad2` and the follow-up after the
+advisor review. Same seven sections, same two tables and two figures, every number kept or
+dropped, none changed.
+
+### What the paper now claims, and what it no longer claims as its own
+
+Claim sentence, verbatim in abstract, introduction and conclusion: *Compression tolerance
+belongs to the checkpoint, not to the corpus: a recipe can be certified once and shipped with
+the weights.*
+
+1. **Tolerance is set by the checkpoint, shown by manipulation.** Two regimes over seven
+   encoders; prefix truncation moves a wide checkpoint across; magnitude concentration (top
+   eigendirection) is the mechanism and places ColModernVBERT where usable width mis-bins it.
+   **EigQ is folded in** as the answer to "your operators are weak"; it was contribution (iii).
+2. **The corpus does not move the regime.** Third corpus first (pre-registered 7/7), then the
+   8-fold high-power drift bound, then ColBERTv2 outside the modality; margin-sitting recipes
+   flip, the rotation transfers, the codebook does not.
+3. **"Harmless" needs a certificate.** Pre-registered one-sided non-inferiority at 0.01; on 92
+   queries the usual test passes five-times-the-margin losses; at power the certificate ships
+   recipes the usual test discards.
+
+Demoted to one sentence: the bite-count replicate detail, H-Pool, the operator-ranking
+paragraph (now one sentence in the operating rules), the query-time paragraph (folded into
+the rules), the buffer rule, the fit-size draws. Cut outright, with the dropped numbers as the
+audit trail: the domain spread (0.0098), the stack-drift aside (0.025-0.029), the 7.5% top-ten
+share, the one-page fit deficits (0.0016/0.0009), ColNomic's byte contrast (cnStackKB,
+cnStackDef now unreferenced, annotated in numbers.tex), the EigQ-whitening "no paradox"
+sentence, the "power" sentence in Limitations (it repeated Sec. 3).
+
+Repetition removed, each argument now made once and `\cref`'d after: "certified once /
+shipped with the weights" was x5, the backwards-inference argument x6, the 8x split x5, the
+ColModernVBERT description x5, the int8 substrate x3, the two query populations x3, the
+magnitude mechanism x3, the drift bound twice in adjacent paragraphs.
+
+Defined at first use: late interaction and MaxSim, dense bi-encoder, nDCG@10, every operator
+(what it removes), post-hoc, ratio/recipe/regime/certificate, non-inferiority in words, the
+sign-flip permutation, Bonferroni, distractor pool and nested ladder, minimum detectable effect
+(80% power, from the numbers.tex comment: the only number new to the body), usable width
+against the top-eigendirection share, LoRA, MRR@10.
+
+### Corrections found while rewriting
+
+* **55.9% is below the 59-67% crossing band, not "inside" it** (PREREGISTRATION_colmodernvbert_RULE.md:
+  u < 59% -> wide). That is exactly why the width reading predicted wide; the old sentence
+  contradicted its own logic.
+* **Two inherited overstatements, caught by the advisor review and checked against
+  `noninferiority.json`:** "EigQ-3 certifies under correction on all four narrow encoders and
+  both document corpora" is true on ViDoRe and for three of four on MMDocIR; ColModernVBERT's
+  `cmvb-mmdocir/eq3` is p = 7.3e-4, nominal only. On slides "the four narrow ones certify
+  EigQ-3" was wrong for ColModernVBERT (`slides-cmvb/eq3` p = 0.25, lapsed as pre-registered;
+  its slide certificate is pool50, nominal) and nominal-only for ColQwen and ColPali. Both
+  sentences now say so. "Nothing beyond pooling at 2x" gained "under correction"
+  (`slides-cn/pool33` at 3x is nominal; no corrected classic-operator certificate for a narrow
+  encoder exceeds 2x).
+* PCA described as the directions "carrying the most energy", not "largest variance": the fit
+  is uncentered, and variance would imply the centering the same paragraph rejects.
+
+### Open honesty item, deliberately not applied
+
+**4b-v2's int8 parity.** The Round 7 addendum records 4b-v2 failing the pre-registered 0.999
+Spearman bar at 0.9551 (as ColEmbed does) with an fp16 twin confirming its 8x binarization
+verdict (+0.0024 int8 -> +0.0002 fp16). No committed artifact holds that measurement: the
+ledger has fp16 rows only for `nemotron-colembed-v2-8b-fp16`, and nothing in `runs/r1_cert/`
+names 4b-v2's parity. Sec. 3 therefore still says "every encoder but ColEmbed". Either commit
+the measurement and scope the sentence to both Qwen3-VL checkpoints, or weaken the sentence.
+Flagged to the user; not silently fixed either way.
+
+### Three tooling finds
+
+1. **`check_pages.sh` false positive.** `sed -n "1,/^References/p"` never tests the pattern on
+   line 1, so a page whose first line after the running head *is* the heading was counted as a
+   full page of body text and reported 13. Now awk. The old layout happened to put the page
+   number on that line, which is why it never fired before.
+2. **`head -90 main_old.tex` duplicated `\begin{abstract}`** (line 90 already held it). The
+   working directory's stale `main.bbl` masked the resulting `\begin{abstract} ... ended by
+   \end{document}` error: the PDF looked complete, the abstract read "Abstract. Abstract.", and
+   only a fresh `latexmk -C` build in a scratch copy exposed it (BibTeX never ran, so the toggle
+   builds silently produced 12-page PDFs with no references). Same lesson as `0f766ce`:
+   **verify the deliverable with a fresh build in a scratch copy, never only in the working
+   directory**, and read the abstract's first line, not just the page count.
+3. `grep` is `ugrep` on this machine and `-c` prints *nothing* for a zero count, so every
+   "overfull: " and "undefined: " line in a check script reads empty at zero. Use `grep -F -c`
+   and expect blank == 0, or awk.
+
+### Budget
+
+The explanatory first draft was 46.0k characters against the old 41.4k and ran to 13.1 pages.
+Six trim passes (whole sentences and two paragraph merges, an anchor script writing after every
+hit, 0 misses over 80 anchors) brought it to 40.6k and 12.0 pages in all four anon x artifact
+states, conclusion on page 12, 0 overfull, 0 undefined, every `\cref` resolving, no citation
+added or dropped.
