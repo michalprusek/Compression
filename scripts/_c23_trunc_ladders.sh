@@ -47,15 +47,24 @@ for spec in "$@"; do
     log "=== $F: usable width on the int8 substrate (source cache, --prefix-width $W)"
     $PY scripts/r1_usable_width.py --cache-dir "$SRC" --label "$F" --n-pages 200 --prefix-width "$W" 2>&1 | tail -2 \
       || { log "FAILED usable width $F"; exit 1; }
-    log "=== $F: slicing at fp16"
-    $PY -u scripts/r1_make_trunc_cache.py --src-model "$M" --dataset vidore_v3 --width "$W" --out-model "$F" --fp16 2>&1 | tail -2 \
-      || { log "FAILED slice $F"; exit 1; }
+    if [ -n "$(ls data/index/vidore_v3/$F/image/mv_pooled_all/mv_*.npz 2>/dev/null)" ]; then
+      log "=== $F: fp16 slice already on disk, not re-slicing"
+    else
+      log "=== $F: slicing at fp16"
+      $PY -u scripts/r1_make_trunc_cache.py --src-model "$M" --dataset vidore_v3 --width "$W" --out-model "$F" --fp16 2>&1 | tail -2 \
+        || { log "FAILED slice $F"; exit 1; }
+    fi
     log "=== $F: full and 8x binarization on the slice"
+    # --family: r1_grid dispatches its method family on the CACHE width, and families exist only
+    # for the native widths (128, 2560, 3072, 4096), so an intermediate rung must name its
+    # parent's family explicitly; with --only full,bin the two specs are identical in every family.
+    GLOG=data/logs/c23_grid_$F.log
     $PY -u scripts/r1_grid.py --transform-workers 12 --model "$F" --dataset vidore_v3 --point all --seed s0 \
-      --fit-tag "${FIT[$M]}" --device cuda --only full,bin \
+      --fit-tag "${FIT[$M]}" --family "${DIM[$M]}" --device cuda --only full,bin \
       --queries-npz "data/index/vidore_v3/$F/_queries_english.npz" \
-      --cache-dir "data/index/vidore_v3/$F/image/mv_pooled_all" 2>&1 | grep -E "^\[ok\]|Error|error|Traceback" \
-      || { log "FAILED grid $F"; exit 1; }
+      --cache-dir "data/index/vidore_v3/$F/image/mv_pooled_all" > "$GLOG" 2>&1
+    rc=$?; grep -E "^\[ok\]" "$GLOG"
+    [ $rc -eq 0 ] || { log "FAILED grid $F (exit $rc); last lines:"; tail -8 "$GLOG"; exit 1; }
     log "=== $F: deleting the fp16 slice ($(du -sh data/index/vidore_v3/$F/image | cut -f1))"
     rm -rf "data/index/vidore_v3/$F/image"
   done
