@@ -1894,3 +1894,43 @@ checkpoint occupies the 59-67% crossing band" is false as of tonight, and the Co
 gets a checkpoint where the two descriptors are not in conflict but only one of them speaks.
 Table 1 row added locally (not yet pushed; the paper is pushed as one consistent batch once the
 cells are in).
+
+### Round 10, results so far (21:30)
+
+**4b-v2's ladder (complete).** Deficits by width: 2560 +0.0020, 1280 +0.0023, 640 +0.0047,
+320 +0.0336, 160 +0.1302, 128 +0.1838; usable widths 33.6 / 40.5 / 45.4 / 49.5 / 52.2 / 51.2%.
+P1 holds, P3 holds, **P2 fails** at 320, 160 and 128: the margin is crossed at 45.4-49.5% usable
+width, fourteen points below the ColEmbed-calibrated band. Two further facts the paper must
+carry: the mean-direction share RISES along this ladder (0.87 -> 0.98) while tolerance
+collapses, so it orders nothing under truncation (already stated for ColEmbed's 37%); and 4b-v2's
+128 rung loses 0.18, four times ColEmbed's 0.047, so the same nominal width is a different object
+in a different checkpoint. Conclusion for Sec. 5 and the Limitations: the 59-67% band is
+ColEmbed's, not usable width's; what generalises is monotonicity within a ladder.
+
+**ColSmol (aggregate, battery pending).** ViDoRe 19k, 2,419 queries: full 0.4644; binarization
+0.4392 (-0.025, NARROW as R2 predicted; R1's band prediction of 0.005-0.015 is off), EigQ-3 0.4623
+(-0.002), EigQ-2 0.4543 (-0.010, on the margin), EigQ-1 0.4206 (-0.044; binarization beats it, so
+the operator-ranking count becomes six of eight), pool50 -0.004, pool33 -0.008, pool25 -0.015,
+PCA-64 -0.012, PCA64->PQ16 -0.023, ss8/16/32 -0.029/-0.021/-0.011. Slides (2,406 q): full 0.7727,
+binarization -0.048, EigQ-3 -0.006, pool50 -0.012 (lapses as allowed), EigQ-1 -0.078. Ordering
+eq3 < eq2 < eq1 holds on both. Int8 parity 0.9999, relative error 0.6% like every narrow encoder.
+The share rule's pre-registered verdict is confirmed on a fourth family; the width rule had no
+verdict and its band-deficit prediction was wrong.
+
+**Two defects found by running, both in tooling written today.** r1_gen_doseresp.py's
+usable-width lookup used startswith("<model>-f") and so matched the "-fp16" twin, whose
+d_nominal equals the native rung's (4b-v2's top rung printed 29.0% instead of 33.6%); and its two
+output paths were still the hardcoded ColEmbed ones, so the first --model run overwrote
+runs/r1_cert/doseresp.json on kajman with 4b-v2 rows. Caught by checking the file's model field,
+restored from git before anything consumed it. Lesson (again): a refactor that parameterises
+a script must assert on every literal it meant to replace, and the first run of a generator is
+verified by reading the artifact it wrote, not its log line.
+
+**Bite counts.** The ledger's high-power population had silently counted ColEmbed's six ladder
+rungs and five fp16-twin rows as configurations; r1_bite_counts.py now excludes <model>-f<width>
+and <model>-fp16 (the -d128 control stays). On the current ledger that alone moves the margin
+sensitivity from 45/96/167 to 41/91/159; the final counts come from the ledger rebuild that is
+running with ColSmol's rows.
+
+Running on kajman: NemoRet's ladder (native rung, ~1 h each), the 276-cell battery and the
+ledger rebuild (CPU).
