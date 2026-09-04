@@ -1693,3 +1693,48 @@ Six trim passes (whole sentences and two paragraph merges, an anchor script writ
 hit, 0 misses over 80 anchors) brought it to 40.6k and 12.0 pages in all four anon x artifact
 states, conclusion on page 12, 0 overfull, 0 undefined, every `\cref` resolving, no citation
 added or dropped.
+
+### Round 9b: the open items closed from artifacts (2026-09-04, later afternoon)
+
+**The int8 parity gate now covers all seven encoders, and the sentence says what it measured.**
+The claim "clears the bar for every encoder but ColEmbed" had committed artifacts for ColEmbed
+and ColNomic only; NemoRet's and 4b-v2's checks sat uncommitted on kajman, and ColQwen, ColPali
+and ColModernVBERT had never been run. `scripts/_c21_int8_narrow.sh` ran the same script and
+bar for those three (120 pages, 2,419 English queries, ~1 min each on GPU 0):
+
+| encoder | file | Spearman mean | min | int8 rel. error |
+|---|---|---|---|---|
+| ColNomic | cn2k (2,000 pages) | 1.0000 | 1.000 | 0.6% |
+| NemoRet | nemoret | 0.9999 | 0.999 | 1.0% |
+| ColQwen | colqwen | 0.9998 | 0.953 | 0.6% |
+| ColPali | colpali | 0.9999 | 0.999 | 0.6% |
+| ColModernVBERT | cmvb | 0.9999 | 1.000 | 0.6% |
+| ColEmbed 8B | ce500 (500 pages) | 0.9546 | 0.691 | 9.3% |
+| 4b-v2 | colembed4b | 0.9551 | 0.514 | 6.2% |
+
+Five clear, the two Qwen3-VL-based wide checkpoints fail at 0.955 each, and the int8 error is
+ten times larger on them: the same magnitude concentration that makes them compressible makes a
+per-token max-abs int8 grid coarse for their small coordinates. Sec. 3 now names five and two,
+and reports 4b-v2's fp16 twin (binarization +0.0002 fp16 against +0.0023 int8, both certified,
+ledger rows `nemotron-colembed-v2-4b{,-fp16}/vidore_v3/all/s0/bin`) beside ColEmbed's. All eight
+`runs/r1_int8_check*.json` are tracked now. Macros `\parityQwen`, `\fourBBinInt`, `\fourBBinFp`.
+
+**The third corpus's labelling caveat is in the paper.** Round 8 said the paper must carry that
+the slide queries are VLM-generated and LLM-filtered with one gold slide each; no draft ever did.
+One clause in Sec. 6, with the reason it cancels to first order in a paired within-query test.
+
+**The CPU claim is scoped to what `runs/r1_latency` holds.** "Certified binarization on the wide
+encoders runs 2-3x slower on the GPU and wins only on the CPU" is measured for ColEmbed at 500
+pages only (GPU 15.7 vs 5.4 ms; CPU 100 vs 2,073 ms); NemoRet and 4b-v2 were never timed. The
+sentence names ColEmbed and the page count. ColNomic's 19k numbers (EigQ 45.3 vs full 47.6 ms
+GPU; binarization 588 ms GPU, i.e. 12x slower, which is why the rule says CPU) are as stated.
+
+**Every binarization cell, for the record** (from the battery): corrected for ColEmbed on all
+four tiers and slides, NemoRet on all three and slides, 4b-v2 on ViDoRe 19k/40k and slides
+(`c4b-mmdocir/bin` p = 2.4e-4 is nominal); refused on every narrow encoder everywhere, deficits
+0.018-0.060. Table 2 shows 4b-v2's largest certified ratio as the nominal 78x stack, so its
+corrected 8x sits inside the (+k); the prose's "three wide checkpoints certify 8x under
+correction" is true on ViDoRe 19k and slides, which is where it is claimed.
+
+Paper commits `989190a`, `d7c3ca3`; code commit `4ab0d93`. 12 pages in all four states after
+each.
