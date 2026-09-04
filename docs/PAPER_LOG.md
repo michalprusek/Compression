@@ -1738,3 +1738,66 @@ correction" is true on ViDoRe 19k and slides, which is where it is claimed.
 
 Paper commits `989190a`, `d7c3ca3`; code commit `4ab0d93`. 12 pages in all four states after
 each.
+
+### Round 9c: the adversarial review, worked in (2026-09-04, evening)
+
+An independent reviewer agent read the paper against every committed artifact and returned
+nineteen prose-versus-artifact findings, five reviewer objections and fourteen comprehension
+notes. Every finding was re-verified here before editing; all nineteen were real. Paper commit
+after this round; code commits `0938ab6` (drift artifact) and this log.
+
+**The three a reviewer could have used to reject:**
+1. *"We filed both predictions before scoring"* was false. `PREREGISTRATION_colmodernvbert_RULE.md`
+   holds only the usable-width rule; the energy (mean-direction) reading was post hoc, as Round 7
+   itself recorded. The paper now says so in one sentence.
+2. The mechanism quantity was mislabelled (fixed in Round 9b before the review landed): the
+   52-87% / 6-13% shares are `lambda_top1_share`, the top *uncentered* direction, i.e. the shared
+   mean that usable width sets aside, not the largest direction after removing it (which is
+   3-5% on every checkpoint). And the share does not order manipulated representations: the
+   truncation sits at 37%, PCA-128 at 94%. Both numbers are now in the paper.
+3. *"A step-down procedure would change nothing"* was false: Holm rejects 70 against
+   Bonferroni's 68, promoting `mmdocir/rq2` (a control) and `c4b-mmdocir/bin` (p = 2.4e-4).
+   Stated; Bonferroni kept.
+
+**Counts left over from the 107/134-test battery:** flips between ViDoRe 19k and MMDocIR are
+ten (nine released encoders + d128; three pooling; six nominal-only lapses; one corrected,
+ColNomic EigQ-2), not five/four/two/two, and the intro's "four of ours did" is nine; the
+cross-fit codebook maximum is 0.0142 (4b-v2 stack), seven of eight against us; EigQ-1 loses the
+byte-matched race to binarization on five of seven encoders (ColModernVBERT 3.1 pt, ColQwen 2.3,
+ColPali 0.9, 4b-v2 0.5, NemoRet 0.2), not two.
+
+**One artifact had regressed.** `interaction_wide.json` as rebuilt at 08:03 held 4 nested fits
+over 2 encoders; the prose's eleven-over-three (worst 0.32, best 0.04, three non-zero slopes)
+was the July artifact. `r1_cert_tests.py` skips a fit it cannot pair and prints only the
+exception type. `scripts/_c22_wide_slopes.py` re-fits every layout entry on kajman (per-query
+files only, no GPU), prints the reason for any skip, and merges: 22 entries, 11 nested, worst
+0.32 (ColEmbed PCA->PQ), best 0.04 (ColNomic pool50), three slopes non-zero, min p 5.5e-5. The
+prose was right; the file is now too. The two ColQwen skips (wide19k pool50, pcapq64m16) never
+existed. **Lesson: a generator that silently drops entries must merge, not overwrite, and print
+why.**
+
+**Smaller mismatches fixed:** PCA-k reaches each d at a *lower* usable width than the prefix
+(PCA-128 72.4% vs prefix-128 78.7%), tolerates more there, and the two trajectories do not
+coincide (0.015 vs 0.034 at ~72%), so "one line in usable width" is gone; the 54 `ss8/16/32`
+head-tail cells in the battery are named in Sec. 4 (they never set a cell's largest ratio);
+ColBERTv2's verdicts are the ledger's nominal normal-approximation flag, outside the battery;
+the nested drift ladder is a *second* ladder (19,252 / 39k / 75k / 150,253) and is introduced
+as such; the buffer rule is stated in the direction `r1_buffer_rule.py` computes it (from
+ViDoRe 19k outward); the dense index is 8 KB/page against ColEmbed's certified 380, not "a
+third of the bytes" (that was the uncertified 124x stack); ColNomic's certified 150k index is
+11 GB (EigQ-2 corrected at 150k), not 16; 4b-v2 is listed as Qwen3-VL in Table 1 and the
+Limitations say "two of the three backbones differ"; Table 2's caption says (+k) includes
+nominal certificates and the reference is "cached" (two MMDocIR references are fp16); the
+truncation "certifies no more than" the native narrow encoders (its EigQ-3 is nominal); the
+Sec. 4 ledger-versus-battery machineries are named in one clause; "the wall stands at 8x"
+became "the narrow ones stop short of 8x".
+
+**Paid for by:** the H-Pool comparison (gone; Related Work's "none tests non-inferiority"
+carries the point), the duplicated GB figures in the intro (Sec. 2 keeps them), the
+HPC-ColPali clause (citation folded into the compression list), and six short clauses.
+
+**Not changed, by design:** the 262-test family keeps the ss cells and controls because the
+slides pre-registration fixed the family size in advance; shrinking it post hoc would be the
+move the paper argues against. Reviewer objections C1 (all-NVIDIA wide regime), C4 (regime is
+coarse) and C5 (artifact unreleased) are compute or release items, listed under "what would
+strengthen" in the session report.
