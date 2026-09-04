@@ -1801,3 +1801,61 @@ slides pre-registration fixed the family size in advance; shrinking it post hoc 
 move the paper argues against. Reviewer objections C1 (all-NVIDIA wide regime), C4 (regime is
 coarse) and C5 (artifact unreleased) are compute or release items, listed under "what would
 strengthen" in the session report.
+
+---
+
+## Round 10: the three strengthening items (launched 2026-09-04, evening)
+
+User instruction: do items 1-3 of the strengthening list, starting with the truncation ladders.
+
+### Item 2, first: truncation ladders on NemoRet and 4b-v2 (`_c23_trunc_ladders.sh`, GPU 0)
+
+Pre-registered in `runs/r1_cert/PREREGISTRATION_trunc_ladders.md` (commit db94656, pushed to
+GitHub before any slice was scored; OpenTimestamps proof beside it). Same protocol as C17: fp16
+slices of the int8 ViDoRe cache, six rungs (halvings + 128), full and 8x binarization within
+each rung, usable width read on the int8 substrate via a new `--prefix-width` option of
+`r1_usable_width.py` (validated on ColEmbed: f128 reproduces 100 / 78.7% exactly, f4096 reads
+1639 / 40.0% against the shipped 1641 / 40.1%, a different 200-page draw in the older spectrum
+script; 0.1 pt, far below anything the band test needs). Widths are read from the SOURCE cache,
+so no int8 slice is materialised; fp16 slices are deleted after scoring (NemoRet's full-width
+slice is ~200 GB against ~340 GB free).
+
+Predictions: P1 monotone deficit, P2 margin crossed inside 59-67% usable width, P3 the 128 rung
+is narrow.
+
+**First rung, already in (the smoke): 4b-v2 at width 128 reads 51.2% usable width and loses
+0.184 to binarization (full 0.474, bin 0.290).** A rung BELOW 59% with a deficit far above the
+margin: P2 is already falsified on 4b-v2 at that rung, P3 holds. The full ladder decides where
+its crossing actually sits. Whatever it is, the paper's "usable width orders tolerance within a
+construction" survives only if P1 holds; the band's transfer across checkpoints does not.
+Second anchor: 4b-v2 at its native 2560 reads 33.6% through the same round trip, matching
+Table 1 exactly.
+
+### Item 3: ColSmol-500M (`_c24_colsmol.sh`, GPU 1)
+
+RULE file `PREREGISTRATION_colsmol_RULE.md` (commit 6daec4c, OTS proof) fixes BOTH descriptors'
+thresholds (usable width 59/67; mean-direction share >= 0.50 wide, <= 0.15 narrow, share
+primary), the test family (nine ViDoRe cells + five slide cells, battery 262 -> 276, checked to
+demote no existing corrected certificate; MMDocIR excluded because it would), and the
+falsifiers. `_c24_file_prediction.py` files the prediction mechanically from the measured
+spectrum; the chain refuses to score without it. Adapter: `ColSmolAdapter(ColNomicAdapter)` on
+colpali-engine's ColIdefics3 with the inherited LoRA liveness guard; smoke through the real
+call path passed (128-d, 875 tokens/page, gold ranks first). Embedding ViDoRe at ~1.5-2 min per
+256-page chunk (76 chunks), then queries, width, prediction, int8 parity, fits, grid, spectral
+family, then slides. Battery cells `cs-19k` and `slides-cs` and a Table 2 row are wired in
+(commit 6604d37); the battery is NOT rebuilt until the chain finishes.
+
+### Item 1: external timestamps and the anonymous bundle
+
+* Every `PREREGISTRATION_*.md` (nine files) now has an OpenTimestamps `.ots` proof, stamped
+  from kajman (the local network cannot reach two of the four calendars); proofs are pending
+  the calendars' Bitcoin attestation, then `ots upgrade` / `ots verify` make the dates
+  checkable by anyone. Committed and pushed.
+* `scripts/make_anon_artifact.sh` builds `dist/artifact_anon.tar.gz` (370 files, 1 MB): code,
+  configs, ledger, battery, pre-registrations with proofs; paper/, docs/, notes, data, .git
+  excluded; every personal path, host and repository name rewritten; refuses to pack if an
+  identifier survives. The public GitHub branch (`github/main`) is in a PRIVATE repository
+  and its README still describes the four-encoder paper with FDE, so it is not the artifact.
+  Publishing the bundle on an anonymous host (anonymous.4open.science needs a GitHub login;
+  OSF a view-only link) is the user's step; the bundle should be regenerated after Round 10's
+  results land so the ledger and battery inside it are final.
