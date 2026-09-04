@@ -1,0 +1,20 @@
+# vidore/colSmol-500M -- MIT. A LoRA fine-tune of SmolVLM-500M-Instruct (Idefics3: SigLIP tower +
+# SmolLM2-360M decoder, 128-d projection). Added 2026-09-04 as the fourth backbone family of the
+# narrow bin and as the pre-registered descriptor test: its regime is predicted from the cached
+# spectrum (runs/r1_cert/PREREGISTRATION_colsmol.md) before any retrieval is scored, and the
+# scoring chain refuses to start without that file.
+name: colsmol-500m
+adapter: colsmol
+hf_id: vidore/colSmol-500M
+scoring: maxsim
+dtype: bfloat16
+attn_implementation: sdpa
+batch_size_text: 32
+batch_size_image: 16   # 500M params: plenty of headroom per batch
+max_pixels: null       # the Idefics3 processor does its own image splitting; leave its geometry alone
+extra:
+  native_dim: 128  # asserted at load; every byte count and ratio downstream is keyed to it
+  chunk_size: 256
+  chunk_size_text: 64
+  score_query_batch: 16
+  cache_multivector: true

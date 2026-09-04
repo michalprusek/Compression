@@ -8,6 +8,7 @@ _ADAPTERS: dict[str, str] = {
     "colnomic": "bench.adapters.colnomic.ColNomicAdapter",
     "colpali": "bench.adapters.colpali.ColPaliAdapter",
     "colmodernvbert": "bench.adapters.colmodernvbert.ColModernVBertAdapter",
+    "colsmol": "bench.adapters.colsmol.ColSmolAdapter",
     "st_text": "bench.adapters.st_text.STTextAdapter",
 }
 
