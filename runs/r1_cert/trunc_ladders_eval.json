@@ -1,0 +1,121 @@
+{
+ "nemoret-colembed-3b-v1": {
+  "error": "runs/r1_cert/doseresp_nemoret.json missing"
+ },
+ "nemotron-colembed-v2-4b": {
+  "rungs": [
+   {
+    "width": 2560,
+    "usable_width_pct": 33.6,
+    "deficit": 0.001972293860084573,
+    "ndcg_full": 0.6167832295217989,
+    "ndcg_compressed": 0.6148109356617143
+   },
+   {
+    "width": 1280,
+    "usable_width_pct": 40.5,
+    "deficit": 0.002268801780264562,
+    "ndcg_full": 0.6183744663066508,
+    "ndcg_compressed": 0.6161056645263863
+   },
+   {
+    "width": 640,
+    "usable_width_pct": 45.4,
+    "deficit": 0.004663307709612097,
+    "ndcg_full": 0.6065433225105146,
+    "ndcg_compressed": 0.6018800148009025
+   },
+   {
+    "width": 320,
+    "usable_width_pct": 49.5,
+    "deficit": 0.0335519357594829,
+    "ndcg_full": 0.5747858062799354,
+    "ndcg_compressed": 0.5412338705204525
+   },
+   {
+    "width": 160,
+    "usable_width_pct": 52.2,
+    "deficit": 0.1302239489825917,
+    "ndcg_full": 0.508067096657275,
+    "ndcg_compressed": 0.3778431476746833
+   },
+   {
+    "width": 128,
+    "usable_width_pct": 51.2,
+    "deficit": 0.1837565327707355,
+    "ndcg_full": 0.4737547755014619,
+    "ndcg_compressed": 0.2899982427307264
+   }
+  ],
+  "P1_monotone": true,
+  "P1_violations": [],
+  "P2_band": false,
+  "P2_violations": [
+   320,
+   160,
+   128
+  ],
+  "P3_128_is_narrow": true,
+  "crossing_usable_width": [
+   45.4,
+   49.5
+  ],
+  "crossing_inside_band": false
+ },
+ "nemotron-colembed-v2-8b": {
+  "rungs": [
+   {
+    "width": 4096,
+    "usable_width_pct": 40.1,
+    "deficit": 0.0010707934086714443,
+    "ndcg_full": 0.6368488902344175,
+    "ndcg_compressed": 0.635778096825746
+   },
+   {
+    "width": 2048,
+    "usable_width_pct": 50.2,
+    "deficit": 0.004131613513768895,
+    "ndcg_full": 0.6351834154086367,
+    "ndcg_compressed": 0.6310518018948678
+   },
+   {
+    "width": 1024,
+    "usable_width_pct": 59.1,
+    "deficit": 0.009578050724651899,
+    "ndcg_full": 0.6312310961089722,
+    "ndcg_compressed": 0.6216530453843203
+   },
+   {
+    "width": 512,
+    "usable_width_pct": 66.7,
+    "deficit": 0.018172594617036464,
+    "ndcg_full": 0.6253727974059314,
+    "ndcg_compressed": 0.607200202788895
+   },
+   {
+    "width": 256,
+    "usable_width_pct": 72.9,
+    "deficit": 0.03469393289373368,
+    "ndcg_full": 0.6113218093245397,
+    "ndcg_compressed": 0.576627876430806
+   },
+   {
+    "width": 128,
+    "usable_width_pct": 78.7,
+    "deficit": 0.07754099160154443,
+    "ndcg_full": 0.5698344365590707,
+    "ndcg_compressed": 0.4922934449575263
+   }
+  ],
+  "P1_monotone": true,
+  "P1_violations": [],
+  "P2_band": true,
+  "P2_violations": [],
+  "P3_128_is_narrow": true,
+  "crossing_usable_width": [
+   59.1,
+   66.7
+  ],
+  "crossing_inside_band": true
+ }
+}

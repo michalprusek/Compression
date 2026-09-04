@@ -1,0 +1,66 @@
+{
+ "model": "nemotron-colembed-v2-4b",
+ "corpus": "vidore_v3",
+ "point": "all",
+ "seed": "s0",
+ "method": "bin",
+ "ratio": 8,
+ "margin": 0.01,
+ "substrate": "fp16",
+ "rows": [
+  {
+   "width": 2560,
+   "usable_width_pct": 33.6,
+   "ndcg_full": 0.6167832295217989,
+   "ndcg_compressed": 0.6148109356617143,
+   "deficit": 0.001972293860084573,
+   "run_full": "20260904-165541_nemotron-colembed-v2-4b-f2560_vidore_v3_image_r1_all_s0_full",
+   "run_compressed": "20260904-165541_nemotron-colembed-v2-4b-f2560_vidore_v3_image_r1_all_s0_bin"
+  },
+  {
+   "width": 1280,
+   "usable_width_pct": 40.5,
+   "ndcg_full": 0.6183744663066508,
+   "ndcg_compressed": 0.6161056645263863,
+   "deficit": 0.002268801780264562,
+   "run_full": "20260904-175632_nemotron-colembed-v2-4b-f1280_vidore_v3_image_r1_all_s0_full",
+   "run_compressed": "20260904-175632_nemotron-colembed-v2-4b-f1280_vidore_v3_image_r1_all_s0_bin"
+  },
+  {
+   "width": 640,
+   "usable_width_pct": 45.4,
+   "ndcg_full": 0.6065433225105146,
+   "ndcg_compressed": 0.6018800148009025,
+   "deficit": 0.004663307709612097,
+   "run_full": "20260904-182617_nemotron-colembed-v2-4b-f640_vidore_v3_image_r1_all_s0_full",
+   "run_compressed": "20260904-182617_nemotron-colembed-v2-4b-f640_vidore_v3_image_r1_all_s0_bin"
+  },
+  {
+   "width": 320,
+   "usable_width_pct": 49.5,
+   "ndcg_full": 0.5747858062799354,
+   "ndcg_compressed": 0.5412338705204525,
+   "deficit": 0.0335519357594829,
+   "run_full": "20260904-184011_nemotron-colembed-v2-4b-f320_vidore_v3_image_r1_all_s0_full",
+   "run_compressed": "20260904-184011_nemotron-colembed-v2-4b-f320_vidore_v3_image_r1_all_s0_bin"
+  },
+  {
+   "width": 160,
+   "usable_width_pct": 52.2,
+   "ndcg_full": 0.508067096657275,
+   "ndcg_compressed": 0.3778431476746833,
+   "deficit": 0.1302239489825917,
+   "run_full": "20260904-184931_nemotron-colembed-v2-4b-f160_vidore_v3_image_r1_all_s0_full",
+   "run_compressed": "20260904-184931_nemotron-colembed-v2-4b-f160_vidore_v3_image_r1_all_s0_bin"
+  },
+  {
+   "width": 128,
+   "usable_width_pct": 51.2,
+   "ndcg_full": 0.4737547755014619,
+   "ndcg_compressed": 0.2899982427307264,
+   "deficit": 0.1837565327707355,
+   "run_full": "20260904-164101_nemotron-colembed-v2-4b-f128_vidore_v3_image_r1_all_s0_full",
+   "run_compressed": "20260904-164101_nemotron-colembed-v2-4b-f128_vidore_v3_image_r1_all_s0_bin"
+  }
+ ]
+}

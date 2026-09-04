@@ -14,6 +14,21 @@
   ],
   "usable_width_pct": 55.9
  },
+ "colsmol-500m": {
+  "cache_pages": 19252,
+  "d_nominal": 128,
+  "k90_all_directions": 74,
+  "k90_no_top1": 77,
+  "label": "colsmol-500m",
+  "lambda_top1_share": 0.11883757263422012,
+  "n_pages_fit": 200,
+  "n_tokens": 198712,
+  "seed": 0,
+  "sources": [
+   "data/index/vidore_v3/colsmol-500m/image/mv_pooled_all"
+  ],
+  "usable_width_pct": 60.6
+ },
  "nemoret-colembed-3b-v1": {
   "cache_pages": 19252,
   "d_nominal": 3072,
@@ -27,6 +42,23 @@
   "sources": [
    "data/index/vidore_v3/nemoret-colembed-3b-v1/image/mv_pooled_all"
   ],
+  "usable_width_pct": 38.7
+ },
+ "nemoret-colembed-3b-v1-f3072": {
+  "cache_pages": 19252,
+  "d_nominal": 3072,
+  "k90_all_directions": 629,
+  "k90_no_top1": 1188,
+  "label": "nemoret-colembed-3b-v1-f3072",
+  "lambda_top1_share": 0.5163092613220215,
+  "n_pages_fit": 200,
+  "n_tokens": 360400,
+  "prefix_width": 3072,
+  "seed": 0,
+  "sources": [
+   "data/index/vidore_v3/nemoret-colembed-3b-v1/image/mv_pooled_all"
+  ],
+  "substrate": "int8-slice",
   "usable_width_pct": 38.7
  },
  "nemoret-colembed-3b-v1-fp16": {
@@ -58,6 +90,108 @@
    "data/index/vidore_v3/nemotron-colembed-v2-4b/image/mv_pooled_all"
   ],
   "usable_width_pct": 33.6
+ },
+ "nemotron-colembed-v2-4b-f128": {
+  "cache_pages": 19252,
+  "d_nominal": 128,
+  "k90_all_directions": 1,
+  "k90_no_top1": 65,
+  "label": "nemotron-colembed-v2-4b-f128",
+  "lambda_top1_share": 0.9835178852081299,
+  "n_pages_fit": 200,
+  "n_tokens": 152627,
+  "prefix_width": 128,
+  "seed": 0,
+  "sources": [
+   "data/index/vidore_v3/nemotron-colembed-v2-4b/image/mv_pooled_all"
+  ],
+  "substrate": "int8-slice",
+  "usable_width_pct": 51.2
+ },
+ "nemotron-colembed-v2-4b-f1280": {
+  "cache_pages": 19252,
+  "d_nominal": 1280,
+  "k90_all_directions": 1,
+  "k90_no_top1": 518,
+  "label": "nemotron-colembed-v2-4b-f1280",
+  "lambda_top1_share": 0.9137333631515503,
+  "n_pages_fit": 200,
+  "n_tokens": 152627,
+  "prefix_width": 1280,
+  "seed": 0,
+  "sources": [
+   "data/index/vidore_v3/nemotron-colembed-v2-4b/image/mv_pooled_all"
+  ],
+  "substrate": "int8-slice",
+  "usable_width_pct": 40.5
+ },
+ "nemotron-colembed-v2-4b-f160": {
+  "cache_pages": 19252,
+  "d_nominal": 160,
+  "k90_all_directions": 1,
+  "k90_no_top1": 83,
+  "label": "nemotron-colembed-v2-4b-f160",
+  "lambda_top1_share": 0.9812206029891968,
+  "n_pages_fit": 200,
+  "n_tokens": 152627,
+  "prefix_width": 160,
+  "seed": 0,
+  "sources": [
+   "data/index/vidore_v3/nemotron-colembed-v2-4b/image/mv_pooled_all"
+  ],
+  "substrate": "int8-slice",
+  "usable_width_pct": 52.2
+ },
+ "nemotron-colembed-v2-4b-f2560": {
+  "cache_pages": 19252,
+  "d_nominal": 2560,
+  "k90_all_directions": 19,
+  "k90_no_top1": 860,
+  "label": "nemotron-colembed-v2-4b-f2560",
+  "lambda_top1_share": 0.8677382469177246,
+  "n_pages_fit": 200,
+  "n_tokens": 152627,
+  "prefix_width": 2560,
+  "seed": 0,
+  "sources": [
+   "data/index/vidore_v3/nemotron-colembed-v2-4b/image/mv_pooled_all"
+  ],
+  "substrate": "int8-slice",
+  "usable_width_pct": 33.6
+ },
+ "nemotron-colembed-v2-4b-f320": {
+  "cache_pages": 19252,
+  "d_nominal": 320,
+  "k90_all_directions": 1,
+  "k90_no_top1": 158,
+  "label": "nemotron-colembed-v2-4b-f320",
+  "lambda_top1_share": 0.969559371471405,
+  "n_pages_fit": 200,
+  "n_tokens": 152627,
+  "prefix_width": 320,
+  "seed": 0,
+  "sources": [
+   "data/index/vidore_v3/nemotron-colembed-v2-4b/image/mv_pooled_all"
+  ],
+  "substrate": "int8-slice",
+  "usable_width_pct": 49.5
+ },
+ "nemotron-colembed-v2-4b-f640": {
+  "cache_pages": 19252,
+  "d_nominal": 640,
+  "k90_all_directions": 1,
+  "k90_no_top1": 290,
+  "label": "nemotron-colembed-v2-4b-f640",
+  "lambda_top1_share": 0.9461480379104614,
+  "n_pages_fit": 200,
+  "n_tokens": 152627,
+  "prefix_width": 640,
+  "seed": 0,
+  "sources": [
+   "data/index/vidore_v3/nemotron-colembed-v2-4b/image/mv_pooled_all"
+  ],
+  "substrate": "int8-slice",
+  "usable_width_pct": 45.4
  },
  "nemotron-colembed-v2-4b-fp16": {
   "cache_pages": 19252,

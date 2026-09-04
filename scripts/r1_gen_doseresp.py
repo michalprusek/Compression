@@ -96,8 +96,12 @@ def main() -> None:
     usable = {}
     ua = Path(USABLE_ARTIFACT)
     if ua.exists():
+        import re
         for rec in json.loads(ua.read_text()).values():
-            if str(rec.get("label", "")).startswith(f"{CE}-f"):
+            # exactly "<model>-f<width>": a bare startswith("-f") also matched the "-fp16" twin,
+            # whose d_nominal equals the native rung's and silently replaced its usable width
+            # (4b-v2: 29.0% from the fp16 twin in place of the int8 slice's 33.6%).
+            if re.fullmatch(rf"{re.escape(CE)}-f\d+", str(rec.get("label", ""))):
                 usable[int(rec["d_nominal"])] = rec["usable_width_pct"]
     else:
         print(f"  {USABLE_ARTIFACT} missing -- run scripts/r1_usable_width.py first",
@@ -129,12 +133,12 @@ def main() -> None:
             f"refusing to write a partial ladder: {len(rows)}/{len(WIDTHS)} widths"
             + (f", missing {missing}" if missing else "")
             + ", and a table missing a rung reads as a complete monotone trajectory")
-    Path("paper/tables/doseresp.tex").write_text("\n".join(lines) + "\n")
+    tex_out.write_text("\n".join(lines) + "\n")
     # Also archive the ladder as JSON. The figure generator reads THIS, not the run tree, so the
     # plotted points and the tabulated ones cannot drift apart, and the figure can be rebuilt on a
     # machine that has no runs/ at all -- which is every machine except the one that ran them.
-    Path("runs/r1_cert").mkdir(parents=True, exist_ok=True)
-    Path("runs/r1_cert/doseresp.json").write_text(json.dumps(
+    json_out.parent.mkdir(parents=True, exist_ok=True)
+    json_out.write_text(json.dumps(
         {"model": CE, "corpus": "vidore_v3", "point": "all", "seed": "s0",
          "method": "bin", "ratio": 8, "margin": 0.01, "substrate": "fp16",
          "rows": [{"width": w, "usable_width_pct": u, "ndcg_full": f,
