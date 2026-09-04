@@ -1502,3 +1502,36 @@ two orders of magnitude.
 What remains before any of this is a paper number: the battery (running), the cross-fit in both
 directions (running, ColEmbed excluded), the table and macro regeneration, and
 `r1_eval_slides_prediction.py`, which scores the file mechanically.
+
+### Round 8, the battery: 262 tests, and the pre-registered cost came out exactly as priced
+
+`r1_cert_tests.py` at $10^5$ permutations, 2026-09-04 08:06. Family 134 → **262**, Bonferroni
+threshold 3.73e-4 → **1.91e-4**. Audit against the committed 134-test battery:
+
+* **zero** pre-existing tests changed deficit or $p$ (the rebuild is reproducible);
+* demoted corrected → nominal: **`nr-19k/eq2`** ($p$ = 3.0e-4) and the control `mmdocir/rq2` --
+  *precisely* the two `r1_battery_sensitivity.py` named on 2026-09-01 and 09-03, nothing else;
+* 128 new cells; 65 corrected non-control certificates (was 41), 33 nominal-only.
+
+**A misreading, caught by the artifact rather than by me.** The battery log prints $p$ to one
+significant figure, and `slides-4b/bin` printed as "2e-04", which I reported as nominal against
+the 1.9e-4 threshold. The JSON holds $p$ = **1.80e-4**: corrected. So the literal pre-registered
+sentence -- three wide checkpoints certify $8\times$ *binarization* under correction on slides --
+holds **7/7**, not 6/7. It is also the smallest headroom in the whole battery: it demotes once
+the family exceeds 277 tests. Both facts go in the paper. **Lesson: never read a verdict off a
+log line formatted for scanning; read it off the artifact the table generator reads.**
+
+Cells near the line, exact:
+
+| cell | deficit | $p$ | verdict |
+|---|---|---|---|
+| slides-4b / bin | +0.0040 | 1.80e-4 | corrected, by 5% |
+| c4b-mmdocir / bin | +0.0020 | 2.40e-4 | nominal (4b-v2 has no corrected cell on MMDocIR) |
+| slides-cq / eq3 | +0.0043 | 2.67e-3 | nominal |
+| slides-cp / eq3 | +0.0036 | 1.62e-3 | nominal |
+| slides-cn / eq3 | +0.0035 | 1.0e-5 | corrected |
+| slides-cmvb / eq3 | +0.0083 | 0.25 | lapsed, as named |
+
+ColNomic's EigQ-3 at +0.0035 certifies at the floor while ColPali's at +0.0036 does not: the
+difference is per-query variance, not effect. Slides carry more of it than the pre-registration
+assumed -- the "surprising power failure at 2,406 queries" it said it would report as such.

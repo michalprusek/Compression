@@ -295,7 +295,7 @@
    "20260718-010916_colnomic-multimodal-7b_vidore_v3_image_r1_19000_s2_eq3"
   ],
   "display_model": "ColNomic",
-  "display_method": "eq-3",
+  "display_method": "EigQ-3",
   "ratio": "2.7",
   "shown_in_table": false
  },
