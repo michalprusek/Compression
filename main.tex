@@ -434,13 +434,15 @@ rests on the ordering of four points rather than an orthogonal manipulation.
 \begin{table}[tb]
 \centering
 \caption{Largest ratio certified non-inferior to the int8 reference ($\delta=0.01$,
-$\alpha=0.05$, $\battNperm{}$ permutations; \cref{sec:cert}). d128 = truncated ColEmbed;
+$\alpha=0.05$, $\battNperm{}$ permutations; \cref{sec:cert}). bin = binarization; d128 = truncated ColEmbed;
 \textsuperscript{n} = nominal only, not Bonferroni $0.05/\battN{}$; $(+k)$ = $k$ further certified recipes at smaller ratios; ``--'' = not run, ColPali and d128 stopping at 19k;
 ColQwen's 40k and 150k cells test pooling, binarization and one PCA$\to$PQ stack only; the xb2 and
 rq-$b$ controls are excluded.}
 \label{tab:cert}
-\scriptsize\renewcommand{\arraystretch}{0.92}\setlength{\tabcolsep}{2pt}
-\input{tables/cert}
+\scriptsize\renewcommand{\arraystretch}{0.92}\setlength{\tabcolsep}{1.4pt}
+% Six columns at eight rows overrun the text width by ~5% at \scriptsize; a uniform 5% scale
+% is invisible and beats dropping a column or the (+k) counts.
+\resizebox{\linewidth}{!}{\input{tables/cert}}
 \end{table}
 
 \Cref{tab:cert} gives the largest certified ratio per encoder and corpus. The margin is a real
