@@ -1882,3 +1882,15 @@ family, then slides. Battery cells `cs-19k` and `slides-cs` and a Table 2 row ar
 * Figure 1's script now draws the two extra ladders when their artifacts exist, capped at 0.10
   with the value written beside a capped point; without them it is pixel-identical to the
   shipped figure (checked with an image diff).
+
+### Round 10, ColSmol's reading (20:22)
+
+`colsmol-500m`, 200 int8 ViDoRe pages, seed 0: d = 128, k90 = 77, **usable width 60.6%**,
+**mean-direction share 0.119**. R1 (usable width) lands in the 59-67% band and declines a verdict
+(predicts a deficit within 0.005 of the margin); R2 (share) says NARROW. Filed mechanically at
+20:22:07, committed with an OTS proof (1c42020) before the decisive grid ran. Two things this
+already changes in the paper regardless of the verdict: the Limitations sentence "no released
+checkpoint occupies the 59-67% crossing band" is false as of tonight, and the ColSmol paragraph
+gets a checkpoint where the two descriptors are not in conflict but only one of them speaks.
+Table 1 row added locally (not yet pushed; the paper is pushed as one consistent batch once the
+cells are in).
