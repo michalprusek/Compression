@@ -44,8 +44,9 @@ def _cells(cert, fam):
 
 
 def observed_regime(cells, thr, ratio):
-    """wide = binarization corrected; narrow = binarization not even nominal and the largest
-    corrected ratio <= 4x; anything in between is reported as ambiguous, not rounded."""
+    """The pre-registration's LITERAL reading: wide = 8x binarization corrected; narrow =
+    binarization not even nominal and the largest corrected ratio <= 4x; anything in between is
+    reported as ambiguous, not rounded."""
     b = cells.get("bin")
     if b and b["p"] < thr:
         return "wide"
@@ -54,6 +55,20 @@ def observed_regime(cells, thr, ratio):
     if (b is None or b["p"] >= 0.05) and best <= 4.05:
         return "narrow"
     return "ambiguous"
+
+
+def regime_by_ratio(cells, thr, ratio):
+    """The PAPER's definition, added after the slides battery was read and therefore reported
+    beside the literal one, never instead of it: the regime is the band of ratios an encoder
+    certifies under correction, whichever operator gets there. wide = some corrected
+    certificate at >= 8x; narrow = none above 4x; between = the crossing band."""
+    corrected = [ratio.get(m, float("nan")) for m, v in cells.items() if v["p"] < thr]
+    best = max((r for r in corrected if r == r), default=0.0)
+    if best >= 7.95:
+        return "wide", best
+    if best <= 4.05:
+        return "narrow", best
+    return "between", best
 
 
 def main() -> int:
@@ -71,17 +86,18 @@ def main() -> int:
         print(f"battery ({len(cert)} tests) holds no slides cells yet -- nothing to evaluate")
         return 2
 
-    rows, mismatches = [], 0
+    rows, mismatches, mismatches_ratio = [], 0, 0
     print(f"battery {len(cert)} tests at {meta.get('n_perm', '?')} perms; Bonferroni {thr:.2e}\n")
-    print(f"{'encoder':20s} {'pred':7s} {'obs':10s} {'bin deficit':>12s} {'eq3 deficit':>12s}  {'best corrected':16s} lapses")
+    print(f"{'encoder':20s} {'pred':7s} {'literal':10s} {'by-ratio':8s} {'bin deficit':>12s} {'eq3 deficit':>12s}  {'best corrected':16s} lapses")
     for label, fam, model, ref_fam, pred, may_lapse in PLAN:
         cells = _cells(cert, fam)
         if not cells:
             print(f"{label:20s} {pred:7s} {'(not run)':10s}")
-            rows.append({"encoder": label, "predicted": pred, "observed": None})
+            rows.append({"encoder": label, "predicted": pred, "observed_literal": None, "observed_by_ratio": None})
             continue
         ratio = ratios.get(model, {})
         obs = observed_regime(cells, thr, ratio)
+        obs_ratio, best_r = regime_by_ratio(cells, thr, ratio)
         ref = _cells(cert, ref_fam)
         corrected = sorted(((m, ratio.get(m, float("nan"))) for m, v in cells.items() if v["p"] < thr),
                            key=lambda x: -x[1])
@@ -91,22 +107,27 @@ def main() -> int:
         unexpected = [m for m in lapsed if m not in may_lapse]
         bd = cells["bin"]["mean_deficit"] if "bin" in cells else float("nan")
         ed = cells["eq3"]["mean_deficit"] if "eq3" in cells else float("nan")
-        flag = "" if obs == pred else "  <-- MISMATCH"
+        flag = "" if obs == pred else "  <-- MISMATCH (literal)"
+        flag2 = "" if obs_ratio == pred else "  <-- MISMATCH (by ratio)"
         mismatches += obs != pred
-        print(f"{label:20s} {pred:7s} {obs:10s} {bd:+12.4f} {ed:+12.4f}  {best:16s} "
-              f"{','.join(lapsed) or '-'}{' (UNEXPECTED: ' + ','.join(unexpected) + ')' if unexpected else ''}{flag}")
-        rows.append({"encoder": label, "family": fam, "predicted": pred, "observed": obs,
+        mismatches_ratio += obs_ratio != pred
+        print(f"{label:20s} {pred:7s} {obs:10s} {obs_ratio:8s} {bd:+12.4f} {ed:+12.4f}  {best:16s} "
+              f"{','.join(lapsed) or '-'}{' (UNEXPECTED: ' + ','.join(unexpected) + ')' if unexpected else ''}{flag}{flag2}")
+        rows.append({"encoder": label, "family": fam, "predicted": pred, "observed_literal": obs,
+                     "observed_by_ratio": obs_ratio, "largest_corrected_ratio": best_r,
                      "bin_deficit": bd, "eq3_deficit": ed, "best_corrected": best,
                      "lapsed": lapsed, "unexpected_lapses": unexpected,
                      "cells": {m: {"p": v["p"], "deficit": v["mean_deficit"], "corrected": v["p"] < thr}
                                for m, v in cells.items()}})
-    n_obs = sum(1 for r in rows if r["observed"])
-    print(f"\nregime confusion: {n_obs - mismatches}/{n_obs} match, {mismatches} mismatch")
+    n_obs = sum(1 for r in rows if r["observed_literal"])
+    print(f"\nregime confusion, literal (8x binarization corrected / not): {n_obs - mismatches}/{n_obs} match")
+    print(f"regime confusion, by largest corrected ratio (the paper's definition): {n_obs - mismatches_ratio}/{n_obs} match")
     if a.json_out:
         Path(a.json_out).write_text(json.dumps({"battery_n": len(cert), "threshold": thr,
-                                                "rows": rows, "mismatches": mismatches}, indent=1))
+                                                "rows": rows, "mismatches_literal": mismatches,
+                                                "mismatches_by_ratio": mismatches_ratio}, indent=1))
         print(f"-> {a.json_out}")
-    return 1 if mismatches else 0
+    return 1 if mismatches else 0  # exit code follows the LITERAL reading
 
 
 if __name__ == "__main__":
