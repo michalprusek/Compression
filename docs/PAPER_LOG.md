@@ -1446,3 +1446,59 @@ call path before any embed, every stage idempotent so it can be relaunched on ei
 Order: the four narrow encoders first (cheap, and ColModernVBERT's behaviour on a third corpus
 is the most informative single cell), then 4b-v2, NemoRet, ColEmbed-SDPA. Estimated total
 ~5--6 GPU-hours, ~45 GB.
+
+### Round 8, first result: seven of seven regime predictions hold on slides (aggregate deficits)
+
+All seven encoders scored on the third corpus by 05:39 on 2026-09-04. These are aggregate
+nDCG@10 differences against each encoder's own uncompressed slides index, not yet
+certificates -- the 1e5-permutation battery is rebuilding as this is written. But the regime
+question does not wait on the test, because every wide deficit is a fraction of the margin and
+every narrow one is a multiple of it.
+
+| encoder | predicted | uncompressed | binary $8\times$ deficit | EigQ-3 $2.7\times$ | best inside margin |
+|---|---|---|---|---|---|
+| ColEmbed 8B (SDPA) | wide | 0.9408 | **+0.0000** | $-0.0010$ | stack $124\times$ (+0.0021), bin-PCA256 $128\times$ (+0.0050) |
+| NemoRet 3B | wide | 0.9317 | **+0.0010** | $-0.0020$ | stack $93\times$ (+0.0074) |
+| 4b-v2 | wide | 0.9353 | **+0.0040** | +0.0050 | stack $78\times$ (+0.0036) |
+| ColNomic 7B | narrow | 0.9247 | **+0.0190** | +0.0036 | EigQ-3 $2.7\times$ |
+| ColQwen 3B | narrow | 0.8512 | **+0.0328** | +0.0043 | EigQ-3 $2.7\times$ |
+| ColPali 1.3 | narrow | 0.8018 | **+0.0375** | +0.0036 | EigQ-3 $2.7\times$ |
+| ColModernVBERT | narrow | 0.7989 | **+0.0469** | +0.0083 | pool50 $2\times$ (+0.0034) |
+
+**Seven of seven.** Worst wide binarization deficit +0.0040 against best narrow +0.0190: the
+regimes are separated by 4.75$\times$ on slides, against 4.5$\times$ on ViDoRe (+0.0024 vs
++0.0110). The corpus moved every level and moved no regime.
+
+### Three things the pre-registration's priors let us read cleanly
+
+1. **Prior 2 beat prior 1, on the narrow encoders only.** Every narrow deficit is larger on
+   slides than on ViDoRe (ColNomic binary +0.011 → +0.019, ColQwen +0.019 → +0.033, ColPali
+   +0.018 → +0.038, ColModernVBERT +0.038 → +0.047), despite uncompressed quality of 0.80--0.92
+   against 0.43--0.65. The wide encoders barely moved (+0.0024 → +0.0040 at most). A post-hoc
+   mechanism worth one sentence: at nDCG 0.92 the gold sits at rank 1 and one swap with a
+   sibling slide costs 0.37 for that query; at 0.61 the same swap is cheaper. High baseline
+   quality makes each displacement dearer, so a compression that displaces at all pays more
+   here -- and only the narrow encoders displace.
+2. **Named lapses happened, and only named ones.** ColModernVBERT's EigQ-3, the one narrow
+   certificate the pre-registration flagged as itself at risk (+0.0032 on ViDoRe), reads +0.0083
+   and will almost certainly not certify; its corrected certificate on slides is pool50 or
+   nothing, recorded as a lapse inside the narrow regime. ColPali's pool50, a corrected ViDoRe
+   certificate, reads +0.0105 -- the only pooling lapse, on the encoder that emits 2.2$\times$
+   fewer tokens per page, which is the layout mechanism the file wrote down. ColNomic's EigQ-2
+   (+0.0073) will probably lapse as named. NemoRet's EigQ-2 did not ($-0.0006$).
+3. **The matched-byte operator comparison is corpus-dependent inside a checkpoint.** On
+   ViDoRe binarization beat its byte-matched PCA on both 4b-v2 (+0.0024 vs +0.0059) and NemoRet
+   (+0.0024 vs +0.0097, PCA failing on every corpus). On slides PCA wins on both: 4b-v2 PCA-320
+   $-0.0014$ vs binary +0.0040, NemoRet PCA-384 +0.0016 vs +0.0010 (tie), ColEmbed PCA-512
+   $-0.0035$ vs +0.0000. Section 5 says which operator wins at matched bytes is "a checkpoint
+   property no descriptor of ours predicts"; the honest version is that it is not even a stable
+   property of the checkpoint. The regime is; the operator ranking under it is not.
+
+Also visible, and to be checked against the battery rather than believed: on slides ColEmbed's
+$124\times$ stack (+0.0021) and $128\times$ binary-after-PCA (+0.0050) sit inside the margin,
+where on ViDoRe they missed (+0.012, +0.016). A wide checkpoint on an easy corpus tolerates
+two orders of magnitude.
+
+What remains before any of this is a paper number: the battery (running), the cross-fit in both
+directions (running, ColEmbed excluded), the table and macro regeneration, and
+`r1_eval_slides_prediction.py`, which scores the file mechanically.
