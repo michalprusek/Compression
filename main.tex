@@ -323,12 +323,14 @@ embeddings cached as int8, which are also the uncompressed reference, so every d
 against the same encoder's own uncompressed index on the same substrate (two MMDocIR indexes,
 ColPali's and the truncation control's, are fp16). A parity gate recomputes nDCG@10 from freshly embedded pages in an independent
 implementation and matches within the pre-registered $\pm 0.005$. Storing int8 is itself a
-small compression, so we checked that it does not make verdicts: int8 against fp16
-by Spearman correlation clears our pre-registered 0.999 bar for every encoder but ColEmbed, at
-0.955, so only its certificates are scoped to the substrate. Its headline certificate is
-reproduced off the cache: on a true fp16 ViDoRe index at 19k, $8\times$ binarization loses
-$-0.0007$ against int8's $-0.0009$, and the two recipes int8 refuses there are refused at fp16
-too, leaving only its MMDocIR and ${\geq}40$k cells scoped.
+small compression, so we checked that it does not make verdicts. Scoring freshly embedded pages
+from int8 against full precision, the per-query Spearman correlation clears our pre-registered
+0.999 bar for five encoders and fails it for the two Qwen3-VL-based wide checkpoints, ColEmbed
+and 4b-v2, both at \parityQwen{}, so only their certificates are scoped to the substrate. Both
+headline certificates are reproduced off the cache on a true fp16 ViDoRe index at 19k:
+ColEmbed's $8\times$ binarization loses $-0.0007$ against int8's $-0.0009$ and the two recipes
+int8 refuses there are refused at fp16 too, and 4b-v2's loses \fourBBinFp{} against
+\fourBBinInt{}; only their MMDocIR and ${\geq}40$k cells remain scoped.
 
 \section{What Counts as Harmless}\label{sec:cert}
 

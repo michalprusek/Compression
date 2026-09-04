@@ -162,6 +162,19 @@
 % below b = 0.003, 10 of them still certified on the far side.
 \newcommand{\bufferCovered}{10}
 
+% --- int8 parity gate, all seven encoders (scripts/r1_int8_check.py, runs/r1_int8_check_*.json;
+% the three narrow ones were added 2026-09-04 by scripts/_c21_int8_narrow.sh, same bar, same
+% 120 pages x 2,419 English queries as NemoRet and 4b-v2). MaxSim Spearman mean, int8 vs fp32:
+%   colnomic 1.0000 (cn2k)  nemoret 0.9999  colqwen 0.9998  colpali 0.9999  colmodernvbert 0.9999
+%   colembed-8b 0.9546 (ce500, 500 pages)  colembed-4b 0.9551 (colembed4b)  -- bar 0.999.
+% Both failures are the Qwen3-VL-based wide checkpoints; both round to 0.955.
+\newcommand{\parityQwen}{0.955}
+% 4b-v2's fp16 twin (ledger rows nemotron-colembed-v2-4b{,-fp16}/vidore_v3/all/s0/bin):
+% int8 mean_diff 0.00234, fp16 mean_diff 0.00020, both noninferior. ColEmbed's twin is in the
+% same rows under nemotron-colembed-v2-8b{,-fp16}: -0.00086 int8, -0.00066 fp16.
+\newcommand{\fourBBinInt}{0.0023}
+\newcommand{\fourBBinFp}{0.0002}
+
 % --- REGENERATED 2026-09-04 after the C19 and C20 campaigns (battery 134 -> 262 tests) ---
 % Battery: 262 tests at 1e5 permutations, Bonferroni 0.05/262 = 1.91e-4; 102 reject at 0.05,
 % 55 at the 1e-5 floor, 68 survive correction (incl. controls), 34 nominal-only. The two
