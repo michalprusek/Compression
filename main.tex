@@ -277,7 +277,7 @@ paired differences, where the redraws cancel.
 
 \emph{Two populations, because power differs.} The \emph{size sweep} is deep in size and thin in
 queries: seven sizes, 92 queries (the scale of several BEIR suites~\cite{thakur2021beir}), with a
-minimum detectable effect of 2.7 nDCG points at the median and 11 at worst, so it
+minimum detectable effect of 2.6 nDCG points at the median and 11 at worst, so it
 \emph{describes} trajectories and certifies only where paired variance is near zero. The
 \emph{high-power set} is the reverse, the full 2{,}419-query ViDoRe pool at 19k, 40k and 150k
 pages plus MMDocIR, and certification along the scale axis rests on it. Sweep queries run 5--7
@@ -533,7 +533,7 @@ deficit $b$ below which every carried certificate survived: no $b$ holds over al
 sensitivity is that layout fact, $b=\bufferB{}$ covers all \bufferCovered{}. The falsifiers are
 an encoder changing regime or a scale slope bounded above the margin at power; neither
 appeared. On the 92-query sweep the drift \emph{bound} does
-exceed the margin, but at a minimum detectable effect of 2.7 points that is the sweep's power,
+exceed the margin, but at a minimum detectable effect of 2.6 points that is the sweep's power,
 not a slope, and on 2{,}419 queries the same estimator bounds it at \driftCeil{} points.
 
 \emph{A third corpus, predicted in advance.} The two corpora above are both document pages, so
