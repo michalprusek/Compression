@@ -413,9 +413,9 @@ wide checkpoints and 55.9--80.3\% for the four narrow ones. An encoder that spre
 over nearly all of its dimensions has nothing to give a dimensionality-reducing operator; effective
 rank and the participation ratio~\cite{roy2007effectiverank,garrido2023rankme} order the
 checkpoints the same way. The quantity
-that does the work, however, is the \emph{top eigendirection}: after the shared mean is
-dropped, the single largest direction carries 52--87\% of a wide checkpoint's token energy
-against 6--14\% of a narrow one's. A sign code keeps the direction of a vector and discards its
+that does the work, however, is the \emph{top eigendirection} itself, the shared mean
+component that usable width sets aside: it carries 52--87\% of a wide checkpoint's token
+energy against 6--13\% of a narrow one's. A sign code keeps the direction of a vector and discards its
 magnitude, and that is cheap exactly when magnitude is concentrated in a few directions,
 because those are the directions the surviving signs resolve.
 
@@ -424,7 +424,7 @@ ColModernVBERT (\cref{sec:setup}) has no language-model decoder, so the narrow b
 members, all fine-tunes of billion-parameter decoders, cannot explain its behaviour by lineage.
 Its usable width reads 55.9\%, below the 59--67\% band that the truncation ladder below
 calibrates as the crossing, so a width reading predicts the wide regime; its top eigendirection
-carries 6.9\%, the lowest in the study, so the energy reading predicts narrow. We filed both
+carries 6.9\%, inside the narrow band, so the energy reading predicts narrow. We filed both
 predictions before scoring. It certifies narrow: $8\times$ binarization loses 0.047, and EigQ-3
 at $2.7\times$ is its only recipe. The energy reading holds where a width threshold fitted on
 truncations of one checkpoint does not transfer. Usable width orders
