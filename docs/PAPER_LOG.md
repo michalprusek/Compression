@@ -1859,3 +1859,26 @@ family, then slides. Battery cells `cs-19k` and `slides-cs` and a Table 2 row ar
   Publishing the bundle on an anonymous host (anonymous.4open.science needs a GitHub login;
   OSF a view-only link) is the user's step; the bundle should be regenerated after Round 10's
   results land so the ledger and battery inside it are final.
+
+### Round 10, first rungs and one chain defect (2026-09-04, 20:00)
+
+* 4b-v2 at its native width through the ladder machinery: full 0.6168, 8x binarization 0.6148,
+  deficit 0.0020 (the int8 battery reads 0.0023: the fp16 slice of the int8 cache is the same
+  object to three decimals). Usable width through `--prefix-width 2560` = 33.6%, Table 1's
+  value exactly. Two anchors, both hold.
+* 4b-v2 at 128: usable width 51.2%, deficit 0.184. 4b-v2 at 1280: usable width 40.5% (deficit
+  pending).
+* The 1280 rung died in three seconds: `r1_grid.py` dispatches its method family on the CACHE
+  width and has families only for the native widths (128, 2560, 3072, 4096), so ColEmbed's 4096
+  and the 128 rung worked and every intermediate rung could not. The old guard piped the grid
+  through a grep and swallowed the message. Fixed (commit 02e15e7's predecessor 3c98a7b):
+  `--family <parent dim>` for every rung (full and bin are identical across families), a per-rung
+  grid log whose tail is printed on failure, and an existing slice is reused. Relaunched at
+  19:53, idempotent over the two finished rungs. **Lesson: a guard that greps a pipeline's output
+  for success markers loses the failure it is there to report; capture to a file, test the exit
+  status, print the tail.**
+* Cost: the 2560 rung's grid took 54 minutes (71 GB fp16 read twice); the NemoRet native rung
+  will take about twice that. The two ladders finish overnight.
+* Figure 1's script now draws the two extra ladders when their artifacts exist, capped at 0.10
+  with the value written beside a capped point; without them it is pixel-identical to the
+  shipped figure (checked with an image diff).
