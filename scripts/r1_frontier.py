@@ -166,7 +166,7 @@ def _run_dict_from_parquet(path: Path) -> dict[str, dict[str, float]]:
 # to be told each new name; an allowlist cannot silently admit one, and regenerating the ledger
 # on that host without either would quietly put the withdrawn corpus back into every count the
 # paper makes.
-RELEASED_DATASETS = ("vidore_v3", "mmdocir", "beir_nq", "beir_nfcorpus", "r1_distractors")
+RELEASED_DATASETS = ("vidore_v3", "mmdocir", "realmmrag_slides", "beir_nq", "beir_nfcorpus", "r1_distractors")
 
 
 # Side probes: real runs on released data that are deliberately NOT part of the counted grid.
@@ -193,7 +193,7 @@ PROBE_METHODS = frozenset({"pool2", "pool8", "pool3"})
 # committed rows -- turning "fs1r0" into the corpus "fs" and refusing it. Dropping a real row
 # is the worse direction of this filter's two possible errors, because the rows it silently
 # removes are the evidence for claims the paper makes.
-RELEASED_TAG_TOKENS = ("vidore", "vid", "mmdocir", "mmd", "beir", "r1", "nemoret")
+RELEASED_TAG_TOKENS = ("vidore", "vid", "mmdocir", "mmd", "slides", "beir", "r1", "nemoret")
 
 # Suffix prefixes that make a corpus claim. Anything else varies some other axis and is
 # passed through untouched.
