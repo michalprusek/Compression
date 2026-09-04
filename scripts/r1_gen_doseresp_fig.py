@@ -215,6 +215,35 @@ def main():
                         textcoords="offset points",
                         ha="right" if r is rows[-1] else "center", fontsize=7.5, zorder=4)
 
+        # C23: the same ladder on the two other wide checkpoints, pre-registered in
+        # runs/r1_cert/PREREGISTRATION_trunc_ladders.md and written by r1_gen_doseresp.py
+        # --model. Drawn only where the artifact exists, so a tree without those runs reproduces
+        # the one-ladder figure exactly. Deficits above YCAP (4b-v2 loses 0.18 at width 128) are
+        # drawn AT the cap with their value written beside them: extending the axis to 0.2 would
+        # squash the ColEmbed curve, which is the calibration, into the bottom third of a
+        # 1.3-inch panel, and a clipped point would read as a missing one.
+        YCAP = 0.10
+        extra_x, extra_y = [], []
+        for stem, disp, style, color in (("doseresp_nemoret", "NemoRet prefix", "-s", "#56B4E9"),
+                                         ("doseresp_colembed4b", "4b-v2 prefix", "-^", "#CC79A7")):
+            pth = Path(f"runs/r1_cert/{stem}.json")
+            if not pth.exists():
+                continue
+            er = sorted(json.loads(pth.read_text())["rows"], key=lambda r: r["usable_width_pct"])
+            ex = [r["usable_width_pct"] for r in er]
+            ey = [min(r["deficit"], YCAP) for r in er]
+            ax.plot(ex, ey, style, color=color, markersize=3.8, zorder=3, clip_on=False, label=disp)
+            for r, px, py in zip(er, ex, ey):
+                if r["deficit"] > YCAP:
+                    ax.annotate(f"$\\uparrow${r['deficit']:.2f}", xy=(px, py), xytext=(4, -1),
+                                textcoords="offset points", ha="left", va="center",
+                                fontsize=7, color=color, zorder=4)
+            for r in (er[0], er[-1]):
+                ax.annotate(f"$d$={r['width']}", xy=(r["usable_width_pct"], min(r["deficit"], YCAP)),
+                            xytext=(0, 7) if r is er[0] else (0, -9), textcoords="offset points",
+                            ha="center", fontsize=7, color=color, zorder=4)
+            extra_x += ex
+            extra_y += ey
         series, _ = ax.get_legend_handles_labels()
         ax.legend(handles=series + handles, loc="upper left", frameon=False, handlelength=1.1,
                   borderpad=0.0, labelspacing=0.15, handletextpad=0.4, ncol=1,
@@ -224,8 +253,9 @@ def main():
         ax.set_ylabel("deficit at $8\\times$\n(nDCG@10 lost)")
         # Both series bound the axes now: with six PCA points the trajectory can leave the
         # prefix curve's range, and a clipped point would read as a missing one.
-        ax.set_ylim(0, max(y + [c[1] for c in cps]) * 1.24)
-        ax.set_xlim(min(x + [c[0] for c in cps]) - 4.5, max(x + [c[0] for c in cps]) + 3)
+        ax.set_ylim(0, max(y + [c[1] for c in cps] + extra_y) * 1.24)
+        ax.set_xlim(min(x + [c[0] for c in cps] + extra_x) - 4.5,
+                    max(x + [c[0] for c in cps] + extra_x) + 3)
         ax.grid(axis="y", color="#dddddd", lw=0.5)
         ax.set_axisbelow(True)
 
