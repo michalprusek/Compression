@@ -384,8 +384,8 @@ them.
 All numbers below are nDCG@10 deficits, uncompressed minus compressed, unless stated. The
 largest effect in the study is that the checkpoint decides what a compressed index can afford.
 At $8\times$ binarization, with only the encoder varied, the three wide checkpoints lose
-between $-0.001$ and $+0.004$ and all certify, while the four 128-dimensional ones lose 0.011 to
-0.047 and none does. Under the four classic operators the 128-dimensional encoders certify
+between $-0.001$ and $+0.002$ and all certify, while the four 128-dimensional ones lose 0.011 to
+0.038 and none does. Under the four classic operators the 128-dimensional encoders certify
 nothing beyond pooling at $2\times$ under correction, while ColEmbed still holds \stackRetWide{}\% of its quality at
 $124\times$ (25\,KB per page; uncertified, deficit 0.012).
 \Cref{tab:cert} gives the largest certified
@@ -425,8 +425,8 @@ members, all fine-tunes of billion-parameter decoders, cannot explain its behavi
 Its usable width reads 55.9\%, below the 59--67\% band that the truncation ladder below
 calibrates as the crossing, so a width reading predicts the wide regime; its top eigendirection
 carries 6.9\%, inside the narrow band, so the energy reading predicts narrow. We filed both
-predictions before scoring. It certifies narrow: $8\times$ binarization loses 0.047, and EigQ-3
-at $2.7\times$ is its only recipe. The energy reading holds where a width threshold fitted on
+predictions before scoring. It certifies narrow: $8\times$ binarization loses 0.038, and EigQ-3
+at $2.7\times$ is its only corrected recipe. The energy reading holds where a width threshold fitted on
 truncations of one checkpoint does not transfer. Usable width orders
 tolerance \emph{within} a construction, monotone as \cref{fig:doseresp} truncates one
 checkpoint, but not across the four native narrow encoders (ColPali 69.3\%, ColQwen 75.6\%,
@@ -510,7 +510,7 @@ about a point at all seven sizes and EigQ-3 stays within $\pm0.004$ of full prec
 three encoders: ColEmbed's $8\times$ binarization holds at every size (its deficit at 150k is
 $-0.00003$) while its $62\times$ and $124\times$ recipes miss there as they do at 19k. No recipe
 tested at both ends changes its corrected verdict; the one that moves is ColNomic's
-nominal-only EigQ-1, which lapses at 150k with a deficit of 0.007, still inside the margin. The
+nominal-only EigQ-1, which lapses at 150k with a deficit of 0.0075, still inside the margin. The
 evidence lapsed, not the effect.
 
 To ask whether the deficit \emph{grows} with size we regress each query's paired deficit on
