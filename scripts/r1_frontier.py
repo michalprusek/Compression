@@ -193,7 +193,7 @@ PROBE_METHODS = frozenset({"pool2", "pool8", "pool3"})
 # committed rows -- turning "fs1r0" into the corpus "fs" and refusing it. Dropping a real row
 # is the worse direction of this filter's two possible errors, because the rows it silently
 # removes are the evidence for claims the paper makes.
-RELEASED_TAG_TOKENS = ("vidore", "vid", "mmdocir", "mmd", "slides", "beir", "r1", "nemoret")
+RELEASED_TAG_TOKENS = ("vidore", "vid", "mmdocir", "mmd", "slides", "realmmrag", "beir", "r1", "nemoret")
 
 # Suffix prefixes that make a corpus claim. Anything else varies some other axis and is
 # passed through untouched.
