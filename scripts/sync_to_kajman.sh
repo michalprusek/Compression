@@ -21,7 +21,7 @@
 set -euo pipefail
 REPO_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 DEST=${KAJMAN_DEST:-kajman:/data/prusek/SUJBOT_benchmarks/}
-EXCLUDES=(--exclude '.git/' --exclude '.venv/' --exclude 'data/' --exclude 'runs/'
+EXCLUDES=(--exclude '.git/' --exclude '.venv/' --exclude 'data/' --exclude 'runs/' --exclude 'dist/'
           --exclude '__pycache__/' --exclude '*.egg-info/')
 
 if [ "${1:-}" = "--with-delete" ]; then
