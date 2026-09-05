@@ -226,7 +226,8 @@ def main():
         # into the bottom third of a 1.3-inch panel, and a clipped point would read as missing.
         YCAP = 0.10
         extra_x, extra_y = [], []
-        for stem, disp, style, color in (("doseresp_nemoret", "NemoRet", "-s", "#56B4E9"),
+        for stem, disp, style, color in (("doseresp_nemoret", "NemoRet 3B", "-s", "#56B4E9"),
+                                         ("doseresp_nemoret1b", "NemoRet 1B", "-v", "#E69F00"),
                                          ("doseresp_colembed4b", "4b-v2", "-^", "#CC79A7")):
             pth = Path(f"runs/r1_cert/{stem}.json")
             if not pth.exists():
