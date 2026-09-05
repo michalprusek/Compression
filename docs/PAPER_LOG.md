@@ -2004,3 +2004,16 @@ the run directories, bite counts exclude rungs), and the README says so. Two pro
 the advisor's read: "monotone" now says in what (width on all three ladders, usable width on
 two), and ColSmol's sentence says the width rule's band prediction missed by more than twice
 rather than that it had no verdict. Paper 02cec20 + the follow-up trim.
+
+### Round 10, the three small items (2026-09-05, morning)
+
+1. **ColSmol's slide EigQ-3 at p = 0.050** is disclosed in Sec. 6 ("misses even the nominal
+   level at p = 0.050"), macro `\csSlidesEigP`; four short cuts paid for it (paper bca4fbb).
+2. **ColSmol on MMDocIR, outside the family** (`_c24b_colsmol_mmdocir.sh`, GPU 1, 07:37-09:58):
+   full 0.6012, binarization 0.5676 (-0.034), EigQ-3 0.5995 (-0.002), EigQ-2 -0.010, EigQ-1 -0.054,
+   pool50 -0.004. Narrow on the third corpus too; ordering holds; binarization beats EigQ-1 by 2.0
+   points. Reported in Sec. 5 as a check with the words "outside the pre-registered family";
+   nothing of it enters noninferiority.json (the RULE's reason: it would demote slides-4b/bin
+   by family growth). Macros `\csMMBin`, `\csMMEigThree`.
+3. **Ledger rebuild** launched 10:00 (c26_frontier) so the shipped ledger carries NemoRet's rung
+   rows and ColSmol's MMDocIR rows; bite counts, macros, test pins and the README note follow it.
