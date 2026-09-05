@@ -24,6 +24,7 @@ THE SELECTION, and why each clause is there:
     python scripts/r1_bite_counts.py
 """
 import csv
+import re
 from pathlib import Path
 
 LEDGER = Path("runs/r1_frontier.csv")
@@ -44,10 +45,20 @@ def num(x):
         return None
 
 
+# Model names that are not released encoders' recipes and must not be counted as
+# configurations: prefix-truncation rungs (<model>-f<width>, the dose-response ladders of
+# ColEmbed, NemoRet and 4b-v2) and full-precision substrate twins (<model>-fp16). Both were
+# silently counted before 2026-09-04 (ColEmbed's six ladder rungs and five fp16-twin rows sat in
+# the "high-power" population). The -d128 truncation control stays: it is a paper checkpoint.
+_NOT_A_RECIPE_MODEL = re.compile(r"-(f\d+|fp16)$")
+
+
 def select(rows, keep):
     seen, out = set(), []
     for r in rows:
         if r["method"] == "full" or r["method"].startswith(("dense", "fde")):
+            continue
+        if _NOT_A_RECIPE_MODEL.search(r["model"]):
             continue
         if not keep(r):
             continue

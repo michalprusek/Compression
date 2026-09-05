@@ -1,6 +1,59 @@
 {
  "nemoret-colembed-3b-v1": {
-  "error": "runs/r1_cert/doseresp_nemoret.json missing"
+  "rungs": [
+   {
+    "width": 3072,
+    "usable_width_pct": 38.7,
+    "deficit": 0.0023417705957944346,
+    "ndcg_full": 0.5956168310584683,
+    "ndcg_compressed": 0.5932750604626739
+   },
+   {
+    "width": 1536,
+    "usable_width_pct": 50.4,
+    "deficit": 0.0017777749323047987,
+    "ndcg_full": 0.5912414454468287,
+    "ndcg_compressed": 0.5894636705145239
+   },
+   {
+    "width": 768,
+    "usable_width_pct": 60.6,
+    "deficit": 0.004815157992932861,
+    "ndcg_full": 0.5905824072405624,
+    "ndcg_compressed": 0.5857672492476296
+   },
+   {
+    "width": 384,
+    "usable_width_pct": 68.1,
+    "deficit": 0.01431503652085886,
+    "ndcg_full": 0.5843149785564192,
+    "ndcg_compressed": 0.5699999420355604
+   },
+   {
+    "width": 192,
+    "usable_width_pct": 73.3,
+    "deficit": 0.030749153942376428,
+    "ndcg_full": 0.5675214841773064,
+    "ndcg_compressed": 0.53677233023493
+   },
+   {
+    "width": 128,
+    "usable_width_pct": 75.6,
+    "deficit": 0.06573972393986882,
+    "ndcg_full": 0.5527068318345569,
+    "ndcg_compressed": 0.4869671078946881
+   }
+  ],
+  "P1_monotone": true,
+  "P1_violations": [],
+  "P2_band": true,
+  "P2_violations": [],
+  "P3_128_is_narrow": true,
+  "crossing_usable_width": [
+   60.6,
+   68.1
+  ],
+  "crossing_inside_band": true
  },
  "nemotron-colembed-v2-4b": {
   "rungs": [

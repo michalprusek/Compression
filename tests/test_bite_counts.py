@@ -82,13 +82,25 @@ def test_the_shipped_counts_still_reproduce_from_the_committed_ledger():
     sweep = select(rows, lambda r: r["dataset"] == "vidore_v3" and r["point"] in DEEP_POINTS)
     high = select(rows, lambda r: (r["dataset"], r["point"]) in HIGH_CELLS)
 
-    assert tally("sweep", sweep)[:4] == (1249, 1058, 900, 571), "the size-sweep counts moved"
-    assert tally("high", high)[:4] == (298, 72, 0, 0), (
+    assert tally("sweep", sweep)[:4] == (1249, 1051, 893, 564), "the size-sweep counts moved"
+    assert tally("high", high)[:4] == (299, 71, 0, 0), (
         "the high-power counts moved; the refusal count in particular is a paper claim")
 
     hp = [r for r in high if (r["mean_diff"] or "").strip()]
-    assert margin_sensitivity(hp) == [(0.005, 45), (0.01, 96), (0.02, 167)]
+    assert margin_sensitivity(hp) == [(0.005, 42), (0.01, 93), (0.02, 166)]
 
     lo, mid, hi = mde_range(sweep)
     assert (round(lo, 1), round(mid, 1), round(hi, 1)) == (0.6, 2.6, 10.9), (
         "the MDE range moved; Sec. 4 and Limitations both quote it")
+
+
+def test_truncation_rungs_and_fp16_twins_are_not_configurations():
+    """A dose-response rung (<model>-f<width>) or a substrate twin (<model>-fp16) is not a
+    recipe on a released encoder; counting it inflates every high-power count. The -d128
+    truncation control is a paper checkpoint and stays."""
+    rows = [_row("bin", "0.02", "False", "False") | {"model": "nemotron-colembed-v2-4b"},
+            _row("bin", "0.02", "False", "False") | {"model": "nemotron-colembed-v2-4b-f1280"},
+            _row("bin", "0.02", "False", "False") | {"model": "nemotron-colembed-v2-4b-fp16"},
+            _row("bin", "0.02", "False", "False") | {"model": "nemotron-colembed-v2-8b-d128"}]
+    kept = {r["model"] for r in select(rows, lambda r: True)}
+    assert kept == {"nemotron-colembed-v2-4b", "nemotron-colembed-v2-8b-d128"}

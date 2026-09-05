@@ -44,6 +44,57 @@
   ],
   "usable_width_pct": 38.7
  },
+ "nemoret-colembed-3b-v1-f128": {
+  "cache_pages": 19252,
+  "d_nominal": 128,
+  "k90_all_directions": 74,
+  "k90_no_top1": 96,
+  "label": "nemoret-colembed-3b-v1-f128",
+  "lambda_top1_share": 0.5283823609352112,
+  "n_pages_fit": 200,
+  "n_tokens": 360400,
+  "prefix_width": 128,
+  "seed": 0,
+  "sources": [
+   "data/index/vidore_v3/nemoret-colembed-3b-v1/image/mv_pooled_all"
+  ],
+  "substrate": "int8-slice",
+  "usable_width_pct": 75.6
+ },
+ "nemoret-colembed-3b-v1-f1536": {
+  "cache_pages": 19252,
+  "d_nominal": 1536,
+  "k90_all_directions": 458,
+  "k90_no_top1": 774,
+  "label": "nemoret-colembed-3b-v1-f1536",
+  "lambda_top1_share": 0.5147002935409546,
+  "n_pages_fit": 200,
+  "n_tokens": 360400,
+  "prefix_width": 1536,
+  "seed": 0,
+  "sources": [
+   "data/index/vidore_v3/nemoret-colembed-3b-v1/image/mv_pooled_all"
+  ],
+  "substrate": "int8-slice",
+  "usable_width_pct": 50.4
+ },
+ "nemoret-colembed-3b-v1-f192": {
+  "cache_pages": 19252,
+  "d_nominal": 192,
+  "k90_all_directions": 106,
+  "k90_no_top1": 140,
+  "label": "nemoret-colembed-3b-v1-f192",
+  "lambda_top1_share": 0.5138996839523315,
+  "n_pages_fit": 200,
+  "n_tokens": 360400,
+  "prefix_width": 192,
+  "seed": 0,
+  "sources": [
+   "data/index/vidore_v3/nemoret-colembed-3b-v1/image/mv_pooled_all"
+  ],
+  "substrate": "int8-slice",
+  "usable_width_pct": 73.3
+ },
  "nemoret-colembed-3b-v1-f3072": {
   "cache_pages": 19252,
   "d_nominal": 3072,
@@ -60,6 +111,40 @@
   ],
   "substrate": "int8-slice",
   "usable_width_pct": 38.7
+ },
+ "nemoret-colembed-3b-v1-f384": {
+  "cache_pages": 19252,
+  "d_nominal": 384,
+  "k90_all_directions": 180,
+  "k90_no_top1": 261,
+  "label": "nemoret-colembed-3b-v1-f384",
+  "lambda_top1_share": 0.5337029099464417,
+  "n_pages_fit": 200,
+  "n_tokens": 360400,
+  "prefix_width": 384,
+  "seed": 0,
+  "sources": [
+   "data/index/vidore_v3/nemoret-colembed-3b-v1/image/mv_pooled_all"
+  ],
+  "substrate": "int8-slice",
+  "usable_width_pct": 68.1
+ },
+ "nemoret-colembed-3b-v1-f768": {
+  "cache_pages": 19252,
+  "d_nominal": 768,
+  "k90_all_directions": 296,
+  "k90_no_top1": 465,
+  "label": "nemoret-colembed-3b-v1-f768",
+  "lambda_top1_share": 0.5302808284759521,
+  "n_pages_fit": 200,
+  "n_tokens": 360400,
+  "prefix_width": 768,
+  "seed": 0,
+  "sources": [
+   "data/index/vidore_v3/nemoret-colembed-3b-v1/image/mv_pooled_all"
+  ],
+  "substrate": "int8-slice",
+  "usable_width_pct": 60.6
  },
  "nemoret-colembed-3b-v1-fp16": {
   "cache_pages": 19252,
