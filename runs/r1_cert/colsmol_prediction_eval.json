@@ -1,0 +1,104 @@
+{
+ "family_size": 276,
+ "bonferroni_threshold": 0.00018115942028985507,
+ "filed": {
+  "R1": "BAND",
+  "R2": "NARROW",
+  "primary": "NARROW"
+ },
+ "vidore_19k": {
+  "bin": {
+   "deficit": 0.025268774474175446,
+   "p": 1.0,
+   "certified": false,
+   "corrected": false
+  },
+  "eq3": {
+   "deficit": 0.002087845495672939,
+   "p": 1e-05,
+   "certified": true,
+   "corrected": true
+  },
+  "eq2": {
+   "deficit": 0.010128224972857145,
+   "p": 0.52428,
+   "certified": false,
+   "corrected": false
+  },
+  "eq1": {
+   "deficit": 0.04383126571370781,
+   "p": 1.0,
+   "certified": false,
+   "corrected": false
+  },
+  "pool50": {
+   "deficit": 0.003946186468317593,
+   "p": 0.00026,
+   "certified": true,
+   "corrected": false
+  },
+  "pcapq64m16": {
+   "deficit": 0.022991056942615672,
+   "p": 1.0,
+   "certified": false,
+   "corrected": false
+  },
+  "ss8": {
+   "deficit": 0.029410257012374288,
+   "p": 1.0,
+   "certified": false,
+   "corrected": false
+  },
+  "ss16": {
+   "deficit": 0.021255126829495263,
+   "p": 1.0,
+   "certified": false,
+   "corrected": false
+  },
+  "ss32": {
+   "deficit": 0.0113741522827006,
+   "p": 0.76801,
+   "certified": false,
+   "corrected": false
+  }
+ },
+ "slides": {
+  "bin": {
+   "deficit": 0.047964517205957825,
+   "p": 1.0,
+   "certified": false,
+   "corrected": false
+  },
+  "eq3": {
+   "deficit": 0.00587441016793342,
+   "p": 0.05022,
+   "certified": false,
+   "corrected": false
+  },
+  "pool50": {
+   "deficit": 0.011659384910160256,
+   "p": 0.74492,
+   "certified": false,
+   "corrected": false
+  },
+  "pool33": {
+   "deficit": 0.017714829570992616,
+   "p": 0.99034,
+   "certified": false,
+   "corrected": false
+  },
+  "pool25": {
+   "deficit": 0.02431723078650272,
+   "p": 0.99988,
+   "certified": false,
+   "corrected": false
+  }
+ },
+ "vidore_regime": "NARROW",
+ "slides_regime": "NARROW",
+ "primary_prediction_holds": true,
+ "R1_band_deficit_prediction_holds": false,
+ "ordering_eq3_lt_eq2_lt_eq1": true,
+ "slides_regime_matches_vidore": true,
+ "largest_corrected_ratio_vidore": 2.7
+}

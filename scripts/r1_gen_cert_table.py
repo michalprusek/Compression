@@ -117,7 +117,9 @@ def main():
                         by_method[m] = v
             passed = list(by_method.items())
             if not passed:
-                cells.append("--")
+                # tested, and nothing certified: distinct from "--" (not run), or the caption's
+                # "not run" would silently cover ColSmol's five refused slide cells
+                cells.append("none")
                 continue
             known = {m for m, _ in passed if m in ratio[ledger_model]}
             if not known:
