@@ -13,6 +13,11 @@ ColPali (3B) & {\tiny\texttt{vidore/colpali-v1.3}} & 128 & Gemma & --/19k & 88 &
 % 2026-09-04: the one encoder with no LLM decoder (250M bidirectional); its 55.9% sits below the
 % wide/narrow boundary the truncation ladder calibrated, and it certifies like a narrow encoder.
 ColModernVBERT (250M) & {\tiny\texttt{ModernVBERT/colmodernvbert}} & 128 & MIT & --/19k & 71 & 55.9\% \\
+% 2026-09-04 (C24): the fourth narrow family (SmolVLM / Idefics3, SmolLM2 decoder). k90 and usable
+% width from runs/r1_cert/usable_width.json (int8, 200 ViDoRe pages, seed 0): 77 / 60.6%, the first
+% native checkpoint INSIDE the 59-67% crossing band; its mean-direction share is 0.119 (narrow).
+% Both descriptors were filed mechanically before scoring (PREREGISTRATION_colsmol.md).
+ColSmol (500M) & {\tiny\texttt{vidore/colSmol-500M}} & 128 & MIT & --/19k & 77 & 60.6\% \\
 \midrule
 % The 1024 (k90 605, 59.1%) and 512 (k90 341, 66.7%) truncation rungs were dropped for space;
 % the dose-response sweep (fig_doseresp) runs on fp16 caches but labels all six rungs with
