@@ -1934,3 +1934,26 @@ running with ColSmol's rows.
 
 Running on kajman: NemoRet's ladder (native rung, ~1 h each), the 276-cell battery and the
 ledger rebuild (CPU).
+
+### Round 10, night (2026-09-05, 03:30): NemoRet's ladder, the battery re-run, and a verdict shift explained
+
+* **NemoRet's ladder holds all three predictions**: deficits 0.0023 / 0.0018 / 0.0048 / 0.0143 /
+  0.0307 / 0.0657 at 38.7 / 50.4 / 60.6 / 68.1 / 73.3 / 75.6% usable width; the margin is
+  crossed between 60.6 and 68.1%, inside ColEmbed's band. 4b-v2's crossed at 45-50%. So the
+  band replicates on the Llama-backbone wide checkpoint and fails on ColEmbed's own Qwen3-VL
+  sibling; the honest statement is "two of three", and the paper says which.
+* **The first battery re-run was at 10,000 permutations**, the script's default; the shipped
+  battery is at 100,000 via `BENCH_CERT_NPERM=100000` (the one place that flag is used is
+  `_c14_followup.sh`, not any README). Caught by `_meta.n_perm` in the JSON: 205 cells' p-values
+  changed at the coarser resolution and three 4b-v2 slide certificates fell across the 276-cell
+  threshold. Discarded, reverted to HEAD's 1e5 file, re-run with the flag (launched 03:15).
+  **Lesson: the battery's permutation count is an artifact property; read `_meta` before
+  believing any p, and put the flag in the runner script, not in a session's memory.**
+* **The ledger rebuild moved 16 `sig_below_full` verdicts and no `noninferior` one.** The
+  superiority screen is Holm-corrected across the family, so adding ColSmol's 26 rows and the 24
+  ladder-rung rows shifts borderline cells in both directions; the certificate column is per-cell
+  and seeded and did not move. The bite counts therefore change slightly (sweep 1058/900/571 ->
+  1051/893/564) for a reason that is deterministic and documented, not a rounding accident.
+* `r1_bite_counts.py` now excludes ladder rungs (<model>-f<width>) and fp16 twins from the
+  configuration population; ColEmbed's six rungs and five twin rows had been counted as
+  "high-power configurations" since July. Golden pins updated to the rebuilt ledger.
