@@ -2108,3 +2108,23 @@ At two and three bits the unrotated quantizer is as good as or better than EigQ 
 any decorrelating rotation" to "magnitude bits; the rotation matters only for one-bit codes",
 which is a sharper and cheaper operator (no basis to ship for uq-2/uq-3). Battery verdicts for
 the four ColNomic uq cells follow with the 308-cell rebuild.
+
+### Round 11, 23:30: latency for all three wide encoders, and the round's remaining pipeline
+
+`_c28`, 500 ViDoRe pages, medians: GPU 8x binarization is slower than full on every wide
+encoder (ColEmbed 15.7 vs 5.4 ms, NemoRet 19.4 vs 9.0, 4b-v2 14.8 vs 4.0: 2.2-3.7x), and on CPU
+17-22x faster (ColEmbed 100 vs 2,073 ms, NemoRet 170 vs 3,804, 4b-v2 77 vs 1,285). Sec. 7's
+sentence now covers the three, with the page count. The NemoRet GPU cells already existed from
+August (skipped as present); the CPU ones are new.
+
+The unrotated control on the other narrow encoders (descriptive, ViDoRe 19k): uq-3 / uq-2 / uq-1
+deficits ColQwen 0.0198 / 0.0234 / 0.0377 (EigQ-3 there 0.0010: on ColQwen the rotation DOES
+matter at every bit count), ColPali 0.0013 / 0.0027 / 0.0170, ColModernVBERT 0.0080 / 0.0126 /
+0.0470, ColSmol 0.0016 / 0.0030 / 0.0258. So "rotation matters only at one bit" is ColNomic's,
+ColPali's and ColSmol's story; ColQwen needs the rotation at every bit count. The paper's
+sentence is scoped to "on both corpora" for ColNomic (the pre-registered cells); the ColQwen
+exception goes into the log and the artifact, not the 12 pages.
+
+Running: the 308-cell battery at 1e5 and the ledger rebuild (launched 23:27). Then: _c22 merge,
+prediction evaluators (Tomoro 8B/4B), Table 2, macros, bite counts, paper, four-state build, push,
+bundle.
