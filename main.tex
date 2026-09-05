@@ -409,11 +409,9 @@ calibrates as the crossing, so a width reading predicts the wide regime; its top
 carries 6.9\%, inside the narrow band, so the energy reading predicts narrow. The width
 prediction was filed before scoring; the energy reading is post hoc. It certifies narrow: $8\times$ binarization loses 0.038, and EigQ-3
 at $2.7\times$ is its only corrected recipe. The energy reading fits where a width threshold fitted on
-truncations of one checkpoint does not transfer. Usable width orders
-tolerance \emph{within} a construction, monotone as \cref{fig:doseresp} truncates one
-checkpoint, but not across the native narrow encoders (ColSmol \csWidth\%, ColPali 69.3\%, ColQwen 75.6\%, ColNomic 80.3\%, with $8\times$ deficits \csBin, 0.018, 0.019, 0.011); the top-eigendirection share
+truncations of one checkpoint does not transfer. Usable width orders tolerance \emph{within} a construction, monotone in width on all three ladders of \cref{fig:doseresp} and in usable width on two (4b-v2's last two rungs invert), but not across the native narrow encoders (ColSmol \csWidth\%, ColPali 69.3\%, ColQwen 75.6\%, ColNomic 80.3\%, with $8\times$ deficits \csBin, 0.018, 0.019, 0.011); the top-eigendirection share
 orders \emph{across} native checkpoints but not manipulated ones (the truncation's share is
-37\%, PCA-128's 94\%). We claim the split, which both descriptors approximate, not a position within a bin. ColSmol, added last under a rule filing both readings before scoring, sits inside the band at \csWidth\%, where the width rule has no verdict, while its share of \csShare{} predicted narrow: it loses \csBin{} to binarization and certifies EigQ-3.
+37\%, PCA-128's 94\%). We claim the split, which both descriptors approximate, not a position within a bin. ColSmol, added last under a rule filing both readings before scoring, sits inside the band at \csWidth\%, where the width rule predicted a deficit near the margin and missed by more than twice, while its share of \csShare{} predicted narrow: it loses \csBin{} to binarization and certifies EigQ-3.
 
 \emph{The manipulation.} That the split is about a checkpoint's geometry rather than its
 provenance can be tested directly by prefix-truncating ColEmbed: keeping the first 128
@@ -434,7 +432,7 @@ slices of the int8 cache, widths on the int8 cache; re-quantizing would flip the
 \label{fig:doseresp}
 \end{figure}
 
-So we swept the width (\cref{fig:doseresp}), then repeated it on the two other wide checkpoints with the prediction, filed first, that the margin is crossed inside the same band. ColEmbed's deficit rises monotonically from $+0.001$ at 4{,}096 dimensions to $+0.078$ at 128, crossing the margin at 59--67\% usable width; NemoRet's crosses at \ladderNR\%, inside that band, and 4b-v2's at \ladderFourB\%, far below it, losing \fourBTop{} at width 128 where ColEmbed loses \ceTop{}. Monotonicity holds on all three; the band is ColEmbed's, not usable width's. Because a prefix moves usable width and $d$ together, a second trajectory is needed to tell them apart. Refitting PCA-$k$ reaches each $d$ at a lower usable width than the prefix does
+So we swept the width (\cref{fig:doseresp}), then repeated it on the two other wide checkpoints with the prediction, filed first, that the margin is crossed inside the same band. ColEmbed's deficit rises monotonically from $+0.001$ at 4{,}096 dimensions to $+0.078$ at 128, crossing the margin at 59--67\% usable width; NemoRet's crosses at \ladderNR\%, at that band, and 4b-v2's at \ladderFourB\%, far below it, losing \fourBTop{} at width 128 where ColEmbed loses \ceTop{}. Monotonicity in width holds on all three; the band is ColEmbed's, not usable width's. Because a prefix moves usable width and $d$ together, a second trajectory is needed to tell them apart. Refitting PCA-$k$ reaches each $d$ at a lower usable width than the prefix does
 and tolerates more there: PCA-128 at 72\% usable width loses 0.015 where the 256-prefix at
 73\% loses 0.034, so at equal $d$ the spectrum decides and at equal spectrum $d$ does not, though
 the two trajectories do not coincide.
