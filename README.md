@@ -20,7 +20,7 @@ runs and its reports are **not** part of this release and none of the results he
 | `mmdocir` | ~20k | 1,658 | expert | en | 10 domains incl. Law & Government, Apache-2.0 |
 
 Both are public. Every number in the paper and in `runs/r1_frontier.csv` comes from these two
-plus the BEIR text ladder used for the out-of-modality check. The ledger was last rebuilt before NemoRet's truncation ladder finished, so that ladder's twelve rung rows are absent from it; the dose-response artifacts (`runs/r1_cert/doseresp_*.json`) read the run directories directly, and no count in the paper uses ladder rows.
+plus the BEIR text ladder used for the out-of-modality check.
 
 ## Quickstart (on kajman)
 
