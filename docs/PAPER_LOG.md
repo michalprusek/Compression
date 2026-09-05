@@ -1997,3 +1997,10 @@ exclusion of ladder rungs and fp16 twins from the configuration population).
 
 **Open.** MMDocIR for ColSmol (kept out of the family by the RULE; would demote slides-4b/bin);
 a non-NVIDIA wide checkpoint still does not exist; ColSmol's slide EigQ-3 sits at p = 0.0502.
+
+Addendum (04:30): the shipped ledger (rebuilt 23:45) predates NemoRet's ladder (finished 02:58),
+so its twelve rung rows are absent; nothing in the paper reads ledger rung rows (doseresp reads
+the run directories, bite counts exclude rungs), and the README says so. Two prose fixes after
+the advisor's read: "monotone" now says in what (width on all three ladders, usable width on
+two), and ColSmol's sentence says the width rule's band prediction missed by more than twice
+rather than that it had no verdict. Paper 02cec20 + the follow-up trim.
