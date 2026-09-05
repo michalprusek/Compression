@@ -2024,3 +2024,31 @@ superiority screen moved 1051 -> 1054 with the new rows, `noninferior` unchanged
 the missing rungs removed. Paper c5e15fc, code d6ccf90, both pushed. Anonymous bundle regenerated:
 379 files, 2.0 MB, sha256 3146cd516bbf8edd5230a154a985b060250571bb2488835118339d07a38823fb.
 Nothing runs on kajman.
+
+---
+
+## Round 11: items 2-6 of the strengthening list, launched 2026-09-05 13:40
+
+User: "artefakt zveřejním; 2-6 udělej ty". All pre-registered before any index existed (commit
+db0bd24, GitHub-pushed, OpenTimestamps proofs fe18e7e).
+
+* **Tomoro ColQwen3-embed 8B and 4B** (TomoroAI, Apache-2.0, 320-d heads on Qwen3-VL-8B and
+  Qwen3-VL-4B, i.e. the SAME backbones as ColEmbed 8B and 4b-v2). The native "checkpoint, not
+  backbone" test the paper lacked. Both descriptors filed mechanically before scoring, share
+  primary; family growth priced (276 -> 308, slides-4b/bin demotes to nominal, nothing else).
+  Adapter on the remote code (no LoRA, mirror assert), smoke passed: 320-d, ~1,262 tokens/page.
+  GPU 0, 8B then 4B (`_c27_tomoro.sh`).
+* **NemoRet 1B truncation ladder** (2048/1024/512/256/192/128; P1-P3 as before): does the
+  crossing band follow the Llama lineage? Smoke passed: 2,048-d, 1,802 tokens/page (3.7 MB/page,
+  ~71 GB int8 for ViDoRe). GPU 1 first (`_c31_gpu1_chain.sh` -> `_c23`).
+* **Unrotated control uq-b**: EigQ's quantizer with an identity basis and per-coordinate scales
+  (`--basis diagonal` in r1_spectral.py); prediction: rotation is part of the mechanism (uq loses
+  more than EigQ at the same bytes and uq-2 does not certify where EigQ-2 does). Four battery cells
+  on ColNomic, descriptive on the other narrow encoders. GPU 1, third.
+* **ColEmbed re-embedded under SDPA** and scored with the published fits (`_c29`): does the
+  headline certificate survive the environment change the paper discloses? GPU 1, second.
+* **Latency for NemoRet 3B and 4b-v2** at 500 pages, GPU and CPU (`_c28`). GPU 1, last.
+
+Does it support the main claim? Item 2 directly (two native heads of different width on one
+backbone); 3 and 4 the mechanism under claim (i); 5 and 6 close disclosed scopings. None can hurt
+the main claim; 2 or 3 can dent the mechanism sentence, and the paper would say so.
