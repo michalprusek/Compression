@@ -2070,3 +2070,22 @@ be immutable; "refit smaller" in place destroyed provenance without any test not
 nothing re-scores a published cell after a fit changes.**
 
 Meanwhile on GPU 1: the unrotated control (`_c30`) then latency (`_c28`), launched 20:54.
+
+### Round 11, 21:50: the published ColEmbed PCA basis is lost; the headline certificate survives SDPA
+
+`_c29b` stage 1: the published pcapq256m64 cell (ledger 0.6249, int8 flash-attention index)
+re-scored under the k1641 basis reads **0.6221**. Not a reproduction: k1641 is not the fit the
+2026-07-15 rows were scored through, and that fit no longer exists anywhere. Consequence: the
+two uncertified ColEmbed rows that depend on a PCA basis (PCA->PQ at 62x, the 124x stack) are
+reproducible only to 0.003, under a re-fitted basis, and the paper says so. The tag directory
+now carries k1641 as `pca.npz` (the 192-component file kept beside it as
+`pca_192comp_20260729.npz`), so the artifact runs every published ColEmbed recipe and lands
+within 0.003 on the two basis-dependent ones; the ledger records the re-score under the
+`repro-k1641` suffix.
+
+Stage 2, the SDPA re-embed scored with the same fits: **full 0.6348 (published 0.6349),
+8x binarization 0.6358, deficit -0.0010 (published -0.0009)**. The headline certificate survives
+the environment change the paper discloses, to the fourth decimal; PCA->PQ 0.6215 and the stack
+0.6208 (deficits 0.0133 and 0.0140 under k1641) keep their refused verdicts. This replaces the
+Limitations sentence "its absolute scores are not bit-reproducible, though its within-index
+certificates are" with the measured statement.
