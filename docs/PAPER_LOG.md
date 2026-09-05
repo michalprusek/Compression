@@ -1957,3 +1957,43 @@ ledger rebuild (CPU).
 * `r1_bite_counts.py` now excludes ladder rungs (<model>-f<width>) and fp16 twins from the
   configuration population; ColEmbed's six rungs and five twin rows had been counted as
   "high-power configurations" since July. Golden pins updated to the rebuilt ledger.
+
+### Round 10, closed (2026-09-05, 04:00): what landed in the paper
+
+Paper commit `76f8bc6` (Overleaf and GitHub); code commits up to `ec2095d`.
+
+**Item 2, the truncation ladders (pre-registered, `PREREGISTRATION_trunc_ladders.md`).**
+NemoRet: all three predictions hold, crossing 60.6-68.1% (inside ColEmbed's 59-67%). 4b-v2:
+P1 and P3 hold, P2 fails, crossing 45.4-49.5%, and 0.18 lost at width 128 against ColEmbed's
+0.08. The share rises along 4b-v2's ladder (0.87 -> 0.98) and is flat along NemoRet's (0.52).
+Paper: Sec. 5's sweep paragraph now says the sweep was repeated on both, NemoRet crosses inside
+the band and 4b-v2 far below it, monotonicity holds on all three, "the band is ColEmbed's, not
+usable width's"; Figure 1 draws all three ladders; the Limitations sentence "no released
+checkpoint occupies the band" is replaced by "the crossing band is ColEmbed's: NemoRet's ladder
+crosses inside it, 4b-v2's at 45-50%, and ColSmol, the one native checkpoint inside it, is
+narrow." Scored mechanically by `r1_eval_trunc_ladders.py` (`trunc_ladders_eval.json`).
+
+**Item 3, ColSmol-500M (both descriptors pre-registered, `PREREGISTRATION_colsmol_RULE.md`,
+prediction filed mechanically in `PREREGISTRATION_colsmol.md` at 20:22:07 before any cell was
+scored).** Usable width 60.6% (band: no verdict; its 0.005-0.015 deficit prediction failed),
+share 0.119 (narrow). Battery, 276 tests at 1e5: 8x binarization refused on ViDoRe (0.025) and
+slides (0.048), EigQ-3 corrected at the floor, pool50 nominal (2.6e-4), EigQ-2 refused at 0.0101,
+ordering holds. Primary prediction HOLDS on a sixth backbone family
+(`colsmol_prediction_eval.json`). Paper: eight encoders / six families throughout, a Table 1 and
+a Table 2 row ("none" = tested, nothing certified), one sentence in Sec. 3, two in Sec. 5, one
+in Sec. 6, the parity gate at six-and-two, the operator-ranking count at six of eight (ColSmol:
+binarization ahead of EigQ-1 by 1.9 points). Family growth demoted nothing, as priced.
+
+**Item 1.** Ten OpenTimestamps proofs, all upgraded to Bitcoin block attestations (965509 and
+965511) -- "pre-registered" is now verifiable by anyone with the file and the .ots.
+`dist/artifact_anon.tar.gz` regenerated with the final ledger and battery (2.0 MB, sha256
+f0dd6682...); publishing it on an anonymous host is the user's step (needs an account).
+
+**Numbers moved by this round (all regenerated, none hand-typed):** battN 262 -> 276, battReject
+102 -> 104, battCorrected 68 -> 69, battFloor 55 -> 56, battNominal 34 -> 35; biteWideN 298 ->
+299, NS 72 -> 71, worse 226 -> 228, rescued 24 -> 22; certAt 45/96/167 -> 42/93/166; sweep
+1058/900/571 -> 1051/893/564 (Holm family growth in the ledger's superiority screen, plus the
+exclusion of ladder rungs and fp16 twins from the configuration population).
+
+**Open.** MMDocIR for ColSmol (kept out of the family by the RULE; would demote slides-4b/bin);
+a non-NVIDIA wide checkpoint still does not exist; ColSmol's slide EigQ-3 sits at p = 0.0502.
