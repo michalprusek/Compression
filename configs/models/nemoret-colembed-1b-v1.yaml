@@ -1,0 +1,20 @@
+# NVIDIA llama-nemoretriever-colembed-1b-v1 -- NVIDIA Non-Commercial, research/benchmark use only.
+# The 3B's smaller sibling: Llama-3.2-1B behind the same SigLIP2 tower, 2,048-d tokens (the LLM
+# hidden size; `out_dimension: 512` in its config.json is the same dead field as on the 3B). Added
+# 2026-09-05 for a FOURTH truncation ladder (runs/r1_cert/PREREGISTRATION_trunc_ladder_nemoret1b.md):
+# whether the 59-67% crossing band follows the Llama lineage (as the 3B did) or not (as 4b-v2 did).
+# MUST run from the transformers-4.49 environment (/data/prusek/venvs/nemoret), like the 3B.
+name: nemoret-colembed-1b-v1
+adapter: nemoretriever_colembed
+hf_id: nvidia/llama-nemoretriever-colembed-1b-v1
+scoring: maxsim
+dtype: bfloat16
+attn_implementation: flash_attention_2
+batch_size_text: 8
+batch_size_image: 4
+max_pixels: null
+extra:
+  native_dim: 2048  # asserted at load
+  chunk_size: 96    # 2,048-d tokens at up to ~1,800 per page: between the 3B's 64 and the 128 of the Qwen encoders
+  chunk_size_text: 16
+  score_query_batch: 8

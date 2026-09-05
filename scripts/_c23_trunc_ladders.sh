@@ -18,13 +18,17 @@ export PYTHONPATH=src:scripts
 export TOKENIZERS_PARALLELISM=false
 export CUDA_VISIBLE_DEVICES=${GPU:-0}
 PY=.venv/bin/python
-PREREG=runs/r1_cert/PREREGISTRATION_trunc_ladders.md
+PREREG=runs/r1_cert/PREREGISTRATION_trunc_ladders.md   # the 1B ladder's own file: PREREGISTRATION_trunc_ladder_nemoret1b.md
 log () { echo "$(date '+%m-%d %H:%M:%S') [C23] $*"; }
 [ -f "$PREREG" ] || { log "REFUSING: $PREREG missing. File the prediction before scoring."; exit 2; }
 MODE=${1:-run}; shift || true
 declare -A WIDTHS FIT DIM
 WIDTHS[nemotron-colembed-v2-4b]="2560 1280 640 320 160 128"; FIT[nemotron-colembed-v2-4b]=vidore19000s0-colembed4b; DIM[nemotron-colembed-v2-4b]=2560
 WIDTHS[nemoret-colembed-3b-v1]="3072 1536 768 384 192 128"; FIT[nemoret-colembed-3b-v1]=vidore19000s0-nemoret;    DIM[nemoret-colembed-3b-v1]=3072
+# C23b (2026-09-05): the fourth ladder, NemoRet 1B (2,048-d). No 2048 grid family exists, so its
+# rungs use the 3072 family (full and bin are identical across families).
+WIDTHS[nemoret-colembed-1b-v1]="2048 1024 512 256 192 128"; FIT[nemoret-colembed-1b-v1]=vidore19000s0-nemoret;    DIM[nemoret-colembed-1b-v1]=2048
+declare -A FAMILY; FAMILY[nemoret-colembed-1b-v1]=3072
 mkdir -p data/logs; echo $$ > data/logs/c23_ladders.pid
 for spec in "$@"; do
   M=${spec%%:*}; WS=${WIDTHS[$M]:-}
@@ -60,7 +64,7 @@ for spec in "$@"; do
     # parent's family explicitly; with --only full,bin the two specs are identical in every family.
     GLOG=data/logs/c23_grid_$F.log
     $PY -u scripts/r1_grid.py --transform-workers 12 --model "$F" --dataset vidore_v3 --point all --seed s0 \
-      --fit-tag "${FIT[$M]}" --family "${DIM[$M]}" --device cuda --only full,bin \
+      --fit-tag "${FIT[$M]}" --family "${FAMILY[$M]:-${DIM[$M]}}" --device cuda --only full,bin \
       --queries-npz "data/index/vidore_v3/$F/_queries_english.npz" \
       --cache-dir "data/index/vidore_v3/$F/image/mv_pooled_all" > "$GLOG" 2>&1
     rc=$?; grep -E "^\[ok\]" "$GLOG"

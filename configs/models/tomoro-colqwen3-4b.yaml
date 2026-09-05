@@ -1,0 +1,19 @@
+# TomoroAI/tomoro-colqwen3-embed-4b -- Apache-2.0, full weights, 320-d late-interaction head on
+# Qwen3-VL-4B, the SAME backbone as NVIDIA's 4b-v2 (2,560-d). Added 2026-09-05 as the
+# native "checkpoint, not backbone" test; both descriptors are filed before scoring
+# (runs/r1_cert/PREREGISTRATION_tomoro_RULE.md) and the chain refuses to score without the file.
+name: tomoro-colqwen3-4b
+adapter: tomoro_colqwen3
+hf_id: TomoroAI/tomoro-colqwen3-embed-4b
+scoring: maxsim
+dtype: bfloat16
+attn_implementation: sdpa   # the colnomic venv (transformers 5.x, needed by the remote code) has no flash-attn
+batch_size_text: 16
+batch_size_image: 8
+max_pixels: null            # the checkpoint's own processor geometry, as for every other encoder
+extra:
+  native_dim: 320  # asserted at load; every byte count and ratio downstream is keyed to it
+  chunk_size: 128
+  chunk_size_text: 32
+  score_query_batch: 16
+  cache_multivector: true

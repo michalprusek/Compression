@@ -271,3 +271,24 @@ families:
       binary: true
     fde: []
     fde_rescore: []
+
+  # 320-d family (TomoroAI ColQwen3 heads, added 2026-09-05): the 128 family's shape scaled to a
+  # 320-d token (halvings on the reduction axis, one PQ per PCA width, the same pooling ratios).
+  '320':
+    fde: []
+    fde_rescore: []
+    pca_dims: [160, 128, 64]
+    pq:
+    - {pca: 128, m: 32}
+    - {pca: 64, m: 16}
+    binary:
+    - {pca: 0}
+    - {pca: 128}
+    binary_query_also: []
+    pools:
+    - [0.5]
+    - [0.33]
+    - [0.25]
+    stacks:
+    - {pool: [0.5], pca: 128, m: 32}
+    eq: [1, 2, 3]

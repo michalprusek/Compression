@@ -50,6 +50,29 @@ def fit_random_basis(cache, page_indices, d: int, out_path: Path, sample_pages: 
     print(f"[fit] random orthogonal basis on {len(take)} pages ({n} tokens) -> {out_path}")
 
 
+def fit_diagonal_basis(cache, page_indices, d: int, out_path: Path, sample_pages: int = 200) -> None:
+    """The UNROTATED control (2026-09-05): identity basis with per-coordinate second moments as
+    the scales, on the same deterministic page sample as the eigenbasis. Feeding it to the EigQ
+    quantizer gives Lloyd--Max scalar bits per native coordinate with no rotation at all, which is
+    the control the Haar-random basis (rq) does not provide: rq shows the EIGENbasis is not the
+    active ingredient; this shows whether ANY decorrelating rotation is. Same npz schema."""
+    import torch
+
+    rng = np.random.default_rng(0)
+    take = list(rng.choice(page_indices, size=min(sample_pages, len(page_indices)), replace=False))
+    diag = torch.zeros(d, dtype=torch.float64)
+    n = 0
+    for _gi, page in cache.iter_pages(take, device="cpu"):
+        p = page.to(torch.float64)
+        p = p[p.norm(dim=-1) > 1e-6]
+        diag += (p * p).sum(dim=0)
+        n += len(p)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    np.savez(out_path, components=np.eye(d, dtype=np.float32),
+             eigenvalues=(diag / max(n, 1)).to(torch.float32).numpy())
+    print(f"[fit] diagonal (unrotated) scales on {len(take)} pages ({n} tokens) -> {out_path}")
+
+
 def fit_spectral_basis(cache, page_indices, d: int, out_path: Path, sample_pages: int = 200,
                        fit_seed: int = 0) -> None:
     """Uncentered eigenbasis of the token second-moment matrix, descending eigenvalue
@@ -130,7 +153,7 @@ def main() -> None:
                     help="comma-separated orthogonal-tiled expansion widths in bits, e.g. 192,384")
     ap.add_argument("--eq", default=None,
                     help="comma-separated eigen-scaled Lloyd-Max bit widths, e.g. 1,2,3")
-    ap.add_argument("--basis", default="spectral", choices=["spectral", "random"],
+    ap.add_argument("--basis", default="spectral", choices=["spectral", "random", "diagonal"],
                     help="quantization basis: checkpoint eigenbasis (eq*) or Haar-random control (rq*)")
     ap.add_argument("--ss-basis", default=None,
                     help="explicit basis npz (foreign-fit ablation); combine with --tag-suffix")
@@ -185,6 +208,10 @@ def main() -> None:
         ss_path = fits / "rb_basis.npz"
         if not ss_path.exists():
             fit_random_basis(cache, fit_pool, d, ss_path, sample_pages=a.fit_pages)
+    elif a.basis == "diagonal":
+        ss_path = fits / "ub_basis.npz"
+        if not ss_path.exists():
+            fit_diagonal_basis(cache, fit_pool, d, ss_path, sample_pages=a.fit_pages)
     else:
         dom_tag = f"_d{a.fit_domain.strip('/').replace('/', '-')}" if a.fit_domain else ""
         if a.fit_pages == 200 and a.fit_seed == 0 and not dom_tag:
@@ -201,7 +228,7 @@ def main() -> None:
     specs = [MethodSpec(name=f"ss{h}", ss_path=str(ss_path), ss_head=h) for h in heads]
     if a.with_baselines:
         specs = [MethodSpec(name="full"), MethodSpec(name="bin", binary=True)] + specs
-    eq_prefix = "rq" if a.basis == "random" else "eq"
+    eq_prefix = {"random": "rq", "diagonal": "uq"}.get(a.basis, "eq")
     for b in (int(x) for x in a.eq.split(",") if x.strip()) if a.eq else []:
         specs.append(MethodSpec(name=f"{eq_prefix}{b}", ss_path=str(ss_path), eq_bits=b))
     if a.with_xb:

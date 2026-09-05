@@ -261,7 +261,9 @@ def main():
     # (full-run glob, method-run glob template[, method list]). Each entry certifies a method
     # against the SAME checkpoint's own full-precision index at the SAME corpus size, which is
     # the only comparison the deficits in this study are ever asked to support.
-    DEFAULT_METHODS = ["eq1", "eq2", "eq3", "xb2", "pool50", "rq2", "rq3"]
+    # uq2/uq3 (2026-09-05): the unrotated scalar-quantization control, ColNomic only, priced in
+    # PREREGISTRATION_tomoro_RULE.md together with the Tomoro cells.
+    DEFAULT_METHODS = ["eq1", "eq2", "eq3", "xb2", "pool50", "rq2", "rq3", "uq2", "uq3"]
     # The 2026-07 checkpoints (ColPali = 3rd model family, d128 = truncation control) and the
     # ladder extensions run a different operator set than ColNomic's, so they carry their own
     # method lists; the classic grid names would silently no-op through the AssertionError skip.
@@ -284,6 +286,10 @@ def main():
     # absent for the same reason.
     cs = "colsmol-500m"
     SLIDES_CS = ["bin", "eq3", "pool50", "pool33", "pool25"]
+    # C27 (2026-09-05): the two 320-d TomoroAI heads on the Qwen3-VL backbones; family fixed in
+    # PREREGISTRATION_tomoro_RULE.md (nine ViDoRe cells, five slide cells each, MMDocIR out).
+    ts8, ts4 = "tomoro-colqwen3-8b", "tomoro-colqwen3-4b"
+    TS_METHODS = ["eq1", "eq2", "eq3", "ss8", "ss16", "ss32", "bin", "pool50", "pcapq128m32"]
     C4B_METHODS = ["eq1", "eq2", "eq3", "ss8", "ss16", "ss32", "bin", "pool50", "pca320",
                    "pcapq256m64", "stack-pool50-pca256-m64"]
     C4B_WIDE_METHODS = ["bin", "pca320", "pcapq256m64", "stack-pool50-pca256-m64", "pool50"]
@@ -392,6 +398,14 @@ def main():
                    f"*_{cs}_vidore_v3_image_r1_all_s0_{{m}}", NEW_METHODS),
         "slides-cs": (f"*_{cs}_realmmrag_slides_image_r1_all_s0_full",
                       f"*_{cs}_realmmrag_slides_image_r1_all_s0_{{m}}", SLIDES_CS),
+        "ts8-19k": (f"*_{ts8}_vidore_v3_image_r1_all_s0_full",
+                    f"*_{ts8}_vidore_v3_image_r1_all_s0_{{m}}", TS_METHODS),
+        "ts4-19k": (f"*_{ts4}_vidore_v3_image_r1_all_s0_full",
+                    f"*_{ts4}_vidore_v3_image_r1_all_s0_{{m}}", TS_METHODS),
+        "slides-ts8": (f"*_{ts8}_realmmrag_slides_image_r1_all_s0_full",
+                       f"*_{ts8}_realmmrag_slides_image_r1_all_s0_{{m}}", SLIDES_CS),
+        "slides-ts4": (f"*_{ts4}_realmmrag_slides_image_r1_all_s0_full",
+                       f"*_{ts4}_realmmrag_slides_image_r1_all_s0_{{m}}", SLIDES_CS),
     }
     cert = {}
     skipped = []

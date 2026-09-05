@@ -17,6 +17,7 @@ CN, CE = "colnomic-multimodal-7b", "nemotron-colembed-v2-8b"
 CQ, CP = "colqwen25-3b", "colpali-v1.3"
 D128 = "nemotron-colembed-v2-8b-d128"
 CS = "colsmol-500m"   # C24, fourth narrow family; ViDoRe 19k + slides only (see its RULE file)
+TS8, TS4 = "tomoro-colqwen3-8b", "tomoro-colqwen3-4b"   # C27, 320-d heads on the Qwen3-VL backbones
 NR = "nemoret-colembed-3b-v1"
 C4B, CMVB = "nemotron-colembed-v2-4b", "colmodernvbert"
 # ColEmbed's slides index was embedded under the -sdpa config (its published flash-attention
@@ -37,7 +38,7 @@ CELL_MODEL = {("Slides", "nemotron-colembed-v2-8b"): CES}
 # certified there. NemoRet carries no pooling ladder of its own, hence its 1-tuples.
 # Widths are in Table 1; repeating them here cost the six-column table 79pt of overflow. The
 # regime is carried by row ORDER (wide, then narrow, then the truncation control).
-ROWS = [("ColEmbed", CE), ("NemoRet", NR), ("4b-v2", C4B),
+ROWS = [("ColEmbed", CE), ("NemoRet", NR), ("4b-v2", C4B), ("Tomoro-8B", TS8), ("Tomoro-4B", TS4),
         ("ColNomic", CN), ("ColQwen", CQ), ("ColPali", CP),
         ("ColModernVBERT", CMVB), ("ColSmol", CS), ("ColEmbed-d128", D128)]
 # Columns: the two other corpora first, then the ViDoRe scale ladder. "Slides" is the third
@@ -46,19 +47,22 @@ COLS = [("MMDocIR", {CE: ("ce-mmdocir", "pool-ce-mmdocir"), NR: ("nr-mmdocir",),
                      CN: ("mmdocir", "pool-cn-mmdocir"), CQ: ("cq-mmdocir",),
                      CP: ("cp-mmdocir",), CMVB: ("cmvb-mmdocir",), D128: ("d128-mmdocir",)}),
         ("Slides", {CE: ("slides-ce",), NR: ("slides-nr",), C4B: ("slides-4b",), CN: ("slides-cn",),
-                    CQ: ("slides-cq",), CP: ("slides-cp",), CMVB: ("slides-cmvb",), CS: ("slides-cs",)}),
+                    CQ: ("slides-cq",), CP: ("slides-cp",), CMVB: ("slides-cmvb",), CS: ("slides-cs",),
+                    TS8: ("slides-ts8",), TS4: ("slides-ts4",)}),
         ("19k", {CE: ("ce-19k", "pool-ce-vidore"), NR: ("nr-19k",), C4B: ("c4b-19k",),
                  CN: ("wide19k", "pool-cn-vidore"), CQ: ("cq-19k",),
-                 CP: ("colpali19k",), CMVB: ("cmvb-19k",), CS: ("cs-19k",), D128: ("d128-19k",)}),
+                 CP: ("colpali19k",), CMVB: ("cmvb-19k",), CS: ("cs-19k",), TS8: ("ts8-19k",), TS4: ("ts4-19k",),
+                 D128: ("d128-19k",)}),
         ("40k", {CE: ("ce-wide40k",), NR: ("nr-wide40k",), C4B: ("c4b-wide40k",), CN: ("wide40k",),
                  CQ: ("cq-wide40k",)}),
         ("150k", {CE: ("ce-wide150k",), CN: ("wide150k",), CQ: ("cq-wide150k",)})]
 
 PRETTY = {"bin": "bin", "pca384": "PCA384", "pca320": "PCA320", "pca512": "PCA512", "pool50": "pool50", "pool33": "pool33", "pool25": "pool25",
           "eq1": "EigQ-1", "eq2": "EigQ-2", "eq3": "EigQ-3", "pcapq64m16": "PCA64$\\to$PQ16",
+          "pca160": "PCA160", "pcapq128m32": "PCA128$\\to$PQ32",
           "pcapq256m64": "PCA256$\\to$PQ64",
           "stack-pool50-pca256-m64": "stack", "stack-pool50-pca64-m16": "stack"}
-CONTROLS = ("rq", "sba", "xb", "fde")
+CONTROLS = ("rq", "sba", "xb", "fde", "uq")
 
 
 def ratios_from_ledger(path="runs/r1_frontier.csv"):
