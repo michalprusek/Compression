@@ -2017,3 +2017,10 @@ rather than that it had no verdict. Paper 02cec20 + the follow-up trim.
    by family growth). Macros `\csMMBin`, `\csMMEigThree`.
 3. **Ledger rebuild** launched 10:00 (c26_frontier) so the shipped ledger carries NemoRet's rung
    rows and ColSmol's MMDocIR rows; bite counts, macros, test pins and the README note follow it.
+
+Closed 12:50. Ledger 2,448 rows (ColSmol MMDocIR 13, NemoRet rungs 12); bite counts regenerated
+(311/72/0/0, 239 worse, 23 rescued, 43/95/170, sweep 1054/896/567; the Holm family of the
+superiority screen moved 1051 -> 1054 with the new rows, `noninferior` unchanged). README note on
+the missing rungs removed. Paper c5e15fc, code d6ccf90, both pushed. Anonymous bundle regenerated:
+379 files, 2.0 MB, sha256 3146cd516bbf8edd5230a154a985b060250571bb2488835118339d07a38823fb.
+Nothing runs on kajman.
