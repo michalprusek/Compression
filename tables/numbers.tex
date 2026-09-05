@@ -13,7 +13,10 @@
 % stack-pool50-pca256-m64 0.62268 / full 0.63492 = 98.07%. The abstract and Sec. 5.1 use
 % this one and name the tier, so the two retention figures can no longer be confused.
 \newcommand{\stackRetWide}{98.1}
-% --- REGENERATED 2026-09-05 by scripts/r1_bite_counts.py on the ledger rebuilt with ColSmol ---
+% --- REGENERATED 2026-09-05 12:40 on the ledger rebuilt with ColSmol's MMDocIR rows and NemoRet's rungs (2,448 rows):
+% sweep 1249/1054/896/567, high-power 311/72/0/0 with 239 called worse and 23 rescued, margins 43/95/170.
+% (The 10:00 rebuild moved the Holm family of the ledger's superiority screen again: 1051 -> 1054.)
+% --- earlier that day, on the ledger rebuilt with ColSmol's ViDoRe rows ---
 % Sweep 1249/1051/893/564 (was 1058/900/571: seven sweep rows changed verdict in the rebuild,
 % see PAPER_LOG Round 10); high-power 299/71/0/0 with 228 called worse and 22 rescued; margin
 % sensitivity 42/93/166. r1_bite_counts.py now EXCLUDES <model>-f<width> ladder rungs and
@@ -36,19 +39,19 @@
 % Unit: EVALUATIONS (one per model x point x method x seed), with the distinct-recipe count
 % beside it, which is what the prose promises when it says it reports both.
 \newcommand{\biteDeepN}{1249}         % tested compressed evaluations on the size sweep
-\newcommand{\biteDeepNS}{1051}        % of those, sig_below_full == False (82.2%)
-\newcommand{\biteDeepRef}{893}       % of those \biteDeepNS, noninferior == False
-\newcommand{\biteDeepOver}{564}      % of those \biteDeepRef, mean_diff > 0.01 (no data cures)
+\newcommand{\biteDeepNS}{1054}        % of those, sig_below_full == False (82.2%)
+\newcommand{\biteDeepRef}{896}       % of those \biteDeepNS, noninferior == False
+\newcommand{\biteDeepOver}{567}      % of those \biteDeepRef, mean_diff > 0.01 (no data cures)
 % worst mean_diff among the refusals: colqwen25-3b / vidore_v3 / 500 / pcapq32m8 = 0.0504.
 \newcommand{\biteWorst}{5.0}
 % HIGH-POWER tier = vidore_v3 points {all, wide40k, wide150k} + mmdocir point "all".
-\newcommand{\biteWideN}{299}          % compressed configurations
-\newcommand{\biteWideNS}{71}
+\newcommand{\biteWideN}{311}          % compressed configurations
+\newcommand{\biteWideNS}{72}
 % The other direction, previously typed into Sec. 4 as bare digits and therefore
 % invisible to any recount: high-power configurations the paired test calls worse,
 % and how many of those an equivalence test still certifies.
-\newcommand{\biteWideWorse}{228}
-\newcommand{\biteWideRescued}{22}          % sig_below_full == False (18.5%)
+\newcommand{\biteWideWorse}{239}
+\newcommand{\biteWideRescued}{23}          % sig_below_full == False (18.5%)
 % --- margin sensitivity (Sec. 3.2) ---
 % Verdicts recomputed on the \biteWideN{} high-power configurations under the normal approx.
 % to the same one-sided test, certified iff mean_diff + 1.645/2.8016 * mde < delta (mde is
@@ -65,9 +68,9 @@
 % is also 41, which is why the staleness survived two read-throughs. They are unrelated --
 % \battCorrected counts battery tests surviving Bonferroni, this counts certificates under the
 % normal approximation at a given margin.
-\newcommand{\certAtHalf}{42}          % delta = 0.005
-\newcommand{\certAtDelta}{93}         % delta = 0.01
-\newcommand{\certAtDouble}{166}       % delta = 0.02
+\newcommand{\certAtHalf}{43}          % delta = 0.005
+\newcommand{\certAtDelta}{95}         % delta = 0.01
+\newcommand{\certAtDouble}{170}       % delta = 0.02
 % --- the 128-d wall on ViDoRe, in bytes ---
 % colnomic-multimodal-7b / vidore_v3 / all: full 283.7 KB/page, so the Bonferroni-corrected
 % 4x certificate (EigQ-2) is 70.9 KB/page; the most aggressive recipe run on this encoder,
@@ -201,6 +204,12 @@
 % slides-cs/eq3 in the 1e5 battery: deficit +0.0059, p = 5.02e-2 -- the one narrow EigQ-3 that misses
 % even the nominal level on slides, by 0.0002 of p; reported, not rescued.
 \newcommand{\csSlidesEigP}{0.050}
+% ColSmol on MMDocIR, OUTSIDE the pre-registered family (scripts/_c24b_colsmol_mmdocir.sh, run dirs
+% 20260905-073741_colsmol-500m_mmdocir_image_r1_all_s0_{full,bin} and the spectral run): full 0.6012,
+% bin 0.5676 (-0.0336), eq3 0.5995 (-0.0017), eq2 0.5908 (-0.0104), eq1 0.5474 (-0.0538). A check, not a
+% certificate: no cell of it enters noninferiority.json.
+\newcommand{\csMMBin}{0.034}
+\newcommand{\csMMEigThree}{0.002}
 
 % --- REGENERATED 2026-09-05 after C24 (ColSmol): battery 276 tests at 1e5 permutations, Bonferroni
 % 0.05/276 = 1.81e-4; 104 reject at 0.05, 56 at the 1e-5 floor, 69 survive correction (68 + cs-19k/eq3),
