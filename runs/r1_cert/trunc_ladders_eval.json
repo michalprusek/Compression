@@ -55,6 +55,62 @@
   ],
   "crossing_inside_band": true
  },
+ "nemoret-colembed-1b-v1": {
+  "rungs": [
+   {
+    "width": 2048,
+    "usable_width_pct": 37.0,
+    "deficit": 0.0031262909743904332,
+    "ndcg_full": 0.5797131023533199,
+    "ndcg_compressed": 0.5765868113789294
+   },
+   {
+    "width": 1024,
+    "usable_width_pct": 48.8,
+    "deficit": 0.0017599917477226779,
+    "ndcg_full": 0.5751695424367586,
+    "ndcg_compressed": 0.5734095506890359
+   },
+   {
+    "width": 512,
+    "usable_width_pct": 59.5,
+    "deficit": 0.012731674058934939,
+    "ndcg_full": 0.572616104843087,
+    "ndcg_compressed": 0.5598844307841521
+   },
+   {
+    "width": 256,
+    "usable_width_pct": 67.8,
+    "deficit": 0.030996762254940635,
+    "ndcg_full": 0.560830210385759,
+    "ndcg_compressed": 0.5298334481308183
+   },
+   {
+    "width": 192,
+    "usable_width_pct": 70.7,
+    "deficit": 0.051312359952409126,
+    "ndcg_full": 0.5512770286857649,
+    "ndcg_compressed": 0.49996466873335577
+   },
+   {
+    "width": 128,
+    "usable_width_pct": 73.2,
+    "deficit": 0.09760264230455523,
+    "ndcg_full": 0.5304065054319845,
+    "ndcg_compressed": 0.4328038631274293
+   }
+  ],
+  "P1_monotone": true,
+  "P1_violations": [],
+  "P2_band": true,
+  "P2_violations": [],
+  "P3_128_is_narrow": true,
+  "crossing_usable_width": [
+   48.8,
+   59.5
+  ],
+  "crossing_inside_band": true
+ },
  "nemotron-colembed-v2-4b": {
   "rungs": [
    {

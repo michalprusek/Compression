@@ -1,0 +1,66 @@
+{
+ "model": "nemoret-colembed-1b-v1",
+ "corpus": "vidore_v3",
+ "point": "all",
+ "seed": "s0",
+ "method": "bin",
+ "ratio": 8,
+ "margin": 0.01,
+ "substrate": "fp16",
+ "rows": [
+  {
+   "width": 2048,
+   "usable_width_pct": 37.0,
+   "ndcg_full": 0.5797131023533199,
+   "ndcg_compressed": 0.5765868113789294,
+   "deficit": 0.0031262909743904332,
+   "run_full": "20260905-134105_nemoret-colembed-1b-v1-f2048_vidore_v3_image_r1_all_s0_full",
+   "run_compressed": "20260905-134105_nemoret-colembed-1b-v1-f2048_vidore_v3_image_r1_all_s0_bin"
+  },
+  {
+   "width": 1024,
+   "usable_width_pct": 48.8,
+   "ndcg_full": 0.5751695424367586,
+   "ndcg_compressed": 0.5734095506890359,
+   "deficit": 0.0017599917477226779,
+   "run_full": "20260905-145555_nemoret-colembed-1b-v1-f1024_vidore_v3_image_r1_all_s0_full",
+   "run_compressed": "20260905-145555_nemoret-colembed-1b-v1-f1024_vidore_v3_image_r1_all_s0_bin"
+  },
+  {
+   "width": 512,
+   "usable_width_pct": 59.5,
+   "ndcg_full": 0.572616104843087,
+   "ndcg_compressed": 0.5598844307841521,
+   "deficit": 0.012731674058934939,
+   "run_full": "20260905-153650_nemoret-colembed-1b-v1-f512_vidore_v3_image_r1_all_s0_full",
+   "run_compressed": "20260905-153650_nemoret-colembed-1b-v1-f512_vidore_v3_image_r1_all_s0_bin"
+  },
+  {
+   "width": 256,
+   "usable_width_pct": 67.8,
+   "ndcg_full": 0.560830210385759,
+   "ndcg_compressed": 0.5298334481308183,
+   "deficit": 0.030996762254940635,
+   "run_full": "20260905-160001_nemoret-colembed-1b-v1-f256_vidore_v3_image_r1_all_s0_full",
+   "run_compressed": "20260905-160001_nemoret-colembed-1b-v1-f256_vidore_v3_image_r1_all_s0_bin"
+  },
+  {
+   "width": 192,
+   "usable_width_pct": 70.7,
+   "ndcg_full": 0.5512770286857649,
+   "ndcg_compressed": 0.49996466873335577,
+   "deficit": 0.051312359952409126,
+   "run_full": "20260905-161608_nemoret-colembed-1b-v1-f192_vidore_v3_image_r1_all_s0_full",
+   "run_compressed": "20260905-161608_nemoret-colembed-1b-v1-f192_vidore_v3_image_r1_all_s0_bin"
+  },
+  {
+   "width": 128,
+   "usable_width_pct": 73.2,
+   "ndcg_full": 0.5304065054319845,
+   "ndcg_compressed": 0.4328038631274293,
+   "deficit": 0.09760264230455523,
+   "run_full": "20260905-163026_nemoret-colembed-1b-v1-f128_vidore_v3_image_r1_all_s0_full",
+   "run_compressed": "20260905-163026_nemoret-colembed-1b-v1-f128_vidore_v3_image_r1_all_s0_bin"
+  }
+ ]
+}

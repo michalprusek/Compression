@@ -28,6 +28,7 @@ LADDERS = {
     "nemotron-colembed-v2-8b": ([4096, 2048, 1024, 512, 256, 128], "doseresp"),
     "nemoret-colembed-3b-v1": ([3072, 1536, 768, 384, 192, 128], "doseresp_nemoret"),
     "nemotron-colembed-v2-4b": ([2560, 1280, 640, 320, 160, 128], "doseresp_colembed4b"),
+    "nemoret-colembed-1b-v1": ([2048, 1024, 512, 256, 192, 128], "doseresp_nemoret1b"),
 }
 # Usable width is READ FROM THE ARTIFACT, never hardcoded: scripts/r1_usable_width.py writes
 # runs/r1_cert/usable_width.json keyed by model label. The earlier hardcoded table held the int8

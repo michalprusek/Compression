@@ -1,4 +1,4 @@
-"""Score the pre-registered ColSmol prediction mechanically, from the battery.
+"""Score a pre-registered two-descriptor prediction (ColSmol, Tomoro 8B/4B) mechanically, from the battery.
 
 Reads runs/r1_cert/PREREGISTRATION_colsmol.md only to echo the filed verdicts (it never edits
 it) and runs/r1_cert/noninferiority.json for the cells the RULE fixed: cs-19k/{bin, eq3, eq2,
@@ -17,10 +17,21 @@ import re
 from pathlib import Path
 
 BATTERY = Path("runs/r1_cert/noninferiority.json")
-PRED = Path("runs/r1_cert/PREREGISTRATION_colsmol.md")
+# label -> (prediction file, ViDoRe cell prefix, slides cell prefix, PQ method name, output stem)
+TARGETS = {
+    "colsmol-500m": ("PREREGISTRATION_colsmol.md", "cs-19k", "slides-cs", "pcapq64m16", "colsmol"),
+    "tomoro-colqwen3-8b": ("PREREGISTRATION_tomoro_8b.md", "ts8-19k", "slides-ts8", "pcapq128m32", "tomoro8b"),
+    "tomoro-colqwen3-4b": ("PREREGISTRATION_tomoro_4b.md", "ts4-19k", "slides-ts4", "pcapq128m32", "tomoro4b"),
+}
 
 
 def main() -> None:
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--label", default="colsmol-500m", choices=sorted(TARGETS))
+    a = ap.parse_args()
+    pred_name, vid, sl, pq, stem = TARGETS[a.label]
+    PRED = Path("runs/r1_cert") / pred_name
     j = json.loads(BATTERY.read_text())
     cells = {k: v for k, v in j.items() if k != "_meta"}
     thr = 0.05 / len(cells)
@@ -35,9 +46,8 @@ def main() -> None:
                                        "certified": bool(c["certified"]),
                                        "corrected": bool(c["p"] <= thr)}
 
-    v = {m: cell(f"cs-19k/{m}") for m in ("bin", "eq3", "eq2", "eq1", "pool50", "pcapq64m16",
-                                          "ss8", "ss16", "ss32")}
-    s = {m: cell(f"slides-cs/{m}") for m in ("bin", "eq3", "pool50", "pool33", "pool25")}
+    v = {m: cell(f"{vid}/{m}") for m in ("bin", "eq3", "eq2", "eq1", "pool50", pq, "ss8", "ss16", "ss32")}
+    s = {m: cell(f"{sl}/{m}") for m in ("bin", "eq3", "pool50", "pool33", "pool25")}
     vid_regime = ("WIDE" if v["bin"]["corrected"] else
                   "NARROW" if (not v["bin"]["certified"] and v["eq3"]["certified"]) else "NEITHER")
     # Slides: the RULE's secondary prediction is the REGIME, read as the slides pre-registration
@@ -56,15 +66,15 @@ def main() -> None:
            "ordering_eq3_lt_eq2_lt_eq1": ordering,
            "slides_regime_matches_vidore": sl_regime == vid_regime,
            "largest_corrected_ratio_vidore": max(
-               [r for m, r in (("eq1", 8), ("bin", 8), ("eq2", 4), ("pcapq64m16", 7),
+               [r for m, r in (("eq1", 8), ("bin", 8), ("eq2", 4), (pq, 7),
                                ("eq3", 2.7), ("pool50", 2)) if v[m] and v[m]["corrected"]],
                default=None)}
-    Path("runs/r1_cert/colsmol_prediction_eval.json").write_text(json.dumps(out, indent=1))
+    Path(f"runs/r1_cert/{stem}_prediction_eval.json").write_text(json.dumps(out, indent=1))
     print(f"family {len(cells)} (threshold {thr:.2e}); filed R1={r1} R2={r2} primary={primary}")
     print(f"ViDoRe regime {vid_regime} -> primary prediction {'HOLDS' if out['primary_prediction_holds'] else 'FAILS'}; "
           f"R1 band deficit prediction {'holds' if band_deficit_ok else 'fails'}; ordering {'holds' if ordering else 'fails'}; "
           f"slides regime {sl_regime}")
-    for k, c in {**{f"cs-19k/{m}": c for m, c in v.items()}, **{f"slides-cs/{m}": c for m, c in s.items()}}.items():
+    for k, c in {**{f"{vid}/{m}": c for m, c in v.items()}, **{f"{sl}/{m}": c for m, c in s.items()}}.items():
         if c:
             print(f"  {k:20s} deficit={c['deficit']:+.4f} p={c['p']:.2e} "
                   f"{'CORRECTED' if c['corrected'] else ('nominal' if c['certified'] else 'refused')}")

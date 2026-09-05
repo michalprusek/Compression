@@ -17,6 +17,7 @@ from pathlib import Path
 
 BAND_LO, BAND_HI, MARGIN, TOL = 59.0, 67.0, 0.01, 0.002
 LADDERS = {"nemoret-colembed-3b-v1": "doseresp_nemoret",
+           "nemoret-colembed-1b-v1": "doseresp_nemoret1b",
            "nemotron-colembed-v2-4b": "doseresp_colembed4b",
            # ColEmbed's own ladder, re-scored by the same rule as a sanity anchor (it calibrated
            # the band, so P2 must hold on it by construction)
