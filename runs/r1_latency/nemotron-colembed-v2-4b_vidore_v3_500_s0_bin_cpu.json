@@ -1,0 +1,1 @@
+[{"model": "nemotron-colembed-v2-4b", "dataset": "vidore_v3", "point": "500", "seed": "s0", "method": "bin", "device": "cpu", "median_ms": 77.1005495917052, "p95_ms": 103.82025043945757, "n_pages": 500, "n_warmup": 20, "n_measure": 200}]

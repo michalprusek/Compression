@@ -1,0 +1,1 @@
+[{"model": "nemoret-colembed-3b-v1", "dataset": "vidore_v3", "point": "500", "seed": "s0", "method": "pool50", "device": "gpu", "median_ms": 4.635511548258364, "p95_ms": 4.725848510861397, "n_pages": 500, "n_warmup": 5, "n_measure": 50}]
