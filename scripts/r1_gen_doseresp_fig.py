@@ -158,7 +158,7 @@ def main():
             ax.axvspan(x[cross - 1], x[cross], color="#D55E00", alpha=0.12, lw=0, zorder=1)
             handles.append(mpl.patches.Patch(
                 color="#D55E00", alpha=0.12,
-                label=f"margin crossed, {x[cross-1]:.0f}–{x[cross]:.0f}%"))
+                label=f"crossed (ColEmbed), {x[cross-1]:.0f}–{x[cross]:.0f}%"))
 
         band = native_band()
         if band is None:
