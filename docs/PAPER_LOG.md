@@ -2052,3 +2052,21 @@ db0bd24, GitHub-pushed, OpenTimestamps proofs fe18e7e).
 Does it support the main claim? Item 2 directly (two native heads of different width on one
 backbone); 3 and 4 the mechanism under claim (i); 5 and 6 close disclosed scopings. None can hurt
 the main claim; 2 or 3 can dent the mechanism sentence, and the paper would say so.
+
+### Round 11, evening: a reproducibility defect found by the SDPA check
+
+`_c29` scored the SDPA re-embed with the published fit tag `vidore19000s0-colembed` and died on
+PCA->PQ: that tag's `pca.npz` holds **192** components (dated 2026-07-29, "refit smaller" per
+the log), while the published pcapq256m64 / stack rows (2026-07-15) were scored through a
+>=256-component file that no longer exists. The 1,641-component fit (`-k1641`, 2026-08-04) is
+the only wide basis left, and it is NOT nested with the 192 file (per-component |cos| 0.67 mean,
+0.01 min; means identical). So the artifact as committed cannot reproduce the paper's ColEmbed
+PCA->PQ and stack rows from the tag they cite. `_c29b` first re-scores the published cell on the
+original int8 index under k1641 (ledger 0.62486): if it reproduces, k1641 is the published basis
+and becomes the tag's pca.npz; if not, the paper discloses that the fitted basis behind those two
+uncertified rows is lost and the SDPA comparison rests on full and binarization only. Either
+way this goes into the reproducibility sentence. **Lesson: a fit file a published row cites must
+be immutable; "refit smaller" in place destroyed provenance without any test noticing, because
+nothing re-scores a published cell after a fit changes.**
+
+Meanwhile on GPU 1: the unrotated control (`_c30`) then latency (`_c28`), launched 20:54.
