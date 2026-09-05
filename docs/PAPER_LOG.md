@@ -2089,3 +2089,22 @@ the environment change the paper discloses, to the fourth decimal; PCA->PQ 0.621
 0.6208 (deficits 0.0133 and 0.0140 under k1641) keep their refused verdicts. This replaces the
 Limitations sentence "its absolute scores are not bit-reproducible, though its within-index
 certificates are" with the measured statement.
+
+### Round 11, 21:55: the unrotated control falsifies the pre-registered rotation prediction at 2-3 bits
+
+ColNomic, aggregate deficits (full 0.6107 ViDoRe / 0.6760 MMDocIR):
+
+| bits | EigQ (eigenbasis) | rq (Haar) | uq (no rotation) | ViDoRe / MMDocIR |
+|---|---|---|---|---|
+| 3 (2.7x) | +0.0009 / -0.0017 | +0.0022 / +0.0012 | -0.0002 / +0.0012 | |
+| 2 (4x) | +0.0032 / +0.0072 | +0.0026 / +0.0029 | +0.0023 / +0.0046 | |
+| 1 (8x) | +0.0061 / +0.0147 | -- | +0.0121 / +0.0195 | |
+
+At two and three bits the unrotated quantizer is as good as or better than EigQ on both corpora
+(uq-2 beats EigQ-2 by 0.001 and 0.003); only at one bit does the rotation matter (uq-1 loses
+0.006 and 0.005 more than EigQ-1). PREREGISTRATION_unrotated_control.md predicted the opposite
+(uq worse by > 0.002 at 2.7x and 4x, uq-2 uncertified where EigQ-2 certifies): **falsified at
+2-3 bits, held at 1 bit**. The mechanism sentence therefore changes from "magnitude bits after
+any decorrelating rotation" to "magnitude bits; the rotation matters only for one-bit codes",
+which is a sharper and cheaper operator (no basis to ship for uq-2/uq-3). Battery verdicts for
+the four ColNomic uq cells follow with the 308-cell rebuild.
