@@ -18,6 +18,11 @@ ColModernVBERT (250M) & {\tiny\texttt{ModernVBERT/colmodernvbert}} & 128 & MIT &
 % native checkpoint INSIDE the 59-67% crossing band; its mean-direction share is 0.119 (narrow).
 % Both descriptors were filed mechanically before scoring (PREREGISTRATION_colsmol.md).
 ColSmol (500M) & {\tiny\texttt{vidore/colSmol-500M}} & 128 & MIT & --/19k & 77 & 60.6\% \\
+% 2026-09-06 (C27): TomoroAI's 320-d heads on the Qwen3-VL backbones that ColEmbed 8B and 4b-v2 use.
+% k90 / usable width from runs/r1_cert/usable_width.json (int8, 200 ViDoRe pages, seed 0); both
+% descriptors filed before scoring (PREREGISTRATION_tomoro_{8b,4b}.md).
+Tomoro-8B (8B) & {\tiny\texttt{TomoroAI/tomoro-colqwen3-embed-8b}} & 320 & Apache-2.0 & --/19k & 214 & 67.1\% \\
+Tomoro-4B (4B) & {\tiny\texttt{TomoroAI/tomoro-colqwen3-embed-4b}} & 320 & Apache-2.0 & --/19k & 206 & 64.6\% \\
 \midrule
 % The 1024 (k90 605, 59.1%) and 512 (k90 341, 66.7%) truncation rungs were dropped for space;
 % the dose-response sweep (fig_doseresp) runs on fp16 caches but labels all six rungs with
