@@ -1,0 +1,106 @@
+{
+ "family_size": 322,
+ "bonferroni_threshold": 0.00015527950310559007,
+ "vidore_regime_corrected_standard": "NARROW",
+ "primary_prediction_holds_corrected_standard": false,
+ "filed": {
+  "R1": "NARROW",
+  "R2": "UNDETERMINED",
+  "primary": "UNDETERMINED"
+ },
+ "vidore_19k": {
+  "bin": {
+   "deficit": 0.01602966086769464,
+   "p": 0.99333,
+   "certified": false,
+   "corrected": false
+  },
+  "eq3": {
+   "deficit": -0.0002997161035154339,
+   "p": 1e-05,
+   "certified": true,
+   "corrected": true
+  },
+  "eq2": {
+   "deficit": 0.0031332733674749496,
+   "p": 1e-05,
+   "certified": true,
+   "corrected": true
+  },
+  "eq1": {
+   "deficit": 0.01889456392732011,
+   "p": 0.99994,
+   "certified": false,
+   "corrected": false
+  },
+  "pool50": {
+   "deficit": 0.00440984487177453,
+   "p": 0.00021,
+   "certified": true,
+   "corrected": false
+  },
+  "pcapq64m16": {
+   "deficit": 0.02438178067817208,
+   "p": 1.0,
+   "certified": false,
+   "corrected": false
+  },
+  "ss8": {
+   "deficit": 0.013589167355148939,
+   "p": 0.95598,
+   "certified": false,
+   "corrected": false
+  },
+  "ss16": {
+   "deficit": 0.012230855891022338,
+   "p": 0.8744,
+   "certified": false,
+   "corrected": false
+  },
+  "ss32": {
+   "deficit": 0.009273141307515187,
+   "p": 0.33701,
+   "certified": false,
+   "corrected": false
+  }
+ },
+ "slides": {
+  "bin": {
+   "deficit": 0.0359086628164825,
+   "p": 1.0,
+   "certified": false,
+   "corrected": false
+  },
+  "eq3": {
+   "deficit": 0.004531968414101142,
+   "p": 0.00182,
+   "certified": true,
+   "corrected": false
+  },
+  "pool50": {
+   "deficit": 0.005131184119524095,
+   "p": 0.01207,
+   "certified": true,
+   "corrected": false
+  },
+  "pool33": {
+   "deficit": 0.018280792062961522,
+   "p": 0.99782,
+   "certified": false,
+   "corrected": false
+  },
+  "pool25": {
+   "deficit": 0.025664257486153086,
+   "p": 1.0,
+   "certified": false,
+   "corrected": false
+  }
+ },
+ "vidore_regime": "NARROW",
+ "slides_regime": "NARROW",
+ "primary_prediction_holds": false,
+ "R1_band_deficit_prediction_holds": null,
+ "ordering_eq3_lt_eq2_lt_eq1": true,
+ "slides_regime_matches_vidore": true,
+ "largest_corrected_ratio_vidore": 4
+}
