@@ -2171,3 +2171,40 @@ biteWideN 311 -> 354, NS 72 -> 87, worse 239 -> 267, rescued 23 -> 32; certAt 43
 
 **Open.** A non-NVIDIA WIDE checkpoint still does not exist; the artifact is the user's to
 publish (dist/artifact_anon.tar.gz regenerated).
+
+---
+
+## Round 12: second adversarial review, worked in (2026-09-06, noon)
+
+A second reviewer agent read the current paper against every artifact. Verified before editing;
+all confirmed. The two that would have cost the paper:
+
+* **The practitioner takeaway was wrong by 10x.** Sec. 7 said Tomoro-8B's EigQ-2 index is 10 KB
+  per page and ColEmbed's certified index 38x the bytes. The ledger says 97.8 KB (a log line cut
+  at 72 characters had turned "100148" into "10014"). Now: 98 KB, the same bytes as ColNomic's
+  EigQ-3 with two points more quality; ColEmbed 3.9x the bytes for 0.6 points. **Lesson (third
+  time): never read a number off a log line; read it off the ledger, and never cut log lines
+  before reading numbers from them.**
+* **"Seven of ten" counted a ColEmbed EigQ-1 cell that does not exist on the document corpora**
+  (its only EigQ-1 run is the SDPA slides index, where binarization wins). Eight of ten.
+
+Also fixed: the 1B ladder "crosses inside the band" was a loophole of P2 (its bracket 48.8-59.5%
+straddles the lower edge; the 3B's 60.6-68.1% the upper), evaluator and prose now say so;
+ColEmbed's slide index is the SDPA re-embed (Table 2 caption, cross-fit sentence); the slides
+evaluator had been left at N = 262 (at 308 the literal reading is 6/7, the paper's 7/7, and the
+abstract now says "one at the nominal level only"); "every narrow deficit is larger on slides"
+scoped to binarization and EigQ (pooling is smaller on two); stale "four narrow" counts;
+controls two -> three with uq named in Sec. 3; EigQ-h expanded in the caption; intro ceiling
+2.7-6.3x; "six languages" deleted (the 2,419 queries are English: the six-language study was a
+ColNomic EigQ-3 side study, never the battery); licence clause, "added last", post-search list,
+at-risk list (ColNomic's EigQ-2), "paired t-test" on the slopes; NemoRet-1B introduced.
+
+Reviewer's objections that remain and are not textual: the wide regime is one vendor and its
+mechanism is a training signature; the slide corpus's falsifier is asymmetric (a narrow encoder
+cannot certify 8x where every magnitude-code deficit grows); the mechanism section reads as a
+patch history of three falsifications; two certification machineries (ledger normal
+approximation vs battery permutation) are named once but their disagreement is not reported;
+the natural unit for a practitioner is bytes at matched quality, in which the regime collapses.
+The reviewer's estimate: ~25% as it was, 35-40% with the fixes.
+
+ColNomic 3B is embedding (chunk 24/301 at 12:03, ~2,266 tokens/page); lands ~17:00.
