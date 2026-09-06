@@ -2208,3 +2208,24 @@ the natural unit for a practitioner is bytes at matched quality, in which the re
 The reviewer's estimate: ~25% as it was, 35-40% with the fixes.
 
 ColNomic 3B is embedding (chunk 24/301 at 12:03, ~2,266 tokens/page); lands ~17:00.
+
+### Round 12b: ColNomic 3B, the size manipulation (2026-09-06, evening)
+
+`_c33`, 11:43-17:04. Reading: usable width **78.0%** (7B: 80.3%), mean-direction share **0.181**
+(7B: 0.118). Filed mechanically at 15:13:56: R1 NARROW; R2 **UNDETERMINED** (0.181 sits above the
+0.15 the rule fixed as narrow and far below the 0.50 wide floor), the first native checkpoint
+on which the share rule declines a verdict. Aggregate, ViDoRe 19k: full 0.5992, binarization
++0.0160, EigQ-3 -0.0003, EigQ-2 +0.0031, EigQ-1 +0.0189 (binarization ahead by 0.3); slides:
+full 0.8742, binarization +0.0359, EigQ-3 +0.0046. Narrow, beside the 7B. Parity 0.9998.
+
+Reading against the RULE's size-specific prediction: u within 10 points of the 7B's (yes, 2.3),
+s within 0.05 (no, 0.063). The regime followed the 7B's and usable width's reading; the share
+moved out of its narrow band without moving the regime. So: the ORDERING across native
+checkpoints survives (0.181 is still a quarter of the smallest wide share, 0.52), the
+pre-registered narrow THRESHOLD (0.15) was too tight. Paper: the narrow share range becomes
+6-18%, and Sec. 5 says "the ordering survives the size change and the threshold does not".
+
+Note on commit cdac91c (19:15, "both rules narrow"): its message is wrong; R2 is UNDETERMINED.
+The files it carries are correct (sha256 bd2890e7... matches kajman's and the stamped copy).
+
+Running: battery 322 @ 1e5 and the ledger rebuild (launched 19:19).
