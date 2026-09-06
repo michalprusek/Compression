@@ -289,6 +289,9 @@ def main():
     # C27 (2026-09-05): the two 320-d TomoroAI heads on the Qwen3-VL backbones; family fixed in
     # PREREGISTRATION_tomoro_RULE.md (nine ViDoRe cells, five slide cells each, MMDocIR out).
     ts8, ts4 = "tomoro-colqwen3-8b", "tomoro-colqwen3-4b"
+    # C33 (2026-09-06): ColNomic 3B, the size sibling; family fixed in PREREGISTRATION_colnomic3b_RULE.md
+    # (nine ViDoRe cells + five slide cells, MMDocIR out), battery 308 -> 322.
+    cn3b = "colnomic-multimodal-3b"
     TS_METHODS = ["eq1", "eq2", "eq3", "ss8", "ss16", "ss32", "bin", "pool50", "pcapq128m32"]
     C4B_METHODS = ["eq1", "eq2", "eq3", "ss8", "ss16", "ss32", "bin", "pool50", "pca320",
                    "pcapq256m64", "stack-pool50-pca256-m64"]
@@ -406,6 +409,10 @@ def main():
                        f"*_{ts8}_realmmrag_slides_image_r1_all_s0_{{m}}", SLIDES_CS),
         "slides-ts4": (f"*_{ts4}_realmmrag_slides_image_r1_all_s0_full",
                        f"*_{ts4}_realmmrag_slides_image_r1_all_s0_{{m}}", SLIDES_CS),
+        "cn3b-19k": (f"*_{cn3b}_vidore_v3_image_r1_all_s0_full",
+                     f"*_{cn3b}_vidore_v3_image_r1_all_s0_{{m}}", NEW_METHODS),
+        "slides-cn3b": (f"*_{cn3b}_realmmrag_slides_image_r1_all_s0_full",
+                        f"*_{cn3b}_realmmrag_slides_image_r1_all_s0_{{m}}", SLIDES_CS),
     }
     cert = {}
     skipped = []

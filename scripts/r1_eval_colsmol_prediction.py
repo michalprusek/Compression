@@ -22,6 +22,7 @@ TARGETS = {
     "colsmol-500m": ("PREREGISTRATION_colsmol.md", "cs-19k", "slides-cs", "pcapq64m16", "colsmol"),
     "tomoro-colqwen3-8b": ("PREREGISTRATION_tomoro_8b.md", "ts8-19k", "slides-ts8", "pcapq128m32", "tomoro8b"),
     "tomoro-colqwen3-4b": ("PREREGISTRATION_tomoro_4b.md", "ts4-19k", "slides-ts4", "pcapq128m32", "tomoro4b"),
+    "colnomic-multimodal-3b": ("PREREGISTRATION_colnomic3b.md", "cn3b-19k", "slides-cn3b", "pcapq64m16", "colnomic3b"),
 }
 
 

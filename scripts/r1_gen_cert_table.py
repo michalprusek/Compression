@@ -18,6 +18,7 @@ CQ, CP = "colqwen25-3b", "colpali-v1.3"
 D128 = "nemotron-colembed-v2-8b-d128"
 CS = "colsmol-500m"   # C24, fourth narrow family; ViDoRe 19k + slides only (see its RULE file)
 TS8, TS4 = "tomoro-colqwen3-8b", "tomoro-colqwen3-4b"   # C27, 320-d heads on the Qwen3-VL backbones
+CN3B = "colnomic-multimodal-3b"   # C33, ColNomic 7B's size sibling
 NR = "nemoret-colembed-3b-v1"
 C4B, CMVB = "nemotron-colembed-v2-4b", "colmodernvbert"
 # ColEmbed's slides index was embedded under the -sdpa config (its published flash-attention
@@ -39,7 +40,7 @@ CELL_MODEL = {("Slides", "nemotron-colembed-v2-8b"): CES}
 # Widths are in Table 1; repeating them here cost the six-column table 79pt of overflow. The
 # regime is carried by row ORDER (wide, then narrow, then the truncation control).
 ROWS = [("ColEmbed", CE), ("NemoRet", NR), ("4b-v2", C4B), ("Tomoro-8B", TS8), ("Tomoro-4B", TS4),
-        ("ColNomic", CN), ("ColQwen", CQ), ("ColPali", CP),
+        ("ColNomic", CN), ("ColNomic-3B", CN3B), ("ColQwen", CQ), ("ColPali", CP),
         ("ColModernVBERT", CMVB), ("ColSmol", CS), ("ColEmbed-d128", D128)]
 # Columns: the two other corpora first, then the ViDoRe scale ladder. "Slides" is the third
 # corpus (REAL-MM-RAG, C20); its families are fixed in PREREGISTRATION_slides_corpus.md.
@@ -48,10 +49,11 @@ COLS = [("MMDocIR", {CE: ("ce-mmdocir", "pool-ce-mmdocir"), NR: ("nr-mmdocir",),
                      CP: ("cp-mmdocir",), CMVB: ("cmvb-mmdocir",), D128: ("d128-mmdocir",)}),
         ("Slides", {CE: ("slides-ce",), NR: ("slides-nr",), C4B: ("slides-4b",), CN: ("slides-cn",),
                     CQ: ("slides-cq",), CP: ("slides-cp",), CMVB: ("slides-cmvb",), CS: ("slides-cs",),
-                    TS8: ("slides-ts8",), TS4: ("slides-ts4",)}),
+                    TS8: ("slides-ts8",), TS4: ("slides-ts4",), CN3B: ("slides-cn3b",)}),
         ("19k", {CE: ("ce-19k", "pool-ce-vidore"), NR: ("nr-19k",), C4B: ("c4b-19k",),
                  CN: ("wide19k", "pool-cn-vidore"), CQ: ("cq-19k",),
                  CP: ("colpali19k",), CMVB: ("cmvb-19k",), CS: ("cs-19k",), TS8: ("ts8-19k",), TS4: ("ts4-19k",),
+                 CN3B: ("cn3b-19k",),
                  D128: ("d128-19k",)}),
         ("40k", {CE: ("ce-wide40k",), NR: ("nr-wide40k",), C4B: ("c4b-wide40k",), CN: ("wide40k",),
                  CQ: ("cq-wide40k",)}),

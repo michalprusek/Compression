@@ -1,0 +1,21 @@
+# nomic-ai/colnomic-embed-multimodal-3b -- Apache-2.0 LoRA adapter (r = 32) on vidore/colqwen2.5-base
+# (Qwen2.5-VL-3B), i.e. ColNomic 7B's smaller sibling from the same vendor and training recipe.
+# Added 2026-09-06 as the model-SIZE manipulation the study lacked: same head width (128), same
+# lineage, same data, a 2.3x smaller backbone. Both descriptors are filed before scoring
+# (runs/r1_cert/PREREGISTRATION_colnomic3b_RULE.md); the chain refuses to score without the file.
+# Processor resolution matches the 7B and ColQwen (1.8M px) so token counts are comparable.
+name: colnomic-multimodal-3b
+adapter: colnomic
+hf_id: nomic-ai/colnomic-embed-multimodal-3b
+scoring: maxsim
+dtype: bfloat16
+attn_implementation: sdpa
+batch_size_text: 16
+batch_size_image: 4
+max_pixels: null
+extra:
+  native_dim: 128
+  processor_max_pixels: 1806336
+  chunk_size: 64
+  score_query_batch: 8
+  cache_multivector: true
