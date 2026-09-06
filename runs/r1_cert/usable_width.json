@@ -14,6 +14,21 @@
   ],
   "usable_width_pct": 55.9
  },
+ "colnomic-multimodal-3b": {
+  "cache_pages": 19252,
+  "d_nominal": 128,
+  "k90_all_directions": 95,
+  "k90_no_top1": 99,
+  "label": "colnomic-multimodal-3b",
+  "lambda_top1_share": 0.1811676174402237,
+  "n_pages_fit": 200,
+  "n_tokens": 451523,
+  "seed": 0,
+  "sources": [
+   "data/index/vidore_v3/colnomic-multimodal-3b/image/mv_pooled_all"
+  ],
+  "usable_width_pct": 78.0
+ },
  "colsmol-500m": {
   "cache_pages": 19252,
   "d_nominal": 128,
