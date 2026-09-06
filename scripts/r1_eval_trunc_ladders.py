@@ -39,8 +39,25 @@ def evaluate(rows):
         if a["deficit"] < MARGIN <= b["deficit"]:
             crossing = (a["usable_width_pct"], b["usable_width_pct"])
             break
+    # Where the crossing bracket sits relative to the 59-67% band. "inside" needs BOTH bracketing
+    # rungs inside the band; a bracket that spans an edge is named as such, because a crossing
+    # between a rung at 48.8% and one at 59.5% happened mostly below the band, whatever P2 says
+    # (P2 constrains only rungs outside the band, so it is silent on such a bracket).
+    if crossing is None:
+        rel = None
+    elif BAND_LO <= crossing[0] and crossing[1] <= BAND_HI:
+        rel = "inside"
+    elif crossing[1] < BAND_LO:
+        rel = "below"
+    elif crossing[0] > BAND_HI:
+        rel = "above"
+    elif crossing[0] < BAND_LO:
+        rel = "straddles the lower edge"
+    else:
+        rel = "straddles the upper edge"
     return {"rungs": [{k: r[k] for k in ("width", "usable_width_pct", "deficit", "ndcg_full",
                                           "ndcg_compressed")} for r in rows],
+            "crossing_relative_to_band": rel,
             "P1_monotone": not p1_bad, "P1_violations": p1_bad,
             "P2_band": not p2_bad, "P2_violations": p2_bad,
             "P3_128_is_narrow": p3,
@@ -63,7 +80,7 @@ def main() -> None:
             print(f"{model}: {r['error']}"); continue
         print(f"{model}: P1 {'holds' if r['P1_monotone'] else 'FAILS ' + str(r['P1_violations'])}; "
               f"P2 {'holds' if r['P2_band'] else 'FAILS at widths ' + str(r['P2_violations'])}; "
-              f"P3 {'holds' if r['P3_128_is_narrow'] else 'FAILS'}; crossing {r['crossing_usable_width']}")
+              f"P3 {'holds' if r['P3_128_is_narrow'] else 'FAILS'}; crossing {r['crossing_usable_width']} ({r['crossing_relative_to_band']})")
         for g in r["rungs"]:
             print(f"   d={g['width']:5d} usable={g['usable_width_pct']:5.1f}% "
                   f"full={g['ndcg_full']:.4f} bin={g['ndcg_compressed']:.4f} deficit={g['deficit']:+.4f}")

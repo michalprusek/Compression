@@ -44,6 +44,7 @@
     "ndcg_compressed": 0.4869671078946881
    }
   ],
+  "crossing_relative_to_band": "straddles the upper edge",
   "P1_monotone": true,
   "P1_violations": [],
   "P2_band": true,
@@ -100,6 +101,7 @@
     "ndcg_compressed": 0.4328038631274293
    }
   ],
+  "crossing_relative_to_band": "straddles the lower edge",
   "P1_monotone": true,
   "P1_violations": [],
   "P2_band": true,
@@ -156,6 +158,7 @@
     "ndcg_compressed": 0.2899982427307264
    }
   ],
+  "crossing_relative_to_band": "below",
   "P1_monotone": true,
   "P1_violations": [],
   "P2_band": false,
@@ -216,6 +219,7 @@
     "ndcg_compressed": 0.4922934449575263
    }
   ],
+  "crossing_relative_to_band": "inside",
   "P1_monotone": true,
   "P1_violations": [],
   "P2_band": true,

@@ -1,6 +1,6 @@
 {
- "battery_n": 262,
- "threshold": 0.00019083969465648855,
+ "battery_n": 308,
+ "threshold": 0.00016233766233766234,
  "rows": [
   {
    "encoder": "ColEmbed 8B (SDPA)",
@@ -166,19 +166,23 @@
    "encoder": "4b-v2",
    "family": "slides-4b",
    "predicted": "wide",
-   "observed_literal": "wide",
+   "observed_literal": "ambiguous",
    "observed_by_ratio": "wide",
    "largest_corrected_ratio": 38.78787878787879,
    "bin_deficit": 0.00396046799292941,
    "eq3_deficit": 0.004971179886072589,
    "best_corrected": "pcapq256m64 38.8x",
-   "lapsed": [],
-   "unexpected_lapses": [],
+   "lapsed": [
+    "bin"
+   ],
+   "unexpected_lapses": [
+    "bin"
+   ],
    "cells": {
     "bin": {
      "p": 0.00018,
      "deficit": 0.00396046799292941,
-     "corrected": true
+     "corrected": false
     },
     "pool50": {
      "p": 1e-05,
@@ -536,6 +540,6 @@
    }
   }
  ],
- "mismatches_literal": 0,
+ "mismatches_literal": 1,
  "mismatches_by_ratio": 0
 }
