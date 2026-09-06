@@ -83,11 +83,11 @@ def test_the_shipped_counts_still_reproduce_from_the_committed_ledger():
     high = select(rows, lambda r: (r["dataset"], r["point"]) in HIGH_CELLS)
 
     assert tally("sweep", sweep)[:4] == (1249, 1054, 896, 567), "the size-sweep counts moved"
-    assert tally("high", high)[:4] == (311, 72, 0, 0), (
+    assert tally("high", high)[:4] == (354, 87, 0, 0), (
         "the high-power counts moved; the refusal count in particular is a paper claim")
 
     hp = [r for r in high if (r["mean_diff"] or "").strip()]
-    assert margin_sensitivity(hp) == [(0.005, 43), (0.01, 95), (0.02, 170)]
+    assert margin_sensitivity(hp) == [(0.005, 53), (0.01, 119), (0.02, 206)]
 
     lo, mid, hi = mde_range(sweep)
     assert (round(lo, 1), round(mid, 1), round(hi, 1)) == (0.6, 2.6, 10.9), (

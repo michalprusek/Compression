@@ -57,7 +57,13 @@ def main() -> None:
                  "NARROW" if not s["bin"]["certified"] else "NEITHER")
     ordering = v["eq3"]["deficit"] < v["eq2"]["deficit"] < v["eq1"]["deficit"]
     band_deficit_ok = (r1 == "BAND") and (0.005 <= v["bin"]["deficit"] <= 0.015)
+    # The paper's standard: a regime is read from the CORRECTED certificate (Table 2's convention
+    # and the slides pre-registration's); a nominal-only 8x binarization is a margin-sitter, not
+    # a wide verdict. Reported beside the literal reading so neither is hidden.
+    vid_regime_corrected = "WIDE" if v["bin"]["corrected"] else ("NARROW" if v["eq3"]["certified"] else "NEITHER")
     out = {"family_size": len(cells), "bonferroni_threshold": thr,
+           "vidore_regime_corrected_standard": vid_regime_corrected,
+           "primary_prediction_holds_corrected_standard": vid_regime_corrected == primary,
            "filed": {"R1": r1, "R2": r2, "primary": primary},
            "vidore_19k": v, "slides": s,
            "vidore_regime": vid_regime, "slides_regime": sl_regime,

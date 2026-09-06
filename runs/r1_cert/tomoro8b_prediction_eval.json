@@ -1,0 +1,106 @@
+{
+ "family_size": 308,
+ "bonferroni_threshold": 0.00016233766233766234,
+ "vidore_regime_corrected_standard": "NARROW",
+ "primary_prediction_holds_corrected_standard": true,
+ "filed": {
+  "R1": "NARROW",
+  "R2": "NARROW",
+  "primary": "NARROW"
+ },
+ "vidore_19k": {
+  "bin": {
+   "deficit": 0.00849326175060945,
+   "p": 0.20334,
+   "certified": false,
+   "corrected": false
+  },
+  "eq3": {
+   "deficit": 0.0009344783607910522,
+   "p": 1e-05,
+   "certified": true,
+   "corrected": true
+  },
+  "eq2": {
+   "deficit": 0.00019261496924185656,
+   "p": 1e-05,
+   "certified": true,
+   "corrected": true
+  },
+  "eq1": {
+   "deficit": 0.007226584233653604,
+   "p": 0.10346,
+   "certified": false,
+   "corrected": false
+  },
+  "pool50": {
+   "deficit": 0.003906857419482023,
+   "p": 1e-05,
+   "certified": true,
+   "corrected": true
+  },
+  "pcapq128m32": {
+   "deficit": 0.014198746717036614,
+   "p": 0.98902,
+   "certified": false,
+   "corrected": false
+  },
+  "ss8": {
+   "deficit": 0.0020929717650939776,
+   "p": 1e-05,
+   "certified": true,
+   "corrected": true
+  },
+  "ss16": {
+   "deficit": 0.0039656133945752845,
+   "p": 0.0002,
+   "certified": true,
+   "corrected": false
+  },
+  "ss32": {
+   "deficit": 0.004301928110163154,
+   "p": 0.00021,
+   "certified": true,
+   "corrected": false
+  }
+ },
+ "slides": {
+  "bin": {
+   "deficit": 0.013522066513331148,
+   "p": 0.94039,
+   "certified": false,
+   "corrected": false
+  },
+  "eq3": {
+   "deficit": 0.002102824097273695,
+   "p": 1e-05,
+   "certified": true,
+   "corrected": true
+  },
+  "pool50": {
+   "deficit": 0.004053430794069183,
+   "p": 0.00039,
+   "certified": true,
+   "corrected": false
+  },
+  "pool33": {
+   "deficit": 0.009128110976885085,
+   "p": 0.35179,
+   "certified": false,
+   "corrected": false
+  },
+  "pool25": {
+   "deficit": 0.014587411285193152,
+   "p": 0.95512,
+   "certified": false,
+   "corrected": false
+  }
+ },
+ "vidore_regime": "NARROW",
+ "slides_regime": "NARROW",
+ "primary_prediction_holds": true,
+ "R1_band_deficit_prediction_holds": null,
+ "ordering_eq3_lt_eq2_lt_eq1": false,
+ "slides_regime_matches_vidore": true,
+ "largest_corrected_ratio_vidore": 4
+}

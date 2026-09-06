@@ -60,6 +60,9 @@ COLS = [("MMDocIR", {CE: ("ce-mmdocir", "pool-ce-mmdocir"), NR: ("nr-mmdocir",),
 PRETTY = {"bin": "bin", "pca384": "PCA384", "pca320": "PCA320", "pca512": "PCA512", "pool50": "pool50", "pool33": "pool33", "pool25": "pool25",
           "eq1": "EigQ-1", "eq2": "EigQ-2", "eq3": "EigQ-3", "pcapq64m16": "PCA64$\\to$PQ16",
           "pca160": "PCA160", "pcapq128m32": "PCA128$\\to$PQ32",
+          # the head--tail EigQ variant: h int8 eigen-coordinates, sign bits for the rest. It sets
+          # a cell's largest ratio for the first time on Tomoro 8B (2026-09-06), so it is named.
+          "ss8": "EigQ-h8", "ss16": "EigQ-h16", "ss32": "EigQ-h32",
           "pcapq256m64": "PCA256$\\to$PQ64",
           "stack-pool50-pca256-m64": "stack", "stack-pool50-pca64-m16": "stack"}
 CONTROLS = ("rq", "sba", "xb", "fde", "uq")

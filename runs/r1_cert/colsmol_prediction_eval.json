@@ -1,6 +1,8 @@
 {
- "family_size": 276,
- "bonferroni_threshold": 0.00018115942028985507,
+ "family_size": 308,
+ "bonferroni_threshold": 0.00016233766233766234,
+ "vidore_regime_corrected_standard": "NARROW",
+ "primary_prediction_holds_corrected_standard": true,
  "filed": {
   "R1": "BAND",
   "R2": "NARROW",
