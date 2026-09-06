@@ -247,7 +247,10 @@
 \newcommand{\tsFourBinP}{0.04}
 \newcommand{\tsEightHead}{6.3}
 \newcommand{\tsEightFull}{0.629}
-\newcommand{\tsEightEigTwoKB}{10}
+% CORRECTED 2026-09-06 by the second review: the ledger's bytes_page for tomoro-colqwen3-8b/eq2 is
+% 100,148 B = 98 KB (full 400,590 B); the "10" was a truncated log line read as a number. 380/98 = 3.9x.
+\newcommand{\tsEightEigTwoKB}{98}
+\newcommand{\ceOverTsBytes}{3.9}
 \newcommand{\holmExtra}{five}
 
 % --- REGENERATED 2026-09-05 after C24 (ColSmol): battery 276 tests at 1e5 permutations, Bonferroni
@@ -287,3 +290,13 @@
 \newcommand{\xfitRotOut}{1}
 \newcommand{\xfitCbN}{17}
 \newcommand{\xfitCbOut}{8}
+
+% --- provenance of the bare numbers in the prose that have no macro (audit 2026-09-06) ---
+% 0.009 median score shift per distractor redraw: docs/PAPER_LOG.md, R1 report (seed spread at <=19k).
+% MDE 2.6 median / 11 worst on the 92-query sweep: scripts/r1_bite_counts.py mde_range (0.6 / 2.6 / 10.9).
+% Sweep queries 5-7 points easier: runs/R1_REPORT.md (MWU on the deep-vs-wide level gap), PAPER_LOG (c).
+% Parity gate +-0.005: pre-registered in the R1 design spec; r1_int8_check.py / external baseline.
+% 53% exact zeros, false-certification 0.05 / 0.06: the sign-flip calibration of 2026-07 (PAPER_LOG Round 3).
+% Centering costs up to ten nDCG points: the R1 PCA ablation (runs/R1_REPORT.md).
+% 17-candidate search: PAPER_LOG 2026-07-19 (eq-b selection disclosure).
+% 7.1 s per query for the reranker: runs/r1_latency (rerank depth 20, 356-367 ms per pair), PAPER_LOG (b).
