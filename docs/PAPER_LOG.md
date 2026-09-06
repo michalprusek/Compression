@@ -2128,3 +2128,46 @@ exception goes into the log and the artifact, not the 12 pages.
 Running: the 308-cell battery at 1e5 and the ledger rebuild (launched 23:27). Then: _c22 merge,
 prediction evaluators (Tomoro 8B/4B), Table 2, macros, bite counts, paper, four-state build, push,
 bundle.
+
+### Round 11, closed (2026-09-06, 03:10): what landed in the paper
+
+Paper commit (Overleaf + GitHub) after the 308-cell battery; code up to 6c57b24 plus this log.
+
+**Item 2, Tomoro ColQwen3-embed 8B and 4B (both descriptors pre-registered, Bitcoin-attested).**
+8B: usable width 67.1%, share 0.121 -> both rules NARROW; battery: 8x binarization refused
+(0.0085, p = 0.20), EigQ-2 corrected (0.0002), EigQ-3 corrected, EigQ-h8 corrected at 6.3x (the
+head-tail variant tops a cell for the first time; Table 2 names it EigQ-h), slides narrow.
+Ordering eq3 < eq2 fails by 0.0007 (noise). 4B: 64.6% (band) / 0.100 (NARROW); battery: 8x
+binarization NOMINAL (0.0069, p = 0.040), EigQ-2 corrected, slides refused. Under the paper's
+corrected standard both are narrow; the evaluator reports the literal reading too (4B
+"NEITHER"). Both pass int8 parity (0.9999). The pairs: ColEmbed 8B certifies 8x at -0.001 where
+Tomoro-8B refuses at 0.0085; 4b-v2 certifies 8x where Tomoro-4B reaches the nominal level only.
+"The backbone is shared; the regime is the head's" is the sentence Sec. 5 now carries. Tomoro-8B
+at 0.629 nDCG@10 with EigQ-2 at 10 KB/page is the new Apache-2.0 operating point (ColNomic
+EigQ-3: 0.610 at 106 KB), and Sec. 7 says so; ColEmbed's certified 380 KB is 38x the bytes for
+0.6 points.
+
+**Item 3, NemoRet 1B ladder.** P1-P3 hold; crosses at 48.8-59.5%. Sec. 5: "the band is
+ColEmbed's and the Llama pair's, not usable width's"; Figure 1 draws four ladders.
+
+**Item 4, the unrotated control.** Pre-registered to lose; at 2 and 3 bits it matches or beats
+EigQ on ColNomic on both corpora (uq-2 corrected on ViDoRe, nominal on MMDocIR where EigQ-2 is
+refused; uq-3 corrected on both); only at 1 bit does the rotation matter (0.005-0.006). The
+mechanism sentence now reads "magnitude bits; the rotation matters only for one-bit codes".
+ColQwen is the exception (rotation matters at every bit count there), logged, not in the paper.
+
+**Item 5, latency.** All three wide encoders at 500 pages: binarization 2.2-3.7x slower on the
+GPU, 17-22x faster on the CPU. Sec. 7 covers the three.
+
+**Item 6, ColEmbed under SDPA.** Full 0.6348 vs 0.6349, binarization -0.0010 vs -0.0009: the
+headline certificate survives the environment change; PCA->PQ and the stack keep their refused
+verdicts under a refit basis. And the defect it exposed: the published PCA basis was overwritten
+on 2026-07-29; the surviving 1,641-component fit re-scores the published PCA->PQ cell at 0.6221
+vs 0.6249; the tag now carries that fit and the paper discloses the 0.003.
+
+**Numbers moved:** battN 276 -> 308, reject 104 -> 124, corrected 79, floor 66, nominal 45;
+biteWideN 311 -> 354, NS 72 -> 87, worse 239 -> 267, rescued 23 -> 32; certAt 43/95/170 ->
+53/119/206. slides-4b/bin is nominal (its p 1.80e-4 against 1.62e-4); Holm would add five.
+
+**Open.** A non-NVIDIA WIDE checkpoint still does not exist; the artifact is the user's to
+publish (dist/artifact_anon.tar.gz regenerated).
