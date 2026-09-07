@@ -2278,3 +2278,18 @@ The 261-word, 19-number descriptor paragraph is now two: "Where the two readings
 is gone from the prose. The sweep paragraph opens with what the four ladders show before the
 numbers. Section 5 is six run-in paragraphs, none over 220 words. Title change pending the
 user's decision (three candidates offered).
+
+### 2026-09-07, 10:40: retitled (user decision) — "Compression Tolerance Belongs to the Encoder Head, Not to the Corpus"
+
+The user asked whether the strongest true claim had been chosen. Assessment: the old title
+argued the weaker half (corpus) while the strongest evidence is the manipulations. A title with
+all three negatives ("backbone, size, corpus") was offered and then argued against by me:
+"backbone" is proven only as backbone FAMILY (Tomoro and NVIDIA both fine-tune the whole model,
+so the pairs share pretraining and architecture, not weights), and "size" rests on one
+certified pair. The user chose the honest short form. Paper a4ebb3c: title, running head, claim
+sentence x3, "head" defined at first use (the output projection whose token geometry Table 1
+reads; truncating its coordinates alone moves the regime on all four encoders truncated),
+contribution (i) leads with the manipulations, the backbone-family and size negatives scoped in
+Sec. 5 where they are argued. The stale "4b-v2 the only release between the bins" (Tomoro's
+320-d heads sit between too) went with the cuts. 12 pages in all four states; the conclusion and
+the References heading now share page 12, i.e. there are about three lines of slack.
