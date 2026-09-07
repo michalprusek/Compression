@@ -32,6 +32,8 @@ M=${2:?model config name, e.g. colsmol-500m-pre}
 PY=$COLNOMIC
 log () { echo "$(date '+%m-%d %H:%M:%S') [C37-$MODE $M] $*"; }
 mkdir -p data/logs; echo $$ > "data/logs/c37_${M}.pid"
+# every scored cell of this run is echoed as a json line into the launcher's log
+LOGFILE=${LOGFILE:-data/logs/c37_widening.log}
 
 [ -f "$RULE" ] || { log "REFUSING: $RULE missing"; exit 2; }
 PRE_DIM=$($PY -c "import yaml;print(yaml.safe_load(open('configs/models/$M.yaml'))['extra']['pre_dim'])")
@@ -81,6 +83,9 @@ $PY -u scripts/r1_spectral.py --model "$M" --dataset vidore_v3 --point all --see
    --device cuda --transform-workers 8 || { log "!! baselines failed"; exit 1; }
 
 log "evaluating against the filed prediction"
-$PY scripts/r1_eval_widening.py --label "$M" --parent "$PARENT" \
+# The -pre cells are not in the ledger until it is rebuilt, so the evaluator reads them from
+# this campaign's own log. Without --log it looked in the ledger, found nothing, and reported a
+# failure that was really a missing input.
+$PY scripts/r1_eval_widening.py --label "$M" --parent "$PARENT" --log "$LOGFILE" \
    --out "runs/r1_cert/widening_eval_${M}.json" || log "!! eval failed"
 log "C37 DONE"

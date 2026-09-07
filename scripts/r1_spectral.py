@@ -183,6 +183,9 @@ def main() -> None:
                          "prefix (cross-topic transfer: fit on one domain, score on all)")
     ap.add_argument("--with-pool", action="store_true", help="include pool50->ss{h} compositions")
     ap.add_argument("--only", default=None, help="comma-separated method-name filter")
+    ap.add_argument("--cache-dir", action="append",
+                    help="explicit cache source(s), in corpus block order; omit to let "
+                         "resolve_cache_sources pick pooled-or-subset dirs correctly")
     ap.add_argument("--device", default="cpu")
     ap.add_argument("--transform-workers", type=int, default=0)
     ap.add_argument("--top-k", type=int, default=100)
@@ -194,12 +197,17 @@ def main() -> None:
     from bench.mvcomp.offline import MethodSpec
     from bench.schema import load_corpus, load_qrels, qrels_to_ranx_dict
     from r1_dump_queries import load_query_npz
-    from r1_grid import _resolve_queries_npz, _resolve_subset, measure_avg_tokens, run_grid
+    from r1_grid import (_resolve_queries_npz, _resolve_subset, measure_avg_tokens,
+                         resolve_cache_sources, run_grid)
 
     model_name = load_model_config(a.model).name
     corpus = load_corpus(a.dataset)
-    cache_dir = paths.INDEX_DIR / a.dataset / model_name / "image" / "mv_pooled_all"
-    cache = CorpusCache([cache_dir])
+    # Never assemble the cache list here. ColEmbed on ViDoRe has no mv_pooled_all -- its cache is
+    # split into per-subset dirs that CorpusCache concatenates BY POSITION, so any order but the
+    # corpus's own block order silently retrieves the wrong document for every page whose block
+    # moved. Hard-coding mv_pooled_all made this script skip ColEmbed with a FileNotFoundError,
+    # which was at least loud; globbing the subsets instead would have been the silent version.
+    cache = CorpusCache(resolve_cache_sources(a.cache_dir, a.dataset, model_name, corpus))
     _, first_page = next(cache.iter_pages([0], device="cpu"))
     d = int(first_page.shape[-1])
     page_indices, doc_ids, manifest_queries = _resolve_subset(a.point, a.seed, a.dataset, corpus)
