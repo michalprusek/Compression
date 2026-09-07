@@ -44,6 +44,21 @@
   ],
   "usable_width_pct": 78.0
  },
+ "colpali-v1.3-pre": {
+  "cache_pages": 19252,
+  "d_nominal": 2048,
+  "k90_all_directions": 547,
+  "k90_no_top1": 711,
+  "label": "colpali-v1.3-pre",
+  "lambda_top1_share": 0.24334236979484558,
+  "n_pages_fit": 200,
+  "n_tokens": 206200,
+  "seed": 0,
+  "sources": [
+   "data/index/vidore_v3/colpali-v1.3-pre/image/mv_pooled_all"
+  ],
+  "usable_width_pct": 34.7
+ },
  "colsmol-500m": {
   "cache_pages": 19252,
   "d_nominal": 128,
@@ -58,6 +73,21 @@
    "data/index/vidore_v3/colsmol-500m/image/mv_pooled_all"
   ],
   "usable_width_pct": 60.6
+ },
+ "colsmol-500m-pre": {
+  "cache_pages": 19252,
+  "d_nominal": 960,
+  "k90_all_directions": 266,
+  "k90_no_top1": 308,
+  "label": "colsmol-500m-pre",
+  "lambda_top1_share": 0.15145885944366455,
+  "n_pages_fit": 200,
+  "n_tokens": 198712,
+  "seed": 0,
+  "sources": [
+   "data/index/vidore_v3/colsmol-500m-pre/image/mv_pooled_all"
+  ],
+  "usable_width_pct": 32.1
  },
  "nemoret-colembed-1b-v1-f1024": {
   "cache_pages": 19252,

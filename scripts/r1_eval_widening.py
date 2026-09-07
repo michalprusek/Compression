@@ -123,11 +123,20 @@ def main() -> int:
     print(f"P2 (removing the head moves it toward wide): "
           f"{'HOLDS' if rec['P2_moves_toward_wide']['holds'] else 'FALSIFIED'}"
           f"  (deficit shrank by {rec['P2_moves_toward_wide']['shrank_by']:+.4f})")
+    # P3 is conditioned on P2 FAILING, not on the regime falling short of WIDE. An earlier
+    # version tested the regime and so printed P3's conclusion on a checkpoint where P2 held and
+    # the regime merely landed at the band edge -- which would have put a claim in the report
+    # that the RULE does not license.
+    held = rec["P2_moves_toward_wide"]["holds"]
     if not informative:
         print("P3 does not arise: the floor was not cleared, so no regime is read.")
-    elif regime(pre_def) != "WIDE":
+    elif not held:
         print("P3: the wide regime needs a head trained at full width, not the absence of one. "
               "Section 5 says so in place of the Limitations sentence.")
+    elif regime(pre_def) != "WIDE":
+        print(f"P2 holds and the regime lands {regime(pre_def)}, not WIDE: removing the head "
+              f"moves this checkpoint a long way toward the wide bin without reaching it. "
+              f"Reported as the partial result it is.")
     print("\ncells:")
     for m in ("full", "bin", "eq3", "eq2", "eq1"):
         if m in pre:

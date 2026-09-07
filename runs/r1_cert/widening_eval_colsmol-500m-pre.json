@@ -1,0 +1,39 @@
+{
+ "label": "colsmol-500m-pre",
+ "parent": "colsmol-500m",
+ "floor": {
+  "fraction": 0.7,
+  "value": 0.32509982019115363,
+  "parent_full": 0.4644283145587909,
+  "pre_full": 0.4824070936334434,
+  "pct_of_parent": 1.0387116343062168,
+  "informative": true
+ },
+ "descriptors": {
+  "pre": {
+   "usable_width_pct": 32.1,
+   "share": 0.15145885944366455
+  },
+  "parent": {
+   "usable_width_pct": 60.6,
+   "share": 0.11883757263422012
+  }
+ },
+ "binarization": {
+  "pre_deficit": 0.0036212300693977406,
+  "parent_deficit": 0.025268774474175526,
+  "pre_regime": "BAND-EDGE",
+  "parent_regime": "NARROW"
+ },
+ "P2_moves_toward_wide": {
+  "holds": true,
+  "shrank_by": 0.021647544404777785
+ },
+ "cells": {
+  "bin": 0.4787858635640457,
+  "eq1": 0.46572949840079864,
+  "eq2": 0.47536560618213275,
+  "eq3": 0.4795907097782027,
+  "full": 0.4824070936334434
+ }
+}

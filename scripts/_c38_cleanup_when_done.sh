@@ -33,11 +33,16 @@ check "C34 cross-fit reached NemoRet in both directions" \
   '[ $(ls -d runs/*nemoret-colembed-3b-v1*_ft-vid19k runs/*nemoret-colembed-3b-v1*_ft-slides 2>/dev/null | wc -l) -ge 2 ]'
 check "C34 logged its completion" 'grep -q "C34 both done" data/logs/c34_matrix.log'
 # C36: ResQ must have scored, and its runner exits non-zero if any checkpoint contributed none.
-check "C36 ResQ produced cells on several encoders" \
-  '[ $(ls -d runs/*_resq[12] 2>/dev/null | wc -l) -ge 8 ]'
-check "C36 logged its completion" 'grep -q "C36 score done" data/logs/c36_score.log'
+# EXACTLY the pre-registered family, not "several". PREREGISTRATION_resq.md fixes it at two
+# cells on each of eleven released checkpoints, and a battery assembled from whatever survived
+# has a loosened Bonferroni -- which is the failure a lenient count here would wave through.
+# ColEmbed's first attempt contributed 0 of its 2 (r1_spectral hard-coded mv_pooled_all, which
+# that checkpoint does not have), and a ">= 8" check would have called that finished.
+check "C36 ResQ produced all 22 pre-registered cells" \
+  '[ $(ls -d runs/*_resq[12] 2>/dev/null | wc -l) -eq 22 ]'
+check "C36 logged its completion" 'grep -qh "C36 score done" data/logs/c36_score*.log'
 # C37: both pre-projection checkpoints, each with a FILED PREDICTION and an evaluation.
-for m in colsmol-500m-pre colpali-v1.3-pre; do
+for m in colmodernvbert-pre colsmol-500m-pre colpali-v1.3-pre; do
   check "C37 $m prediction filed"   "[ -f runs/r1_cert/PREREGISTRATION_widening_${m}.md ]"
   check "C37 $m evaluated"          "[ -f runs/r1_cert/widening_eval_${m}.json ]"
 done
