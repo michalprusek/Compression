@@ -2251,3 +2251,21 @@ Overnight the campus network dropped SSH sessions for hours; a poller that read 
 "finished" from "unreachable"; the second poller did.**
 
 Bundle regenerated: dist/artifact_anon.tar.gz, sha256 fd0ccc8d... (the user publishes it).
+
+### 2026-09-07, 10:30: a full read-through, and Section 5 restructured
+
+Read the rendered paper end to end as a reader. Claim: verbatim three times, motivated in the
+intro's second paragraph; clear. Sections 1-4, 6, 7: readable. Section 5 was the problem: the
+paragraph that began as ColModernVBERT's had absorbed ColSmol, the Tomoro pair and ColNomic 3B
+and become a 600-word block with ~40 numbers. Restructured (paper f109737): the descriptor
+paragraph now ends with the two descriptors' reach (ColModernVBERT and ColSmol as their native
+tests); "Three manipulations: width" carries the truncation and the four ladders; "Backbone, and
+size" carries the Tomoro pair and the 3B. Text moved, not added; 12 pages in all four states.
+Also fixed on the read: NemoRet named "3B" in Figure 1 and "(4B)" in Table 1 (legend now matches
+the table); the truncation's 0.047 (int8 battery) and 0.078 (fp16 ladder) reconciled in one
+clause; "PCA-128" given its referent; the SDPA comparison at four decimals on both sides with a
+true minus sign.
+
+Repetition that remains, deliberately: the claim sentence (x3 + title); the 8x contrast in
+abstract, intro, Sec. 5 and Sec. 6 (claim -> evidence); "pre-registered / filed before scoring"
+about a dozen times, each load-bearing but reading as a tic by Sec. 6.
