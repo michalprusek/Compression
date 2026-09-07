@@ -2269,3 +2269,12 @@ true minus sign.
 Repetition that remains, deliberately: the claim sentence (x3 + title); the 8x contrast in
 abstract, intro, Sec. 5 and Sec. 6 (claim -> evidence); "pre-registered / filed before scoring"
 about a dozen times, each load-bearing but reading as a tic by Sec. 6.
+
+### 2026-09-07, 10:20: Section 5 for a first-time reader (paper e61c5af)
+
+The 261-word, 19-number descriptor paragraph is now two: "Where the two readings part"
+(ColModernVBERT and the two descriptors' reaches) and "A native test of both readings"
+(ColSmol). The list of four narrow widths and their 8x deficits, all in Table 1 and the battery,
+is gone from the prose. The sweep paragraph opens with what the four ladders show before the
+numbers. Section 5 is six run-in paragraphs, none over 220 words. Title change pending the
+user's decision (three candidates offered).
