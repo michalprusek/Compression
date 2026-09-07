@@ -1,6 +1,6 @@
 # Compression benchmarks for visual late-interaction retrieval
 
-Benchmark harness behind *Compression Tolerance Belongs to the Checkpoint, Not to the Corpus*.
+Benchmark harness behind *Compression Tolerance Belongs to the Encoder Head, Not to the Corpus*.
 It composes post-hoc compression recipes (token pooling, PCA, product quantization, binarization
 and a transform-coding operator) over multi-vector page-image indexes, and certifies each with a
 pre-registered one-sided non-inferiority test rather than a failure-to-reject.
@@ -21,6 +21,25 @@ runs and its reports are **not** part of this release and none of the results he
 
 Both are public. Every number in the paper and in `runs/r1_frontier.csv` comes from these two
 plus the BEIR text ladder used for the out-of-modality check.
+
+## Reproducing the paper from this bundle
+
+The run directories and the int8 caches (terabytes) and the model weights are not shipped; what
+is shipped is enough to check every number in the paper:
+
+| Paper item | Artifact | Regenerate with |
+|---|---|---|
+| Table 2, every corrected / nominal mark, the 322-test family | `runs/r1_cert/noninferiority.json` (p per cell, `_meta` = permutations) and `runs/r1_cert/per_query/<cell>__<method>.csv.gz` (paired per-query nDCG@10, uncompressed vs compressed) | `BENCH_CERT_NPERM=100000 python scripts/r1_recert_from_export.py` rebuilds every p from the per-query files and diffs against the shipped battery; `python scripts/r1_gen_cert_table.py` writes Table 2 |
+| Sec. 4 counts (convention vs certificate, margin sensitivity) | `runs/r1_frontier.csv` (the ledger) | `python scripts/r1_bite_counts.py` (pinned by `tests/test_bite_counts.py`) |
+| Table 1 descriptors | `runs/r1_cert/usable_width.json`, `runs/r1_cert/spectrum.json` | `scripts/r1_usable_width.py` (needs a cache) |
+| Figure 1, the four truncation ladders | `runs/r1_cert/doseresp*.json`, `trunc_ladders_eval.json` | `python scripts/r1_gen_doseresp_fig.py`; `python scripts/r1_eval_trunc_ladders.py` |
+| Figure 2 and the drift bounds | `runs/r1_cert/interaction_wide.json`, `interaction_deep.json` | `scripts/_c22_wide_slopes.py` (needs run dirs) |
+| Pre-registered predictions and their verdicts | `runs/r1_cert/PREREGISTRATION_*.md` with `.ots` OpenTimestamps proofs; `*_prediction_eval.json` | `ots verify <file>.ots` (needs a Bitcoin node or a public explorer); `python scripts/r1_eval_colsmol_prediction.py --label <checkpoint>`, `python scripts/r1_eval_slides_prediction.py` |
+| Cross-fit, int8 parity, latency | `runs/r1_cert/crossfit_slides.json`, `runs/r1_int8_check_*.json`, `runs/r1_latency/*.json` | read directly |
+| Environments | `env/colnomic.txt`, `env/nemoret.txt` (per-encoder venvs), `env/main-venv.txt` (scoring and statistics) | `pip install -r` |
+
+Everything above the last row is CPU-only and runs in minutes, except the full battery rebuild
+(322 cells at 100,000 sign flips, about two hours on 96 cores).
 
 ## Quickstart (on kajman)
 

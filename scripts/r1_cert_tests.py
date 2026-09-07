@@ -416,6 +416,9 @@ def main():
     }
     cert = {}
     skipped = []
+    export_dir = os.environ.get("BENCH_CERT_EXPORT")
+    if export_dir:
+        export_dir = Path(export_dir); export_dir.mkdir(parents=True, exist_ok=True)
     for cname, entry in corpora.items():
         fp, mp = entry[0], entry[1]
         methods = entry[2] if len(entry) > 2 else DEFAULT_METHODS
@@ -442,6 +445,18 @@ def main():
             rec = noninferiority(full, meth)
             rec["run_dir"] = Path(run_dir).name
             cert[f"{cname}/{m}"] = rec
+            if export_dir is not None:
+                # The paper's footnote promises the battery WITH per-query scores. Run
+                # directories are terabytes and stay on the host; this writes, per cell, the
+                # paired per-query nDCG@10 of the uncompressed and the compressed index in the
+                # order noninferiority() consumes them, so scripts/r1_recert_from_export.py can
+                # rebuild every p in noninferiority.json from the artifact alone.
+                import csv, gzip
+                uids = sorted(set(full) & set(meth))
+                with gzip.open(export_dir / f"{cname}__{m}.csv.gz", "wt", newline="") as fh:
+                    w = csv.writer(fh); w.writerow(["query_uid", "ndcg10_full", "ndcg10_compressed"])
+                    for u in uids:
+                        w.writerow([u, f"{full[u]:.6f}", f"{meth[u]:.6f}"])
             print(f"{cname:16s} {m:42s} deficit={rec['mean_deficit']:+.4f} "
                   f"p={rec['p']:.4f} cert={rec['certified']}")
     if skipped:
@@ -459,7 +474,10 @@ def main():
     # readers can now check rather than assume.
     n_perm = int(os.environ.get("BENCH_CERT_NPERM", 10_000))
     cert["_meta"] = {"n_perm": n_perm, "p_floor": 1.0 / n_perm, "n_tests": len(cert)}
-    (out / "noninferiority.json").write_text(json.dumps(cert, indent=1))
+    # An export run may use a small n_perm to be quick; it must not overwrite the shipped
+    # battery, which the paper quotes at 1e5.
+    target = (export_dir / "noninferiority_export_run.json") if export_dir else (out / "noninferiority.json")
+    target.write_text(json.dumps(cert, indent=1))
     print(f"\nbattery: {len(cert)} tests at {n_perm:,} permutations (p-floor {1/n_perm:.0e})")
 
     # All nine deep-ladder recipes, not just the two new operators. The other seven were
