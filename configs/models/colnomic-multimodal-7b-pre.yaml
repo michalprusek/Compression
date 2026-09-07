@@ -1,0 +1,23 @@
+# THE CONVERSE MANIPULATION on the flagship narrow encoder. See colmodernvbert-pre.yaml for the
+# rationale; this is the decisive instance, because ColNomic's backbone hidden state is 3,584
+# dimensions -- WIDER than every checkpoint the paper calls wide (4,096 / 3,072 / 2,560). If an
+# un-projected 3,584-dimensional Qwen2.5-VL hidden state lands in the wide regime, the head
+# claim is closed in both directions; if it lands narrow, the paper says the wide regime needs a
+# head trained at full width, which is a real result and the risk this experiment carries.
+name: colnomic-multimodal-7b-pre
+adapter: colnomic
+hf_id: nomic-ai/colnomic-embed-multimodal-7b
+scoring: maxsim
+dtype: bfloat16
+attn_implementation: sdpa
+batch_size_text: 16
+batch_size_image: 2
+max_pixels: null
+extra:
+  base_model: nomic-ai/colqwen2.5-7B-base
+  processor_max_pixels: 1806336  # unchanged from the parent: only the read-out tensor differs
+  head_module: custom_text_proj
+  pre_dim: 3584
+  chunk_size: 8    # 28x wider tokens than the parent's 128-d: chunk down hard or the npz files
+  score_query_batch: 8
+  cache_multivector: true

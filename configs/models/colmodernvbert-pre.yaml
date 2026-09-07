@@ -1,0 +1,34 @@
+# THE CONVERSE MANIPULATION. Identical to colmodernvbert in every respect except one: instead
+# of the 128 dimensions its trained head emits, this config stores the 768-dimensional backbone
+# hidden states that head PROJECTS FROM, L2-normalized and masked exactly as the library
+# normalizes and masks the projection.
+#
+# Why it exists. The paper claims compression tolerance is set by the encoder head, and shows it
+# by giving a head-less wide checkpoint a projection (prefix truncation) and watching it become
+# narrow. This is the same experiment run backwards: remove a narrow checkpoint's projection and
+# ask whether the wide regime comes back. head_taxonomy.json is what makes the pair symmetric --
+# the wide checkpoints carry no projection at all, so "no projection" is the wide CONDITION, not
+# an analogy to it.
+#
+# What is NOT changed: the weights, the processor, the resolution, the attention implementation,
+# the batch geometry. Only the tensor that is read out. The adapter asserts that normalizing the
+# head's output reproduces the model's own embedding, so a hook on the wrong module fails loudly
+# instead of producing a plausible manipulation that is not one.
+name: colmodernvbert-pre
+adapter: colmodernvbert
+hf_id: ModernVBERT/colmodernvbert
+scoring: maxsim
+dtype: bfloat16
+attn_implementation: sdpa
+batch_size_text: 32
+batch_size_image: 16
+max_pixels: null
+extra:
+  # native_dim is deliberately ABSENT: the load-time assert checks the checkpoint's own 128-d
+  # head, which is still there and still loaded -- we simply do not read its output.
+  head_module: custom_text_proj  # the trained projection whose INPUT we store instead
+  pre_dim: 768                   # ModernVBERT's backbone width; asserted on the first batch
+  chunk_size: 64                 # 6x wider tokens than the 128-d parent: keep npz chunks sane
+  chunk_size_text: 32
+  score_query_batch: 16
+  cache_multivector: true

@@ -50,7 +50,9 @@ def num(x):
 # ColEmbed, NemoRet and 4b-v2) and full-precision substrate twins (<model>-fp16). Both were
 # silently counted before 2026-09-04 (ColEmbed's six ladder rungs and five fp16-twin rows sat in
 # the "high-power" population). The -d128 truncation control stays: it is a paper checkpoint.
-_NOT_A_RECIPE_MODEL = re.compile(r"-(f\d+|fp16)$")
+# -pre joins them 2026-09-07: a checkpoint scored on its BACKBONE hidden states instead of
+# its head's output is the converse manipulation, not a release anyone can deploy.
+_NOT_A_RECIPE_MODEL = re.compile(r"-(f\d+|fp16|pre)$")
 
 
 def select(rows, keep):

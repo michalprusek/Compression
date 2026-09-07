@@ -187,8 +187,92 @@ class ColNomicAdapter(EmbeddingAdapter):
                 copied += 1
         assert copied == len(ckpt), f"ColNomic LoRA remap incomplete: {copied}/{len(ckpt)}"
 
+    # ---- the widening manipulation: emit what the head projects FROM -------------------------
+    #
+    # Every checkpoint on this load path carries a trained linear head that projects the
+    # backbone's hidden states down to 128 dimensions, and the paper's claim is that the head
+    # is what sets compression tolerance. The truncation manipulation tests that in one
+    # direction (give a head-less wide checkpoint a projection, and it becomes narrow). This is
+    # the converse: REMOVE a narrow checkpoint's projection by scoring the hidden states the
+    # head reads, and ask whether the wide regime comes back.
+    #
+    # It is a hook rather than a re-implementation of the forward pass on purpose: reproducing
+    # colpali-engine's forward would silently drift from the library's (padding, dtype, the
+    # order of the final norm), and the whole value of the manipulation is that NOTHING changes
+    # except the projection. `extra.head_module` names the module explicitly rather than
+    # guessing by name -- ColSmol's head is called `linear`, which would match half a dozen
+    # modules in any tree -- and everything about it is asserted, once, on the first batch.
+
+    def _head(self, model):
+        """The module named by extra.head_module, refusing anything ambiguous."""
+        want = self.cfg.extra["head_module"]
+        hits = [(n, m) for n, m in model.named_modules() if n == want or n.endswith("." + want)]
+        assert len(hits) == 1, (
+            f"extra.head_module='{want}' matched {len(hits)} modules "
+            f"({[n for n, _ in hits][:4]}); name it unambiguously")
+        return hits[0]
+
+    def _forward_preproj(self, process_fn, items, batch_size):
+        """Return the head's INPUT instead of the model's output, L2-normalized and masked.
+
+        The normalization and the padding mask are applied here because the library applies them
+        after the projection, so a hidden state taken from before it would otherwise be the one
+        tensor in the pipeline that is not unit-norm -- and MaxSim rewards a larger norm, so the
+        error would inflate every score instead of raising.
+        """
+        import torch
+
+        model, _ = self._load()
+        name, head = self._head(model)
+        cap = {}
+
+        def hook(_mod, inp, out):
+            cap["in"], cap["out"] = inp[0].detach(), out.detach()
+
+        handle = head.register_forward_hook(hook)
+        expect_in = self.cfg.extra.get("pre_dim")
+        checked = False
+        out_list = []
+        try:
+            for i in range(0, len(items), batch_size):
+                batch = process_fn(items[i : i + batch_size]).to(model.device)
+                with torch.no_grad():
+                    emb = model(**batch)
+                assert cap, f"the forward hook on '{name}' never fired; it is not on the live path"
+                h = cap["in"].to(torch.float32)
+                if not checked:
+                    # (a) the captured width is the backbone's, not the head's
+                    assert h.shape[-1] == expect_in, (
+                        f"{self.cfg.name}: '{name}' reads {h.shape[-1]}-d states, config declares "
+                        f"pre_dim={expect_in}")
+                    # (b) THE hook is on the right module: normalizing what the head returned
+                    #     must reproduce the embedding the model returned. If the library does
+                    #     anything else after the projection, this fires instead of shipping a
+                    #     manipulation that silently is not one.
+                    o = cap["out"].to(torch.float32)
+                    ref = emb.to(torch.float32)
+                    live = ref.norm(dim=-1) > 0
+                    on = o / o.norm(dim=-1, keepdim=True).clamp_min(1e-12)
+                    assert torch.allclose(on[live], ref[live], atol=1e-2), (
+                        f"{self.cfg.name}: normalizing '{name}' output does not reproduce the "
+                        f"model's embedding; the head is not the last step before normalization")
+                    log.info("pre-projection capture verified on '%s': %d -> %d dims",
+                             name, h.shape[-1], ref.shape[-1])
+                    checked = True
+                # the library masks padding AFTER projecting; mirror it from the returned tensor
+                # so the two paths agree row for row rather than by a re-derived mask.
+                mask = (emb.to(torch.float32).norm(dim=-1, keepdim=True) > 0).to(h.dtype)
+                h = h / h.norm(dim=-1, keepdim=True).clamp_min(1e-12) * mask
+                out_list.extend(list(torch.unbind(h.cpu())))
+        finally:
+            handle.remove()
+        return out_list
+
     def _forward(self, process_fn, items, batch_size):
         import torch
+
+        if self.cfg.extra.get("head_module"):
+            return self._forward_preproj(process_fn, items, batch_size)
 
         model, _ = self._load()
         out = []

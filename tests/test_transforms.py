@@ -83,3 +83,111 @@ def test_hierarchical_single_level_equals_flat(rng):
     t = unit_rows(40, 16, rng).unsqueeze(0)
     a, b = pool_tokens(t, 0.5), pool_tokens_hierarchical(t, (0.5,))
     assert torch.allclose(a, b)
+
+
+# --- residual quantization (ColBERTv2/PLAID codec, added 2026-09-07) ---------------------------
+#
+# Every property below has a way of failing that produces a plausible number rather than an
+# exception, which is why each is asserted rather than assumed: a padding row that drifts into a
+# centroid's neighbourhood scores; an un-renormalized reconstruction wins MaxSim on norm alone;
+# and a decoder that quantizes the vector instead of the residual is simply a worse PQ that
+# still runs. Each of these tests was mutation-checked by breaking the property it guards.
+
+def _codec(d, k, bits, rng):
+    """A codec whose grid is exact for the residual it will see, so decoding is lossless."""
+    centroids = torch.from_numpy(rng.standard_normal((k, d)).astype(np.float32))
+    n = 2 ** bits
+    cutoffs = torch.linspace(-1.0, 1.0, n + 1)[1:-1].contiguous()
+    weights = torch.linspace(-1.0, 1.0, n)
+    return centroids, cutoffs, weights
+
+
+def test_residual_quantize_keeps_padding_and_renormalizes(rng):
+    from bench.mvcomp.transforms import residual_quantize_multivectors
+
+    t = unit_rows(6, 32, rng, pad=3)
+    c, cut, w = _codec(32, 8, 2, rng)
+    out = residual_quantize_multivectors(t, c, cut, w)
+    assert out.shape == t.shape
+    norms = out.norm(dim=-1)
+    assert torch.allclose(norms[:6], torch.ones(6), atol=1e-5), "real rows must be unit norm"
+    assert torch.all(norms[6:] == 0), "padding rows must stay exactly zero"
+
+
+def test_residual_quantize_uses_the_nearest_centroid(rng):
+    """The assignment must be nearest-by-distance, not largest-by-inner-product.
+
+    With unit-norm inputs the two agree; with centroids of different norms they do not, and the
+    difference is invisible in the output unless it is asserted. The transform subtracts
+    0.5*||c||^2 for exactly this reason.
+    """
+    from bench.mvcomp.transforms import residual_quantize_multivectors
+
+    d = 16
+    e0 = torch.zeros(d); e0[0] = 1.0
+    e1 = torch.zeros(d); e1[1] = 1.0
+    # The two candidates must point in DIFFERENT directions, or the final renormalization erases
+    # the mistake and the test guards nothing (this is what a mutation run caught: with two
+    # collinear centroids, picking the far one and renormalizing gives the same output).
+    #   x . e1 = 0.8 , x . 2*e0 = 1.2  -> a bare inner product picks 2*e0
+    #   |x - e1|^2 = 0.4 , |x - 2*e0|^2 = 2.6  -> the nearest centroid is e1
+    x = 0.6 * e0 + 0.8 * e1
+    centroids = torch.stack([e1, 2.0 * e0])
+    t = x.unsqueeze(0)
+    # a grid that decodes every residual to 0, so the output IS the chosen centroid direction
+    cut = torch.tensor([-1e6, 1e6]); w = torch.tensor([0.0, 0.0, 0.0])
+    out = residual_quantize_multivectors(t, centroids, cut, w)
+    assert torch.allclose(out[0], e1, atol=1e-5), "picked the far centroid: assignment is not nearest"
+
+
+def test_residual_quantize_is_lossless_when_the_grid_is_exact(rng):
+    """Residual on the grid => reconstruction equals the input (up to renormalization).
+
+    This is what separates "quantizes the residual" from "quantizes the vector": with the vector
+    sitting exactly at centroid + a representable residual, only the former returns it.
+    """
+    from bench.mvcomp.transforms import residual_quantize_multivectors
+
+    d, k = 24, 4
+    centroids = torch.from_numpy(rng.standard_normal((k, d)).astype(np.float32))
+    weights = torch.tensor([-0.5, 0.5])
+    cutoffs = torch.tensor([0.0])
+    # build tokens that ARE centroid + representable residual, and are nearest to that centroid
+    resid = torch.from_numpy(rng.choice([-0.5, 0.5], size=(k, d)).astype(np.float32)) * 0.01
+    x = centroids + resid
+    out = residual_quantize_multivectors(x, centroids, cutoffs, weights * 0.01)
+    ref = x / x.norm(dim=-1, keepdim=True)
+    assert torch.allclose(out, ref, atol=1e-4), "exact residuals were not reconstructed"
+
+
+def test_residual_quantize_bytes_match_the_hand_computation():
+    """ceil(log2 K)/8 + b*d/8 per token, the number every ratio in the paper divides by."""
+    import math
+    import tempfile
+    from bench.mvcomp.offline import MethodSpec, bytes_per_page
+
+    with tempfile.NamedTemporaryFile(suffix=".npz", delete=False) as fh:
+        np.savez(fh.name, centroids=np.zeros((1024, 128), dtype=np.float32),
+                 cutoffs=np.zeros(3, dtype=np.float32), weights=np.zeros(4, dtype=np.float32))
+        for bits, want in ((2, 1.25 + 32.0), (1, 1.25 + 16.0)):
+            spec = MethodSpec(name=f"resq{bits}", resq_path=fh.name, resq_bits=bits)
+            got = bytes_per_page(spec, avg_tokens=1.0, d_native=128)
+            assert abs(got - want) < 1e-9, f"{bits} bits: {got} != {want}"
+        # and the ratios the pre-registration quotes
+        two = bytes_per_page(MethodSpec(name="resq2", resq_path=fh.name, resq_bits=2), 1.0, 128)
+        assert abs(128 / two - 3.85) < 0.01
+        assert math.ceil(math.log2(1024)) == 10
+
+
+def test_residual_codec_bit_width_must_match_the_spec():
+    """A 2-bit spec against a 1-bit codebook would bucketize into the wrong levels and score."""
+    import tempfile
+    import pytest
+    from bench.mvcomp.offline import MethodSpec, load_artifacts
+
+    with tempfile.NamedTemporaryFile(suffix=".npz", delete=False) as fh:
+        np.savez(fh.name, centroids=np.zeros((8, 16), dtype=np.float32),
+                 cutoffs=np.zeros(1, dtype=np.float32), weights=np.zeros(2, dtype=np.float32))
+        load_artifacts(MethodSpec(name="resq1", resq_path=fh.name, resq_bits=1))  # matches
+        with pytest.raises(AssertionError, match="buckets"):
+            load_artifacts(MethodSpec(name="resq2", resq_path=fh.name, resq_bits=2))
