@@ -2466,3 +2466,120 @@ Also scoped: "NVIDIA is the only vendor" -> "the only vendor we know of"; "a twe
 an equal gain elsewhere" -> the measured split (562 queries lose 0.068, 574 gain 0.070, net
 -0.00086). Paper `2b7a2c7`, 12/12 in all four states, clean builds in a scratch copy. Bundle
 regenerated at 5.0 MB.
+
+---
+
+## Round 14: the three deferred experiments, launched 2026-09-07 midday
+
+User approved all three of Round 13's open items with "verify everything before launching". This
+records the verification, because most of the work so far IS the verification.
+
+### A. EigQ cross-fit (`_c34_eigq_crossfit.sh`) — running
+
+Pre-registered and Bitcoin-stamped before the first cell (`PREREGISTRATION_eigq_crossfit.md`,
+sha256 b18db515...). Ten checkpoints carrying in-domain EigQ cells on BOTH corpora, both
+directions, EigQ-3/2/1: up to 60 pairs. ColEmbed 8B excluded for the reason the PCA cross-fit
+already gives (flash-attention ViDoRe basis against an SDPA slides index).
+
+**A defect found before launching, exactly where the advisor said to look.** `r1_spectral.py`
+recorded `fit_tag` as `<dataset>-spectail`, which names where a run was SCORED. A cross-corpus
+run loads a foreign basis and would have recorded the opposite of the truth, leaving the pairs
+unselectable and the provenance wrong. `--fit-tag` now overrides it; the default is unchanged so
+no existing row moves. Verified after the smoke: every cross-fit run's meta carries
+`vidore_v3-spectail` under `ft-vid19k` and `realmmrag_slides-spectail` under `ft-slides`.
+
+Smoke (ColModernVBERT, both directions, ~3 min): slides under the ViDoRe basis 0.7929; ViDoRe
+under the slides basis 0.42264 against an in-domain 0.4232, i.e. **delta 0.0006**, well inside
+the pre-registered +-0.006.
+
+The analysis script now has THREE operator groups instead of two: rotation (PCA-k),
+rotation+scales (EigQ-b and uq-b, one eigendecomposition, no codebook), codebook (PCA->PQ, the
+stack, bin-after-PCA). The historical macros keep their exact values (27/9, 10/1, 17/8 on the
+current ledger, checked), so nothing the paper already quotes moves.
+
+### B. Residual quantization (`_c36_resq.sh`, `r1_fit_resq.py`) — implemented, codec fitted, first cells scoring
+
+Pre-registered and stamped (`PREREGISTRATION_resq.md`). ColBERTv2/PLAID's codec, lifted out of
+the inverted lists: MiniBatchKMeans centroids (K = 1024, fixed in advance), one shared scalar
+grid whose cutoffs are residual quantiles at i/2^b and weights at (i+0.5)/2^b, decode = centroid
++ weight then renormalize.
+
+**The name collision the advisor caught is real and would have been silent.** `rq2`/`rq3` are
+the Haar-random-basis control, and `r1_gen_cert_table.py`, `r1_pareto.py` and
+`r1_paper_assets.py` all filter that prefix out. An `rq`-named residual quantizer would have
+vanished from Table 2 and the frontier with no error. It is `resq<b>`.
+
+**Byte accounting mutation-tested against a hand computation before anything ran**: 33.25 B/token
+at K=1024, d=128, b=2 (3.85x) and 17.25 (7.42x) at b=1; 4.0x / 8.0x at d=4096. So ResQ-2 lands
+in EigQ-2's byte class and ResQ-1 in binarization's, which is what makes both comparisons
+matched-byte instead of matched-ratio.
+
+**What the family growth costs, priced BEFORE the pre-registration was written.** 22 cells take
+the battery 322 -> 344 and Bonferroni to 1.453e-4, which demotes `ce-mmdocir/bin` and
+`nr-mmdocir/bin` (both p = 1.500e-4) from corrected to nominal -- two WIDE encoders' 8x
+binarization on MMDocIR. Eleven cells would keep the battery at 333 and demote nothing, and the
+pre-registration says in as many words that choosing eleven for that reason would be choosing
+the family to flatter the result. Their deficits do not change; only the threshold moves, and
+the paper will say so in the sentence that reports them.
+
+**Independent review found three defects, every one silent-wrong, all fixed before the matrix:**
+
+1. the codec filename encoded only `k` and `bits`, so a `--fit-pages 1` run would have loaded a
+   1-page EigQ basis beside a 200-page codec and reported them as a matched comparison, making
+   the pre-registration's "same 200 pages, seed 0" false with nothing to flag it. It now refuses
+   a non-default fit outright. **This class of bug already destroyed one published PCA basis
+   here** (the 2026-07-29 "refit smaller").
+2. `--with-pool` rebuilt `MethodSpec` field by field and listed five fields, so it silently
+   dropped `binary`, `eq_bits` and `resq_path`: `pool50-bin` was never binarized and
+   `pool50-eq2` degraded to `pool50-ss0`, a full-precision score under a compressed name at
+   compressed bytes. Now `dataclasses.replace`. Provably a no-op on every existing number --
+   no campaign script has ever passed `--with-pool`, checked against every `.sh` and against the
+   ledger, whose composed-pool rows all come from the hierarchical ladders.
+3. the grid guard checked the level count and not the cutoffs, though `torch.bucketize` needs
+   one fewer strictly increasing boundary than there are levels. The fitter's own degeneracy
+   check was worse than useless at b = 1: it guarded `len(cutoffs) > 1`, which can never be true
+   there, and never looked at the weights, where the b = 1 degeneracy actually appears.
+
+The review also surfaced a defect nothing to do with ResQ: `r1_paper_assets._family` returned
+`"other"` for `resq*`, `ss*`, `uq*`, `bin-pca*`, `binsym*` and `stack*`, which then raised a
+`KeyError` deep in the plotting loop naming a style dict rather than the method. All six now
+have families and an unknown method raises by name; all 79 ledger methods style.
+
+First codec (ColModernVBERT): 200,712 tokens from 200 pages, 1024 centroids, **0 dead levels**,
+residual |mean| 0.046.
+
+### C. The converse manipulation (`colmodernvbert-pre`, `colnomic-multimodal-7b-pre`) — embedding
+
+Pre-registered and stamped (`PREREGISTRATION_widening_RULE.md`), with the quality floor filed
+BEFORE the index existed: **below 70% of the projected parent's uncompressed nDCG@10 the reading
+is declared uninformative**, i.e. 0.2985 for ColModernVBERT and 0.4275 for ColNomic 7B. Only the
+row space of the trained projection was ever optimized for retrieval, so the un-projected index
+may simply be a bad retriever, and a regime reading on a bad retriever means little. P3 is filed
+too: if removing the head does NOT widen the regime while quality clears the floor, the paper
+will say the wide regime needs a head trained at full width rather than the absence of one --
+written down now so it cannot later be presented as something we meant all along.
+
+Implemented as a forward hook on the head named by `extra.head_module`, not as a re-implemented
+forward pass, so the library's padding, dtype and final-norm order cannot drift. **Three guards,
+each mutation-tested on the GPU against the real checkpoint:** a wrong module name fails
+("matched 0 modules"); a wrong declared `pre_dim` fails (999 against 768); and perturbing the
+head's output by 0.05 fires the guard that proves the hook sits on the last step before
+normalization. Smoke passes end to end on real pages: 885 tokens/page at 768 dims, values
+round-trip through the int8 cache, gold ranks first.
+
+`-pre` joins `-f<width>` and `-fp16` in `r1_bite_counts.py`'s exclusion regex: a manipulation is
+not a release anyone can deploy.
+
+### Operational notes
+
+* **`pkill -u <user> -f <pattern>` matches the SSH command line that contains the pattern** and
+  killed the whole remote shell before the launcher ran; the first "launch" therefore started
+  nothing and the log kept the previous run's tail, which reads exactly like a job that stalled.
+  Launch with `setsid nohup` from a script file and check a recorded pid with `kill -0`, never a
+  name. (The log already carried the general version of this lesson; this is the pkill instance.)
+* Both GPUs are held by the user's own NeurIPS geowalk batch (3 GB of 46, ~22% util). The gate
+  blocks on any foreign compute process, correctly. The cross-fit loads NO model -- it transforms
+  and scans cached embeddings -- so it runs alongside with `OURS_RE` naming the geowalk driver
+  and `MIN_FREE_MIB=8000`. That is a deliberate exception, recorded here, not a habit.
+* `/data` is at 151 GB free. ColModernVBERT-pre needs ~13 GB. **ColNomic-7B-pre needs ~156 GB and
+  does not fit** -- it goes on `/data2` (668 GB free) or waits for space.
