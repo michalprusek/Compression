@@ -157,6 +157,12 @@ def main() -> None:
                     help="quantization basis: checkpoint eigenbasis (eq*) or Haar-random control (rq*)")
     ap.add_argument("--ss-basis", default=None,
                     help="explicit basis npz (foreign-fit ablation); combine with --tag-suffix")
+    ap.add_argument("--fit-tag", default=None,
+                    help="value recorded in the ledger's fit_tag column. Defaults to "
+                         "'<dataset>-spectail', which names where the run was SCORED. A "
+                         "cross-corpus run loads its basis with --ss-basis from another "
+                         "corpus, and the default would then record the wrong provenance: "
+                         "set this to name where the basis was FITTED.")
     ap.add_argument("--tag-suffix", default="",
                     help="run-dir tag suffix for fit-transfer runs (avoids skip-glob collision)")
     ap.add_argument("--fit-pages", type=int, default=200,
@@ -282,7 +288,7 @@ def main() -> None:
         cache=cache, page_indices=page_indices, doc_ids=doc_ids, uids=uids, q_embs=q_embs,
         specs=specs, qrels_dict=qrels_dict, runs_dir=paths.RUNS_DIR,
         model=model_name, dataset=a.dataset, point=point_label, seed=a.seed,
-        fit_tag=f"{a.dataset}-spectail", d_native=d, avg_tokens=avg_tokens,
+        fit_tag=a.fit_tag or f"{a.dataset}-spectail", d_native=d, avg_tokens=avg_tokens,
         top_k=a.top_k, device=a.device, transform_workers=a.transform_workers,
         tag_suffix=a.tag_suffix,
     )
