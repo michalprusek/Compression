@@ -357,3 +357,21 @@
 % all: full recall@10 0.6744 MRR@10 0.7408; 8x binarization 0.6760 / 0.7394.
 \newcommand{\ceRecall}{0.674}
 \newcommand{\ceMrr}{0.741}
+
+% --- Round 13 corrections (2026-09-07 afternoon), all recomputed, none hand-typed ---
+% ColBERTv2 on Natural Questions, ledger rows colbertv2/beir_nq/*: the 8x binarization deficit
+% GROWS with size, 0.0033 / 0.0060 / 0.0065 / 0.0070 at 19k / 40k / 75k / 150k. Under the same
+% normal approximation the ledger uses (SE = mde/2.8016, one-sided), the 19k cell reaches
+% p = 3.1e-6 and WOULD clear a 0.05/322 threshold; 40k, 75k and 150k reach 1.3e-2, 3.9e-2 and
+% 8.8e-2 and would not. An earlier draft of this sentence asserted it never clears; that was
+% false and in our favour, and it was caught by computing it instead of asserting it.
+\newcommand{\cbBinAt}{0.003}
+\newcommand{\cbBinTop}{0.007}
+% ColNomic EigQ-3 on ViDoRe's five non-English query sets (ledger tag_suffix l{french,italian,
+% portuguese,spanish,german}, point wide19k): deficits 0.00050, -0.00009, 0.00200, 0.00213,
+% 0.00182. These are LEDGER rows, not battery cells, so they are reported as deficits, never as
+% certificates -- the paper reserves that word for the battery.
+\newcommand{\langWorst}{0.0022}
+% Headline cell ce-19k/bin, from the per-query export: 562 queries lose (mean 0.0675) and 574
+% gain (mean 0.0697), net -0.00086. "As many gain as lose, by as much" is measured, not assumed.
+\newcommand{\tailCeGain}{0.07}
