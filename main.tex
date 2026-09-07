@@ -316,21 +316,11 @@ Part of the wall was the operators, but no 128-dimensional encoder certifies pas
 document pages, so we added a third of a different layout: \slidesPages{} slide pages from
 \slidesDecks{} decks with \slidesQueries{} queries~\cite{realmmrag2025}; its queries are VLM-generated and LLM-filtered with one gold slide each, a weaker labelling that a paired within-query certificate cancels to first order. Before embedding a slide we pre-registered each encoder's regime, the recipes allowed to lapse, and the test family's size. All \slidesMatch{} regimes held, and so did ColSmol's and the two Tomoro heads', filed later under their own rules (ColSmol's binarization loses \csSlidesBin{}; its EigQ-3 misses even the nominal level at $p=\csSlidesEigP{}$). The three wide checkpoints certify $8\times$ binarization (deficits \slidesBinCE{}, \slidesBinNR{} and \slidesBinFourB{}, the last corrected until later checkpoints grew the family past it, a cost those rules priced in advance); the four pre-registered narrow ones do not (\slidesBinNarrowLo{}--\slidesBinNarrowHi{}). Every corrected certificate that lapsed was either pre-registered as at risk or fell to nominal on power rather than effect (deficits under 0.005 at \slidesQueries{} queries). Every narrow binarization and EigQ deficit is \emph{larger} on this easier corpus, where a swap for a near-duplicate slide costs a rank-one gold more.
 
-\emph{Size does not move tolerance.} Retrieval gets markedly harder over the 300-fold sweep (uncompressed ColNomic falls from 0.89 at 500 pages to 0.65 at 150k), but the \emph{gap} to a compressed index does not grow (\cref{fig:deficit}): binarization trails by about a point at all seven sizes and EigQ-3 stays within $\pm0.004$ over the four sizes it ran on. The high-power set agrees to 150{,}000 pages for three encoders: ColEmbed's $8\times$ binarization holds at every size (150k deficit $-0.00003$) while its $62\times$ and $124\times$ recipes miss there as at 19k. No recipe
+\emph{Size does not move tolerance.} Retrieval gets markedly harder over the 300-fold sweep (uncompressed ColNomic falls from 0.89 at 500 pages to 0.65 at 150k), but the \emph{gap} to a compressed index does not grow: binarization trails by about a point at all seven sizes and EigQ-3 stays within $\pm0.004$ over the four sizes it ran on. The high-power set agrees to 150{,}000 pages for three encoders: ColEmbed's $8\times$ binarization holds at every size (150k deficit $-0.00003$) while its $62\times$ and $124\times$ recipes miss there as at 19k. No recipe
 tested at both ends changes its corrected verdict; the one that moves is ColNomic's
 nominal-only EigQ-1, which lapses at 150k with a deficit of 0.0075, still inside the margin.
 
 To ask whether the deficit \emph{grows} with size we regress each query's paired deficit on $\log_2$ corpus size and, deficits along a nested ladder being dependent by construction, test the slope by permutation, confirming any nominal effect with per-query $t$, Wilcoxon and sign tests (a step adopted \emph{post hoc} after a first nominal positive favoured us, then applied in either direction). Failing to detect a slope would repeat the inference \cref{sec:cert} replaces, so we bound it: the one-sided 95\% upper confidence bound on the slope, times the number of doublings, bounds the drift the span could have added. Fitted on the high-power set along a strictly nested single-source ladder (19{,}252, 39k, 75k and 150{,}253 pages), so that the slope varies page count alone, it reads \driftCeil{} nDCG points for the worst of eleven recipes across three encoders and 0.04 for the best. Three of the eleven slopes are non-zero ($p$ down to $5\times10^{-5}$): drift is real, and certified negligible rather than undetected. The 92-query sweep bounds it at 1.9--3.6 points, its power rather than a steeper slope.
-
-\begin{figure}[tb]
-\centering
-\includegraphics[width=0.90\linewidth]{figures/fig_deficit}
-\caption{Paired deficit (uncompressed minus compressed nDCG@10, seed means) against corpus size
-on the 92-query size sweep; dashed line = margin $\delta = 0.01$. ColEmbed's ladder ends at 40k,
-ColNomic's EigQ-3 at 19k; slopes, bounds and $p$-values are in the text. One encoder per regime
-is shown; all eleven, across the three corpora, are certified in \cref{tab:cert}.}
-\label{fig:deficit}
-\end{figure}
 
 \emph{An out-of-modality test.} All three corpora are image collections, so we also leave the
 modality. ColBERTv2~\cite{santhanam2022colbertv2}, a 128-dimensional late-interaction encoder
