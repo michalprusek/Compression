@@ -1,0 +1,235 @@
+{
+ "_meta": {
+  "cache": "/data/prusek/compression-bench/data/hf_cache/hub",
+  "method": "safetensors headers only; no weights loaded, no network"
+ },
+ "ColEmbed": {
+  "repo": "nvidia/nemotron-colembed-vl-8b-v2",
+  "d": 4096,
+  "backbone_hidden": 4096,
+  "has_projection": false,
+  "head_params": [],
+  "head_source": "checkpoint",
+  "lora_target_modules": null,
+  "width_equals_backbone": true,
+  "head_in": null,
+  "head_out": null
+ },
+ "NemoRet": {
+  "repo": "nvidia/llama-nemoretriever-colembed-3b-v1",
+  "d": 3072,
+  "backbone_hidden": 3072,
+  "has_projection": false,
+  "head_params": [],
+  "head_source": "checkpoint",
+  "lora_target_modules": null,
+  "width_equals_backbone": true,
+  "head_in": null,
+  "head_out": null
+ },
+ "NemoRet-1B": {
+  "repo": "nvidia/llama-nemoretriever-colembed-1b-v1",
+  "d": 2048,
+  "backbone_hidden": 2048,
+  "has_projection": false,
+  "head_params": [],
+  "head_source": "checkpoint",
+  "lora_target_modules": null,
+  "width_equals_backbone": true,
+  "head_in": null,
+  "head_out": null
+ },
+ "4b-v2": {
+  "repo": "nvidia/nemotron-colembed-vl-4b-v2",
+  "d": 2560,
+  "backbone_hidden": 2560,
+  "has_projection": false,
+  "head_params": [],
+  "head_source": "checkpoint",
+  "lora_target_modules": null,
+  "width_equals_backbone": true,
+  "head_in": null,
+  "head_out": null
+ },
+ "Tomoro-8B": {
+  "repo": "TomoroAI/tomoro-colqwen3-embed-8b",
+  "d": 320,
+  "backbone_hidden": 4096,
+  "has_projection": true,
+  "head_params": [
+   {
+    "name": "embedding_proj_layer.weight",
+    "shape": [
+     320,
+     4096
+    ],
+    "in": 4096,
+    "out": 320
+   }
+  ],
+  "head_source": "checkpoint",
+  "lora_target_modules": null,
+  "width_equals_backbone": false,
+  "head_in": 4096,
+  "head_out": 320
+ },
+ "Tomoro-4B": {
+  "repo": "TomoroAI/tomoro-colqwen3-embed-4b",
+  "d": 320,
+  "backbone_hidden": 2560,
+  "has_projection": true,
+  "head_params": [
+   {
+    "name": "embedding_proj_layer.weight",
+    "shape": [
+     320,
+     2560
+    ],
+    "in": 2560,
+    "out": 320
+   }
+  ],
+  "head_source": "checkpoint",
+  "lora_target_modules": null,
+  "width_equals_backbone": false,
+  "head_in": 2560,
+  "head_out": 320
+ },
+ "ColNomic": {
+  "repo": "nomic-ai/colnomic-embed-multimodal-7b",
+  "d": 128,
+  "backbone_hidden": 3584,
+  "has_projection": true,
+  "head_params": [
+   {
+    "name": "base_model.model.custom_text_proj.lora_B.weight",
+    "shape": [
+     128,
+     32
+    ],
+    "in": 3584,
+    "out": 128
+   }
+  ],
+  "head_source": "checkpoint",
+  "lora_target_modules": "(.*(model).*(down_proj|gate_proj|up_proj|k_proj|q_proj|v_proj|o_proj).*$|.*(custom_text_proj).*$)",
+  "width_equals_backbone": null,
+  "head_in": 3584,
+  "head_out": 128,
+  "backbone_hidden_source": "head fan-in"
+ },
+ "ColNomic-3B": {
+  "repo": "nomic-ai/colnomic-embed-multimodal-3b",
+  "d": 128,
+  "backbone_hidden": 2048,
+  "has_projection": true,
+  "head_params": [
+   {
+    "name": "base_model.model.custom_text_proj.lora_B.weight",
+    "shape": [
+     128,
+     32
+    ],
+    "in": 2048,
+    "out": 128
+   }
+  ],
+  "head_source": "checkpoint",
+  "lora_target_modules": "(.*(model).*(down_proj|gate_proj|up_proj|k_proj|q_proj|v_proj|o_proj).*$|.*(custom_text_proj).*$)",
+  "width_equals_backbone": null,
+  "head_in": 2048,
+  "head_out": 128,
+  "backbone_hidden_source": "head fan-in"
+ },
+ "ColQwen": {
+  "repo": "vidore/colqwen2.5-v0.2",
+  "d": 128,
+  "backbone_hidden": 2048,
+  "has_projection": true,
+  "head_params": [
+   {
+    "name": "base_model.model.custom_text_proj.lora_B.weight",
+    "shape": [
+     128,
+     32
+    ],
+    "in": 2048,
+    "out": 128
+   }
+  ],
+  "head_source": "checkpoint",
+  "lora_target_modules": "(.*(model)(?!.*visual).*(down_proj|gate_proj|up_proj|k_proj|q_proj|v_proj|o_proj).*$|.*(custom_text_proj).*$)",
+  "width_equals_backbone": null,
+  "head_in": 2048,
+  "head_out": 128,
+  "backbone_hidden_source": "head fan-in"
+ },
+ "ColPali": {
+  "repo": "vidore/colpali-v1.3",
+  "d": 128,
+  "backbone_hidden": 2048,
+  "has_projection": true,
+  "head_params": [
+   {
+    "name": "base_model.model.custom_text_proj.lora_B.weight",
+    "shape": [
+     128,
+     32
+    ],
+    "in": 2048,
+    "out": 128
+   }
+  ],
+  "head_source": "checkpoint",
+  "lora_target_modules": "(.*(language_model).*(down_proj|gate_proj|up_proj|k_proj|q_proj|v_proj|o_proj).*$|.*(custom_text_proj).*$)",
+  "width_equals_backbone": null,
+  "head_in": 2048,
+  "head_out": 128,
+  "backbone_hidden_source": "head fan-in"
+ },
+ "ColModernVBERT": {
+  "repo": "ModernVBERT/colmodernvbert",
+  "d": 128,
+  "backbone_hidden": 768,
+  "has_projection": true,
+  "head_params": [
+   {
+    "name": "model.custom_text_proj.lora_B.weight",
+    "shape": [
+     128,
+     32
+    ],
+    "in": 768,
+    "out": 128
+   }
+  ],
+  "head_source": "checkpoint",
+  "lora_target_modules": "(.*(text_model).*(Wo|Wqkv|Wi).*$|.*(custom_text_proj).*$)",
+  "width_equals_backbone": null,
+  "head_in": 768,
+  "head_out": 128,
+  "backbone_hidden_source": "head fan-in"
+ },
+ "ColSmol": {
+  "repo": "vidore/colSmol-500M",
+  "d": 128,
+  "backbone_hidden": 960,
+  "has_projection": true,
+  "head_params": [
+   {
+    "name": "linear.weight",
+    "shape": [
+     128,
+     960
+    ],
+    "in": 960,
+    "out": 128
+   }
+  ],
+  "head_source": "base vidore/ColSmolVLM-Instruct-500M-base",
+  "lora_target_modules": "(.*(text_model).*(down_proj|gate_proj|up_proj|k_proj|q_proj|v_proj|o_proj).*$|.*(custom_text_proj).*$)",
+  "width_equals_backbone": false,
+  "head_in": 960,
+  "head_out": 128
+ }
+}
