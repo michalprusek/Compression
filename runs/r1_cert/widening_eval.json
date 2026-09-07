@@ -1,0 +1,39 @@
+{
+ "label": "colmodernvbert-pre",
+ "parent": "colmodernvbert",
+ "floor": {
+  "fraction": 0.7,
+  "value": 0.2984451921222773,
+  "parent_full": 0.4263502744603962,
+  "pre_full": 0.45476730292746465,
+  "pct_of_parent": 1.0666518357541437,
+  "informative": true
+ },
+ "descriptors": {
+  "pre": {
+   "usable_width_pct": 30.8,
+   "share": 0.30445560812950134
+  },
+  "parent": {
+   "usable_width_pct": 55.9,
+   "share": 0.06883041560649872
+  }
+ },
+ "binarization": {
+  "pre_deficit": -0.00754475736833804,
+  "parent_deficit": 0.03759335299433264,
+  "pre_regime": "WIDE",
+  "parent_regime": "NARROW"
+ },
+ "P2_moves_toward_wide": {
+  "holds": true,
+  "shrank_by": 0.04513811036267068
+ },
+ "cells": {
+  "bin": 0.4623120602958027,
+  "eq1": 0.42134064114126596,
+  "eq2": 0.406511801437103,
+  "eq3": 0.4416127626159417,
+  "full": 0.45476730292746465
+ }
+}

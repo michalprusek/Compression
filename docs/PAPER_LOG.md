@@ -2672,3 +2672,43 @@ represent more faithfully. It is not a defect of this experiment -- the rows pre
 the paper makes no ordering claim in prose, but it contaminates 4b-v2's cross-fit deltas (its
 two OUT pairs are the largest in the matrix at +-0.03) and it should be checked before any
 ordering claim is made.
+
+### Round 14, THE CONVERSE MANIPULATION LANDED (2026-09-07 16:15)
+
+`scripts/r1_eval_widening.py` applies `PREREGISTRATION_widening_RULE.md` verbatim; artifact
+`runs/r1_cert/widening_eval.json`. ColModernVBERT scored on its 768-dimensional backbone hidden
+states instead of its head's 128-d output, ViDoRe at 19k, 2,419 queries:
+
+| | parent (projected, 128-d) | pre-projection (768-d) |
+|---|---|---|
+| uncompressed nDCG@10 | 0.4264 | **0.4548** (107% of parent) |
+| $8\times$ binarization deficit | **+0.0376 (NARROW)** | **$-$0.0075 (WIDE)** |
+| usable width | 55.9% | **30.8%** |
+| mean-direction share | 0.069 | **0.304** |
+| bytes/page | 128 KB | 767 KB |
+
+**The quality floor was cleared by a wide margin, and in the direction nobody planned for**: the
+un-projected index is a BETTER retriever than its parent, not a worse one, so the "only the row
+space of W_proj was trained" worry does not bite. **P2 holds**: removing the head moved the 8x
+binarization deficit from +0.0376 to $-$0.0075, a shrink of 0.045, and $-$0.0075 is inside the
+wide bin (which spans $-$0.001 to +0.002 across the three wide checkpoints). P3 does not arise.
+
+**The head claim is now closed in both directions.** Give a head-less wide checkpoint a
+projection (prefix truncation) and it becomes narrow, on all four encoders truncated. Remove a
+narrow checkpoint's projection and it becomes wide. The two manipulations are inverses of each
+other because `head_taxonomy.json` establishes that "no projection" IS the wide condition.
+
+Which descriptor was right: the width rule predicted WIDE (30.8%, below all three wide
+checkpoints' 33.6-40.1%) and the share rule declined (0.304, between its 0.15 and 0.50). **The
+width rule was right on a manipulated checkpoint**, which is consistent with what the paper
+already says about their reaches -- usable width orders WITHIN a construction, the share ACROSS
+native checkpoints -- and this is a construction, not a native checkpoint.
+
+One more thing the numbers say: the pre-projection index's EigQ ordering is inverted
+(EigQ-3 loses 0.0132, EigQ-2 0.0483, EigQ-1 0.0334), exactly as 4b-v2's and Tomoro-8B's are and
+none of the narrow encoders' are. The manipulated checkpoint behaves like a wide one on the
+operator axis too, not only on binarization.
+
+Next, per the RULE: ColNomic 7B's 3,584-dimensional backbone states, which are WIDER than every
+checkpoint the paper calls wide. ~156 GB of int8 cache, so `/data2` (668 GB free), not `/data`
+(151 GB).
