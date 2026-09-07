@@ -41,10 +41,10 @@
 
 \begin{document}
 
-\title{Compression Tolerance Belongs to the Checkpoint, Not to the Corpus}
+\title{Compression Tolerance Belongs to the Encoder Head, Not to the Corpus}
 % The running head used to drop "Not to the Corpus", so five odd pages advertised only the half
 % of the claim the paper argues FOR, while half its evidence goes to the half it argues against.
-\titlerunning{Compression Tolerance Belongs to the Checkpoint, Not the Corpus}
+\titlerunning{Compression Tolerance Belongs to the Encoder Head, Not the Corpus}
 
 % ECIR reviews double-blind. Flip this to \anontrue for the submitted PDF and back for the
 % camera-ready; a toggle rather than a manual edit, so the author block cannot be half-restored.
@@ -92,15 +92,10 @@ Late-interaction retrievers keep one vector per image patch instead of one per p
 them the most accurate single-stage option for visual document retrieval, and it makes their
 indexes tens to hundreds of times larger than a dense one. Every deployment therefore
 compresses, and must decide how far it can go and whether that answer has to be re-measured
-for each collection. We show that compression tolerance belongs to the
-checkpoint, not to the corpus: a recipe can be certified once and shipped with the weights. The
-usual evidence that a ratio is harmless, a significance test that finds no difference, gets
-easier to obtain the smaller the evaluation; on 92 queries it passes configurations losing five
+for each collection. We show that compression tolerance belongs to the encoder head, not to the corpus: a recipe can be certified once and shipped with the weights. The usual evidence, a significance test that finds no difference, gets easier the smaller the evaluation; on 92 queries it passes configurations losing five
 times our margin. We replace it with a pre-registered non-inferiority \emph{certificate} that
-the loss stays under one nDCG@10 point, and certify five operators on eleven encoders and three public corpora. The encoders fall into two regimes: the wide ones (2{,}560--4{,}096 dimensions) certify $8\times$ binarization, the narrower ones (128 to 320 dimensions) stop between $2\times$ and $6\times$, among them two heads trained by a third party on the wide encoders' own backbones.
-The split is causal: truncating the widest encoder to 128 dimensions, with no
-change to weights or training data, moves it into the narrow regime. It tracks how concentrated
-a checkpoint's token energy is, a quantity read from cached embeddings before any retrieval. The corpus does not move the regime: on a slide benchmark of a different
+the loss stays under one nDCG@10 point, and certify five operators on eleven encoders and three public corpora. The encoders fall into two regimes: the wide ones (2{,}560--4{,}096 dimensions) certify $8\times$ binarization, the narrower ones (128 to 320 dimensions) stop between $2\times$ and $6\times$.
+The split sits in the head, the output projection whose token geometry we read from cached embeddings before any retrieval: truncating a wide encoder's output to 128 dimensions, with no change to weights or training data, moves it into the narrow regime, on all four encoders we truncate, while neither the backbone family nor the model size moves it. The corpus does not move the regime: on a slide benchmark of a different
 layout we pre-registered each encoder's regime and confirmed it seven of seven, one of them at the nominal level only, and over the
 eight-fold growth in corpus size that carries full query power, drift is certified below a third
 of an nDCG point. Only recipes sitting on the margin flip between corpora.
@@ -120,9 +115,7 @@ compress before retrieval quality suffers.
 
 Who has to answer that question depends on what kind of fact the answer is. If tolerance is a
 fact about the collection, every deployment needs its own study and must repeat it as the
-collection grows. If it is a fact about the encoder, its author measures once
-and everyone else inherits the result. We find the latter. Compression tolerance belongs to the
-checkpoint, not to the corpus: a recipe can be certified once and shipped with the weights. What
+collection grows. If it is a fact about the encoder, its author measures once and everyone else inherits the result. We find the latter, and locate it: compression tolerance belongs to the encoder head, not to the corpus: a recipe can be certified once and shipped with the weights. What
 transfers is the \emph{regime}, the band of compression ratios an encoder certifies, rather than
 every individual recipe: a recipe whose loss sits on the margin can flip between corpora, and
 nine of ours did.
@@ -134,8 +127,7 @@ test that finds nothing gets \emph{easier} the weaker the experiment, so a small
 clear any ratio. A non-inferiority
 test~\cite{sakai2025equiv,schuirmann1987tost} takes as its null hypothesis that the loss is
 \emph{at least} a margin $\delta$, so rejecting it is positive evidence that the loss is smaller.
-We set $\delta$ to one nDCG@10 point, 0.01, and pre-registered margin and test before collecting
-any scale data.
+We set $\delta$ to one nDCG@10 point, 0.01, and pre-registered margin and test before any scale data.
 
 \emph{Contributions.} We compose recipes from four standard operators, token pooling, principal
 component analysis (PCA), product quantization (PQ) and 1-bit binarization, plus a fifth
@@ -143,10 +135,7 @@ transplanted from transform coding as a control, and certify each on eleven enco
 scores and the table scripts\ifartifact{} are at \url{\artifacturl}.\else{} will be released upon
 publication.\fi}
 We make three claims.
-\textbf{(i)~Tolerance is set by the checkpoint, and we show it by manipulation.} The eleven encoders fall into two regimes: the three wide ones (2{,}560--4{,}096 dimensions) certify $8\times$ binarization and the eight narrower ones (128 to 320 dimensions) stop between $2\times$ and $6\times$, two of them 320-dimensional heads on the wide encoders' own backbones.
-Prefix-truncating a wide checkpoint to 128 dimensions moves it into the narrow regime with
-nothing else changed. The split tracks how concentrated a checkpoint's token energy is, read from
-cached embeddings before any retrieval, and a stronger operator lifts the narrow encoders only to $2.7$--$6.3\times$, so the gap is not an artifact of weak operators.
+\textbf{(i)~Tolerance is set by the encoder head, and we show it by manipulation.} Prefix-truncating a wide encoder's output to 128 dimensions, with nothing else changed, moves it into the narrow regime, on each of the four encoders we truncate; third-party 320-dimensional heads on two wide encoders' own backbone families land narrow, and a smaller backbone under the same head does not move. The eleven encoders fall into two regimes, three wide ones (2{,}560--4{,}096 dimensions) certifying $8\times$ binarization and eight narrower ones (128 to 320) stopping between $2\times$ and $6\times$; the split tracks how concentrated the head's token energy is, and a stronger operator lifts the narrow encoders only to $2.7$--$6.3\times$.
 \textbf{(ii)~The corpus does not move the regime.} On a third corpus of a different layout we
 pre-registered each encoder's regime and confirmed it seven of seven; over the eight-fold
 growth in corpus size that carries full query power, drift is certified below \driftCeil{} nDCG
@@ -169,12 +158,12 @@ S(Q,D)\;=\;\sum_{i=1}^{n_q}\,\max_{1\le j\le n_d}\,\langle \mathbf{q}_i,\mathbf{
 so each query term contributes the similarity of the one patch that matches it best. That is
 why a query about one table cell can align with the region carrying it, and why the whole
 point set must be stored: $n_d \cdot d \cdot b$ bytes per page for $n_d$ patches of
-$d$ dimensions at $b$ bytes each. Quality is measured throughout as nDCG@10, the normalized discounted cumulative gain of the top ten results, which moves only when compression changes the top-ten ranking. Our margin $\delta$ is one
+$d$ dimensions at $b$ bytes each. Quality is measured throughout as nDCG@10, the normalized discounted cumulative gain of the top ten results. Our margin $\delta$ is one
 point of it, 0.01.
 
 \emph{The deployment setting.} Deployments in scope hold $10^2$ to $10^5$ pages and
 answer a query by scoring every page exhaustively, so approximate nearest-neighbour search is
-unnecessary, and retrieval is \emph{single-stage}: no cross-encoder re-scores the top pages. A 128-dimensional index sustains this at tens of milliseconds for 19{,}000 pages. What it buys is footprint, not speed: at 150{,}000 pages, where our sweep ends, a 128-dimensional
+unnecessary, and retrieval is \emph{single-stage}: no cross-encoder re-scores the top pages. What it buys is footprint, not speed: at 150{,}000 pages, where our sweep ends, a 128-dimensional
 index is \gbNarrow\,GB and ColEmbed's \gbWide\,GB against \gbDense\,GB for a dense one, and
 certified recipes bring them to 11 and 59\,GB.
 
@@ -197,12 +186,7 @@ compression survives corpus growth, and a mechanism predicts that it should not:
 grows, the score gaps around the top ranks narrow, so a low-dimensional index loses accuracy
 that a full-width one keeps~\cite{reimers2021curse}. CoRECT sweeps 10\,K to 100\,M passages for
 single-vector text bi-encoders and finds the best compression method
-model-dependent~\cite{caspari2026corect}. Its ladder shapes ours, but it asks which method wins, not how far a checkpoint can be pushed, and its safety verdict is a failure to reject, as are others'~\cite{reneuir2022,hakaribench2026,colbandit2026}. The IR evaluation literature has made
-both halves of that case, that a non-significant result at low power says
-little~\cite{sakai2016power,urbano2019significance} and that a family of tests needs correction
-for multiplicity~\cite{carterette2012multiple}, and has proposed non-inferiority tests for the
-claim that a cheaper system is good enough~\cite{sakai2025equiv}; the certificate builds on all
-three. One pruning study applies a two-sided equivalence test at $\pm0.05$ nDCG@10 to pruned
+model-dependent~\cite{caspari2026corect}. Its ladder shapes ours, but it asks which method wins, not how far a checkpoint can be pushed, and its safety verdict is a failure to reject, as are others'~\cite{reneuir2022,hakaribench2026,colbandit2026}. The IR evaluation literature has made both halves of that case, that a non-significant result at low power says little~\cite{sakai2016power,urbano2019significance} and that a family of tests needs correction~\cite{carterette2012multiple}, and has proposed non-inferiority tests for the cheaper-system claim~\cite{sakai2025equiv}; the certificate builds on all three. One pruning study applies a two-sided equivalence test at $\pm0.05$ nDCG@10 to pruned
 text ColBERT~\cite{schlatt2026pruning}; ours is one-sided, pre-registered at $0.01$ and swept
 over scale. We know of no work combining visual late interaction, swept corpus size, composed
 post-hoc recipes and certification~\cite{lirworkshop2026}.
@@ -252,9 +236,7 @@ width $=k_{90}/(d-1)$, on 200 int8 ViDoRe pages.}
 \end{table}
 
 \emph{Encoders.} The eleven checkpoints of \cref{tab:models} were chosen to vary token width, backbone family and license. ColModernVBERT~\cite{modernvbert2025}, a 250M-parameter bidirectional encoder with no language-model decoder, is the one checkpoint whose behaviour cannot be explained by the decoder lineage the other narrow encoders share. ColSmol~\cite{colsmol2025}, a 500M low-rank-adapter (LoRA) fine-tune of SmolVLM (MIT), adds a sixth backbone family. Tomoro-8B and Tomoro-4B~\cite{tomoro2026}, 320-dimensional heads trained by a third party (Apache-2.0) on the Qwen3-VL backbones of ColEmbed and 4b-v2, put two natively trained widths on one backbone, the test of \cref{sec:checkpoint}. ColQwen is ColNomic's backbone sibling, both being LoRA fine-tunes of Qwen2.5-VL~\cite{qwen25vl}, so that pair varies only the fine-tune; ColNomic-3B, the same vendor's fine-tune of the 3B backbone, varies only model size. ColPali~v1.3~\cite{faysse2025colpali} and
-NemoRet~\cite{nemoretriever2025} add PaliGemma-3B and a bidirectional Llama-3.2 backbone (NemoRet's 1B sibling appears only as a ladder). NemoRet and 4b-v2~\cite{colembed2026} are two further wide
-checkpoints at 3{,}072 and 2{,}560 dimensions, 4b-v2 the only release sitting between the wide
-and narrow bins. A twelfth ``checkpoint'' keeps the first 128 coordinates of every ColEmbed token, the manipulation of \cref{sec:checkpoint}. The grid is deliberately incomplete (\cref{tab:models}): all twelve run on ViDoRe, nine on MMDocIR and eleven on the slides, claims about \emph{growth} rest on fewer.
+NemoRet~\cite{nemoretriever2025} add PaliGemma-3B and a bidirectional Llama-3.2 backbone (NemoRet's 1B sibling appears only as a ladder). NemoRet and 4b-v2~\cite{colembed2026} are two further wide checkpoints at 3{,}072 and 2{,}560 dimensions. A twelfth ``checkpoint'' keeps the first 128 coordinates of every ColEmbed token, the manipulation of \cref{sec:checkpoint}. The grid is deliberately incomplete (\cref{tab:models}): all twelve run on ViDoRe, nine on MMDocIR and eleven on the slides, claims about \emph{growth} rest on fewer.
 
 \emph{Corpora, and how the corpus grows.} Every reported score is on public data.
 ViDoRe~v3~\cite{vidore3} supplies the scale sweep from its English queries, and
@@ -268,7 +250,7 @@ Its minimum detectable effect, the smallest loss the paired test would notice at
 2.6 nDCG points at the median and 11 at worst, so it can \emph{describe} how a deficit moves
 with size but certify only where the paired variance is near zero. The \emph{high-power set} is
 the reverse: the full 2{,}419-query ViDoRe pool at 19k, 40k and 150k pages, plus MMDocIR, and
-every certificate along the scale axis rests on it. The sweep's queries are also 5--7 points easier (their relevant pages had to fit the smallest pool), so its sizes from 8k up are confirmatory only.
+every certificate along the scale axis rests on it. The sweep's queries are also 5--7 points easier, so its sizes from 8k up are confirmatory only.
 
 \emph{Evaluation substrate.} All retrieval is an exhaustive exact scan; nDCG@10 is primary,
 recall@10 and mean reciprocal rank (MRR@10) secondary and track it throughout. Compression is applied offline to
@@ -313,14 +295,13 @@ disagreement reverses: we refuse none of the \biteWideNS{} configurations the co
 test passes, and of the \biteWideWorse{} it calls significantly worse, \biteWideRescued{}
 certify as non-inferior.
 
-\section{Tolerance Belongs to the Checkpoint}\label{sec:checkpoint}
+\section{Tolerance Belongs to the Encoder Head}\label{sec:checkpoint}
 
-All numbers below are nDCG@10 deficits, uncompressed minus compressed, unless stated. The
-largest effect in the study is that the checkpoint decides what a compressed index can afford.
+All numbers below are nDCG@10 deficits, uncompressed minus compressed, unless stated. The largest effect in the study is that the encoder decides what a compressed index can afford, and the manipulations below place the decision in its head.
 At $8\times$ binarization, with only the encoder varied, the three wide checkpoints lose
 between $-0.001$ and $+0.002$ and all certify, while the eight narrower ones lose 0.007 to 0.038 and none certifies it under correction. Under the four classic operators the 128-dimensional encoders certify
 nothing beyond pooling at $2\times$ under correction, while ColEmbed still holds \stackRetWide{}\% of its quality at
-$124\times$ (25\,KB per page; uncertified, deficit 0.012).
+$124\times$ (uncertified, deficit 0.012).
 \Cref{tab:cert} lists the largest certified ratios.
 
 \begin{table}[tb]
@@ -350,8 +331,8 @@ magnitude, and that is cheap exactly when magnitude is concentrated in a few dir
 
 \emph{A native test of both readings.} ColSmol was added under a rule filing both before scoring. At \csWidth\% usable width it sits inside the band, where the width rule predicted a deficit near the margin and missed by more than twice; its share of \csShare{} predicted narrow, and narrow it is: binarization loses \csBin{}, EigQ-3 certifies, and on MMDocIR, scored outside the pre-registered family as a check, the two lose \csMMBin{} and \csMMEigThree{}.
 
-\emph{Three manipulations: width.} The split can be tested inside one checkpoint by prefix-truncating ColEmbed to its first 128 coordinates and re-normalizing. Its usable width rises monotonically as it narrows, from 40.1\% at 4{,}096 dimensions to 78.7\% at 128. We recorded the prediction before running the slice: the truncation should stop certifying the $8\times$
-binarization its parent certifies at the $p$-floor. It does: the slice (0.574 against the parent's 0.635) loses 0.047 to binarization on the int8 battery (0.078 on the fp16 ladder of \cref{fig:doseresp}) where the parent loses $-0.001$, and certifies no more than the native narrow encoders do. Nothing changed but the coordinates kept, so the contrast is a manipulation inside one checkpoint, and it reproduces on MMDocIR (0.002 for the parent, 0.060 for the truncation).
+\emph{Three manipulations: width.} The head is the output projection; its token geometry is what \cref{tab:models} reads. Whether the split sits there can be tested inside one checkpoint by prefix-truncating ColEmbed's output to its first 128 coordinates and re-normalizing. Its usable width rises monotonically as it narrows, from 40.1\% at 4{,}096 dimensions to 78.7\% at 128. We recorded the prediction before running the slice: the truncation should stop certifying the $8\times$
+binarization its parent certifies at the $p$-floor. It does: the slice (0.574 against the parent's 0.635) loses 0.047 to binarization on the int8 battery (0.078 on the fp16 ladder of \cref{fig:doseresp}) where the parent loses $-0.001$, and certifies no more than the native narrow encoders do. Nothing changed but the coordinates kept, so the contrast is a manipulation of the head inside one checkpoint, and it reproduces on MMDocIR (0.002 for the parent, 0.060 for the truncation).
 \begin{figure}[tb]
 \centering
 \includegraphics[width=0.84\linewidth]{figures/fig_doseresp}
@@ -364,7 +345,7 @@ slices of the int8 cache, widths on the int8 cache; re-quantizing would flip the
 
 Sweeping the width (\cref{fig:doseresp}) turns two bins into a curve, and repeating the sweep on the other wide checkpoints, with the prediction filed first that the margin is crossed inside the same band, shows what transfers: monotonicity does, the band does not. ColEmbed's deficit rises from $+0.001$ at 4{,}096 dimensions to $+0.078$ at 128 and crosses the margin at 59--67\% usable width; NemoRet's crosses at \ladderNR\%, the band's upper edge, its 1B sibling's at \ladderOneB\%, the lower edge, and 4b-v2's at \ladderFourB\%, far below it, losing \fourBTop{} at width 128 where ColEmbed loses \ceTop{}. Because a prefix moves usable width and $d$ together, a second trajectory is needed to tell them apart. Refitting PCA-$k$ reaches each $d$ at a lower usable width than the prefix and tolerates more there (PCA-128 at 72\% loses 0.015, the 256-prefix at 73\% loses 0.034): at equal $d$ the spectrum decides, at equal spectrum $d$ does not.
 
-\emph{Backbone, and size.} The two 320-dimensional heads, filed narrow by the same rule as ColSmol, put two natively trained widths on one backbone, and the regime follows the head: on Qwen3-VL-8B, ColEmbed certifies $8\times$ at $-0.001$ while Tomoro-8B refuses it at \tsEightBin{} and stops at $\tsEightHead\times$ under correction; on Qwen3-VL-4B, 4b-v2 certifies $8\times$ while Tomoro-4B loses \tsFourBin{} and reaches only the nominal level ($p=\tsFourBinP$). Their deficits fall between the wide bin's ($\le 0.002$) and the narrow bin's ($\ge 0.011$), as their usable widths (\tsFourWidth{} and \tsEightWidth\%) fall at the band's edge: the two bins are the ends of one ordering. Model size alone moves neither: ColNomic's 3B sibling reads \cnbWidth\% and lands narrow beside the 7B (binarization \cnbBin{}, EigQ-2 certified), though its share, \cnbShare{}, sits above the 0.15 its rule had fixed as narrow and drew no verdict, so the ordering survives the size change and the threshold does not.
+\emph{Backbone family, and size.} The two 320-dimensional heads, filed narrow by the same rule as ColSmol, put two natively trained widths on one backbone family (each vendor fine-tunes the whole model, so the pairs share pretraining and architecture, not weights), and the regime follows the head: on Qwen3-VL-8B, ColEmbed certifies $8\times$ at $-0.001$ while Tomoro-8B refuses it at \tsEightBin{} and stops at $\tsEightHead\times$ under correction; on Qwen3-VL-4B, 4b-v2 certifies $8\times$ while Tomoro-4B loses \tsFourBin{} and reaches only the nominal level ($p=\tsFourBinP$). Their deficits fall between the wide bin's ($\le 0.002$) and the narrow bin's ($\ge 0.011$), as their usable widths (\tsFourWidth{} and \tsEightWidth\%) fall at the band's edge: the two bins are the ends of one ordering. Model size alone moves neither, on the one certified pair we have: ColNomic's 3B sibling reads \cnbWidth\% and lands narrow beside the 7B (binarization \cnbBin{}, EigQ-2 certified), though its share, \cnbShare{}, sits above the 0.15 its rule had fixed as narrow and drew no verdict, so the ordering survives the size change and the threshold does not.
 
 \emph{Is the wall the encoder or the operators?} The objection is that the narrow encoders may
 be compressible too, and our operators merely unable to exploit them. EigQ (\cref{sec:setup})
@@ -376,11 +357,7 @@ Part of the wall was the operators, but no 128-dimensional encoder certifies pas
 
 \emph{A third corpus, predicted in advance.} The two corpora above are both collections of
 document pages, so we added a third of a different layout: \slidesPages{} slide pages from
-\slidesDecks{} decks with \slidesQueries{} queries~\cite{realmmrag2025}; its queries are
-generated by a vision-language model and filtered by a language model, one gold slide each, a
-weaker labelling than the other two corpora that a paired within-query certificate cancels to
-first order. Before embedding a single slide we pre-registered, in a committed file, each encoder's regime as read from its
-ViDoRe certificate, the recipes allowed to lapse without falsifying the prediction, and the size of the test family. All \slidesMatch{} regimes held, and so did ColSmol's and the two Tomoro heads', filed later under their own rules (ColSmol's binarization loses \csSlidesBin{}; its EigQ-3 misses even the nominal level at $p=\csSlidesEigP{}$). The three wide checkpoints certify $8\times$ binarization (deficits \slidesBinCE{}, \slidesBinNR{} and \slidesBinFourB{}, the last at $p=\slidesFourBp{}$, corrected until the later checkpoints grew the family past it, a cost the later rules priced in advance); the four pre-registered narrow ones do not (\slidesBinNarrowLo{}--\slidesBinNarrowHi{}). Every corrected certificate that lapsed was either pre-registered as at risk (ColNomic's EigQ-2, ColModernVBERT's EigQ-3, ColPali's pooling) or fell to nominal on power rather
+\slidesDecks{} decks with \slidesQueries{} queries~\cite{realmmrag2025}; its queries are VLM-generated and LLM-filtered with one gold slide each, a weaker labelling that a paired within-query certificate cancels to first order. Before embedding a single slide we pre-registered each encoder's regime, the recipes allowed to lapse, and the size of the test family. All \slidesMatch{} regimes held, and so did ColSmol's and the two Tomoro heads', filed later under their own rules (ColSmol's binarization loses \csSlidesBin{}; its EigQ-3 misses even the nominal level at $p=\csSlidesEigP{}$). The three wide checkpoints certify $8\times$ binarization (deficits \slidesBinCE{}, \slidesBinNR{} and \slidesBinFourB{}, the last at $p=\slidesFourBp{}$, corrected until the later checkpoints grew the family past it, a cost the later rules priced in advance); the four pre-registered narrow ones do not (\slidesBinNarrowLo{}--\slidesBinNarrowHi{}). Every corrected certificate that lapsed was either pre-registered as at risk (ColNomic's EigQ-2, ColModernVBERT's EigQ-3, ColPali's pooling) or fell to nominal on power rather
 than effect (ColQwen's and ColPali's EigQ-3, deficits under 0.005 at \slidesQueries{}
 queries). Every narrow binarization and EigQ deficit is \emph{larger} on this easier corpus, where a swap for a near-duplicate slide costs a rank-one gold more.
 
@@ -423,8 +400,7 @@ verdicts hold at the nominal level, outside the battery: EigQ-3 certifies at eve
 where it is still inside the margin. Its usable width, 71.7\%, sits in the narrow band.
 
 \emph{What does move: recipes on the margin.} Between ViDoRe at 19k and MMDocIR, ten recipes
-change verdict, nine on released encoders and one on the truncation control. Three are token
-pooling, whose corpus sensitivity is a layout fact. Six are nominal-only certificates that
+change verdict, nine on released encoders and one on the truncation control. Three are token pooling, a layout fact. Six are nominal-only certificates that
 lapse, and one, ColNomic's EigQ-2, is a Bonferroni-corrected certificate whose corrected ratio
 drops from $4\times$ to $2.7\times$ across the change (\cref{tab:cert}). None moved an encoder's regime, the one falsifier the claim names. Pooling aside (a pool25 certificate flipped at a deficit of \bufferPoolFlip{}),
 every recipe certified on ViDoRe at 19k with a deficit of at most \bufferB{} stayed certified
@@ -443,13 +419,11 @@ corpus it saw.
 % operating rules below and the full table ships with the artifact.
 
 \emph{Operating rules.} Certify per checkpoint, and ship the recipe and its fitted basis with
-the weights. Re-certify after an order of magnitude of growth, beyond the eight-fold span
-\cref{sec:corpus} bounds, and re-certify any pooling recipe, and any recipe whose deficit
-exceeded \bufferB{}, before a new corpus. Certify the recipe, not the operator: we pre-registered EigQ-1 as beating binarization at equal bytes everywhere and were wrong on nine of eleven. Speed is not what it buys: EigQ-$b$ scans ColNomic's 19{,}000 pages in 45.3 against 47.6\,ms on an L40S, but the three wide encoders' certified binarization (timed at 500 pages) runs \latGpuSlow{} times \emph{slower} there and \latCpuFast{} times faster on the CPU, where binary indexes belong until packed kernels mature. At 19k pages under Apache-2.0, ColNomic's EigQ-3 was the default (0.610 nDCG@10 at 106\,KB per page); Tomoro-8B's EigQ-2 reaches \tsEightFull{} at \tsEightEigTwoKB{}\,KB, two points more at the same bytes. ColEmbed's certified index is 380\,KB per page against that \tsEightEigTwoKB{}: $\ceOverTsBytes\times$ the bytes for 0.6 nDCG points.
+the weights. Re-certify after an order of magnitude of growth (beyond the eight-fold span \cref{sec:corpus} bounds), and re-certify pooling and any recipe whose deficit exceeded \bufferB{} before a new corpus. Certify the recipe, not the operator: we pre-registered EigQ-1 as beating binarization at equal bytes everywhere and were wrong on nine of eleven. Speed is not what it buys: EigQ-$b$ scans ColNomic's 19{,}000 pages in 45.3 against 47.6\,ms on an L40S, but the three wide encoders' certified binarization (timed at 500 pages) runs \latGpuSlow{} times \emph{slower} there and \latCpuFast{} times faster on the CPU, where binary indexes belong until packed kernels mature. At 19k pages under Apache-2.0, ColNomic's EigQ-3 was the default (0.610 nDCG@10 at 106\,KB per page); Tomoro-8B's EigQ-2 reaches \tsEightFull{} at \tsEightEigTwoKB{}\,KB, two points more at the same bytes. ColEmbed's certified index is 380\,KB per page against that \tsEightEigTwoKB{}: $\ceOverTsBytes\times$ the bytes for 0.6 nDCG points.
 
 \emph{Limitations.} On \emph{scope}: past 40k pages the sweep is ColNomic's
 alone, though the certificates at 150k are three encoders'; it draws only ViDoRe's English
-queries, where the certificates span all 2{,}419; and it changes distractor domain. The wide regime's three members are all NVIDIA releases; against that, third-party heads on two of their backbones land narrow, the truncation manipulation runs \emph{inside} one checkpoint, and ColModernVBERT, neither NVIDIA's nor decoder-based, lands narrow as predicted. The crossing band is ColEmbed's: the NemoRet ladders cross at its edges, 4b-v2's at \ladderFourB\%, and ColSmol, a native checkpoint inside it, is narrow. ColEmbed's published index was built in a software environment we can no longer reproduce; re-embedded in the one we have, it scores \sdpaFull{} against \ceFullWideFour{} and its $8\times$ binarization loses \sdpaBinDef{} against $-0.0009$, so the headline certificate survives the change, while the basis behind its two uncertified PCA rows was overwritten and a refit lands within \reproPQ{} of them. On \emph{external validity}: three public collections plus a text
+queries, where the certificates span all 2{,}419; and it changes distractor domain. The wide regime's three members are all NVIDIA releases; against that, third-party heads on two of their backbone families land narrow, the truncation manipulation runs \emph{inside} one checkpoint, and ColModernVBERT, neither NVIDIA's nor decoder-based, lands narrow as predicted. The crossing band is ColEmbed's: the NemoRet ladders cross at its edges, 4b-v2's at \ladderFourB\%, and ColSmol, a native checkpoint inside it, is narrow. ColEmbed's published index was built in a software environment we can no longer reproduce; re-embedded in the one we have, it scores \sdpaFull{} against \ceFullWideFour{} and its $8\times$ binarization loses \sdpaBinDef{} against $-0.0009$, so the headline certificate survives the change, while the basis behind its two uncertified PCA rows was overwritten and a refit lands within \reproPQ{} of them. On \emph{external validity}: three public collections plus a text
 encoder outside the modality, a stop at 150{,}000 pages, and exhaustive scoring, so we are
 silent on approximate search~\cite{dhulipala2024muvera}; every operator is post-hoc, leaving
 training-time alternatives such as
@@ -460,9 +434,7 @@ Qwen3-VL-Embedding-8B~\cite{qwen3vlembed} index re-ranked at depth 20 by its 8B 
 model and
 7.1\,s per query against 47.6\,ms, a $150\times$ gap.
 
-\emph{Conclusion.} Compression tolerance belongs to the checkpoint, not to the corpus: a recipe
-can be certified once and shipped with the weights. The sharpest evidence is a manipulation
-inside one checkpoint; the instrument that makes the claim testable is a pre-registered
+\emph{Conclusion.} Compression tolerance belongs to the encoder head, not to the corpus: a recipe can be certified once and shipped with the weights. The sharpest evidence is a manipulation of the head inside one checkpoint; the instrument that makes the claim testable is a pre-registered
 non-inferiority certificate.
 
 \bibliographystyle{splncs04}
