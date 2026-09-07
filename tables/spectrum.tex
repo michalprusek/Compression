@@ -8,6 +8,9 @@ NemoRet (4B) & {\tiny\texttt{llama-nemoretriever-colembed-3b-v1}} & 3072 & NVIDI
 % runs/r1_cert/usable_width.json (int8, 200 ViDoRe pages, seed 0), prediction filed before scoring.
 4b-v2 (4B) & {\tiny\texttt{nemotron-colembed-vl-4b-v2}} & 2560 & CC-BY-NC & 19k/40k & 860 & 33.6\% \\
 ColNomic (7B) & {\tiny\texttt{colnomic-embed-multimodal-7b}} & 128 & Apache-2.0 & 150k/150k & 102 & 80.3\% \\
+% 2026-09-06 (C33): the 7B's size sibling, same head and lineage; k90 / usable width from usable_width.json
+% (int8, 200 ViDoRe pages, seed 0): 99 / 78.0%; mean-direction share 0.181 (above the rule's 0.15).
+ColNomic-3B (3B) & {\tiny\texttt{colnomic-embed-multimodal-3b}} & 128 & Apache-2.0 & --/19k & 99 & 78.0\% \\
 ColQwen (3B) & {\tiny\texttt{vidore/colqwen2.5-v0.2}} & 128 & non-comm. & 19k/150k & 96 & 75.6\% \\
 ColPali (3B) & {\tiny\texttt{vidore/colpali-v1.3}} & 128 & Gemma & --/19k & 88 & 69.3\% \\
 % 2026-09-04: the one encoder with no LLM decoder (250M bidirectional); its 55.9% sits below the
