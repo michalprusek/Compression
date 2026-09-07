@@ -49,13 +49,28 @@ vidore_label () {
       runs/r1_frontier.csv
 }
 
+FAILED=0
+
 fit_one () {
-  local m=$1 py=${VENV[$m]}
-  local out="data/index/vidore_v3/$m/_r1_fits/resq_k${K}_b2.npz"
-  if [ -f "$out" ]; then log "codec present, skipping fit ($m)"; return 0; fi
-  log "fit codec K=$K bits=$BITS  ($m)"
-  $py -u scripts/r1_fit_resq.py --model "$m" --dataset vidore_v3 --point all \
-      --bits "$BITS" --k "$K" || { log "!! fit failed $m"; return 1; }
+  local m=$1 py=${VENV[$m]} b missing=""
+  # EVERY requested bit width, not just one: the smoke stage fits b2 alone, and testing only b2
+  # made a later two-bit fit a silent no-op whose missing b1 codec then killed scoring for that
+  # checkpoint entirely -- zero of its two pre-registered cells, and the script still exited 0.
+  for b in ${BITS//,/ }; do
+    [ -f "data/index/vidore_v3/$m/_r1_fits/resq_k${K}_b${b}.npz" ] || missing="$missing $b"
+  done
+  if [ -n "$missing" ]; then
+    log "fit codec K=$K bits=$missing  ($m)"
+    $py -u scripts/r1_fit_resq.py --model "$m" --dataset vidore_v3 --point all \
+        --bits "$(echo $missing | tr ' ' ,)" --k "$K" \
+        || { log "!! fit failed $m"; FAILED=1; return 1; }
+  else
+    log "codecs present for bits [$BITS] ($m)"
+  fi
+  # Every checkpoint gets the sanity check, with the width read from the codec rather than
+  # hard-coded, so it applies to the 320-d and wide arms too.
+  $py scripts/r1_check_resq_codec.py --model "$m" --bits "$BITS" --k "$K" \
+      || { log "!! codec sanity failed $m"; FAILED=1; return 1; }
 }
 
 score_one () {
@@ -66,7 +81,8 @@ score_one () {
   log "score ResQ ($BITS) on ViDoRe/$vl  ($m)"
   $py -u scripts/r1_spectral.py --model "$m" --dataset vidore_v3 --point all \
       --point-label "$vl" --seed s0 --resq "$BITS" --resq-k "$K" --heads "" \
-      --queries-npz "$q" --device cuda --transform-workers 8 || log "!! score failed $m"
+      --queries-npz "$q" --device cuda --transform-workers 8 \
+      || { log "!! score failed $m"; FAILED=1; }
 }
 
 case "$MODE" in
@@ -74,31 +90,21 @@ case "$MODE" in
     M=colmodernvbert
     log "smoke: $M, fit then ResQ-2 only"
     BITS=2; fit_one $M || exit 1
-    python3 - <<'PY' || exit 1
-import json, glob, sys
-f = sorted(glob.glob("data/index/vidore_v3/colmodernvbert/_r1_fits/resq_k*_b2.json"))
-if not f:
-    sys.exit("no codec metadata written")
-m = json.load(open(f[-1]))
-print("codec:", m)
-# A codec with dead levels quantizes two buckets to one value and is not the codec we filed.
-assert m["dead_levels"] == 0, f"{m['dead_levels']} collapsed buckets"
-assert m["d"] == 128 and m["k"] == 1024 and m["bits"] == 2
-assert m["resid_abs_mean"] > 0, "residuals are identically zero: the assignment is degenerate"
-print("codec sanity OK")
-PY
+    true
     GATE_GPU=${GPU:-0}; wait_for_gpus; export CUDA_VISIBLE_DEVICES=${GPU:-0}
     score_one $M
     log "smoke done -- check the ratio is ~3.85x before launching the matrix"
     ;;
   fit)
-    for M in ${*:-$ALL}; do [ -n "${VENV[$M]:-}" ] || { log "unknown $M"; exit 2; }; fit_one "$M"; done
-    log "C36 fit done"
+    for M in ${*:-$ALL}; do [ -n "${VENV[$M]:-}" ] || { log "unknown $M"; exit 2; }; fit_one "$M" || true; done
+    log "C36 fit done (failures: $FAILED)"; exit $FAILED
     ;;
   score)
     GATE_GPU=${GPU:-0}; wait_for_gpus; export CUDA_VISIBLE_DEVICES=${GPU:-0}
     for M in ${*:-$ALL}; do [ -n "${VENV[$M]:-}" ] || { log "unknown $M"; exit 2; }; score_one "$M"; done
-    log "C36 score done"
+    # A checkpoint that contributed none of its pre-registered cells must not look like a clean
+    # run: the battery would then be assembled from whatever survived, which loosens Bonferroni.
+    log "C36 score done (failures: $FAILED)"; exit $FAILED
     ;;
   *) log "unknown mode $MODE"; exit 2 ;;
 esac

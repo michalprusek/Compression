@@ -50,23 +50,57 @@ def sample_tokens(cache, page_indices, sample_pages: int, seed: int) -> np.ndarr
     return x
 
 
+# A codec fitted on too few tokens memorizes its sample: the centroids sit on the training
+# points and the residual grid is fitted far too narrow, so at scoring time every coordinate
+# saturates in an outer bucket and the codec degenerates to plain vector quantization -- while
+# bytes_per_page still charges for every bit. Measured on synthetic data at K = 1024: 1,100
+# tokens gives an in-sample |r| of 0.022 against a held-out 0.071 (3.2x), 100% of coordinates in
+# an outer bucket, and only 7 of 1,024 centroids ever nearest to a held-out token. The old floor
+# (len(x) > k) admitted exactly that, reported "dead levels 0", and exited 0.
+MIN_TOKENS_PER_CENTROID = 100
+HELDOUT_FRAC = 0.1
+MAX_HELDOUT_RATIO = 1.5   # held-out |residual| / in-sample |residual|
+MIN_CENTROID_COVERAGE = 0.5
+
+
+def _assign(x, c):
+    """Nearest centroid by squared distance -- the identical rule the transform applies."""
+    import torch
+    return (x @ c.T - 0.5 * (c * c).sum(dim=-1)).argmax(dim=-1)
+
+
 def fit_resq(x: np.ndarray, k: int, bits: int, seed: int = 0) -> dict:
     """Centroids + shared residual grid. Returns the arrays that go into the npz."""
     import torch
     from sklearn.cluster import MiniBatchKMeans
 
-    assert len(x) > k, f"only {len(x)} tokens for K={k}; MiniBatchKMeans needs more samples than clusters"
+    if len(x) < MIN_TOKENS_PER_CENTROID * k:
+        raise ValueError(
+            f"{len(x)} tokens for K={k}: under {MIN_TOKENS_PER_CENTROID * k} the centroids "
+            f"memorize the sample and the residual grid is fitted too narrow to use")
+    # Hold out a slice BEFORE fitting, so the generalization check below is honest.
+    rng = np.random.default_rng(seed)
+    perm = rng.permutation(len(x))
+    n_hold = int(len(x) * HELDOUT_FRAC)
+    hold, train = x[perm[:n_hold]], x[perm[n_hold:]]
     km = MiniBatchKMeans(n_clusters=k, n_init=3, batch_size=10000, max_iter=100, random_state=seed)
-    km.fit(x)
+    km.fit(train)
     centroids = km.cluster_centers_.astype(np.float32)
 
     # Residuals against the assignment the decoder will make. Recomputed here rather than taken
     # from km.labels_ so the grid is fitted against the SAME nearest-centroid rule the transform
     # applies at scoring time; a mismatch there would be invisible and would bias every bucket.
-    xt = torch.from_numpy(x)
+    xt = torch.from_numpy(train)
     ct = torch.from_numpy(centroids)
-    assign = (xt @ ct.T - 0.5 * (ct * ct).sum(dim=-1)).argmax(dim=-1)
-    resid = (xt - ct[assign]).reshape(-1)
+    resid = (xt - ct[_assign(xt, ct)]).reshape(-1)
+
+    # Does the fit generalize? Two statistics, both cheap, both of which fire on the failure
+    # above: the held-out residual must not be much larger than the in-sample one, and the
+    # held-out tokens must actually spread over the centroids they are paying 10 bits to index.
+    ht = torch.from_numpy(hold)
+    h_assign = _assign(ht, ct)
+    h_resid_abs = float((ht - ct[h_assign]).abs().mean())
+    coverage = len(torch.unique(h_assign)) / float(k)
 
     n_buckets = 2 ** bits
     q_cut = torch.arange(1, n_buckets, dtype=torch.float32) / n_buckets
@@ -90,10 +124,21 @@ def fit_resq(x: np.ndarray, k: int, bits: int, seed: int = 0) -> dict:
     # one bit width where the real degeneracy is weights[0] == weights[1] and there is exactly
     # one cutoff to look at.
     dead = int((np.diff(cutoffs) <= 0).sum()) + int((np.diff(weights) <= 0).sum())
+    resid_abs = float(resid.abs().mean())
+    ratio = h_resid_abs / max(resid_abs, 1e-12)
+    if ratio > MAX_HELDOUT_RATIO:
+        raise ValueError(
+            f"held-out residual is {ratio:.2f}x the in-sample one (limit {MAX_HELDOUT_RATIO}): "
+            f"the codec memorized its fit sample and its grid is too narrow to use")
+    if coverage < MIN_CENTROID_COVERAGE:
+        raise ValueError(
+            f"only {coverage:.1%} of {k} centroids are nearest to any held-out token (limit "
+            f"{MIN_CENTROID_COVERAGE:.0%}): the id spends more bits than it carries")
     return {"centroids": centroids, "cutoffs": cutoffs, "weights": weights,
             "_meta": {"k": k, "bits": bits, "n_tokens": int(len(x)), "d": int(x.shape[1]),
                       "dead_levels": dead, "resid_std": float(resid.std()),
-                      "resid_abs_mean": float(resid.abs().mean())}}
+                      "resid_abs_mean": resid_abs, "heldout_abs_mean": h_resid_abs,
+                      "heldout_ratio": ratio, "centroid_coverage": coverage}}
 
 
 def main() -> None:
@@ -130,8 +175,16 @@ def main() -> None:
     for bits in (int(b) for b in a.bits.split(",") if b.strip()):
         z = fit_resq(x, a.k, bits, seed=a.fit_seed)
         meta = z.pop("_meta")
+        # Provenance goes INSIDE the npz, not only into the sidecar json, because nothing
+        # downstream reads a sidecar. Without it a codec fitted for another checkpoint of the
+        # same width, or on another dataset, or on a ladder subset, loads and scores in silence:
+        # measured on two synthetic 128-d checkpoints, a foreign codec drops held-out
+        # reconstruction cosine from 0.925 to 0.426 and still writes a row at exactly the
+        # pre-registered 3.85x. The filename cannot carry this: it holds k and bits only.
+        meta.update({"model": model_name, "dataset": a.dataset, "point": a.point,
+                     "fit_pages": a.fit_pages, "fit_seed": a.fit_seed})
         path = out_dir / f"resq_k{a.k}_b{bits}.npz"
-        np.savez(path, **z)
+        np.savez(path, meta=np.array(json.dumps(meta)), **z)
         (out_dir / f"resq_k{a.k}_b{bits}.json").write_text(json.dumps(meta, indent=1))
         print(f"[fit] b={bits}: centroids {z['centroids'].shape}, {2 ** bits} buckets, "
               f"dead levels {meta['dead_levels']}, residual |mean| {meta['resid_abs_mean']:.4f} "

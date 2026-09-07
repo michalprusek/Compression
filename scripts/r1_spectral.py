@@ -253,10 +253,31 @@ def main() -> None:
             "the residual codec is pre-registered at 200 fit pages, seed 0, no fit-domain "
             f"(got pages={a.fit_pages}, seed={a.fit_seed}, domain={a.fit_domain}); "
             "PREREGISTRATION_resq.md fixes the sample")
+        # K is not in the spec name, so run_grid's skip-glob cannot tell two K values apart: a
+        # second run at another K would find the first run's directory and report ITS numbers,
+        # bytes and all. K is pre-registered, so refuse rather than rename.
+        assert a.resq_k == 1024, (
+            f"K={a.resq_k}: K=1024 is pre-registered (PREREGISTRATION_resq.md), and the spec "
+            "name carries only the bit width, so a sweep would collide with the skip-glob")
+        # --ss-basis redirects the EigQ/ss basis to a foreign corpus but has no residual-codec
+        # equivalent, so a run combining the two would score EigQ cross-corpus and ResQ locally
+        # while stamping ONE fit_tag on both rows.
+        assert not a.ss_basis, (
+            "--resq with --ss-basis would stamp one fit_tag on a cross-fitted EigQ row and a "
+            "locally-fitted ResQ row; there is no --resq-codec override")
     for b in (int(x) for x in a.resq.split(",") if x.strip()) if a.resq else []:
         rp = fits / f"resq_k{a.resq_k}_b{b}.npz"
         assert rp.exists(), (f"no residual codec at {rp}; fit it first with "
                              f"scripts/r1_fit_resq.py --model {a.model} --dataset {a.dataset}")
+        # The filename carries k and bits; everything else that makes a codec the RIGHT one --
+        # which checkpoint, which corpus, which page subset, which width -- is inside the file.
+        # Check it here, where the model, dataset, point and d are all known.
+        cmeta = json.loads(str(np.load(rp)["meta"]))
+        for key, want in (("model", model_name), ("dataset", a.dataset), ("point", a.point),
+                          ("d", d), ("k", a.resq_k), ("bits", b), ("fit_pages", 200),
+                          ("fit_seed", 0)):
+            assert cmeta.get(key) == want, (
+                f"{rp} was fitted with {key}={cmeta.get(key)!r}, this run needs {want!r}")
         specs.append(MethodSpec(name=f"resq{b}", resq_path=str(rp), resq_bits=b))
     if a.with_xb:
         if not xb_path.exists():

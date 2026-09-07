@@ -209,6 +209,12 @@ def residual_quantize_multivectors(embs, centroids, cutoffs, weights):
 
     def fix(t):
         tt = t.to(torch.float32)
+        if centroids.shape[1] != tt.shape[-1]:
+            # Without this the mismatch surfaces as a matmul shape error naming neither the
+            # codec nor the checkpoint, halfway through a corpus pass.
+            raise ValueError(
+                f"residual codec is {centroids.shape[1]}-dimensional, these tokens are "
+                f"{tt.shape[-1]}-dimensional")
         mask = (tt.norm(dim=-1, keepdim=True) > 0)
         c = centroids.to(tt.device)
         cut = cutoffs.to(tt.device)

@@ -45,6 +45,19 @@ class MethodSpec:
     resq_path: str | None = None  # residual codec npz {centroids [K, D], cutoffs, weights}
     resq_bits: int = 0            # bits per residual dimension (needs resq_path)
 
+    def __post_init__(self):
+        # A path without its parameter, or a parameter without its path, is not a configuration
+        # error that shows up as a crash: apply_doc_pipeline skips the operator and
+        # bytes_per_page falls through to the int8 branch, so the row lands at FULL-PRECISION
+        # quality and COMPRESSED-looking bytes under a compressed name. Refuse the pairing here,
+        # where every script that builds a spec passes.
+        for path, param, pname in ((self.resq_path, self.resq_bits, "resq_bits"),
+                                   (self.ss_path, self.eq_bits, "eq_bits")):
+            if param and not path:
+                raise ValueError(f"{self.name}: {pname}={param} without its codec/basis path")
+        if self.binary_query and not self.binary:
+            raise ValueError(f"{self.name}: binary_query without binary")
+
 
 def _load_npz(path: str):
     p = Path(path)
@@ -63,6 +76,13 @@ def load_artifacts(spec: MethodSpec) -> dict:
         art["pq_centroids"] = torch.from_numpy(_load_npz(spec.pq_path)["centroids"]).float()
     if spec.resq_path:
         z = _load_npz(spec.resq_path)
+        # Provenance embedded by scripts/r1_fit_resq.py. A codec written before that existed has
+        # none, and is refused rather than trusted: it cannot be told apart from one fitted for
+        # another checkpoint of the same width, which loads as a clean matmul and scores.
+        if "meta" not in z.files:
+            raise ValueError(
+                f"{spec.resq_path} carries no provenance; refit it with scripts/r1_fit_resq.py")
+        art["resq_meta"] = json.loads(str(z["meta"]))
         art["resq_c"] = torch.from_numpy(z["centroids"]).float()
         art["resq_cut"] = torch.from_numpy(z["cutoffs"]).float()
         art["resq_w"] = torch.from_numpy(z["weights"]).float()

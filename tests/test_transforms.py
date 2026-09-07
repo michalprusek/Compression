@@ -160,6 +160,46 @@ def test_residual_quantize_is_lossless_when_the_grid_is_exact(rng):
     assert torch.allclose(out, ref, atol=1e-4), "exact residuals were not reconstructed"
 
 
+def _write_codec(path, **arrays):
+    """A codec npz carrying the provenance a real one carries (see r1_fit_resq.py)."""
+    import json
+    np.savez(path, meta=np.array(json.dumps(
+        {"model": "test", "dataset": "test", "point": "all", "d": int(arrays["centroids"].shape[1]),
+         "k": int(arrays["centroids"].shape[0]), "bits": 2, "fit_pages": 200, "fit_seed": 0,
+         "dead_levels": 0, "resid_abs_mean": 0.05, "heldout_ratio": 1.1,
+         "centroid_coverage": 0.9})), **arrays)
+
+
+def test_residual_codec_without_provenance_is_refused():
+    """A codec fitted for another checkpoint of the same width loads as a clean matmul.
+
+    Measured on two synthetic 128-d checkpoints, a foreign codec drops held-out reconstruction
+    cosine from 0.925 to 0.426 and still writes a row at exactly the pre-registered 3.85x. The
+    filename cannot distinguish them, so the provenance lives inside the npz and a codec without
+    any is refused rather than trusted.
+    """
+    import tempfile
+    import pytest
+    from bench.mvcomp.offline import MethodSpec, load_artifacts
+
+    with tempfile.NamedTemporaryFile(suffix=".npz", delete=False) as fh:
+        np.savez(fh.name, centroids=np.zeros((8, 16), dtype=np.float32),
+                 cutoffs=np.zeros(3, dtype=np.float32), weights=np.zeros(4, dtype=np.float32))
+        with pytest.raises(ValueError, match="no provenance"):
+            load_artifacts(MethodSpec(name="resq2", resq_path=fh.name, resq_bits=2))
+
+
+def test_residual_codec_width_mismatch_is_named():
+    """A codec of the wrong width used to fail inside the matmul, naming neither side."""
+    import pytest
+    from bench.mvcomp.transforms import residual_quantize_multivectors
+
+    t = torch.zeros(2, 32); t[:, 0] = 1.0
+    c = torch.zeros(4, 16)
+    with pytest.raises(ValueError, match="16-dimensional.*32-dimensional"):
+        residual_quantize_multivectors(t, c, torch.tensor([0.0]), torch.tensor([-1.0, 1.0]))
+
+
 def test_residual_quantize_bytes_match_the_hand_computation():
     """ceil(log2 K)/8 + b*d/8 per token, the number every ratio in the paper divides by."""
     import math
@@ -167,8 +207,8 @@ def test_residual_quantize_bytes_match_the_hand_computation():
     from bench.mvcomp.offline import MethodSpec, bytes_per_page
 
     with tempfile.NamedTemporaryFile(suffix=".npz", delete=False) as fh:
-        np.savez(fh.name, centroids=np.zeros((1024, 128), dtype=np.float32),
-                 cutoffs=np.zeros(3, dtype=np.float32), weights=np.zeros(4, dtype=np.float32))
+        _write_codec(fh.name, centroids=np.zeros((1024, 128), dtype=np.float32),
+                     cutoffs=np.zeros(3, dtype=np.float32), weights=np.zeros(4, dtype=np.float32))
         for bits, want in ((2, 1.25 + 32.0), (1, 1.25 + 16.0)):
             spec = MethodSpec(name=f"resq{bits}", resq_path=fh.name, resq_bits=bits)
             got = bytes_per_page(spec, avg_tokens=1.0, d_native=128)
@@ -186,8 +226,8 @@ def test_residual_codec_bit_width_must_match_the_spec():
     from bench.mvcomp.offline import MethodSpec, load_artifacts
 
     with tempfile.NamedTemporaryFile(suffix=".npz", delete=False) as fh:
-        np.savez(fh.name, centroids=np.zeros((8, 16), dtype=np.float32),
-                 cutoffs=np.zeros(1, dtype=np.float32), weights=np.zeros(2, dtype=np.float32))
+        _write_codec(fh.name, centroids=np.zeros((8, 16), dtype=np.float32),
+                     cutoffs=np.zeros(1, dtype=np.float32), weights=np.zeros(2, dtype=np.float32))
         load_artifacts(MethodSpec(name="resq1", resq_path=fh.name, resq_bits=1))  # matches
         with pytest.raises(AssertionError, match="buckets"):
             load_artifacts(MethodSpec(name="resq2", resq_path=fh.name, resq_bits=2))
@@ -206,8 +246,8 @@ def test_residual_codec_grid_must_be_usable():
 
     def codec(cut, w):
         fh = tempfile.NamedTemporaryFile(suffix=".npz", delete=False)
-        np.savez(fh.name, centroids=np.zeros((8, 16), dtype=np.float32),
-                 cutoffs=np.asarray(cut, dtype=np.float32), weights=np.asarray(w, dtype=np.float32))
+        _write_codec(fh.name, centroids=np.zeros((8, 16), dtype=np.float32),
+                     cutoffs=np.asarray(cut, dtype=np.float32), weights=np.asarray(w, dtype=np.float32))
         return MethodSpec(name="resq2", resq_path=fh.name, resq_bits=2)
 
     load_artifacts(codec([-1.0, 0.0, 1.0], [-2.0, -0.5, 0.5, 2.0]))          # well formed
@@ -235,3 +275,26 @@ def test_pool_composition_keeps_the_quantizer():
         for field in ("binary", "eq_bits", "ss_path", "resq_path", "resq_bits"):
             assert getattr(composed, field) == getattr(base, field), (
                 f"pool composition dropped {field} from {base.name}")
+
+
+def test_spec_refuses_a_parameter_without_its_artifact():
+    """resq_bits without resq_path is the most flattering fake point a frontier can carry.
+
+    apply_doc_pipeline skips the operator (its branch tests the PATH) and bytes_per_page falls
+    through to the int8 branch, so the row lands at FULL-PRECISION quality and compressed-looking
+    bytes under a compressed name. The same slip is possible for eq_bits and binary_query.
+    """
+    import pytest
+    from bench.mvcomp.offline import MethodSpec
+
+    for kwargs, want in (
+        (dict(name="resq2", resq_bits=2), "resq_bits"),
+        (dict(name="eq2", eq_bits=2), "eq_bits"),
+        (dict(name="b", binary_query=True), "binary_query"),
+    ):
+        with pytest.raises(ValueError, match=want):
+            MethodSpec(**kwargs)
+    # the well-formed pairings still build
+    MethodSpec(name="resq2", resq_path="c.npz", resq_bits=2)
+    MethodSpec(name="eq2", ss_path="b.npz", eq_bits=2)
+    MethodSpec(name="bin", binary=True, binary_query=True)
