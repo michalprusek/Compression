@@ -152,18 +152,26 @@ def main() -> None:
     ap.add_argument("--k", type=int, default=1024, help="number of centroids (pre-registered)")
     ap.add_argument("--fit-pages", type=int, default=200)
     ap.add_argument("--fit-seed", type=int, default=0)
+    ap.add_argument("--cache-dir", action="append",
+                    help="explicit cache source(s), in corpus block order; omit to let "
+                         "resolve_cache_sources pick pooled-or-subset dirs correctly")
     ap.add_argument("--out-dir", default=None)
     a = ap.parse_args()
 
-    from bench import paths
+    from bench import paths  # noqa: F401  (kept: the out-dir default reads INDEX_DIR)
     from bench.config import load_model_config
     from bench.mvcomp.cache_index import CorpusCache
     from bench.schema import load_corpus
-    from r1_grid import _resolve_subset
+    from r1_grid import _resolve_subset, resolve_cache_sources
 
     model_name = load_model_config(a.model).name
     corpus = load_corpus(a.dataset)
-    cache = CorpusCache([paths.INDEX_DIR / a.dataset / model_name / "image" / "mv_pooled_all"])
+    # Never assemble the cache list here. ColEmbed on ViDoRe has no mv_pooled_all -- its cache is
+    # split into per-subset dirs that CorpusCache concatenates BY POSITION, so any order but the
+    # corpus's own block order silently retrieves the wrong document for every page whose block
+    # moved. Hard-coding mv_pooled_all made this script skip ColEmbed with a FileNotFoundError,
+    # which was at least loud; globbing the subsets instead would have been the silent version.
+    cache = CorpusCache(resolve_cache_sources(a.cache_dir, a.dataset, model_name, corpus))
     page_indices, _doc_ids, _q = _resolve_subset(a.point, a.seed, a.dataset, corpus)
     out_dir = Path(a.out_dir) if a.out_dir else paths.INDEX_DIR / a.dataset / model_name / "_r1_fits"
     out_dir.mkdir(parents=True, exist_ok=True)
