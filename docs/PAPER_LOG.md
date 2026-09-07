@@ -2229,3 +2229,25 @@ Note on commit cdac91c (19:15, "both rules narrow"): its message is wrong; R2 is
 The files it carries are correct (sha256 bd2890e7... matches kajman's and the stamped copy).
 
 Running: battery 322 @ 1e5 and the ledger rebuild (launched 19:19).
+
+### Round 12, closed (2026-09-07, 09:50): ColNomic 3B in the paper, eleven encoders
+
+Paper 5f518c6 (Overleaf + GitHub); code 8ff1b4f. Battery 322 @ 1e5 (129 reject, 81 corrected,
+48 nominal, nothing pre-existing moved); ledger 2,570 rows; bite counts 366/88/0/0, 278 worse of
+which 34 certify, 54/122/214; sweep 1055/897/568.
+
+ColNomic 3B: EigQ-3 and EigQ-2 corrected, binarization refused (0.016), slides narrow; usable
+width 78.0% (narrow), share 0.181 (the share rule declined). Sec. 5: "Model size alone moves
+neither: ColNomic's 3B sibling reads 78.0% and lands narrow beside the 7B ... though its share
+sits above the 0.15 its rule had fixed as narrow and drew no verdict, so the ordering survives
+the size change and the threshold does not." Narrow share range in the paper is now 6-18%.
+
+The three manipulations the paper now carries, each pre-registered and timestamped: width
+(prefix truncation inside ColEmbed; four ladders), backbone (Tomoro heads on the NVIDIA
+backbones), size (ColNomic 3B against 7B). None moves the regime off the head's geometry.
+
+Overnight the campus network dropped SSH sessions for hours; a poller that read "no output" as
+"done" fired at 20:03 with the ledger still running. **Lesson: a remote poll must distinguish
+"finished" from "unreachable"; the second poller did.**
+
+Bundle regenerated: dist/artifact_anon.tar.gz, sha256 fd0ccc8d... (the user publishes it).
