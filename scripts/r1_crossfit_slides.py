@@ -28,8 +28,30 @@ SHORT = {"colnomic-multimodal-7b": "ColNomic", "colmodernvbert": "ColModernVBERT
          "nemotron-colembed-v2-4b": "4b-v2", "nemoret-colembed-3b-v1": "NemoRet"}
 
 
+# Three groups, not two, because the operators differ in WHAT they carry across a corpus:
+#
+#   rotation   -- PCA-k. A basis and nothing else.
+#   rot+scale  -- EigQ-b (eigenbasis + per-coordinate scales sqrt(lambda_i)) and uq-b (the same
+#                 scales with NO rotation). Both come from one eigendecomposition; neither has a
+#                 codebook, the quantization grid being the fixed Lloyd-Max grid for a unit
+#                 Gaussian. Adding EigQ here is the point of PREREGISTRATION_eigq_crossfit.md:
+#                 it is the operator that sets most narrow encoders' largest corrected ratio, so
+#                 Section 7's "ship the fitted basis with the weights" rests hardest on it, and
+#                 until 2026-09-07 its transfer had never been measured. Splitting uq out inside
+#                 this group separates the rotation from the scales: uq has the second half of
+#                 EigQ's fit and none of the first.
+#   codebook   -- PCA->PQ, the stack, binarization after PCA. Parameters fitted to the corpus
+#                 that was seen.
+def operator_group(method: str) -> str:
+    if method.startswith(("eq", "uq")):
+        return "rot_scale"
+    if method.startswith("pca") and "pq" not in method:
+        return "rotation"
+    return "codebook"
+
+
 def is_rotation_only(method: str) -> bool:
-    return method.startswith("pca") and "pq" not in method
+    return operator_group(method) == "rotation"
 
 
 def main() -> int:
@@ -66,11 +88,19 @@ def main() -> int:
         d_x = full - float(r["ndcg10"])
         pairs.append({"direction": direction, "model": r["model"], "method": r["method"],
                       "in_domain_deficit": d_in, "crossfit_deficit": d_x, "delta": d_x - d_in,
+                      "group": operator_group(r["method"]),
                       "rotation_only": is_rotation_only(r["method"])})
 
     scored = [p for p in pairs if p["delta"] is not None]
-    rot = [p for p in scored if p["rotation_only"]]
-    cb = [p for p in scored if not p["rotation_only"]]
+    rot = [p for p in scored if p["group"] == "rotation"]
+    rs = [p for p in scored if p["group"] == "rot_scale"]
+    cb = [p for p in scored if p["group"] == "codebook"]
+    # The paper's existing sentence contrasts "a pure rotation" with "anything carrying a learned
+    # codebook", so the historical two-way split is kept alongside the three-way one: the old
+    # macros keep their meaning and the new group is reported beside them, rather than silently
+    # changing what \xfitRotN counts.
+    eq_only = [p for p in rs if p["method"].startswith("eq")]
+    uq_only = [p for p in rs if p["method"].startswith("uq")]
 
     def summ(ps):
         return {"n": len(ps), "outside_band": sum(abs(p["delta"]) > BAND for p in ps),
@@ -78,6 +108,7 @@ def main() -> int:
                 "max_delta": max((p["delta"] for p in ps), default=0.0),
                 "min_delta": min((p["delta"] for p in ps), default=0.0)}
     out = {"band": BAND, "all": summ(scored), "rotation_only": summ(rot), "with_codebook": summ(cb),
+           "rotation_and_scales": summ(rs), "eigq_only": summ(eq_only), "unrotated_only": summ(uq_only),
            "pairs": pairs}
 
     print(f"{'direction':24s} {'encoder':15s} {'method':26s} {'in-dom':>8s} {'x-fit':>8s} {'delta':>8s}")
@@ -88,7 +119,8 @@ def main() -> int:
     for p in pairs:
         if p["delta"] is None:
             print(f"{p['direction']:24s} {SHORT.get(p['model'], p['model']):15s} {p['method']:26s}   ({p['note']})")
-    for k in ("all", "rotation_only", "with_codebook"):
+    for k in ("all", "rotation_only", "rotation_and_scales", "eigq_only", "unrotated_only",
+              "with_codebook"):
         s = out[k]
         print(f"\n{k:14s} n={s['n']:2d} outside +-{BAND}: {s['outside_band']:2d}  "
               f"delta range [{s['min_delta']:+.4f}, {s['max_delta']:+.4f}]")
@@ -99,6 +131,8 @@ def main() -> int:
     print(f"\\newcommand{{\\xfitRotOut}}{{{out['rotation_only']['outside_band']}}}")
     print(f"\\newcommand{{\\xfitCbN}}{{{out['with_codebook']['n']}}}")
     print(f"\\newcommand{{\\xfitCbOut}}{{{out['with_codebook']['outside_band']}}}")
+    print(f"\\newcommand{{\\xfitEqN}}{{{out['eigq_only']['n']}}}")
+    print(f"\\newcommand{{\\xfitEqOut}}{{{out['eigq_only']['outside_band']}}}")
     if a.out:
         Path(a.out).write_text(json.dumps(out, indent=1))
         print(f"-> {a.out}")
