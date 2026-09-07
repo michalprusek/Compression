@@ -153,6 +153,11 @@ def main() -> None:
                     help="comma-separated orthogonal-tiled expansion widths in bits, e.g. 192,384")
     ap.add_argument("--eq", default=None,
                     help="comma-separated eigen-scaled Lloyd-Max bit widths, e.g. 1,2,3")
+    ap.add_argument("--resq", default=None,
+                    help="comma-separated residual-quantizer bit widths (needs a codec fitted by "
+                         "scripts/r1_fit_resq.py). Named resq<b>, NOT rq<b>: rq is the "
+                         "Haar-random-basis control and three scripts filter it out by prefix.")
+    ap.add_argument("--resq-k", type=int, default=1024, help="centroid count of the codec to load")
     ap.add_argument("--basis", default="spectral", choices=["spectral", "random", "diagonal"],
                     help="quantization basis: checkpoint eigenbasis (eq*) or Haar-random control (rq*)")
     ap.add_argument("--ss-basis", default=None,
@@ -237,6 +242,11 @@ def main() -> None:
     eq_prefix = {"random": "rq", "diagonal": "uq"}.get(a.basis, "eq")
     for b in (int(x) for x in a.eq.split(",") if x.strip()) if a.eq else []:
         specs.append(MethodSpec(name=f"{eq_prefix}{b}", ss_path=str(ss_path), eq_bits=b))
+    for b in (int(x) for x in a.resq.split(",") if x.strip()) if a.resq else []:
+        rp = fits / f"resq_k{a.resq_k}_b{b}.npz"
+        assert rp.exists(), (f"no residual codec at {rp}; fit it first with "
+                             f"scripts/r1_fit_resq.py --model {a.model} --dataset {a.dataset}")
+        specs.append(MethodSpec(name=f"resq{b}", resq_path=str(rp), resq_bits=b))
     if a.with_xb:
         if not xb_path.exists():
             fit_expansion(d, 2 * d, xb_path)

@@ -78,6 +78,9 @@ PRETTY = {"bin": "binarization", "eq1": "EigQ-1", "eq2": "EigQ-2", "eq3": "EigQ-
           "bin-pca192": "PCA-192$\\to$bin", "bin-pca256": "PCA-256$\\to$bin",
           "pcapq64m16": "PCA-64$\\to$PQ16", "pcapq64m32": "PCA-64$\\to$PQ32",
           "pcapq128m32": "PCA-128$\\to$PQ32", "pcapq256m64": "PCA-256$\\to$PQ64",
+          # residual quantization (ColBERTv2/PLAID codec). NOT "rq": that prefix is the
+          # Haar-random-basis control and CONTROL_PREFIXES filters it out.
+          "resq1": "ResQ-1", "resq2": "ResQ-2", "resq3": "ResQ-3",
           "stack-pool50-pca256-m64": "stack", "stack-pool50-pca64-m16": "stack"}
 
 

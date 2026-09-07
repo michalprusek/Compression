@@ -7,6 +7,7 @@ binary_query variant. FDE specs score by a single dot product per page, optional
 followed by exact-MaxSim rescoring of the FDE top-k (fde_rescore)."""
 
 import json
+import math
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -17,6 +18,7 @@ from bench.mvcomp.transforms import (
     binarize_multivectors,
     eigen_quantize_multivectors,
     expand_binarize_multivectors,
+    residual_quantize_multivectors,
     pool_tokens_hierarchical,
     pq_reconstruct,
     project_multivectors,
@@ -40,6 +42,8 @@ class MethodSpec:
     ss_head: int = 0            # int8 head dims; tail = sign bits
     xb_path: str | None = None  # expanded-binarization npz {expansion [D, m]}
     eq_bits: int = 0            # eigen-scaled Lloyd--Max scalar quantization (needs ss_path)
+    resq_path: str | None = None  # residual codec npz {centroids [K, D], cutoffs, weights}
+    resq_bits: int = 0            # bits per residual dimension (needs resq_path)
 
 
 def _load_npz(path: str):
@@ -57,6 +61,17 @@ def load_artifacts(spec: MethodSpec) -> dict:
         art["pca_comp"] = torch.from_numpy(z["components"][:, : spec.pca_dim]).float()
     if spec.pq_path:
         art["pq_centroids"] = torch.from_numpy(_load_npz(spec.pq_path)["centroids"]).float()
+    if spec.resq_path:
+        z = _load_npz(spec.resq_path)
+        art["resq_c"] = torch.from_numpy(z["centroids"]).float()
+        art["resq_cut"] = torch.from_numpy(z["cutoffs"]).float()
+        art["resq_w"] = torch.from_numpy(z["weights"]).float()
+        # The codec's bit width is a property of the fitted file, not of the caller: a spec
+        # asking for 2 bits against a 1-bit codebook would decode every residual to the wrong
+        # bucket and still produce a plausible score. Refuse instead.
+        assert len(art["resq_w"]) == 2 ** spec.resq_bits, (
+            f"{spec.name}: codec has {len(art['resq_w'])} buckets, spec asks for "
+            f"{2 ** spec.resq_bits} ({spec.resq_bits} bits)")
     if spec.ss_path:
         z = _load_npz(spec.ss_path)
         art["ss_comp"] = torch.from_numpy(z["components"]).float()
@@ -79,6 +94,8 @@ def apply_doc_pipeline(page, spec: MethodSpec, art: dict):
         page = pq_reconstruct(page, art["pq_centroids"])
     elif spec.binary:
         page = binarize_multivectors(page)
+    elif spec.resq_path:
+        page = residual_quantize_multivectors(page, art["resq_c"], art["resq_cut"], art["resq_w"])
     elif spec.ss_path and spec.eq_bits:
         page = eigen_quantize_multivectors(page, art["ss_comp"], art["ss_eig"], spec.eq_bits)
     elif spec.ss_path:
@@ -307,6 +324,9 @@ def bytes_per_page(spec: MethodSpec, avg_tokens: float, d_native: int) -> float:
         return toks * (m + 2)
     if spec.binary:
         return toks * d / 8
+    if spec.resq_path:  # ceil(log2 K) bits of centroid id + resq_bits per residual dimension
+        k = _load_npz(spec.resq_path)["centroids"].shape[0]
+        return toks * (math.ceil(math.log2(k)) / 8 + spec.resq_bits * d / 8)
     if spec.ss_path and spec.eq_bits:  # per-dim Lloyd--Max codes; scales are per-checkpoint
         return toks * spec.eq_bits * d / 8
     if spec.ss_path:  # int8 head + sign-bit tail + two fp16 per-token scales

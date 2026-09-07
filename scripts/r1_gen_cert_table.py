@@ -66,6 +66,9 @@ PRETTY = {"bin": "bin", "pca384": "PCA384", "pca320": "PCA320", "pca512": "PCA51
           # a cell's largest ratio for the first time on Tomoro 8B (2026-09-06), so it is named.
           "ss8": "EigQ-h8", "ss16": "EigQ-h16", "ss32": "EigQ-h32",
           "pcapq256m64": "PCA256$\\to$PQ64",
+          # residual quantization (ColBERTv2/PLAID codec, scripts/r1_fit_resq.py). NOT "rq":
+          # that prefix is the Haar-random-basis control and CONTROLS below filters it out.
+          "resq1": "ResQ-1", "resq2": "ResQ-2", "resq3": "ResQ-3",
           "stack-pool50-pca256-m64": "stack", "stack-pool50-pca64-m16": "stack"}
 CONTROLS = ("rq", "sba", "xb", "fde", "uq")
 

@@ -187,6 +187,44 @@ def eigen_quantize_multivectors(embs, components, eigenvalues, bits: int = 2):
     return [fix(t) for t in embs]
 
 
+def residual_quantize_multivectors(embs, centroids, cutoffs, weights):
+    """Doc-side residual quantization, the ColBERTv2/PLAID codec applied to a full scan.
+
+    Each patch is assigned to its nearest of ``centroids`` [K, D] and only the RESIDUAL
+    x - c is stored, scalar-quantized with a single shared grid: ``cutoffs`` [2**b - 1] are
+    quantiles of the residual distribution and ``weights`` [2**b] the value each bucket decodes
+    to. Decoding adds the centroid back and L2-renormalizes, exactly as PQ decoding does here,
+    because MaxSim (Eq. 1) rewards any reconstruction with an inflated norm.
+
+    This is separable from the inverted lists PLAID ships it inside: the centroid assignment is
+    a code, not a candidate generator, and an exhaustive scan simply decodes every page. Stored
+    size is ceil(log2 K)/8 bytes for the centroid id plus b*D/8 for the residual, which
+    ``bytes_per_page`` computes and this function is the fp emulation of.
+
+    Zero/padding rows stay zero: they are excluded from the assignment and written back as
+    zeros, so a padded batch cannot drift into centroid 0's neighbourhood and score.
+    """
+    import torch
+
+    def fix(t):
+        tt = t.to(torch.float32)
+        mask = (tt.norm(dim=-1, keepdim=True) > 0)
+        c = centroids.to(tt.device)
+        cut = cutoffs.to(tt.device)
+        w = weights.to(tt.device)
+        flat = tt.reshape(-1, tt.shape[-1])
+        # nearest centroid by squared distance; ||x||^2 is constant per row so it drops out
+        assign = (flat @ c.T - 0.5 * (c * c).sum(dim=-1)).argmax(dim=-1)
+        resid = flat - c[assign]
+        idx = torch.bucketize(resid, cut)
+        out = (c[assign] + w[idx]).reshape(tt.shape)
+        return _renorm(out) * mask
+
+    if isinstance(embs, torch.Tensor):
+        return fix(embs)
+    return [fix(t) for t in embs]
+
+
 def expand_binarize_multivectors(embs, expansion, decode=None, renorm: bool = True):
     """Doc-side expanded binarization: project each patch onto ``expansion`` ([D, m],
     m sign directions), keep sign bits, decode with ``decode`` ([D, m]; default
