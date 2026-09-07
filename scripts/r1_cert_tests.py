@@ -307,6 +307,13 @@ def main():
                                    "stack-pool50-pca256-m64", "eq1", "eq2", "eq3", "ss8", "ss16", "ss32"]
     SLIDES_NARROW = ["eq1", "eq2", "eq3", "ss8", "ss16", "ss32", "bin", "pool50", "pool33",
                      "pool25", "pcapq64m16"]
+    # C36 (2026-09-07): residual quantization, the sixth operator. The family is FIXED in
+    # runs/r1_cert/PREREGISTRATION_resq.md at TWO cells per released checkpoint on ViDoRe at
+    # 19k -- 22 in all, battery 322 -> 344 -- and the pre-registration names in advance the two
+    # certificates that costs (ce-mmdocir/bin and nr-mmdocir/bin, both p = 1.500e-4, corrected
+    # -> nominal). Appended per cell rather than added to the shared method lists, because those
+    # lists are reused by MMDocIR and slides cells where ResQ was never run.
+    RESQ = ["resq2", "resq1"]
     POOL_METHODS = ["pool50", "pool33", "pool25", "pool12",
                     "pool50-50-50-50-50-50-50-50-50-50-50-50"]
     corpora = {
@@ -317,12 +324,12 @@ def main():
         # run dirs still exist on disk; do not re-add them. Dropping them makes the correction
         # slightly LESS conservative, so every verdict that moves must be reported as changed.
         "mmdocir": (f"*_{cn}_mmdocir_image_r1_all_s0_full", f"*_{cn}_mmdocir_image_r1_all_s0_{{m}}"),
-        "wide19k": (f"*_{cn}_vidore_v3_image_r1_all_s0_full", f"*_{cn}_vidore_v3_image_r1_wide19k_s0_{{m}}"),
+        "wide19k": (f"*_{cn}_vidore_v3_image_r1_all_s0_full", f"*_{cn}_vidore_v3_image_r1_wide19k_s0_{{m}}", DEFAULT_METHODS + RESQ),
         "wide40k": (f"*_{cn}_vidore_v3_image_r1_wide40k_s0_full", f"*_{cn}_vidore_v3_image_r1_wide40k_s0_{{m}}"),
         "wide150k": (f"*_{cn}_vidore_v3_image_r1_wide150k_s0_full", f"*_{cn}_vidore_v3_image_r1_wide150k_s0_{{m}}"),
         # third model family (PaliGemma) and the within-checkpoint truncation control
         "colpali19k": (f"*_{cp}_vidore_v3_image_r1_all_s0_full",
-                       f"*_{cp}_vidore_v3_image_r1_all_s0_{{m}}", NEW_METHODS),
+                       f"*_{cp}_vidore_v3_image_r1_all_s0_{{m}}", NEW_METHODS + RESQ),
         "d128-19k": (f"*_{d128}_vidore_v3_image_r1_all_s0_full",
                      f"*_{d128}_vidore_v3_image_r1_all_s0_{{m}}", NEW_METHODS),
         # ladder extensions that remove the "150k is one encoder's result" limitation
@@ -345,7 +352,7 @@ def main():
         "d128-mmdocir": (f"*_{d128}_mmdocir_image_r1_all_s0_full",
                          f"*_{d128}_mmdocir_image_r1_all_s0_{{m}}", NEW_METHODS),
         "ce-19k": (f"*_{ce}_vidore_v3_image_r1_all_s0_full",
-                   f"*_{ce}_vidore_v3_image_r1_all_s0_{{m}}", WIDE_CE_METHODS),
+                   f"*_{ce}_vidore_v3_image_r1_all_s0_{{m}}", WIDE_CE_METHODS + RESQ),
         "ce-wide40k": (f"*_{ce}_vidore_v3_image_r1_wide40k_s0_full",
                        f"*_{ce}_vidore_v3_image_r1_wide40k_s0_{{m}}", WIDE_CE_METHODS),
         "ce-mmdocir": (f"*_{ce}_mmdocir_image_r1_all_s0_full",
@@ -354,13 +361,13 @@ def main():
         # point. Its EigQ runs carry no --point-label, so grid and spectral results share the
         # "all" label and one entry covers the encoder (ColPali's arrangement, not ColNomic's).
         "nr-19k": (f"*_{nr}_vidore_v3_image_r1_all_s0_full",
-                   f"*_{nr}_vidore_v3_image_r1_all_s0_{{m}}", NR_METHODS),
+                   f"*_{nr}_vidore_v3_image_r1_all_s0_{{m}}", NR_METHODS + RESQ),
         "nr-mmdocir": (f"*_{nr}_mmdocir_image_r1_all_s0_full",
                        f"*_{nr}_mmdocir_image_r1_all_s0_{{m}}", NR_METHODS),
         "nr-wide40k": (f"*_{nr}_vidore_v3_image_r1_wide40k_s0_full",
                        f"*_{nr}_vidore_v3_image_r1_wide40k_s0_{{m}}", NR_WIDE_METHODS),
         "cq-19k": (f"*_{cq}_vidore_v3_image_r1_wide19k_s0_full",
-                   f"*_{cq}_vidore_v3_image_r1_wide19k_s0_{{m}}", ["eq1", "eq2", "eq3", "bin"]),
+                   f"*_{cq}_vidore_v3_image_r1_wide19k_s0_{{m}}", ["eq1", "eq2", "eq3", "bin"] + RESQ),
         # token-axis (pooling) curve on the two public corpora, both encoders
         "pool-cn-vidore": (f"*_{cn}_vidore_v3_image_r1_all_s0_full",
                            f"*_{cn}_vidore_v3_image_r1_all_s0_{{m}}", POOL_METHODS),
@@ -372,13 +379,13 @@ def main():
                             f"*_{ce}_mmdocir_image_r1_all_s0_{{m}}", POOL_METHODS),
         # --- C19: the mid-width checkpoint and the non-LLM narrow one ---
         "c4b-19k": (f"*_{c4b}_vidore_v3_image_r1_all_s0_full",
-                    f"*_{c4b}_vidore_v3_image_r1_all_s0_{{m}}", C4B_METHODS),
+                    f"*_{c4b}_vidore_v3_image_r1_all_s0_{{m}}", C4B_METHODS + RESQ),
         "c4b-wide40k": (f"*_{c4b}_vidore_v3_image_r1_wide40k_s0_full",
                         f"*_{c4b}_vidore_v3_image_r1_wide40k_s0_{{m}}", C4B_WIDE_METHODS),
         "c4b-mmdocir": (f"*_{c4b}_mmdocir_image_r1_all_s0_full",
                         f"*_{c4b}_mmdocir_image_r1_all_s0_{{m}}", C4B_METHODS),
         "cmvb-19k": (f"*_{cmvb}_vidore_v3_image_r1_all_s0_full",
-                     f"*_{cmvb}_vidore_v3_image_r1_all_s0_{{m}}", NEW_METHODS),
+                     f"*_{cmvb}_vidore_v3_image_r1_all_s0_{{m}}", NEW_METHODS + RESQ),
         "cmvb-mmdocir": (f"*_{cmvb}_mmdocir_image_r1_all_s0_full",
                          f"*_{cmvb}_mmdocir_image_r1_all_s0_{{m}}", NEW_METHODS),
         # --- C20: the third corpus, every encoder at point "all" ---
@@ -398,19 +405,19 @@ def main():
                         f"*_{cmvb}_realmmrag_slides_image_r1_all_s0_{{m}}", SLIDES_NARROW),
         # --- C24: ColSmol, both descriptors pre-registered (see the RULE file for the family) ---
         "cs-19k": (f"*_{cs}_vidore_v3_image_r1_all_s0_full",
-                   f"*_{cs}_vidore_v3_image_r1_all_s0_{{m}}", NEW_METHODS),
+                   f"*_{cs}_vidore_v3_image_r1_all_s0_{{m}}", NEW_METHODS + RESQ),
         "slides-cs": (f"*_{cs}_realmmrag_slides_image_r1_all_s0_full",
                       f"*_{cs}_realmmrag_slides_image_r1_all_s0_{{m}}", SLIDES_CS),
         "ts8-19k": (f"*_{ts8}_vidore_v3_image_r1_all_s0_full",
-                    f"*_{ts8}_vidore_v3_image_r1_all_s0_{{m}}", TS_METHODS),
+                    f"*_{ts8}_vidore_v3_image_r1_all_s0_{{m}}", TS_METHODS + RESQ),
         "ts4-19k": (f"*_{ts4}_vidore_v3_image_r1_all_s0_full",
-                    f"*_{ts4}_vidore_v3_image_r1_all_s0_{{m}}", TS_METHODS),
+                    f"*_{ts4}_vidore_v3_image_r1_all_s0_{{m}}", TS_METHODS + RESQ),
         "slides-ts8": (f"*_{ts8}_realmmrag_slides_image_r1_all_s0_full",
                        f"*_{ts8}_realmmrag_slides_image_r1_all_s0_{{m}}", SLIDES_CS),
         "slides-ts4": (f"*_{ts4}_realmmrag_slides_image_r1_all_s0_full",
                        f"*_{ts4}_realmmrag_slides_image_r1_all_s0_{{m}}", SLIDES_CS),
         "cn3b-19k": (f"*_{cn3b}_vidore_v3_image_r1_all_s0_full",
-                     f"*_{cn3b}_vidore_v3_image_r1_all_s0_{{m}}", NEW_METHODS),
+                     f"*_{cn3b}_vidore_v3_image_r1_all_s0_{{m}}", NEW_METHODS + RESQ),
         "slides-cn3b": (f"*_{cn3b}_realmmrag_slides_image_r1_all_s0_full",
                         f"*_{cn3b}_realmmrag_slides_image_r1_all_s0_{{m}}", SLIDES_CS),
     }
