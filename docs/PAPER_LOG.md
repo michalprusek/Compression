@@ -2436,3 +2436,33 @@ sha256 bf54f300cea367ed7eb7d63b61b534f7214d947c77898970ab8e254291b744fb.
   rotation-only group, but "should" is not a certificate. CPU on cached slides embeddings.
 * Formal, before submission: `\anontrue`, the artifact URL on an anonymous host, PDF metadata,
   and an OSF view-only link for the pre-registrations.
+
+### Round 13, corrections (2026-09-07, afternoon): five errors in the morning's own additions
+
+An independent read of the new sentences against the artifacts they cite. Four of the five ran in
+our favour, which is the pattern to expect and the reason for the read.
+
+* **ColBERTv2 "would never clear a corrected threshold" was FALSE, and asserted without
+  computing.** Under the ledger's own normal approximation (SE = mde/2.8016, one-sided) the 19k
+  cell reaches p = 3.1e-6 and WOULD clear 0.05/322; 40k, 75k and 150k reach 1.3e-2, 3.9e-2 and
+  8.8e-2 and would not. The paper now reports the growth (0.003 -> 0.007) and says only the 19k
+  cell would clear correction, so the one encoder where corpus size costs a recipe its
+  certificate is the out-of-modality text one. **Rule: a claim of the form "would never certify"
+  is a computation, not a rhetorical flourish; the ledger carries the mde, so compute it.**
+* **The frontier was described tidier than `pareto.json` reports it.** "The cheapest corrected
+  certificate nothing beats on both axes is Tomoro-8B's EigQ-h8" and "only ColEmbed's
+  binarization sits above it" are both false: the frontier has six points and ColSmol/ColPali are
+  cheaper, Tomoro-8B's own EigQ-2 and ColEmbed's pool50 higher. Rewritten as three tiers.
+* **The head fan-in range excluded Tomoro** (768--3,584 instead of 768--4,096); the table's own
+  comment had it right and the prose did not.
+* **The five language rows were called certificates** one paragraph after the paper declared
+  every certificate to be the battery's. They are ledger rows: reported as deficits, "outside the
+  battery", bound corrected 0.002 -> 0.0022 (Spanish reads 0.00213).
+* **Residual quantization was called a fifth operator**; EigQ is the fifth and the abstract counts
+  five, so it is a sixth.
+
+Also scoped: "NVIDIA is the only vendor" -> "the only vendor we know of"; "a twelfth checkpoint"
+-> "the next checkpoint" (Sec. 3 already gives that number to the truncation control); "offset by
+an equal gain elsewhere" -> the measured split (562 queries lose 0.068, 574 gain 0.070, net
+-0.00086). Paper `2b7a2c7`, 12/12 in all four states, clean builds in a scratch copy. Bundle
+regenerated at 5.0 MB.
