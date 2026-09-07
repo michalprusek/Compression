@@ -2293,3 +2293,146 @@ contribution (i) leads with the manipulations, the backbone-family and size nega
 Sec. 5 where they are argued. The stale "4b-v2 the only release between the bins" (Tomoro's
 320-d heads sit between too) went with the cuts. 12 pages in all four states; the conclusion and
 the References heading now share page 12, i.e. there are about three lines of slack.
+
+---
+
+## Round 13: the third review, worked in (2026-09-07, midday)
+
+A third review arrived with three claim-level points, four proposed benchmarks and a list of
+formal defects. Everything below was VERIFIED before it was written; two of the reviewer's
+premises turned out to be right in a stronger form than stated, and one of its excuses for us
+turned out to be wrong.
+
+### The finding that changed the paper: the head is a parameter, not a reading
+
+The reviewer's point 1 was that "head" should be stated as the absence of a projection. Checked
+against the published weights rather than the model cards (`scripts/r1_head_taxonomy.py`, which
+reads safetensors headers only -- no weights loaded, no model instantiated, no network):
+
+| checkpoint | d | output head | backbone hidden |
+|---|---|---|---|
+| ColEmbed 8B | 4096 | **none** | 4096 |
+| NemoRet 3B | 3072 | **none** | 3072 |
+| NemoRet 1B | 2048 | **none** | 2048 |
+| 4b-v2 | 2560 | **none** | 2560 |
+| Tomoro-8B / 4B | 320 | `embedding_proj_layer` | 4096 / 2560 |
+| ColNomic 7B / 3B, ColQwen, ColPali, ColModernVBERT | 128 | `custom_text_proj` (LoRA) | 3584 / 2048 / 2048 / 2048 / 768 |
+| ColSmol | 128 | `linear`, in the BASE checkpoint | 960 |
+
+Eleven for eleven, and structural. ColEmbed's own remote code confirms it
+(`embeddings = outputs.last_hidden_state; F.normalize(...)`). NemoRet's `mlp1.*` is the Eagle2
+vision->LLM connector, before the decoder, not an output head -- the taxonomy script excludes it
+by name and says why.
+
+Consequences, all now in the paper: the claim is checkable without a GPU; the truncation
+manipulation is the exact INVERSE of the observed split (it gives a wide checkpoint the
+projection it lacks) rather than an arbitrary slice; the NVIDIA confound is a release practice
+("NVIDIA is the only vendor shipping a late-interaction checkpoint with no projection head")
+rather than a measurement artefact; and the mechanism has literature -- an un-projected hidden
+state inherits the residual stream's anisotropy, in which a few coordinates dominate every
+similarity (Ethayarajh 2019, Timkey & van Schijndel 2021), which is exactly what the 52-87% vs
+6-18% top-eigendirection share measures. The two spectral descriptors are demoted to what they
+honestly are: pre-registered diagnostics, each falsified once, in one paragraph instead of two.
+
+### The frontier in bytes (the reviewer's point 2), and what it actually says
+
+`scripts/r1_pareto.py`, zero compute, certificates from the BATTERY's permutation p (never the
+ledger's normal approximation). Corrected certificates on ViDoRe 19k that nothing beats on both
+bytes and quality: ColSmol EigQ-3 0.4623 @ 47.5 KB, ColPali EigQ-3 0.4745 @ 48.3, **Tomoro-8B
+EigQ-h8 0.6271 @ 62.3**, Tomoro-8B EigQ-2 0.6290 @ 97.8, ColEmbed bin 0.6358 @ 381.3, ColEmbed
+pool50 0.6375 @ 1525.
+
+The reviewer predicted "at equal bytes narrow+EigQ ~ wide+bin". The data says something sharper
+and better for the paper: Tomoro-8B's EigQ-h8 beats ColNomic's **uncompressed** index (0.6107 @
+283.7 KB) on quality AND bytes at once, and every certified point below 380 KB/page belongs to a
+320-d head. So the wide regime buys the top of the frontier and not the cheap end. That is a
+concession, and it inoculates against exactly the systems reviewer the review predicted, without
+touching claim (i), which is about where tolerance comes from and not about what to deploy.
+(Nominal-only cells are carried separately in `pareto.json`; 4b-v2's stack at 24.6 KB / 0.6109 is
+the striking one, and it is nominal AND substrate-scoped, so it stays out of the prose.)
+
+### The tail (a review objection the paper had not answered)
+
+`scripts/r1_deficit_tails.py` over the per-query exports. It first asserts every export
+reproduces its battery cell's mean and n -- **all 322 do**, which is also the strongest check yet
+that the shipped battery and the shipped per-query scores describe the same runs. Then: over the
+81 corrected certificates the 95th percentile of the per-query deficit is at most 0.126 (median
+0.064); on the headline cell 47.0% of queries move, 23.2% lose, and among those the mean loss is
+0.068. The refused truncation is the contrast at 0.369. Honest framing in Sec. 4: what separates
+a certificate from a refusal is the SIZE of the tail, not its absence.
+
+### The excuse that did not survive checking
+
+Sec. 3 said we leave out residual quantization because it "is entangled with inverted-list
+machinery an exhaustive scan lacks". The reviewer is right that this is false -- centroid +
+quantized residual decodes and renormalizes exactly like PQ, and the inverted lists are
+separable. The sentence now says we did not run it. **Do not argue it away again; run it or
+declare it.**
+
+### A LaTeX defect worth a rule
+
+Adding macros to `tables/numbers.tex` silently cost a full page, and the page-budget hunt chased
+prose for an hour before the cause was isolated by clean-building the baseline with one file
+swapped at a time. The cause: **`\newcommand{\tailD128P}` -- a control-sequence name cannot
+contain digits.** TeX read the name as `\tailD` and typeset the rest, producing a page of
+garbage that `pdftotext` showed as plausible-looking text and that no overfull-box check catches.
+The log line was there all along: `! LaTeX Error: Missing \begin{document}.` inside
+`tables/numbers.tex`.
+**Rules: (1) macro names get digits spelled as words, which is why the file already reads
+`\csMMEigThree`; (2) `grep -c "LaTeX Error" main.log` belongs in every build check, not just the
+page count; (3) when a page appears and the prose did not grow, bisect the ARTIFACTS by clean
+build before touching a sentence.** The word count said +285 words and the page count said +2
+pages; the contradiction was the signal, and it was ignored for six edit passes.
+
+### The page that paid for it
+
+Body was at 12/12 with the References starting clean on p13. The three additions cost a page even
+after compressions in Secs. 2-6 that dropped no result. Cut: **Figure 2, the corpus-size deficit
+plot** (commit of its own, revertable in one step). Argued in that commit message: it plots the
+92-query sweep, which Sec. 3 itself calls able to "describe how a deficit moves with size but
+rarely certify", so it illustrated the WEAKER half of claim (ii)'s evidence; the certified drift
+ceiling (0.32 nDCG points, three of eleven slopes non-zero) is the stronger half and is prose.
+Verified 12/12 in all four anon x artifact states by clean build in a scratch copy.
+
+### The rest of the review, worked in
+
+Three new citations, all resolved against arXiv before citing (the IDs were real): Structural
+Anchor Pruning 2601.20107, ColChunk / Visual Late Chunking 2604.10167, MarginMerge 2608.02969.
+"Under correction" added wherever the regime range is stated, so Table 2's nominal 8x cells
+cannot read as counterexamples to a skimming reader, with ColBERTv2's binarization deficits
+(0.003-0.007, inside the margin at every size, corrected at none) named for the same reason.
+"Nine on MMDocIR" corrected to eight. Abstract's "2x to 6x" reconciled with Tomoro-8B's 6.3x.
+Figure 1's "fp16 slices of the int8 cache" made a sentence. recall@10 / MRR@10 given a number.
+The two certification machineries named where the multiplicity is. ColNomic's five-language
+EigQ-3 certificates (deficits at most 0.002, already in the ledger) answer part of the
+English-only scope. Bundle regenerated: 5.0 MB (the per-query exports are now in it),
+sha256 bf54f300cea367ed7eb7d63b61b534f7214d947c77898970ab8e254291b744fb.
+
+### Open, and what it would cost
+
+* **The converse manipulation** -- score a narrow checkpoint's PRE-projection hidden states and
+  ask whether the wide regime comes back. Now the highest-value experiment in the study, because
+  the structural finding makes it the exact inverse of the truncation. ColNomic-7B's pre-proj is
+  3584-d (~154 GB int8 for ViDoRe 19k -- `/data` has 151 GB free, `/data2` 668 GB, so it goes on
+  `/data2`); cheap-screen on slides first (4,243 pages, ~34 GB). ~1 GPU-day + a day of analysis.
+  Pre-register an uncompressed-quality FLOOR below which the reading is declared uninformative:
+  only the row space of W_proj was trained, so absolute nDCG may fall well below the truncation's
+  0.574, and a regime reading on a broken retriever means little. The paper's Limitations now
+  declares this experiment as not run.
+* **Residual quantization** as a sixth operator, on the cache, all eleven encoders. The
+  separability argument is correct and the Pisa group is a likely reviewer. Price the family
+  growth first (322 + ~22 cells tightens Bonferroni toward 1.4e-4) and name in the RULE which
+  nominal-boundary cells demote. Risk to be pre-registered: if RQ certifies a 128-d encoder past
+  4x under correction, Sec. 5's "no 128-dimensional encoder certifies past 4x" moves. 1-2 days.
+* **Query-language shift**: ViDoRe v3 ships each query in six languages; the ledger already holds
+  ColNomic EigQ-3 in five. Same indexes, ~2,419 x 5 query encodes per encoder, then scans.
+  Pre-register "the regime holds in all five"; our own mechanism (narrower score gaps
+  cross-lingually) predicts larger deficits, so it is a real test.
+* **EigQ is missing from the cross-fit.** `crossfit_slides.json` covers only pca*/pcapq*/bin-pca*.
+  Sec. 7 tells a practitioner to "ship the recipe and its fitted basis with the weights" while
+  Sec. 6 shows codebooks fitted after a projection do not transfer -- and EigQ, the operator that
+  sets most narrow ceilings, was never tested across corpora. Its fit is the same second-moment
+  eigendecomposition as PCA's (basis + scales, no codebook), so it SHOULD behave like the
+  rotation-only group, but "should" is not a certificate. CPU on cached slides embeddings.
+* Formal, before submission: `\anontrue`, the artifact URL on an anonymous host, PDF metadata,
+  and an OSF view-only link for the pre-registrations.
