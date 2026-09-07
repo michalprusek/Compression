@@ -218,7 +218,8 @@
 % ColEmbed re-embedded under SDPA (config nemotron-colembed-v2-8b-sdpa, run dirs 20260905-182719_*):
 % full 0.6348 (published int8/flash-attention 0.6349), bin 0.6358 -> deficit -0.0010 (published -0.0009).
 \newcommand{\sdpaFull}{0.6348}
-\newcommand{\sdpaBinDef}{-0.0010}
+\newcommand{\ceFullWideFour}{0.6349}   % same row as \ceFullWide, four decimals for the SDPA comparison
+\newcommand{\sdpaBinDef}{$-0.0010$}
 % The published ColEmbed PCA basis (tag vidore19000s0-colembed, >=256 components, 2026-07-15) was
 % overwritten on 2026-07-29; the surviving 1,641-component fit re-scores the published pcapq256m64
 % cell (0.6249) at 0.6221 on the original index (run suffix repro-k1641).
