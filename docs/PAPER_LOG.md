@@ -2583,3 +2583,53 @@ not a release anyone can deploy.
   and `MIN_FREE_MIB=8000`. That is a deliberate exception, recorded here, not a habit.
 * `/data` is at 151 GB free. ColModernVBERT-pre needs ~13 GB. **ColNomic-7B-pre needs ~156 GB and
   does not fit** -- it goes on `/data2` (668 GB free) or waits for space.
+
+### Round 14, the silent-failure hunt (2026-09-07 12:45): two critical, and why the first ResQ numbers were thrown away
+
+A second reviewer audited the ResQ path specifically for outputs that are wrong and plausible
+rather than absent, and verified every finding on synthetic checkpoints. The fit stage was
+stopped mid-run and its three codecs deleted, along with the two cells scored from them, because
+they predate the provenance below. **The first ResQ reading (ColModernVBERT ResQ-2 at 0.4181
+against EigQ-2's 0.4093) therefore does not count and is being re-measured.**
+
+* **The codec carried no identity.** The npz held centroids, cutoffs and weights; model, dataset,
+  page subset and width went to a sidecar json nothing downstream reads, and the filename encodes
+  only k and bits. A codec fitted for another checkpoint OF THE SAME WIDTH loads as a clean
+  matmul and scores: measured, a foreign codec drops held-out reconstruction cosine from 0.925 to
+  0.426 and still writes a row at exactly the pre-registered 3.85x. It would have **confirmed
+  prediction P2 for the wrong reason** -- the direction the pre-registration itself names as
+  unable to hurt us. The same held for a `--point 2000` fit, which the fit-sample guard added an
+  hour earlier could not see, because that flag belongs to the fitter and the guard is in
+  `r1_spectral`. Provenance now lives inside the npz, a codec without it is refused, and eight
+  fields are asserted where they are all known.
+* **A small fit sample produced a useless codec and reported it healthy.** The floor was
+  `len(x) > k`, which at K=1024 admits one page. Measured at 1,100 tokens: in-sample residual
+  0.022 against held-out 0.071, **100% of coordinates saturating in an outer bucket** so the codec
+  degenerates to vector quantization at the full bit price, and **7 of 1,024 centroids** ever
+  nearest to a held-out token. The fitter printed "dead levels 0" and exited 0. It now needs 100
+  tokens per centroid, holds out 10% before fitting, and refuses a held-out ratio above 1.5 or
+  coverage below 50%. Both would have fired at n = 1,100. The refitted ColNomic codec reads
+  **1.00x and 100%**, which is what a healthy one looks like.
+* **`fit_one` tested only the b2 file**, so a smoke run made a later two-bit fit a silent no-op;
+  scoring then died on the missing b1 codec, `|| log` swallowed it, and the checkpoint
+  contributed ZERO of its two pre-registered cells while the script exited 0. **A battery
+  assembled from whatever survived is a battery with a loosened Bonferroni.** Both modes now exit
+  non-zero, and the codec sanity check that ran for one checkpoint runs for all eleven with the
+  width read from the codec instead of hard-coded to 128.
+* **K is not in the spec name**, so a re-run at another K would hit `run_grid`'s skip-glob and
+  report the first K's nDCG and bytes as the second's. K is pre-registered, so it is asserted.
+* **`--ss-basis` was missing from the guard**: with `--resq` it would have cross-fitted EigQ,
+  locally-fitted ResQ, and stamped one `fit_tag` on both rows.
+* **`MethodSpec` had no `__post_init__`**, so `resq_bits` without `resq_path` skipped the operator
+  (its branch tests the path) and fell through to the int8 byte branch: full-precision quality at
+  compressed-looking bytes under a compressed name, the most flattering fake point a frontier can
+  carry. Same slip was possible for `eq_bits` and `binary_query`; all three refused now.
+
+Not defects, recorded: `bytes_per_page` omits the K x D x 4 centroid table (27 B/page against
+17.8 kB at K=1024/D=128, and PQ omits its codebook identically, but ResQ is compared MATCHED-BYTE
+against operators that have no side table, so it wants a footnote); and every guard in this
+feature is an `assert`, which vanishes under `python -O`.
+
+**Provisional signal, to be re-measured**: on the discarded run ResQ-2 beat EigQ-2 by 0.009 at
+matched bytes on ColModernVBERT, which would falsify pre-registered prediction P2. Nothing is
+claimed from it until the verified codecs reproduce it.
