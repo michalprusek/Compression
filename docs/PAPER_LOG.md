@@ -2633,3 +2633,42 @@ feature is an `assert`, which vanishes under `python -O`.
 **Provisional signal, to be re-measured**: on the discarded run ResQ-2 beat EigQ-2 by 0.009 at
 matched bytes on ColModernVBERT, which would falsify pre-registered prediction P2. Nothing is
 claimed from it until the verified codecs reproduce it.
+
+### Round 14, EigQ cross-fit, INTERIM (2026-09-07 14:45, 46 of ~60 pairs)
+
+Read straight from the run directories by `scripts/r1_crossfit_eigq_interim.py` while the matrix
+is still scoring; the paper's numbers will come from `r1_crossfit_slides.py` over the rebuilt
+ledger. NemoRet and ColModernVBERT's EigQ-1/2 are still pending, 4b-v2 is mid-run.
+
+**The transfer is a function of how aggressive the code is, not of what is fitted.**
+
+| operator | pairs outside the pre-registered +-0.006 band |
+|---|---|
+| PCA-$k$, a pure rotation (already in the paper) | 1 of 10 |
+| **EigQ-3 ($2.7\times$)** | **1 of 17** |
+| **EigQ-2 ($4\times$)** | **2 of 15** |
+| **EigQ-1 ($8\times$)** | **6 of 14** |
+| anything with a codebook (already in the paper) | 8 of 17 |
+
+So EigQ's fitted basis transfers like a rotation at 2.7x, degrades at 4x, and behaves like a
+codebook at 8x. Pre-registered **P1 is FALSIFIED in the aggregate** (9 of 46 leave the band, not
+at most 1) and **holds for EigQ-3**, which is the cell it matters for. **P3 holds exactly**: the
+pre-registration said "a basis that fails to transfer should degrade the coarsest code most", and
+that is the whole shape of the result.
+
+What this does to Section 7's operating rule: **the recipes the paper actually ships survive.**
+EigQ-3 is the corrected ceiling for all eight narrow encoders and EigQ-2 for ColNomic, ColNomic-3B
+and the two Tomoro heads; both transfer. EigQ-1 is nominal-only everywhere it appears. The rule
+gains a clause rather than losing its point: ship the basis, and re-fit it before a new corpus if
+you are running the most aggressive code.
+
+**A pre-existing anomaly this surfaced, worth its own line.** 4b-v2's in-domain EigQ ordering is
+INVERTED on ViDoRe: EigQ-3 loses 0.0287 while EigQ-2 loses 0.0087 and EigQ-1 only 0.0071, so
+more bits are four times worse. Tomoro-8B shows a milder version (0.0009 against 0.0002). Both
+are WIDE-spectrum checkpoints, and there is a mechanism: EigQ divides each coordinate by
+sqrt(lambda_i), and with a 2,560- or 4,096-dimensional spectrum fitted on 200 pages the smallest
+eigenvalues are estimation noise, so whitening amplifies noise directions that MORE bits then
+represent more faithfully. It is not a defect of this experiment -- the rows predate it -- and
+the paper makes no ordering claim in prose, but it contaminates 4b-v2's cross-fit deltas (its
+two OUT pairs are the largest in the matrix at +-0.03) and it should be checked before any
+ordering claim is made.
