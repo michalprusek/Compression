@@ -1,0 +1,20 @@
+# THE CONVERSE MANIPULATION, third lineage (PaliGemma). See colmodernvbert-pre.yaml.
+# Stores the 2,048-dimensional backbone hidden states its trained custom_text_proj projects
+# to 128. PaliGemma is neither a Qwen decoder nor ModernBERT, so it is the family test the
+# first two do not give.
+name: colpali-v1.3-pre
+adapter: colpali
+hf_id: vidore/colpali-v1.3
+scoring: maxsim
+dtype: bfloat16
+attn_implementation: sdpa
+batch_size_text: 16
+batch_size_image: 8
+max_pixels: null
+extra:
+  head_module: custom_text_proj
+  pre_dim: 2048
+  chunk_size: 32    # 16x wider tokens than the 128-d parent
+  chunk_size_text: 16
+  score_query_batch: 16
+  cache_multivector: true

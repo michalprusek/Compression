@@ -1,0 +1,24 @@
+# THE CONVERSE MANIPULATION, second lineage (SmolVLM / Idefics3). See colmodernvbert-pre.yaml.
+# Stores the 960-dimensional backbone hidden states its trained head projects to 128, so the
+# manipulation is the exact inverse of the paper's prefix truncation.
+#
+# ColSmol's head is named `linear` and ships in the BASE checkpoint rather than in the LoRA
+# adapter (see runs/r1_cert/head_taxonomy.json), which is why head_module names it explicitly:
+# `linear` would match several modules in an Idefics3 tree, and the adapter asserts that exactly
+# one module matches before it hooks anything.
+name: colsmol-500m-pre
+adapter: colsmol
+hf_id: vidore/colSmol-500M
+scoring: maxsim
+dtype: bfloat16
+attn_implementation: sdpa
+batch_size_text: 32
+batch_size_image: 16
+max_pixels: null
+extra:
+  head_module: linear
+  pre_dim: 960
+  chunk_size: 64    # 7.5x wider tokens than the 128-d parent: keep npz chunks sane
+  chunk_size_text: 32
+  score_query_batch: 16
+  cache_multivector: true
