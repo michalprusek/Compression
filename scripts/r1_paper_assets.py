@@ -121,6 +121,10 @@ FAMILIES = [  # (key, legend label, colour, marker)
     ("sign", "sign (bin/xb)", "#D55E00", "o"),
     ("eq", "EigQ-$b$", "#009E73", "X"),
     ("rq", "rq-$b$ (control)", "#888888", "P"),
+    # ResQ = the ColBERTv2/PLAID residual codec (centroid id + quantized residual), added
+    # 2026-09-07 as the sixth operator. Purple, hexagon: distinct from EigQ's green X, which it
+    # competes with at matched bytes, and from the grey control.
+    ("resq", "ResQ-$b$", "#CC79A7", "h"),
 ]
 FAM_STYLE = {k: (c, m) for k, _, c, m in FAMILIES}
 
@@ -130,17 +134,31 @@ def _family(method: str) -> str:
         return "full"
     if method.startswith("pool"):
         return "pool"
-    if method.startswith("pcapq"):
+    if method.startswith(("pcapq", "stack")):
         return "pcapq"
     if method.startswith("pca"):
         return "pca"
-    if method in ("bin",) or method.startswith("xb"):
+    # bin-pca* and binsym* are sign codes with a projection in front; they used to fall through
+    # to "other" and KeyError inside the plotting loop on any panel that drew them.
+    if method == "bin" or method.startswith(("xb", "bin-", "binsym")):
         return "sign"
+    # ss<h> is EigQ's head-tail variant (h int8 coordinates, sign bits for the rest), so it
+    # belongs with EigQ; uq<b> is the unrotated control and belongs with the controls.
+    if method.startswith("ss"):
+        return "eq"
+    if method.startswith("uq"):
+        return "rq"
+    # ORDER MATTERS: "resq" also starts with "re", not with "rq", but it must be matched before
+    # any looser prefix is ever added below. It is the residual codec, not the Haar control.
+    if method.startswith("resq"):
+        return "resq"
     if method.startswith("eq"):
         return "eq"
     if method.startswith("rq"):
         return "rq"
-    return "other"
+    # An unknown method used to fall through to "other" and then raise a KeyError deep inside the
+    # plotting loop, naming a style dict rather than the method. Name the method here instead.
+    raise KeyError(f"no plotting family for method '{method}'; add one to _family and FAMILIES")
 
 
 def _save(fig, stem: str):

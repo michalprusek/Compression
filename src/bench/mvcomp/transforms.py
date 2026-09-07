@@ -201,8 +201,9 @@ def residual_quantize_multivectors(embs, centroids, cutoffs, weights):
     size is ceil(log2 K)/8 bytes for the centroid id plus b*D/8 for the residual, which
     ``bytes_per_page`` computes and this function is the fp emulation of.
 
-    Zero/padding rows stay zero: they are excluded from the assignment and written back as
-    zeros, so a padded batch cannot drift into centroid 0's neighbourhood and score.
+    Zero/padding rows stay zero. They are not excluded from the centroid assignment -- they go
+    through it and land on whichever centroid is nearest the origin -- but the mask applied at
+    the end writes them back as exact zeros, so nothing a padded row decoded to can score.
     """
     import torch
 

@@ -75,15 +75,21 @@ def fit_resq(x: np.ndarray, k: int, bits: int, seed: int = 0) -> dict:
     # deterministically rather than let the call fail on a big checkpoint.
     pool = resid
     if len(pool) > 10_000_000:
-        g = torch.Generator().manual_seed(seed)
-        pool = pool[torch.randperm(len(pool), generator=g)[:10_000_000]]
+        # A strided take, not randperm: the residual pool is ~1.9e9 elements on a 4,096-d
+        # checkpoint and permuting it would allocate 15 GB of int64 indices to sample 1e7.
+        # The stride is deterministic and, because the pool is a flattened [token, dim] matrix
+        # whose row order is already a random page sample, it is not aligned with any dimension.
+        pool = pool[:: max(1, len(pool) // 10_000_000)][:10_000_000]
     cutoffs = torch.quantile(pool, q_cut).numpy().astype(np.float32)
     weights = torch.quantile(pool, q_w).numpy().astype(np.float32)
 
-    # A monotone grid is what bucketize assumes; a tie in the residual distribution (a coordinate
-    # that is exactly zero for most tokens, say) can produce duplicate cutoffs and silently
-    # collapse two buckets into one. Report it rather than ship a codec with dead levels.
-    dead = int((np.diff(cutoffs) == 0).sum()) if len(cutoffs) > 1 else 0
+    # A strictly increasing grid is what bucketize assumes, and distinct WEIGHTS are what make a
+    # bucket worth its bits. A degenerate residual distribution (a checkpoint whose tokens sit
+    # almost on their centroids, say) collapses either. Both are checked, and both at every bit
+    # width: an earlier version tested `len(cutoffs) > 1`, which can never fire at b = 1 -- the
+    # one bit width where the real degeneracy is weights[0] == weights[1] and there is exactly
+    # one cutoff to look at.
+    dead = int((np.diff(cutoffs) <= 0).sum()) + int((np.diff(weights) <= 0).sum())
     return {"centroids": centroids, "cutoffs": cutoffs, "weights": weights,
             "_meta": {"k": k, "bits": bits, "n_tokens": int(len(x)), "d": int(x.shape[1]),
                       "dead_levels": dead, "resid_std": float(resid.std()),
@@ -130,9 +136,12 @@ def main() -> None:
         print(f"[fit] b={bits}: centroids {z['centroids'].shape}, {2 ** bits} buckets, "
               f"dead levels {meta['dead_levels']}, residual |mean| {meta['resid_abs_mean']:.4f} "
               f"-> {path}")
-        if meta["dead_levels"]:
-            print(f"  !! {meta['dead_levels']} duplicate cutoff(s): the residual distribution is "
-                  f"degenerate at this bit width and buckets collapse")
+        # Refuse rather than warn: a codec with a collapsed level pays for bits it cannot spend,
+        # and every ratio computed from it would be right about the bytes and wrong about what
+        # they buy. Nothing downstream re-checks a codec that was written.
+        assert meta["dead_levels"] == 0, (
+            f"{path}: {meta['dead_levels']} collapsed grid level(s) -- the residual distribution "
+            f"is degenerate at {bits} bit(s) and the codec would pay for levels it cannot use")
 
 
 if __name__ == "__main__":

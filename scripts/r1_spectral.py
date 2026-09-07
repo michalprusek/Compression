@@ -18,6 +18,7 @@ of RQ4. Run dirs are r1_frontier-compatible (methods ss{h}, xb2, pool50-ss{h}).
 """
 
 import argparse
+from dataclasses import replace
 import json
 from pathlib import Path
 
@@ -242,6 +243,16 @@ def main() -> None:
     eq_prefix = {"random": "rq", "diagonal": "uq"}.get(a.basis, "eq")
     for b in (int(x) for x in a.eq.split(",") if x.strip()) if a.eq else []:
         specs.append(MethodSpec(name=f"{eq_prefix}{b}", ss_path=str(ss_path), eq_bits=b))
+    if a.resq:
+        # The codec filename carries k and bits and nothing else, so a non-default fit sample
+        # would silently reuse (or overwrite) the pre-registered codec and be reported as it.
+        # The spectral basis solves this by tagging fit params into its filename; the codec is
+        # pre-registered at one sample, so it refuses anything else instead. (This class of bug
+        # already destroyed one published PCA basis here -- see PAPER_LOG, "refit smaller".)
+        assert a.fit_pages == 200 and a.fit_seed == 0 and not a.fit_domain, (
+            "the residual codec is pre-registered at 200 fit pages, seed 0, no fit-domain "
+            f"(got pages={a.fit_pages}, seed={a.fit_seed}, domain={a.fit_domain}); "
+            "PREREGISTRATION_resq.md fixes the sample")
     for b in (int(x) for x in a.resq.split(",") if x.strip()) if a.resq else []:
         rp = fits / f"resq_k{a.resq_k}_b{b}.npz"
         assert rp.exists(), (f"no residual codec at {rp}; fit it first with "
@@ -264,9 +275,13 @@ def main() -> None:
             fit_expansion_aniso(ss_path, m, alpha, ap_path)
         specs.append(MethodSpec(name=f"sba{m}a{al_str}", xb_path=str(ap_path)))
     if a.with_pool:
-        specs += [MethodSpec(name=f"pool50-{s.name}", pool_ratios=(0.5,), pq_path=s.pq_path,
-                             ss_path=s.ss_path, ss_head=s.ss_head, xb_path=s.xb_path)
-                  for s in list(specs)]
+        # replace(), not a field-by-field rebuild: the old form listed five fields and so
+        # silently dropped `binary`, `eq_bits`, `resq_path` and `resq_bits`, turning
+        # pool50-bin into un-binarized pool50 and pool50-eq2 into pool50-ss0 -- a full-precision
+        # score under a compressed name, at compressed bytes. No campaign script has ever passed
+        # --with-pool (checked against every .sh and against the ledger, whose composed-pool
+        # rows all come from the hierarchical ladders), so this fix moves no existing number.
+        specs += [replace(s, name=f"pool50-{s.name}", pool_ratios=(0.5,)) for s in list(specs)]
     if a.only:
         want = {s.strip() for s in a.only.split(",")}
         specs = [s for s in specs if s.name in want]

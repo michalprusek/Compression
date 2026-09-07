@@ -72,6 +72,15 @@ def load_artifacts(spec: MethodSpec) -> dict:
         assert len(art["resq_w"]) == 2 ** spec.resq_bits, (
             f"{spec.name}: codec has {len(art['resq_w'])} buckets, spec asks for "
             f"{2 ** spec.resq_bits} ({spec.resq_bits} bits)")
+        # torch.bucketize's contract: boundaries must be strictly increasing, and there must be
+        # one fewer of them than there are levels. A short or non-monotone cutoff array returns
+        # undefined indices, or indexes fewer levels than the bytes paid for -- both silently.
+        # This is the one choke point every scoring run passes, so it is checked here rather
+        # than only in the fitter, and it also catches a hand-edited or foreign codec.
+        assert len(art["resq_cut"]) == len(art["resq_w"]) - 1, (
+            f"{spec.name}: {len(art['resq_cut'])} cutoffs for {len(art['resq_w'])} levels")
+        assert bool((art["resq_cut"][1:] > art["resq_cut"][:-1]).all()), (
+            f"{spec.name}: codec cutoffs are not strictly increasing; buckets collapse")
     if spec.ss_path:
         z = _load_npz(spec.ss_path)
         art["ss_comp"] = torch.from_numpy(z["components"]).float()

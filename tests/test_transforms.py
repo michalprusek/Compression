@@ -191,3 +191,47 @@ def test_residual_codec_bit_width_must_match_the_spec():
         load_artifacts(MethodSpec(name="resq1", resq_path=fh.name, resq_bits=1))  # matches
         with pytest.raises(AssertionError, match="buckets"):
             load_artifacts(MethodSpec(name="resq2", resq_path=fh.name, resq_bits=2))
+
+
+def test_residual_codec_grid_must_be_usable():
+    """bucketize needs len(cutoffs) == len(weights) - 1 and a strictly increasing sequence.
+
+    A short cutoff array uses fewer levels than the bytes paid for; a non-monotone one returns
+    undefined indices. Both are silent, and both are caught at the one choke point every scoring
+    run passes rather than only in the fitter, so a hand-edited or foreign codec is caught too.
+    """
+    import tempfile
+    import pytest
+    from bench.mvcomp.offline import MethodSpec, load_artifacts
+
+    def codec(cut, w):
+        fh = tempfile.NamedTemporaryFile(suffix=".npz", delete=False)
+        np.savez(fh.name, centroids=np.zeros((8, 16), dtype=np.float32),
+                 cutoffs=np.asarray(cut, dtype=np.float32), weights=np.asarray(w, dtype=np.float32))
+        return MethodSpec(name="resq2", resq_path=fh.name, resq_bits=2)
+
+    load_artifacts(codec([-1.0, 0.0, 1.0], [-2.0, -0.5, 0.5, 2.0]))          # well formed
+    with pytest.raises(AssertionError, match="cutoffs for"):
+        load_artifacts(codec([-1.0, 0.0], [-2.0, -0.5, 0.5, 2.0]))           # one cutoff short
+    with pytest.raises(AssertionError, match="strictly increasing"):
+        load_artifacts(codec([-1.0, 0.0, 0.0], [-2.0, -0.5, 0.5, 2.0]))      # a collapsed bucket
+
+
+def test_pool_composition_keeps_the_quantizer():
+    """`--with-pool` composes pool50 onto every spec; it must not drop the operator.
+
+    The old form rebuilt MethodSpec field by field and listed five fields, so it silently
+    dropped `binary`, `eq_bits`, `resq_path` and `resq_bits` -- turning pool50-bin into
+    un-binarized pool50 and pool50-resq2 into a full-precision run reported at compressed bytes.
+    """
+    from dataclasses import replace
+    from bench.mvcomp.offline import MethodSpec
+
+    for base in (MethodSpec(name="bin", binary=True),
+                 MethodSpec(name="eq2", ss_path="x.npz", eq_bits=2),
+                 MethodSpec(name="resq2", resq_path="c.npz", resq_bits=2)):
+        composed = replace(base, name=f"pool50-{base.name}", pool_ratios=(0.5,))
+        assert composed.pool_ratios == (0.5,)
+        for field in ("binary", "eq_bits", "ss_path", "resq_path", "resq_bits"):
+            assert getattr(composed, field) == getattr(base, field), (
+                f"pool composition dropped {field} from {base.name}")
