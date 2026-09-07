@@ -74,12 +74,32 @@ run_one () {  # model  target_dataset  target_point  point_label  basis_dataset 
       --device cuda --transform-workers 8 || log "!! FAILED $m $suffix"
 }
 
-# The native ViDoRe point label differs per encoder: the narrow ones were scored under
-# "wide19k" and the two wide ones under "all". Reading it from the ledger rather than hard-
-# coding it means the cross-fit row pairs with the in-domain row the analysis will look for.
+# The ViDoRe point LABEL differs per encoder AND per script. r1_grid writes "all"; r1_spectral
+# writes "wide19k" for ColNomic and ColQwen (the ledger's documented point alias, and what the
+# battery's wide19k method globs look for). A new spectral row must carry the label that
+# encoder's battery cell globs, or the cell is SKIPPED -- and a battery assembled from whatever
+# survived has a loosened Bonferroni.
+#
+# Three rules, in this order, each of which was needed:
+#   1. only the two full-corpus labels. Otherwise awk returns the ledger's first matching row,
+#      which for an encoder carrying the size sweep is point "500": the run then scores all
+#      19,252 pages while labelling itself a 500-page point. A mislabelled row, not a crash.
+#   2. prefer "all". ColPali carries eq3 under BOTH labels (a stale 2026-07-26 wide19k set and
+#      the current "all" one) and file order returns the stale one.
+#   3. fall back to "wide19k", which is where ColNomic's and ColQwen's spectral rows live, and
+#      then to the full row's label for ColEmbed, which has no EigQ rows at all.
 vidore_label () {
-  awk -F, -v m="$1" '$1==m && $2=="vidore_v3" && $5=="eq3" && $7=="" {print $3; exit}' \
-      runs/r1_frontier.csv
+  local m=$1 l=""
+  for want in all wide19k; do
+    l=$(awk -F, -v m="$m" -v w="$want" '$1==m && $2=="vidore_v3" && $4=="s0" && $7=="" && \
+                                        $5=="eq3" && $3==w {print $3; exit}' runs/r1_frontier.csv)
+    [ -n "$l" ] && { echo "$l"; return; }
+  done
+  for want in all wide19k; do
+    l=$(awk -F, -v m="$m" -v w="$want" '$1==m && $2=="vidore_v3" && $4=="s0" && $7=="" && \
+                                        $5=="full" && $3==w {print $3; exit}' runs/r1_frontier.csv)
+    [ -n "$l" ] && { echo "$l"; return; }
+  done
 }
 
 case "$MODE" in
@@ -100,6 +120,9 @@ case "$MODE" in
       [ -n "${VENV[$M]:-}" ] || { log "unknown model $M"; exit 2; }
       VL=$(vidore_label "$M")
       [ -n "$VL" ] || { log "skip $M: no native ViDoRe EigQ-3 row to pair against"; continue; }
+      # belt and braces: the awk above already restricts to the two full-corpus labels, and a
+      # ladder label here would mean a 19k run filed as a sweep point.
+      case "$VL" in all|wide19k) ;; *) log "REFUSING: point label '$VL' is not a full-corpus label"; exit 2 ;; esac
       [ "$MODE" != reverse ] && run_one "$M" $SLIDES all all vidore_v3 ft-vid19k
       [ "$MODE" != forward ] && run_one "$M" vidore_v3 all "$VL" $SLIDES ft-slides
     done

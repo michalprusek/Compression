@@ -42,11 +42,32 @@ ALL="${!VENV[@]}"
 
 [ -f "$PREREG" ] || { log "REFUSING: $PREREG missing. File the predictions before scoring."; exit 2; }
 
-# The ViDoRe point label differs per encoder (ColNomic's rows carry wide19k, the rest 'all');
-# read it from the ledger so a ResQ row pairs with the full row the battery will compare it to.
+# The ViDoRe point LABEL differs per encoder AND per script. r1_grid writes "all"; r1_spectral
+# writes "wide19k" for ColNomic and ColQwen (the ledger's documented point alias, and what the
+# battery's wide19k method globs look for). A new spectral row must carry the label that
+# encoder's battery cell globs, or the cell is SKIPPED -- and a battery assembled from whatever
+# survived has a loosened Bonferroni.
+#
+# Three rules, in this order, each of which was needed:
+#   1. only the two full-corpus labels. Otherwise awk returns the ledger's first matching row,
+#      which for an encoder carrying the size sweep is point "500": the run then scores all
+#      19,252 pages while labelling itself a 500-page point. A mislabelled row, not a crash.
+#   2. prefer "all". ColPali carries eq3 under BOTH labels (a stale 2026-07-26 wide19k set and
+#      the current "all" one) and file order returns the stale one.
+#   3. fall back to "wide19k", which is where ColNomic's and ColQwen's spectral rows live, and
+#      then to the full row's label for ColEmbed, which has no EigQ rows at all.
 vidore_label () {
-  awk -F, -v m="$1" '$1==m && $2=="vidore_v3" && $5=="full" && $7=="" && $4=="s0" {print $3; exit}' \
-      runs/r1_frontier.csv
+  local m=$1 l=""
+  for want in all wide19k; do
+    l=$(awk -F, -v m="$m" -v w="$want" '$1==m && $2=="vidore_v3" && $4=="s0" && $7=="" && \
+                                        $5=="eq3" && $3==w {print $3; exit}' runs/r1_frontier.csv)
+    [ -n "$l" ] && { echo "$l"; return; }
+  done
+  for want in all wide19k; do
+    l=$(awk -F, -v m="$m" -v w="$want" '$1==m && $2=="vidore_v3" && $4=="s0" && $7=="" && \
+                                        $5=="full" && $3==w {print $3; exit}' runs/r1_frontier.csv)
+    [ -n "$l" ] && { echo "$l"; return; }
+  done
 }
 
 FAILED=0
@@ -77,6 +98,9 @@ score_one () {
   local m=$1 py=${VENV[$m]} vl q
   vl=$(vidore_label "$m"); q=data/index/vidore_v3/$m/_queries_english.npz
   [ -n "$vl" ] || { log "skip $m: no native ViDoRe full row to pair against"; return 0; }
+  # belt and braces: the awk above already restricts to the two full-corpus labels, and a
+  # ladder label here would mean a 19k run filed as a sweep point.
+  case "$vl" in all|wide19k) ;; *) log "REFUSING: point label '$vl' is not a full-corpus label"; exit 2 ;; esac
   [ -f "$q" ] || { log "skip $m: no query dump"; return 0; }
   log "score ResQ ($BITS) on ViDoRe/$vl  ($m)"
   $py -u scripts/r1_spectral.py --model "$m" --dataset vidore_v3 --point all \
