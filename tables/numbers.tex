@@ -41,19 +41,19 @@
 % Unit: EVALUATIONS (one per model x point x method x seed), with the distinct-recipe count
 % beside it, which is what the prose promises when it says it reports both.
 \newcommand{\biteDeepN}{1249}         % tested compressed evaluations on the size sweep
-\newcommand{\biteDeepNS}{1055}        % of those, sig_below_full == False (82.2%)
-\newcommand{\biteDeepRef}{897}       % of those \biteDeepNS, noninferior == False
-\newcommand{\biteDeepOver}{568}      % of those \biteDeepRef, mean_diff > 0.01 (no data cures)
+\newcommand{\biteDeepNS}{1053}        % of those, sig_below_full == False (82.2%)
+\newcommand{\biteDeepRef}{895}       % of those \biteDeepNS, noninferior == False
+\newcommand{\biteDeepOver}{566}      % of those \biteDeepRef, mean_diff > 0.01 (no data cures)
 % worst mean_diff among the refusals: colqwen25-3b / vidore_v3 / 500 / pcapq32m8 = 0.0504.
 \newcommand{\biteWorst}{5.0}
 % HIGH-POWER tier = vidore_v3 points {all, wide40k, wide150k} + mmdocir point "all".
-\newcommand{\biteWideN}{366}          % compressed configurations
-\newcommand{\biteWideNS}{88}
+\newcommand{\biteWideN}{405}          % compressed configurations
+\newcommand{\biteWideNS}{98}
 % The other direction, previously typed into Sec. 4 as bare digits and therefore
 % invisible to any recount: high-power configurations the paired test calls worse,
 % and how many of those an equivalence test still certifies.
-\newcommand{\biteWideWorse}{278}
-\newcommand{\biteWideRescued}{34}          % sig_below_full == False (18.5%)
+\newcommand{\biteWideWorse}{307}
+\newcommand{\biteWideRescued}{43}          % sig_below_full == False (18.5%)
 % --- margin sensitivity (Sec. 3.2) ---
 % Verdicts recomputed on the \biteWideN{} high-power configurations under the normal approx.
 % to the same one-sided test, certified iff mean_diff + 1.645/2.8016 * mde < delta (mde is
@@ -70,9 +70,9 @@
 % is also 41, which is why the staleness survived two read-throughs. They are unrelated --
 % \battCorrected counts battery tests surviving Bonferroni, this counts certificates under the
 % normal approximation at a given margin.
-\newcommand{\certAtHalf}{54}          % delta = 0.005
-\newcommand{\certAtDelta}{122}         % delta = 0.01
-\newcommand{\certAtDouble}{214}       % delta = 0.02
+\newcommand{\certAtHalf}{63}          % delta = 0.005
+\newcommand{\certAtDelta}{141}         % delta = 0.01
+\newcommand{\certAtDouble}{243}       % delta = 0.02
 % --- the 128-d wall on ViDoRe, in bytes ---
 % colnomic-multimodal-7b / vidore_v3 / all: full 283.7 KB/page, so the Bonferroni-corrected
 % 4x certificate (EigQ-2) is 70.9 KB/page; the most aggressive recipe run on this encoder,
@@ -299,8 +299,8 @@
 % the tightest certificate in the whole battery: slides-4b/bin, p = 1.80e-4 vs 1.91e-4
 \newcommand{\slidesFourBp}{1.8\times10^{-4}}
 % cross-fit, both directions, pre-registered band +-0.006
-\newcommand{\xfitN}{27}
-\newcommand{\xfitOut}{9}
+\newcommand{\xfitN}{84}
+\newcommand{\xfitOut}{21}
 \newcommand{\xfitRotN}{10}
 \newcommand{\xfitRotOut}{1}
 \newcommand{\xfitCbN}{17}
@@ -401,10 +401,10 @@
 % the same +-0.006 band the PCA cross-fit used: EigQ-3 1 of 19, EigQ-2 2 of 17, EigQ-1 7 of 17.
 \newcommand{\xfitEqThreeOut}{1}
 \newcommand{\xfitEqThreeN}{19}
-\newcommand{\xfitEqTwoOut}{2}
-\newcommand{\xfitEqTwoN}{17}
-\newcommand{\xfitEqOneOut}{7}
-\newcommand{\xfitEqOneN}{17}
+\newcommand{\xfitEqTwoOut}{3}
+\newcommand{\xfitEqTwoN}{19}
+\newcommand{\xfitEqOneOut}{8}
+\newcommand{\xfitEqOneN}{19}
 
 % --- Round 14: residual quantization (Secs. 3, 5, 7), the 344-cell battery, Bonferroni 1.453e-4.
 % scripts/r1_eval_resq.py against PREREGISTRATION_resq.md; artifact runs/r1_cert/resq_eval.json.
@@ -440,3 +440,17 @@
 \newcommand{\preShareHi}{0.30}
 \newcommand{\preShareMid}{0.24}
 \newcommand{\preShareLo}{0.15}
+
+% --- REGENERATED 2026-09-08 on the ledger rebuilt with Round 14's rows (ResQ, the EigQ cross-fit
+% and the three pre-projection checkpoints). Sweep 1249/1053/895/566; high-power 405 tested
+% configurations over 202 recipes, 98 the convention passes and 0 we refuse, 307 it calls worse
+% of which 43 certify; margins 63/141/243. Cross-fit 84 pairs, 21 outside the band: rotation
+% 1 of 10, EigQ 12 of 57 (EigQ-3 1 of 19, EigQ-2 3 of 19, EigQ-1 8 of 19), codebook 8 of 17.
+% NOTE: an interim reader run mid-campaign gave EigQ-2 2 of 17 and EigQ-1 7 of 17 off an
+% incomplete matrix. These, from the rebuilt ledger, are the ones that count.
+
+% --- the tails population is NOT the corrected population. 83 cells are corrected; 79 of them
+% carry a per-query export, because the four ResQ-2 certificates were scored after the export
+% run. The prose says 79 and says why, rather than quoting \battCorrected and being wrong by
+% four: "over the corrected certificates" would claim coverage the artifact does not have.
+\newcommand{\tailCertN}{79}
