@@ -131,11 +131,11 @@
 % Certification battery after adding every cell Table 2 displays (was 68): 107 tests,
 % Bonferroni 0.05/107 = 0.00047, 41 reject at alpha=0.05, 23 sit at the 1e-5 permutation
 % floor (see the resolution note at the foot of this file), 30 survive correction, 11 nominal.
-\newcommand{\battN}{322}
-\newcommand{\battReject}{129}
-\newcommand{\battFloor}{68}
-\newcommand{\battCorrected}{81}
-\newcommand{\battNominal}{48}
+\newcommand{\battN}{344}
+\newcommand{\battReject}{138}
+\newcommand{\battFloor}{71}
+\newcommand{\battCorrected}{83}
+\newcommand{\battNominal}{55}
 
 % --- permutation resolution raised 1e4 -> 1e5 (2026-07-29) ---
 % With B sign flips a floored p is bounded above by roughly 3/B, so B = 1e4 gave 3e-4 against a
@@ -266,7 +266,7 @@
 % eq2 +0.0031 CORR, pool50 +0.0044 nominal, bin +0.0160 ref; slides-cn3b: bin +0.0359 ref, eq3 +0.0045 nominal.
 % Holm would reject 87 (six over Bonferroni: slides-4b/bin, ts4-19k/pool50, mmdocir/rq2, ts8-19k/ss16,
 % cn3b-19k/pool50, ts8-19k/ss32).
-\newcommand{\holmExtra}{six}
+\newcommand{\holmExtra}{five}
 
 % --- REGENERATED 2026-09-05 after C24 (ColSmol): battery 276 tests at 1e5 permutations, Bonferroni
 % 0.05/276 = 1.81e-4; 104 reject at 0.05, 56 at the 1e-5 floor, 69 survive correction (68 + cs-19k/eq3),
@@ -423,3 +423,11 @@
 \newcommand{\resqNarrowN}{five}
 \newcommand{\resqWideLo}{0.013}
 \newcommand{\resqWideHi}{0.017}
+
+% --- Round 14 battery, 344 cells at 1e5 permutations, Bonferroni 1.453e-4 (runs/r1_cert/
+% noninferiority.json, _meta.n_perm = 100000). 138 reject at 0.05, 83 corrected, 71 at the
+% permutation floor, 55 nominal. Holm's step-down would reject 88, five more than Bonferroni,
+% and the five are ce-mmdocir/bin and nr-mmdocir/bin (1.500e-4, the two the ResQ family growth
+% demoted), c4b-19k/resq2 (1.600e-4), slides-4b/bin and ts4-19k/pool50 (1.800e-4). That the two
+% demoted certificates survive Holm is the fairest thing to say about their demotion, and Sec. 4
+% says it.
