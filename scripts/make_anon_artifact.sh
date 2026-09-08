@@ -20,14 +20,14 @@ rsync -a --exclude '.git' --exclude '.venv' --exclude 'data' --exclude 'paper' -
 # identity terms -> neutral placeholders (order matters: longer first)
 declare -a FROM=("/data/prusek/SUJBOT_benchmarks" "/data/prusek/compression-bench" "/data/prusek" "/scratch/prusek" "/home/prusek" "michalprusek/Compression" "SUJBOT_benchmarks" "SUJBOT" "sujbot" "kajman" "prusek" "tulen" "Průšek" "Prusek" "Veselý" "Vesely" "Jiří Franc" "Jiri Franc" "veselm73" "centrum.cz" "fjfi.cvut.cz" "cvut.cz" "ÚTIA" "UTIA")
 declare -a TO=("/data/USER/compression-bench" "/data/USER/compression-bench" "/data/USER" "/scratch/USER" "/home/USER" "ANON/Compression" "compression-bench" "ANON" "anon" "gpu-host" "USER" "gpu-host-2" "ANON" "ANON" "ANON" "ANON" "ANON" "ANON" "ANON" "example.org" "example.org" "example.org" "ANON-INSTITUTE" "ANON-INSTITUTE")
-files=$(grep -rIil -- "prusek\|kajman\|SUJBOT\|Průšek\|Vesel\|Franc\|veselm\|cvut\|fjfi\|UTIA\|ÚTIA\|michalprusek\|tulen" "$OUT/anon" || true)
+files=$(grep -rIil -- "prusek\|kajman\|SUJBOT\|Průšek\|Vesel\|Franc\|veselm\|cvut\|fjfi\|UTIA\|ÚTIA\|michalprusek\|tulen\|CzReg" "$OUT/anon" || true)
 for f in $files; do
   for i in "${!FROM[@]}"; do
     FROM_S="${FROM[$i]}" TO_S="${TO[$i]}" perl -pi -e 's/\Q$ENV{FROM_S}\E/$ENV{TO_S}/g' "$f"
   done
 done
 # refuse to pack if anything identifying survives (word-level, case-insensitive)
-left=$(grep -rIil -- "prusek\|kajman\|SUJBOT\|Průšek\|veselm\|cvut\|fjfi\|ÚTIA\|michalprusek\|tulen" "$OUT/anon" || true)
+left=$(grep -rIil -- "prusek\|kajman\|SUJBOT\|Průšek\|veselm\|cvut\|fjfi\|ÚTIA\|michalprusek\|tulen\|CzReg" "$OUT/anon" || true)
 if [ -n "$left" ]; then echo "REFUSING: identifiers survive in:"; echo "$left"; exit 1; fi
 # "Franc"/"Vesel" can be substrings of ordinary words; report, do not refuse
 grep -rIn -- "Franc\b\|Vesel" "$OUT/anon" | grep -v "France\|Francisco\|Francois" | head -5 || true

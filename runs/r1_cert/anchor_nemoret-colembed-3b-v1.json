@@ -1,0 +1,25 @@
+{
+  "model": "nemoret-colembed-3b-v1",
+  "tolerance": 0.02,
+  "datasets": {
+    "vidore/arxivqa_test_subsampled": {
+      "ndcg@5": 0.8856423917840635,
+      "n_pages": 500,
+      "n_queries": 500,
+      "avg_tokens": 1634.0,
+      "published_ndcg@5": 0.88351,
+      "delta": 0.0021323917840634365,
+      "reproduced": true
+    },
+    "vidore/tabfquad_test_subsampled": {
+      "ndcg@5": 0.9580339215191681,
+      "n_pages": 70,
+      "n_queries": 280,
+      "avg_tokens": 1414.0,
+      "published_ndcg@5": 0.95935,
+      "delta": -0.0013160784808319281,
+      "reproduced": true
+    }
+  },
+  "all_reproduced": true
+}
