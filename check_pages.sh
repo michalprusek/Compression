@@ -33,6 +33,21 @@ else
   VERDICT="References start clean at the top of page $REFPAGE"
 fi
 
+# A page count on a broken build is worse than no page count: an undefined macro silently
+# typesets NOTHING where a number should be, so the body gets SHORTER and the gate says fine.
+# "Undefined control sequence" is not a "LaTeX Error", which is why grepping for the latter --
+# as every build check here did -- missed ten of them.
+LOG="${PDF%.pdf}.log"
+if [ -f "$LOG" ]; then
+  BAD=$(grep -c "^! " "$LOG" 2>/dev/null || true); BAD=${BAD:-0}
+  UNDEF=$(grep -c "Undefined control sequence" "$LOG" 2>/dev/null || true); UNDEF=${UNDEF:-0}
+  if [ "$BAD" -gt 0 ] || [ "$UNDEF" -gt 0 ]; then
+    echo "BUILD IS BROKEN: $BAD TeX error(s), $UNDEF undefined control sequence(s) in $LOG"
+    grep -A 2 "^! " "$LOG" | head -8
+    exit 1
+  fi
+fi
+
 TOTAL=$(pdfinfo "$PDF" 2>/dev/null | awk '/^Pages:/{print $2}')
 echo "body pages : $BODY   (limit 12)"
 echo "total pages: $TOTAL"

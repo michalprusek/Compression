@@ -405,3 +405,21 @@
 \newcommand{\xfitEqTwoN}{17}
 \newcommand{\xfitEqOneOut}{7}
 \newcommand{\xfitEqOneN}{17}
+
+% --- Round 14: residual quantization (Secs. 3, 5, 7), the 344-cell battery, Bonferroni 1.453e-4.
+% scripts/r1_eval_resq.py against PREREGISTRATION_resq.md; artifact runs/r1_cert/resq_eval.json.
+% ResQ-1 (7.4x) certifies NOWHERE. ResQ-2 (3.85x) corrected on ColEmbed (+0.0013), Tomoro-8B
+% (+0.0037), Tomoro-4B (+0.0019) and ColNomic (+0.0040); nominal on NemoRet, 4b-v2, ColNomic-3B,
+% ColQwen, ColPali; refused on ColModernVBERT (+0.0080) and ColSmol (+0.0096).
+% P2 falsified on five narrow encoders: at two bits ResQ beats EigQ by 0.0091 (ColModernVBERT)
+% and 0.0022 (ColPali); at one bit by up to 0.0414 (ColModernVBERT), 0.0215 (ColQwen), 0.0161
+% (ColSmol), 0.0077 (ColPali), 0.0021 (ColNomic-3B).
+% P3 falsified the other way: on the WIDE checkpoints ResQ-1 loses MORE than binarization at
+% binarization's own bytes, by 0.0137 (ColEmbed), 0.0173 (NemoRet), 0.0133 (4b-v2).
+\newcommand{\resqRatio}{3.85}
+\newcommand{\resqOneRatio}{7.4}
+\newcommand{\resqBeatsEqTwo}{0.009}
+\newcommand{\resqBeatsEqOne}{0.041}
+\newcommand{\resqNarrowN}{five}
+\newcommand{\resqWideLo}{0.013}
+\newcommand{\resqWideHi}{0.017}
