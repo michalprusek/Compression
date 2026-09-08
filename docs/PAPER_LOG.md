@@ -2763,3 +2763,55 @@ The flash-attention ColEmbed index, `_r1_fits`, `_anchor`, `data/logs`, `runs/` 
 GB distractor pool all survive, verified afterwards by name. The overnight watcher had REFUSED to
 delete because ColPali-pre's evaluation was missing -- correctly: its stage had started before
 the fix that passes `--log`, so the evaluator looked for cells in a ledger not yet rebuilt.
+
+### Round 14 closed, part 1 (2026-09-08 09:00): residual quantization in the paper
+
+Battery rebuilt at **344 cells**, 1e5 permutations (`_meta.n_perm` confirms it), Bonferroni
+1.453e-4: 138 reject at 0.05, **83 corrected**, 71 at the permutation floor, 55 nominal. Holm
+would reject 88.
+
+**The demotion the pre-registration priced happened, exactly.** `ce-mmdocir/bin` and
+`nr-mmdocir/bin`, both p = 1.500e-4 against the new 1.453e-4, are now nominal. Their deficits did
+not move; the threshold did. **Holm would keep both**, and Sec. 4 now says so -- which is the
+fairest thing to say about a demotion this paper chose to accept rather than avoid by shrinking
+the family, and cheaper said than asked.
+
+**The three predictions, scored by `scripts/r1_eval_resq.py`** (thresholds are source constants,
+verdicts from the battery's permutation p):
+
+* **P1 HOLDS**, and it is the one the claim rests on. ResQ-1 at 7.4x certifies NOWHERE. ResQ-2 at
+  3.85x certifies under correction on ColEmbed, both Tomoro heads and ColNomic, all inside the
+  ceilings fixed in advance. **The canonical multi-vector codec does not break the wall.**
+* **P2 FALSIFIED on five narrow encoders.** ResQ beats EigQ at matched bytes: 0.0091
+  (ColModernVBERT) and 0.0022 (ColPali) at two bits, and up to 0.0414 at one. Residual
+  quantization is simply the stronger operator at aggressive budgets on narrow checkpoints. This
+  is the risk the pre-registration filed knowing it could hurt, and Sec. 7 gains its second
+  worked example of certifying a recipe rather than an operator.
+* **P3 FALSIFIED in the opposite direction**, which is the interesting half. On the three WIDE
+  checkpoints ResQ-1 loses 0.013--0.017 MORE than binarization at binarization's own bytes. A
+  sign code keeps a vector's direction, and on a checkpoint whose energy sits in one direction
+  that is the right thing to keep; a centroid plus a one-bit residual is not. **The two
+  falsifications point opposite ways and both agree with the paper's mechanism.**
+
+Sec. 5's operators objection now rests on the canonical codec rather than on ours alone, which is
+a strictly stronger sentence than the one it replaces.
+
+### A defect in the page gate itself, worth more than the edit that exposed it
+
+`check_pages.sh` reported **12 pages on a build carrying ten undefined control sequences.** The
+ResQ macros were never appended: the `cd paper` in front of the heredoc failed (the shell was
+already there), `&&` took the `cat` with it, and a later `;` still applied the prose edits. So
+the paper referenced macros that did not exist.
+
+**An undefined macro typesets NOTHING where a number should be, so the body gets SHORTER and a
+page gate is precisely the check that will not notice.** And every build check in this project
+greps for `"LaTeX Error"` -- which `"Undefined control sequence"` is not. The gate now refuses any
+build with a TeX error or an undefined control sequence, mutation-tested by deleting a macro and
+confirming it fires. **Rule: a page count on a broken build is worse than no page count.**
+
+Paper `8973f9f` on Overleaf and GitHub, 12/12 in all four anon x artifact states, verified with
+an explicit bibtex pass (a scratch copy after `latexmk -C` produced no bibliography at all, and
+the resulting 12-page count was meaningless).
+
+Still running: the ledger rebuild, on which Table 2, the bite counts, the frontier, the crossfit
+macros and the tails all wait.
