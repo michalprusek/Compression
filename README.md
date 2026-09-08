@@ -29,17 +29,23 @@ is shipped is enough to check every number in the paper:
 
 | Paper item | Artifact | Regenerate with |
 |---|---|---|
-| Table 2, every corrected / nominal mark, the 322-test family | `runs/r1_cert/noninferiority.json` (p per cell, `_meta` = permutations) and `runs/r1_cert/per_query/<cell>__<method>.csv.gz` (paired per-query nDCG@10, uncompressed vs compressed) | `BENCH_CERT_NPERM=100000 python scripts/r1_recert_from_export.py` rebuilds every p from the per-query files and diffs against the shipped battery; `python scripts/r1_gen_cert_table.py` writes Table 2 |
+| Table 2, every corrected / nominal mark, the 344-test family | `runs/r1_cert/noninferiority.json` (p per cell, `_meta` = permutations) and `runs/r1_cert/per_query/<cell>__<method>.csv.gz` (paired per-query nDCG@10, uncompressed vs compressed) | `BENCH_CERT_NPERM=100000 python scripts/r1_recert_from_export.py` rebuilds every p from the per-query files and diffs against the shipped battery; `python scripts/r1_gen_cert_table.py` writes Table 2 |
 | Sec. 4 counts (convention vs certificate, margin sensitivity) | `runs/r1_frontier.csv` (the ledger) | `python scripts/r1_bite_counts.py` (pinned by `tests/test_bite_counts.py`) |
 | Table 1 descriptors | `runs/r1_cert/usable_width.json`, `runs/r1_cert/spectrum.json` | `scripts/r1_usable_width.py` (needs a cache) |
-| Figure 1, the four truncation ladders | `runs/r1_cert/doseresp*.json`, `trunc_ladders_eval.json` | `python scripts/r1_gen_doseresp_fig.py`; `python scripts/r1_eval_trunc_ladders.py` |
-| Figure 2 and the drift bounds | `runs/r1_cert/interaction_wide.json`, `interaction_deep.json` | `scripts/_c22_wide_slopes.py` (needs run dirs) |
+| Figure 1: the four truncation ladders and the three heads-removed points | `runs/r1_cert/doseresp*.json`, `trunc_ladders_eval.json` | `python scripts/r1_gen_doseresp_fig.py`; `python scripts/r1_eval_trunc_ladders.py` |
+| The drift bounds | `runs/r1_cert/interaction_wide.json`, `interaction_deep.json` | `scripts/_c22_wide_slopes.py` (needs run dirs) |
 | Pre-registered predictions and their verdicts | `runs/r1_cert/PREREGISTRATION_*.md` with `.ots` OpenTimestamps proofs; `*_prediction_eval.json` | `ots verify <file>.ots` (needs a Bitcoin node or a public explorer); `python scripts/r1_eval_colsmol_prediction.py --label <checkpoint>`, `python scripts/r1_eval_slides_prediction.py` |
-| Cross-fit, int8 parity, latency | `runs/r1_cert/crossfit_slides.json`, `runs/r1_int8_check_*.json`, `runs/r1_latency/*.json` | read directly |
+| Cross-fit of the fitted basis, now including EigQ | `runs/r1_cert/crossfit_slides.json` (three operator groups: rotation, rotation+scales, codebook) | `python scripts/r1_crossfit_slides.py` |
+| Sec. 5, the converse manipulation (three checkpoints scored on their PRE-projection hidden states) | `runs/r1_cert/widening_eval_<label>.json`, and `PREREGISTRATION_widening_RULE.md` with the three predictions it licensed | `python scripts/r1_eval_widening.py --label <label>-pre --parent <label>` |
+| Sec. 3 and 5, residual quantization as the sixth operator | `runs/r1_cert/resq_eval.json`; the codec is fitted by `scripts/r1_fit_resq.py` and every npz carries its own provenance | `python scripts/r1_eval_resq.py`; `python scripts/r1_check_resq_codec.py --model <m>` |
+| The head each encoder ships, read from published weights | `runs/r1_cert/head_taxonomy.json` | `python scripts/r1_head_taxonomy.py --cache <HF hub dir>` (safetensors headers only, no weights loaded, no network) |
+| Sec. 7, the deployment frontier in bytes | `runs/r1_cert/pareto.json` | `python scripts/r1_pareto.py` |
+| Sec. 4, the per-query tails | `runs/r1_cert/deficit_tails.json` | `python scripts/r1_deficit_tails.py` (asserts every export reproduces its battery cell) |
+| int8 parity, latency | `runs/r1_int8_check_*.json`, `runs/r1_latency/*.json` | read directly |
 | Environments | `env/colnomic.txt`, `env/nemoret.txt` (per-encoder venvs), `env/main-venv.txt` (scoring and statistics) | `pip install -r` |
 
 Everything above the last row is CPU-only and runs in minutes, except the full battery rebuild
-(322 cells at 100,000 sign flips, about two hours on 96 cores).
+(344 cells at 100,000 sign flips, about forty minutes on 96 cores).
 
 ## Quickstart (on kajman)
 
