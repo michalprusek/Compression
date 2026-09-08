@@ -275,9 +275,7 @@ binarization its parent certifies at the $p$-floor. It does: the slice (0.574 ag
 \begin{figure}[tb]
 \centering
 \includegraphics[width=0.84\linewidth]{figures/fig_doseresp}
-\caption{ColEmbed's cached vectors prefix-truncated to six widths and re-normalized, binarization
-applied within each width. Points below the dashed line are inside the margin. Deficits are measured on fp16 caches and usable widths labelled from the int8 cache;
-re-quantizing would flip the sign at width 2{,}048. PCA rotations at the same usable width tolerate more than a prefix. The NemoRet and 4b-v2 ladders are built the same way; 4b-v2's last two rungs exceed the axis and sit at 0.10 with the larger value beside them. ViDoRe, 19{,}252 pages, 2{,}419 q.}
+\caption{Adding a projection and removing one, on one axis. Curves: four wide checkpoints prefix-truncated to six widths and re-normalized, binarization applied within each width, with the width each rung keeps labelled; 4b-v2's last two rungs exceed the axis and sit at 0.10 with the larger value beside them. Diamonds: PCA rotations, which reach the same $d$ at a lower usable width and tolerate more there. Stars: the three checkpoints scored on the hidden states their heads read, which land left of every native encoder at deficits on the margin. Shading: ColEmbed's own crossing, 59--67\%, and the band the native 128-dimensional checkpoints occupy, 69--80\%. Deficits are measured on fp16 caches and usable widths labelled from the int8 cache. ViDoRe, 19{,}252 pages, 2{,}419 q.}
 \label{fig:doseresp}
 \end{figure}
 
