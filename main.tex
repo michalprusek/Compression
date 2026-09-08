@@ -94,7 +94,7 @@ indexes tens to hundreds of times larger than a dense one. Every deployment ther
 compresses, and must decide how far it can go and whether that answer has to be re-measured
 for each collection. We show that compression tolerance belongs to the encoder head, not to the corpus: a recipe can be certified once and shipped with the weights. The usual evidence, a significance test that finds no difference, gets easier the smaller the evaluation; on 92 queries it passes configurations losing five
 times our margin. We replace it with a pre-registered non-inferiority \emph{certificate} that
-the loss stays under one nDCG@10 point, and certify five operators on eleven encoders and three public corpora. The encoders fall into two regimes: the wide ones (2{,}560--4{,}096 dimensions) certify $8\times$ binarization, the narrower ones (128 to 320 dimensions) stop, under correction, between $2\times$ and $6.3\times$.
+the loss stays under one nDCG@10 point, and certify six operators on eleven encoders and three public corpora. The encoders fall into two regimes: the wide ones (2{,}560--4{,}096 dimensions) certify $8\times$ binarization, the narrower ones (128 to 320 dimensions) stop, under correction, between $2\times$ and $6.3\times$.
 The split sits in the head, and it is legible in the published weights: every narrow checkpoint carries a trained projection onto 128 or 320 dimensions, every wide one carries none and stores its backbone's own hidden states. Truncating a wide encoder's output to 128 dimensions moves it into the narrow regime, on all four we truncate, and storing a narrow one's pre-projection states moves it back, on all three we re-embed; neither backbone family nor model size moves it. The corpus does not move the regime: on a slide benchmark of a different
 layout we pre-registered each encoder's regime and confirmed it seven of seven, one of them at the nominal level only, and over the
 eight-fold growth in corpus size that carries full query power, drift is certified below a third
@@ -130,8 +130,8 @@ test~\cite{sakai2025equiv,schuirmann1987tost} takes as its null hypothesis that 
 We set $\delta$ to one nDCG@10 point, 0.01, and pre-registered margin and test before any scale data.
 
 \emph{Contributions.} We compose recipes from four standard operators, token pooling, principal
-component analysis (PCA), product quantization (PQ) and 1-bit binarization, plus a fifth
-transplanted from transform coding as a control, and certify each on eleven encoders from six backbone families and three public corpora, an intentionally incomplete grid.\footnote{Operators, the ledger, the pre-registration, the \battN{}-test battery with per-query
+component analysis (PCA), product quantization (PQ) and 1-bit binarization, plus two
+transplanted ones, from transform coding and ColBERTv2, and certify each on eleven encoders from six backbone families and three public corpora, an intentionally incomplete grid.\footnote{Operators, the ledger, the pre-registration, the \battN{}-test battery with per-query
 scores and the table scripts\ifartifact{} are at \url{\artifacturl}.\else{} will be released upon
 publication.\fi}
 We make three claims.
@@ -185,18 +185,18 @@ load-bearing. PCA is fitted \emph{uncentered}, on the eigenvectors of
 $\sum_j \mathbf{d}_j\mathbf{d}_j^{\top}$, because these patch vectors share a large mean
 component that carries scoring signal; centering discards it at a cost of up to ten nDCG
 points. And product-quantized tokens are decoded and re-normalized before scoring, because
-\cref{eq:maxsim} rewards any reconstruction with an inflated norm. A sixth, residual quantization~\cite{santhanam2022colbertv2}, stores a coarse centroid and a quantized residual; it is separable from the inverted lists it ships inside, the centroid being a code and not a candidate generator, and we fit it as ColBERTv2 does on the same 200 pages as the other bases. ResQ-$b$ costs $\lceil\log_2 K\rceil/8 + bd/8$ bytes, so at $K=1024$ ResQ-2 is a $\resqRatio\times$ recipe and ResQ-1 a $\resqOneRatio\times$ one. Operators compose in the order pool, project, quantize; the ``full stack''
+\cref{eq:maxsim} rewards any reconstruction with an inflated norm. Operators compose in the order pool, project, quantize; the ``full stack''
 pool50$\to$PCA-256$\to$PQ-64 reaches $124\times$. Throughout, a \emph{ratio} is uncompressed
 bytes divided by compressed bytes and a \emph{recipe} is one operator or composition applied to
 one encoder.
 
-\emph{A fifth operator, transplanted as a control.} Transform coding~\cite{huang1963transform}
+\emph{Two transplanted operators, one a control.} Transform coding~\cite{huang1963transform}
 suggests what this set lacks: decorrelate the coordinates first, then spend \emph{magnitude}
-bits on each. Our EigQ-$b$ rotates each token into the uncentered eigenbasis, divides each
+bits on each. Our fifth operator, EigQ-$b$, rotates each token into the uncentered eigenbasis, divides each
 coordinate by its scale $\sqrt{\lambda_i}$ and stores $b$ bits per coordinate on the Lloyd--Max
 grid for a unit Gaussian; decoding rescales, rotates back and re-normalizes. A code costs
 $bd/8$ bytes, so EigQ-1 spends exactly binarization's bytes, EigQ-2 is a $4\times$ recipe and
-EigQ-3 a $2.7\times$ one. Three controls isolate what it does: expanded binarization (xb2) spends the same bytes on $2d$ random sign codes instead of magnitude bits, a Haar-random rotation (rq-$b$) replaces the eigenbasis, and uq-$b$ drops the rotation and keeps the per-coordinate scales.
+EigQ-3 a $2.7\times$ one. Three controls isolate what it does: expanded binarization (xb2) spends the same bytes on $2d$ random sign codes instead of magnitude bits, a Haar-random rotation (rq-$b$) replaces the eigenbasis, and uq-$b$ drops the rotation and keeps the per-coordinate scales. A sixth, residual quantization~\cite{santhanam2022colbertv2}, stores a coarse centroid and a quantized residual; it is separable from the inverted lists it ships inside, the centroid being a code and not a candidate generator, and we fit it as ColBERTv2 does on the same 200 pages as the other bases. ResQ-$b$ costs $\lceil\log_2 K\rceil/8 + bd/8$ bytes, so at $K=1024$ ResQ-2 is a $\resqRatio\times$ recipe and ResQ-1 a $\resqOneRatio\times$ one.
 
 \begin{table}[tb]
 \caption{Encoders, their heads and their token spectra. LLM backbones: Qwen3-VL (ColEmbed, 4b-v2, Tomoro), Qwen2.5-VL
