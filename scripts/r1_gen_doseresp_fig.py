@@ -128,6 +128,10 @@ def contrast_points(model, dataset, point):
     return sorted(out), False
 
 
+CROSS_BAND: list = []
+NATIVE_BAND: list = []
+
+
 def main():
     if not ART.exists():
         raise SystemExit(f"{ART} missing -- run scripts/r1_gen_doseresp.py first")
@@ -156,9 +160,8 @@ def main():
         cross = next((i for i in range(1, len(y)) if y[i - 1] < margin <= y[i]), None)
         if cross:
             ax.axvspan(x[cross - 1], x[cross], color="#D55E00", alpha=0.12, lw=0, zorder=1)
-            handles.append(mpl.patches.Patch(
-                color="#D55E00", alpha=0.12,
-                label=f"crossed (ColEmbed), {x[cross-1]:.0f}–{x[cross]:.0f}%"))
+            # named in the caption, not the legend -- see the note above the legend call
+            CROSS_BAND[:] = [x[cross - 1], x[cross]]
 
         band = native_band()
         if band is None:
@@ -169,8 +172,7 @@ def main():
         if band:
             lo, hi = min(band.values()), max(band.values())
             ax.axvspan(lo, hi, color="#0072B2", alpha=0.14, lw=0, zorder=1)
-            handles.append(mpl.patches.Patch(color="#0072B2", alpha=0.14,
-                                             label="native 128-d"))
+            NATIVE_BAND[:] = [lo, hi]
         # legend is built after the data is plotted, below, so the series appear in it
 
         cps, is_curve = contrast_points(art["model"], art["corpus"], art["point"])
@@ -206,14 +208,14 @@ def main():
                             va="center", fontsize=7.5, color="#00674c", zorder=4)
 
         ax.plot(x, y, "-o", color="#000000", zorder=3, clip_on=False,
-                label="prefix truncation")
+                label="ColEmbed prefix")
         # Label every point with the width it was truncated to -- the manipulated variable.
         # All above the curve: below, the two flat rungs collide with the x tick labels.
         for r in rows:
             ax.annotate(f"$d$={r['width']}", xy=(r["usable_width_pct"], r["deficit"]),
-                        xytext=(4, 6) if r is rows[-1] else (0, 7),
+                        xytext=(5, -3) if r is rows[-1] else (0, 7),
                         textcoords="offset points",
-                        ha="right" if r is rows[-1] else "center", fontsize=7.5, zorder=4)
+                        ha="left" if r is rows[-1] else "center", fontsize=7.5, zorder=4)
 
         # C23: the same ladder on the two other wide checkpoints, pre-registered in
         # runs/r1_cert/PREREGISTRATION_trunc_ladders.md and written by r1_gen_doseresp.py
@@ -237,32 +239,63 @@ def main():
             ey = [min(r["deficit"], YCAP) for r in er]
             crossing = next(((a["usable_width_pct"], b["usable_width_pct"])
                              for a, b in zip(er, er[1:]) if a["deficit"] < margin <= b["deficit"]), None)
-            lab = f"{disp} prefix" + (f", crosses {crossing[0]:.0f}–{crossing[1]:.0f}%" if crossing else "")
+            lab = disp + (f", {crossing[0]:.0f}–{crossing[1]:.0f}%" if crossing else "")
             ax.plot(ex, ey, style, color=color, markersize=3.6, zorder=3, clip_on=False, label=lab)
             top = max(er, key=lambda r: r["deficit"])
             if top["deficit"] > YCAP:
                 ax.annotate(f"{top['deficit']:.2f}", xy=(top["usable_width_pct"], YCAP),
-                            xytext=(5, 0), textcoords="offset points", ha="left", va="center",
+                            xytext=(5, -7), textcoords="offset points", ha="left", va="center",
                             fontsize=7, color=color, zorder=4)
             extra_x += ex
             extra_y += ey
+        # C37: the manipulation run BACKWARDS. Three narrow checkpoints scored on the hidden
+        # states their heads read, plotted on the same axes as the prefixes that add a
+        # projection. They belong here and nowhere else: the whole figure is deficit against
+        # usable width, and these are the only points that arrive from the OTHER direction. They
+        # land at 30-35% usable width, left of every native checkpoint and left of two of the
+        # three wide ones, at deficits on the margin line -- which is the bidirectionality in one
+        # glance. Drawn as open stars so they read as a different KIND of point, not another
+        # ladder rung, and left unlabelled individually: the legend names them once and three
+        # more labels do not fit in 1.28 inches.
+        pre_x, pre_y = [], []
+        for stem in ("colmodernvbert-pre", "colsmol-500m-pre", "colpali-v1.3-pre"):
+            pth = Path(f"runs/r1_cert/widening_eval_{stem}.json")
+            if not pth.exists():
+                continue
+            w = json.loads(pth.read_text())
+            u = w["descriptors"]["pre"]["usable_width_pct"]
+            if u is None:
+                continue
+            pre_x.append(u)
+            pre_y.append(min(w["binarization"]["pre_deficit"], YCAP))
+        if pre_x:
+            ax.plot(pre_x, pre_y, "*", color="#7B3294", markersize=7.5, zorder=4,
+                    clip_on=False, markerfacecolor="none", markeredgewidth=1.1,
+                    label="heads removed")
+
         series, _ = ax.get_legend_handles_labels()
         ax.legend(handles=series + handles, loc="upper left", frameon=False, handlelength=1.1,
                   borderpad=0.0, labelspacing=0.15, handletextpad=0.4,
-                  ncol=2 if extra_y else 1, columnspacing=0.8, fontsize=7 if extra_y else 7.5)
+                  ncol=3 if extra_y else 1, columnspacing=0.7, fontsize=6.8 if extra_y else 7.5)
 
         ax.set_xlabel("usable width $k_{90}/(d-1)$, int8 cache (%)")
         ax.set_ylabel("deficit at $8\\times$\n(nDCG@10 lost)")
         # Both series bound the axes now: with six PCA points the trajectory can leave the
         # prefix curve's range, and a clipped point would read as a missing one.
-        ax.set_ylim(0, max(y + [c[1] for c in cps] + extra_y) * 1.24)
-        ax.set_xlim(min(x + [c[0] for c in cps] + extra_x) - 4.5,
+        # the pre-projection points can sit BELOW zero (removing a head can make binarization
+        # help), so the y axis has to be allowed to, or they would silently clip to the floor.
+        all_y = y + [c[1] for c in cps] + extra_y + pre_y
+        ax.set_ylim(min(0.0, min(all_y) * 1.6), max(all_y) * 1.24)
+        ax.set_xlim(min(x + [c[0] for c in cps] + extra_x + pre_x) - 4.5,
                     max(x + [c[0] for c in cps] + extra_x) + 3)
         ax.grid(axis="y", color="#dddddd", lw=0.5)
         ax.set_axisbelow(True)
 
         OUT.parent.mkdir(parents=True, exist_ok=True)
         fig.savefig(OUT, bbox_inches="tight", pad_inches=0.01)
+        if CROSS_BAND:
+            print(f"   caption must name: ColEmbed crossing {CROSS_BAND[0]:.0f}-{CROSS_BAND[1]:.0f}%, "
+                  f"native 128-d band {NATIVE_BAND[0]:.0f}-{NATIVE_BAND[1]:.0f}%")
         print(f"-> {OUT}  ({len(rows)} widths, "
               f"{x[0]:.1f}%..{x[-1]:.1f}% usable, deficit {y[0]:+.3f}..{y[-1]:+.3f})")
         if band:
