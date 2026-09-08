@@ -2815,3 +2815,54 @@ the resulting 12-page count was meaningless).
 
 Still running: the ledger rebuild, on which Table 2, the bite counts, the frontier, the crossfit
 macros and the tails all wait.
+
+### Round 14 closed (2026-09-08 11:00): the weaknesses worked in
+
+**Readability, which the estimate said was the #1 remaining risk.** Sec. 5's run-in heading said
+"Three manipulations" when there are four. The mechanism paragraph and the descriptor-limits
+paragraph were one topic split across two blocks with two headings; merged, Sec. 5 is six blocks
+instead of seven. That white space is worth more to a first-time reader than another sentence of
+evidence.
+
+**Figure 1 now carries both directions.** The converse manipulation was the strongest result in
+the paper and had no picture. Three open stars at 30--35% usable width, left of every native
+encoder, at deficits on the margin. Three layout fixes it forced, each judged by RENDERING rather
+than reasoning: a seventh legend entry pushed the box onto the 4b-v2 curve, so the two shaded
+bands moved to the caption and the legend went to three columns; two annotations that sat under
+the legend moved below their points; and the y axis is allowed below zero, because removing a
+head can make binarization HELP and a clipped point would read as a missing one.
+
+**The band-edge case has a reason.** The three converse manipulations order by their un-projected
+top eigendirection, and the one whose share rose least stopped shortest (0.30, 0.24, 0.15 against
+$-$0.008, $-$0.004, $+$0.004). Three points fall in a given order by chance one time in six, and
+the sentence says so.
+
+**Two numbers of mine were wrong, and the rebuild caught them.** I had put EigQ-2 at 2 of 17 and
+EigQ-1 at 7 of 17 into the paper off an interim reader run against a matrix that was still
+scoring; the complete matrix says 3 of 19 and 8 of 19. And the tails sentence said "across the 83
+corrected certificates" when only 79 carry a per-query export, the four ResQ-2 certificates having
+been scored after the export run. **An interim reading is not a result, and a count of certificates
+is not a count of exports.**
+
+### The leak a routine rsync nearly shipped
+
+Pulling Round 14's artifacts from the GPU host **overwrote two files git had redacted**:
+`PREREGISTRATION_d128.md`, where the proprietary corpus's name had become "a proprietary in-domain
+corpus (not part of this release)", and `fitsize.json`. The server tree still holds the originals,
+so any rsync from it silently reverts the redaction, and **the anonymous bundle would have shipped
+the name of a corpus deliberately not part of this release.**
+
+`make_anon_artifact.sh` rewrites identity terms and then refuses to pack if any survives, but its
+list held people, hosts and repository names and not the corpus. The name is in both lists now,
+and the refusal is mutation-tested by planting a file containing it. What made it findable:
+`git status` showed a PRE-REGISTRATION as modified, and a pre-registered file that changes is
+worth stopping for whatever the diff turns out to be.
+
+Bundle rebuilt: 795 files, 5.1 MB, sha256 71c78172584536d76879cc0767dba2c1e2282703752e88b00284dce23cad7b70,
+verified clean of every identifier. README's reproduction map gains a row per new result.
+
+Paper `19b7725` on Overleaf and GitHub, 12/12 in all four states.
+
+**Still open:** C40, the 4b-v2 EigQ-ordering test (refit the spectral basis on 2,000 pages instead
+of 200 and see whether the inversion shrinks), is still running. And the artifact URL is still
+`UNSET`, which is the reviewer's first click.
