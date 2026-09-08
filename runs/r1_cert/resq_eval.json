@@ -1,0 +1,351 @@
+{
+ "_meta": {
+  "battery_cells": 344,
+  "bonferroni": 0.00014534883720930232,
+  "margin": 0.002
+ },
+ "rows": [
+  {
+   "family": "ce-19k",
+   "encoder": "ColEmbed",
+   "d": 4096,
+   "resq2": {
+    "deficit": 0.0012744097133249122,
+    "p": 1e-05,
+    "verdict": "corrected"
+   },
+   "resq1": {
+    "deficit": 0.012823968547197168,
+    "p": 0.91473,
+    "verdict": "refused"
+   },
+   "eq2": null,
+   "eq1": null,
+   "bin": {
+    "deficit": -0.0008599231642772482,
+    "p": 1e-05,
+    "verdict": "corrected"
+   }
+  },
+  {
+   "family": "nr-19k",
+   "encoder": "NemoRet",
+   "d": 3072,
+   "resq2": {
+    "deficit": 0.005817648222318853,
+    "p": 0.00087,
+    "verdict": "nominal"
+   },
+   "resq1": {
+    "deficit": 0.019723475180102364,
+    "p": 1.0,
+    "verdict": "refused"
+   },
+   "eq2": {
+    "deficit": 0.003764778178861186,
+    "p": 0.0003,
+    "verdict": "nominal"
+   },
+   "eq1": {
+    "deficit": 0.004728354397120595,
+    "p": 0.0019,
+    "verdict": "nominal"
+   },
+   "bin": {
+    "deficit": 0.0024302222151556976,
+    "p": 1e-05,
+    "verdict": "corrected"
+   }
+  },
+  {
+   "family": "c4b-19k",
+   "encoder": "4b-v2",
+   "d": 2560,
+   "resq2": {
+    "deficit": 0.0035024442638382455,
+    "p": 0.00016,
+    "verdict": "nominal"
+   },
+   "resq1": {
+    "deficit": 0.01566209862294302,
+    "p": 0.99022,
+    "verdict": "refused"
+   },
+   "eq2": {
+    "deficit": 0.008675223228581663,
+    "p": 0.24456,
+    "verdict": "refused"
+   },
+   "eq1": {
+    "deficit": 0.007144230019316312,
+    "p": 0.07691,
+    "verdict": "refused"
+   },
+   "bin": {
+    "deficit": 0.0023398565676828447,
+    "p": 1e-05,
+    "verdict": "corrected"
+   }
+  },
+  {
+   "family": "ts8-19k",
+   "encoder": "Tomoro-8B",
+   "d": 320,
+   "resq2": {
+    "deficit": 0.003652205791766054,
+    "p": 1e-05,
+    "verdict": "corrected"
+   },
+   "resq1": {
+    "deficit": 0.01612209051621603,
+    "p": 0.99731,
+    "verdict": "refused"
+   },
+   "eq2": {
+    "deficit": 0.00019261496924185656,
+    "p": 1e-05,
+    "verdict": "corrected"
+   },
+   "eq1": {
+    "deficit": 0.007226584233653604,
+    "p": 0.10346,
+    "verdict": "refused"
+   },
+   "bin": {
+    "deficit": 0.00849326175060945,
+    "p": 0.20334,
+    "verdict": "refused"
+   }
+  },
+  {
+   "family": "ts4-19k",
+   "encoder": "Tomoro-4B",
+   "d": 320,
+   "resq2": {
+    "deficit": 0.0019334990302401628,
+    "p": 1e-05,
+    "verdict": "corrected"
+   },
+   "resq1": {
+    "deficit": 0.012439078259221897,
+    "p": 0.87699,
+    "verdict": "refused"
+   },
+   "eq2": {
+    "deficit": 0.000829501345478512,
+    "p": 1e-05,
+    "verdict": "corrected"
+   },
+   "eq1": {
+    "deficit": 0.01007000469019703,
+    "p": 0.5104,
+    "verdict": "refused"
+   },
+   "bin": {
+    "deficit": 0.006920871276869251,
+    "p": 0.03952,
+    "verdict": "nominal"
+   }
+  },
+  {
+   "family": "wide19k",
+   "encoder": "ColNomic",
+   "d": 128,
+   "resq2": {
+    "deficit": 0.004014246235536218,
+    "p": 2e-05,
+    "verdict": "corrected"
+   },
+   "resq1": {
+    "deficit": 0.006854859893985583,
+    "p": 0.06701,
+    "verdict": "refused"
+   },
+   "eq2": {
+    "deficit": 0.00317887607271514,
+    "p": 1e-05,
+    "verdict": "corrected"
+   },
+   "eq1": {
+    "deficit": 0.0061493761556717695,
+    "p": 0.03057,
+    "verdict": "nominal"
+   },
+   "bin": null
+  },
+  {
+   "family": "cn3b-19k",
+   "encoder": "ColNomic-3B",
+   "d": 128,
+   "resq2": {
+    "deficit": 0.005623403454279661,
+    "p": 0.00501,
+    "verdict": "nominal"
+   },
+   "resq1": {
+    "deficit": 0.016754881401158776,
+    "p": 0.99723,
+    "verdict": "refused"
+   },
+   "eq2": {
+    "deficit": 0.0031332733674749496,
+    "p": 1e-05,
+    "verdict": "corrected"
+   },
+   "eq1": {
+    "deficit": 0.01889456392732011,
+    "p": 0.99994,
+    "verdict": "refused"
+   },
+   "bin": {
+    "deficit": 0.01602966086769464,
+    "p": 0.99333,
+    "verdict": "refused"
+   }
+  },
+  {
+   "family": "cq-19k",
+   "encoder": "ColQwen",
+   "d": 128,
+   "resq2": {
+    "deficit": 0.006451989761772072,
+    "p": 0.01827,
+    "verdict": "nominal"
+   },
+   "resq1": {
+    "deficit": 0.020729866316231645,
+    "p": 0.99999,
+    "verdict": "refused"
+   },
+   "eq2": {
+    "deficit": 0.006675312010782151,
+    "p": 0.03602,
+    "verdict": "nominal"
+   },
+   "eq1": {
+    "deficit": 0.042230417514216335,
+    "p": 1.0,
+    "verdict": "refused"
+   },
+   "bin": {
+    "deficit": 0.01938599548234217,
+    "p": 0.99997,
+    "verdict": "refused"
+   }
+  },
+  {
+   "family": "colpali19k",
+   "encoder": "ColPali",
+   "d": 128,
+   "resq2": {
+    "deficit": 0.0036832005910923294,
+    "p": 0.00033,
+    "verdict": "nominal"
+   },
+   "resq1": {
+    "deficit": 0.019277962472596537,
+    "p": 0.99965,
+    "verdict": "refused"
+   },
+   "eq2": {
+    "deficit": 0.005879140564535344,
+    "p": 0.00576,
+    "verdict": "nominal"
+   },
+   "eq1": {
+    "deficit": 0.027013372820860707,
+    "p": 1.0,
+    "verdict": "refused"
+   },
+   "bin": {
+    "deficit": 0.01781956287219431,
+    "p": 0.99931,
+    "verdict": "refused"
+   }
+  },
+  {
+   "family": "cmvb-19k",
+   "encoder": "ColModernVBERT",
+   "d": 128,
+   "resq2": {
+    "deficit": 0.007962367974066896,
+    "p": 0.1669,
+    "verdict": "refused"
+   },
+   "resq1": {
+    "deficit": 0.02681074036899185,
+    "p": 1.0,
+    "verdict": "refused"
+   },
+   "eq2": {
+    "deficit": 0.017035952165347663,
+    "p": 0.99926,
+    "verdict": "refused"
+   },
+   "eq1": {
+    "deficit": 0.06819929363971798,
+    "p": 1.0,
+    "verdict": "refused"
+   },
+   "bin": {
+    "deficit": 0.03759335299433262,
+    "p": 1.0,
+    "verdict": "refused"
+   }
+  },
+  {
+   "family": "cs-19k",
+   "encoder": "ColSmol",
+   "d": 128,
+   "resq2": {
+    "deficit": 0.009625906628714135,
+    "p": 0.42671,
+    "verdict": "refused"
+   },
+   "resq1": {
+    "deficit": 0.027700500330224802,
+    "p": 1.0,
+    "verdict": "refused"
+   },
+   "eq2": {
+    "deficit": 0.010128224972857145,
+    "p": 0.52428,
+    "verdict": "refused"
+   },
+   "eq1": {
+    "deficit": 0.04383126571370781,
+    "p": 1.0,
+    "verdict": "refused"
+   },
+   "bin": {
+    "deficit": 0.025268774474175446,
+    "p": 1.0,
+    "verdict": "refused"
+   }
+  }
+ ],
+ "P1_respects_the_regime": {
+  "holds": true,
+  "breaks": []
+ },
+ "P2_not_stronger_than_eigq": {
+  "holds": false,
+  "breaks": [
+   "ColNomic-3B: resq1 beats eq1 by 0.0021 (7.4x vs 8x)",
+   "ColQwen: resq1 beats eq1 by 0.0215 (7.4x vs 8x)",
+   "ColPali: resq2 beats eq2 by 0.0022 (3.85x vs 4x)",
+   "ColPali: resq1 beats eq1 by 0.0077 (7.4x vs 8x)",
+   "ColModernVBERT: resq2 beats eq2 by 0.0091 (3.85x vs 4x)",
+   "ColModernVBERT: resq1 beats eq1 by 0.0414 (7.4x vs 8x)",
+   "ColSmol: resq1 beats eq1 by 0.0161 (7.4x vs 8x)"
+  ]
+ },
+ "P3_matches_binarization_on_wide": {
+  "holds": false,
+  "breaks": [
+   "ColEmbed: ResQ-1 is +0.0137 against binarization",
+   "NemoRet: ResQ-1 is +0.0173 against binarization",
+   "4b-v2: ResQ-1 is +0.0133 against binarization"
+  ]
+ }
+}
