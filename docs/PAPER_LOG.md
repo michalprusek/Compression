@@ -2866,3 +2866,88 @@ Paper `19b7725` on Overleaf and GitHub, 12/12 in all four states.
 **Still open:** C40, the 4b-v2 EigQ-ordering test (refit the spectral basis on 2,000 pages instead
 of 200 and see whether the inversion shrinks), is still running. And the artifact URL is still
 `UNSET`, which is the reviewer's first click.
+
+---
+
+## Round 15: the campaign that was never running (2026-09-08, afternoon)
+
+### The correction that has to come first
+
+Round 14 closed with "**Still open:** C40, the 4b-v2 EigQ-ordering test ... is still running."
+**That was false. C40 was never written and never launched.** No `scripts/_c40*` exists, no
+`c40_refit.log` exists, no `*fs2000*` run directory exists, and the last campaign process on the
+host finished at 10:22 with C39.
+
+The false report came from checking liveness with
+
+```bash
+pgrep -u prusek -cf _c40 > /dev/null && echo RUN || echo DONE
+```
+
+sent through `ssh_execute`. The remote shell's own command line contains the literal `_c40`, so
+`pgrep -f` matched **itself** and reported the job as running. This is the same trap as Round 14's
+`pkill -u prusek -f _c34_eigq_crossfit`, which matched the SSH command line and killed the remote
+shell before the launcher ran — the same defect, read instead of write.
+
+What makes this one worse is where it went. The false RUNNING state was written into the session
+summary and carried forward as established fact, so it survived a context boundary that no tool
+output crosses. A liveness check that lies does not just mislead once; it becomes provenance.
+
+**The rule, now applied everywhere:** never `pgrep -f <name>` for liveness through a remote shell.
+Use the pidfile that C34, C36 and C37 already write, and `kill -0`. Where a pattern is
+unavoidable, bracket it (`pgrep -f '[_]c40'`) so the pattern cannot match its own literal.
+
+### What the still-open question actually was
+
+4b-v2 is the one encoder of the ten carrying an EigQ ladder whose deficit **rises** with bit depth,
+and the only one where plain 8× binarization beats every EigQ level:
+
+| encoder | top-1 share | EigQ-3 (2.7×) | EigQ-2 (4×) | EigQ-1 (8×) | bin (8×) |
+|---|---|---|---|---|---|
+| 4b-v2 | 0.868 | **+0.0287** | +0.0087 | +0.0071 | +0.0023 |
+| NemoRet | 0.516 | +0.0008 | +0.0038 | +0.0047 | +0.0024 |
+| ColNomic-3B | 0.181 | −0.0003 | +0.0031 | +0.0189 | +0.0160 |
+| ColModernVBERT | 0.069 | +0.0031 | +0.0170 | +0.0682 | +0.0376 |
+
+Table 2 prints one recipe per column, so none of this is visible in the paper. The **ledger ships
+in the artifact**, so a reader can find it.
+
+### Four things ruled out before any GPU was spent
+
+1. **Not a broken fit.** Both wide bases are orthonormal to 5e-7, no NaN, no zero eigenvalue.
+2. **Not a stale or foreign basis.** The scored cell records its path in `meta.json`
+   (`.../nemotron-colembed-v2-4b/_r1_fits/ss_basis.npz`, `fit_tag vidore_v3-spectail`).
+3. **Not a fit-sample artifact of the kind C40 was going to test.** The unrotated scalar ladder
+   moves the same way on this checkpoint (ss8 +0.0058, ss16 +0.0071, ss32 +0.0074), so the effect
+   is not confined to the eigenbasis.
+4. **Not a replication gap.** EigQ was scored for 4b-v2 exactly once, at `all/s0`. The size sweep
+   ran binarization only. So there is one measurement, and it is the outlier.
+
+### An explanation that was confirmed in its premise and false in its conclusion
+
+EigQ divides each eigencoordinate by `sqrt(lambda_i)` and quantizes with the Lloyd–Max grid for a
+**unit Gaussian**. In an **uncentered** eigenbasis the top direction carries the residual stream's
+mean, so the whitened top coordinate is nearly constant rather than centred — and 1.0 is exactly
+where those grids misbehave, the nearest level being 0.798 at 1 bit, 1.510 at 2 and 0.756 at 3.
+
+Measured on 4b-v2's own cached tokens through the **published transform**: |y1| = **0.997**. The
+premise is exactly right.
+
+The conclusion drawn from it is **wrong**. Reconstruction cosine is **0.9710 / 0.9770 / 0.9927** at
+1 / 2 / 3 bits — monotone the ordinary way. More bits do reconstruct 4b-v2's tokens better while
+the retrieval deficit moves the other way, so reconstruction fidelity is not the channel.
+
+Pairwise token geometry, which is what MaxSim actually reads, does not rescue it either:
+Pearson r between original and reconstructed token-token dot products is **0.594 / 0.474 / 0.973**.
+Non-monotone, but with 3 bits *best* — the opposite of the retrieval ordering.
+
+**So the honest state is: the inversion is real, it is not a defect, and we do not have a
+mechanism.** Two candidate stories were measured and both failed. That is worth more than the
+plausible sentence either of them would have licensed.
+
+### What was not done, deliberately
+
+`main.tex` was not touched. No paper claim rests on 4b-v2's EigQ cells (the "EigQ-3 certifies under
+correction" sentence is narrow-encoders-only, and the frontier reaches this checkpoint through
+binarization), the body is at 12/12 with zero slack, and an unexplained observation does not earn a
+sentence that would have to displace one.
