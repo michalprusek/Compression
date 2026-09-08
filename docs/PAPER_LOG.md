@@ -2712,3 +2712,54 @@ operator axis too, not only on binarization.
 Next, per the RULE: ColNomic 7B's 3,584-dimensional backbone states, which are WIDER than every
 checkpoint the paper calls wide. ~156 GB of int8 cache, so `/data2` (668 GB free), not `/data`
 (151 GB).
+
+### Round 14, the paper edit (2026-09-08 07:00): the head added and removed
+
+Two of the three results are in the paper; ResQ waits on the 344-cell battery.
+
+**The converse manipulation, Sec. 5.** Three narrow checkpoints, three backbone families,
+re-embedded storing the hidden states their heads read with nothing else changed, each regime
+prediction filed mechanically from the cached spectrum before scoring:
+
+| checkpoint | backbone | 8x binarization deficit | verdict | quality vs parent |
+|---|---|---|---|---|
+| ColModernVBERT | 768-d ModernBERT | +0.0376 -> **-0.0075** | WIDE | 107% |
+| ColSmol | 960-d SmolVLM | +0.0253 -> **+0.0036** | band edge | 104% |
+| ColPali | 2{,}048-d PaliGemma | +0.0178 -> **-0.0038** | WIDE | 103% |
+
+P2 holds on all three. **Every quality floor was cleared from the wrong side**: the floor was
+filed at 70% of the parent in case the un-projected index was a broken retriever, and all three
+un-projected indexes are BETTER retrievers than their parents, at six to sixteen times the bytes.
+
+The sentence that matters most for a reviewer: **the widest of the three un-projected states is
+2,048 dimensions, narrower than every checkpoint the paper calls wide.** So the manipulation
+cannot be read as "wide widths tolerate more". That is also what retired the 3,584-dimensional
+ColNomic instance from the plan, in an amendment filed before the plan changed.
+
+The claim is now a PAIR of manipulations and the abstract, contribution (i) and the conclusion
+say so. "The head added and removed" is both stronger and shorter than the one-directional
+sentence it replaces, which is the rare edit that pays for itself.
+
+**EigQ in the cross-fit, Sec. 6.** The paragraph tested a rotation (transfers) and a codebook
+(does not) and omitted the operator most narrow ceilings rest on. Final matrix, 53 pairs over ten
+checkpoints and both directions, against the same +-0.006 band: **EigQ-3 1 of 19, EigQ-2 2 of 17,
+EigQ-1 7 of 17**, against the paper's existing 1 of 10 for a pure PCA rotation and 8 of 17 for
+anything with a codebook. EigQ-3 transfers BETTER than the rotation; EigQ-1 behaves like a
+codebook. Sec. 7's advice survives for the recipes the paper ships and gains a clause for the one
+it does not.
+
+**A cut made and then reversed.** A sentence naming which slide certificates lapsed and why was
+cut to save a line, and restored on re-reading: it is a disclosure, not a repetition, and trading
+a disclosure for a line is the wrong trade. The line came instead from the Limitations'
+NVIDIA-confound sentence, which got SHORTER by getting stronger -- the manipulations now answer
+that confound inside checkpoints of five lineages that are not NVIDIA's.
+
+12/12 in all four anon x artifact states, verified by clean builds in a scratch copy. Paper
+`e5c23b8` on Overleaf and GitHub.
+
+**Cleanup, applied 06:35 after a pre-flight (0 running, 22/22 ResQ cells, 122 cross-fit runs, all
+three -pre with prediction and evaluation):** tier 1 and tier 2, `/data` from 80 GB free to 626.
+The flash-attention ColEmbed index, `_r1_fits`, `_anchor`, `data/logs`, `runs/` and tier 3's 459
+GB distractor pool all survive, verified afterwards by name. The overnight watcher had REFUSED to
+delete because ColPali-pre's evaluation was missing -- correctly: its stage had started before
+the fix that passes `--log`, so the evaluator looked for cells in a ledger not yet rebuilt.
