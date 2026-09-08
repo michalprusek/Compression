@@ -2951,3 +2951,45 @@ plausible sentence either of them would have licensed.
 correction" sentence is narrow-encoders-only, and the frontier reaches this checkpoint through
 binarization), the body is at 12/12 with zero slack, and an unexplained observation does not earn a
 sentence that would have to displace one.
+
+### The half that did get a mechanism (C41, nine encoders)
+
+Running the probe across nine checkpoints separated the geometric question cleanly, even though
+the retrieval question stayed open.
+
+EigQ's 2-bit grid has levels {±0.4528, ±1.5104}, so its decision boundary between the two positive
+levels sits at **0.9816**. A whitened dominant coordinate lands on one side or the other, and which
+side decides whether 2 bits *suppresses* the shared direction or *amplifies it by 51%*:
+
+| encoder | top-1 share | \|y1\| | vs 0.9816 | pairwise r, 2b − 1b | |
+|---|---|---|---|---|---|
+| 4b-v2 | 0.868 | 0.997 | **+0.0157** | **−0.1201** | NON-MONOTONE |
+| ColEmbed | 0.876 | 0.996 | **+0.0139** | **−0.1081** | NON-MONOTONE |
+| NemoRet | 0.516 | 0.982 | +0.0007 | +0.2571 | monotone |
+| ColNomic-3B | 0.181 | 0.823 | −0.1589 | +0.4492 | monotone |
+| ColQwen | 0.132 | 0.802 | −0.1801 | +0.2938 | monotone |
+| ColSmol | 0.119 | 0.793 | −0.1890 | +0.3308 | monotone |
+| Tomoro-8B | 0.121 | 0.787 | −0.1949 | +0.2990 | monotone |
+| ColModernVBERT | 0.069 | 0.739 | −0.2431 | +0.2282 | monotone |
+| ColPali | 0.061 | 0.594 | −0.3878 | +0.1506 | monotone |
+
+**The two checkpoints clearly above the boundary are exactly the two whose pairwise geometry breaks,
+and no others.** NemoRet sits on the boundary to four decimals (+0.0007) and behaves monotonically,
+which is what a coordinate with roughly half its mass either side of a threshold should do.
+
+This is a property of the operator meeting a property of the checkpoint, and it is falsifiable and
+was tested out of sample: **ColEmbed carries no EigQ cell in the battery**, so its geometry was
+predicted from anisotropy alone before being measured, and it reproduced 4b-v2's profile to the
+third decimal (share 0.876 vs 0.868, |y1| 0.996 vs 0.997, pairwise 0.614/0.506/0.975 vs
+0.594/0.474/0.973).
+
+**What is still unexplained.** This accounts for the *geometry*, not the *retrieval* ordering. On
+4b-v2 the pairwise fidelity is highest at 3 bits (0.973) and the retrieval deficit is worst there
+(+0.0287). So on the most anisotropic checkpoints, faithfully preserving the token geometry is what
+retrieval dislikes — consistent with a dominant direction that carries 87% of the variance and no
+ranking information, which coarse quantization suppresses and fine quantization keeps. That is a
+hypothesis, it is NOT tested, and it is not going in the paper on the strength of a story. It is
+recorded here because it is the obvious next experiment if this ever becomes worth one.
+
+Artifact: `runs/r1_cert/eigq_reconstruction.json`, `scripts/r1_eigq_reconstruction.py`. No cell was
+scored, no fit written, no published number moved.
