@@ -1,0 +1,39 @@
+{
+ "label": "colpali-v1.3-pre",
+ "parent": "colpali-v1.3",
+ "floor": {
+  "fraction": 0.7,
+  "value": 0.3310811289358664,
+  "parent_full": 0.472973041336952,
+  "pre_full": 0.48709774722127613,
+  "pct_of_parent": 1.0298636595531911,
+  "informative": true
+ },
+ "descriptors": {
+  "pre": {
+   "usable_width_pct": 34.7,
+   "share": 0.24334236979484558
+  },
+  "parent": {
+   "usable_width_pct": null,
+   "share": null
+  }
+ },
+ "binarization": {
+  "pre_deficit": -0.003816599085492256,
+  "parent_deficit": 0.017819562872194328,
+  "pre_regime": "WIDE",
+  "parent_regime": "NARROW"
+ },
+ "P2_moves_toward_wide": {
+  "holds": true,
+  "shrank_by": 0.021636161957686584
+ },
+ "cells": {
+  "bin": 0.4909143463067684,
+  "eq1": 0.4800371404923266,
+  "eq2": 0.48197980954252856,
+  "eq3": 0.4864336836313609,
+  "full": 0.48709774722127613
+ }
+}

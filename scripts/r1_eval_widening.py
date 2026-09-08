@@ -115,9 +115,15 @@ def main() -> int:
     print(f"quality floor  {floor:.4f} = {FLOOR_FRAC:.0%} of the parent's {par_full:.4f}")
     print(f"  uncompressed {pre_full:.4f} = {pre_full / par_full:.0%} of parent"
           f"  -> {'CLEARS, reading counts' if informative else 'BELOW, reading UNINFORMATIVE'}")
-    print(f"descriptors    usable width {wpar.get('usable_width_pct')}% -> "
-          f"{wpre.get('usable_width_pct')}%,  share {wpar.get('lambda_top1_share'):.3f} -> "
-          f"{wpre.get('lambda_top1_share'):.3f}")
+    # Not every parent has both descriptors recorded (usable_width.json grew over the study and
+    # some early rows predate the share). Print what exists rather than crashing AFTER the
+    # artifact has been written, which is what an unguarded format did.
+    def _d(rec_, key, fmt):
+        v = rec_.get(key)
+        return format(v, fmt) if v is not None else "n/a"
+    print(f"descriptors    usable width {_d(wpar, 'usable_width_pct', '.1f')}% -> "
+          f"{_d(wpre, 'usable_width_pct', '.1f')}%,  share "
+          f"{_d(wpar, 'lambda_top1_share', '.3f')} -> {_d(wpre, 'lambda_top1_share', '.3f')}")
     print(f"8x binarization deficit  parent {par_def:+.4f} ({regime(par_def)})"
           f"  ->  pre {pre_def:+.4f} ({regime(pre_def)})")
     print(f"P2 (removing the head moves it toward wide): "
