@@ -375,3 +375,33 @@
 % Headline cell ce-19k/bin, from the per-query export: 562 queries lose (mean 0.0675) and 574
 % gain (mean 0.0697), net -0.00086. "As many gain as lose, by as much" is measured, not assumed.
 \newcommand{\tailCeGain}{0.07}
+
+% --- Round 14: the CONVERSE manipulation (Sec. 5). Three narrow checkpoints re-embedded storing
+% the backbone hidden states their trained head reads, nothing else changed; each regime
+% prediction filed mechanically by scripts/_c24_file_prediction.py from the cached spectrum
+% BEFORE any compression cell was scored (12:30:24Z, 18:14:53, 19:40:20 on 2026-09-07).
+% Evaluated by scripts/r1_eval_widening.py against PREREGISTRATION_widening_RULE.md; artifacts
+% runs/r1_cert/widening_eval_<label>.json.
+%   label                 pre-dim  usable  8x bin deficit parent -> pre        quality vs parent
+%   colmodernvbert-pre      768     30.8%   +0.0376 -> -0.0075   WIDE            107%
+%   colsmol-500m-pre        960     32.1%   +0.0253 -> +0.0036   BAND-EDGE       104%
+%   colpali-v1.3-pre       2048     34.7%   +0.0178 -> -0.0038   WIDE            103%
+\newcommand{\preCmvbPar}{0.038}
+\newcommand{\preCmvbPre}{-0.008}
+\newcommand{\preCpPar}{0.018}
+\newcommand{\preCpPre}{-0.004}
+\newcommand{\preCsPar}{0.025}
+\newcommand{\preCsPre}{0.004}
+\newcommand{\preQualLo}{103}
+\newcommand{\preQualHi}{107}
+\newcommand{\preWidest}{2{,}048}
+
+% --- Round 14: the EigQ cross-fit (Sec. 6), scripts/_c34_eigq_crossfit.sh, pre-registered in
+% PREREGISTRATION_eigq_crossfit.md. 53 pairs over ten checkpoints and both directions. Outside
+% the same +-0.006 band the PCA cross-fit used: EigQ-3 1 of 19, EigQ-2 2 of 17, EigQ-1 7 of 17.
+\newcommand{\xfitEqThreeOut}{1}
+\newcommand{\xfitEqThreeN}{19}
+\newcommand{\xfitEqTwoOut}{2}
+\newcommand{\xfitEqTwoN}{17}
+\newcommand{\xfitEqOneOut}{7}
+\newcommand{\xfitEqOneN}{17}
