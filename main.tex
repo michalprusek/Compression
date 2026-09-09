@@ -258,7 +258,7 @@ term governing use. Max scale = largest corpus reached, sweep/high-power; usable
 \end{table}
 
 \emph{Encoders and experimental contrasts.}
-The eleven checkpoints in \cref{tab} were chosen to vary output width, projection head,
+The eleven checkpoints in \cref{tab:models} were chosen to vary output width, projection head,
 backbone family and model size. ColModernVBERT~\cite{modernvbert2025} provides a narrow
 bidirectional encoder without the language-model decoder lineage shared by most of the other
 narrow checkpoints, while ColSmol~\cite{colsmol2025} adds a sixth backbone family. The main contrasts are designed to separate competing explanations. ColEmbed/Tomoro-8B and
@@ -269,7 +269,7 @@ ColPali~v1.3~\cite{faysse2025colpali} and NemoRet~\cite{nemoretriever2025} add P
 Llama-3.2 backbones. All eleven main checkpoints run on ViDoRe, eight on MMDocIR and eleven on
 the slide corpus introduced later; claims about corpus growth therefore rest on a smaller
 subset. Auxiliary representations used only for the head manipulations in
-\cref{sec} are excluded from this eleven-checkpoint grid, including the truncated
+\cref{sec:checkpoint} are excluded from this eleven-checkpoint grid, including the truncated
 ColEmbed representation and NemoRet's 1B sibling used in the width ladder.
 
 \emph{Corpora and how the collection grows.}
@@ -389,7 +389,7 @@ nominal-only EigQ-1, which lapses at 150k with a deficit of 0.0075, still inside
 Between ViDoRe at 19k and MMDocIR, ten configurations change verdict: three involve token
 pooling, six are nominal-only certificates that lapse, and one---ColNomic's EigQ-2---is a
 corrected certificate whose largest certified ratio drops from $4\times$ to $2.7\times$
-(\cref{tab}). None changes the encoder's broader compression regime. Pooling aside, every
+(\cref{tab:cert}). None changes the encoder's broader compression regime. Pooling aside, every
 configuration certified on ViDoRe at 19k with a deficit of at most \bufferB{} remains certified
 on MMDocIR and at 150k.
 

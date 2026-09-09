@@ -41,6 +41,17 @@ LOG="${PDF%.pdf}.log"
 if [ -f "$LOG" ]; then
   BAD=$(grep -c "^! " "$LOG" 2>/dev/null || true); BAD=${BAD:-0}
   UNDEF=$(grep -c "Undefined control sequence" "$LOG" 2>/dev/null || true); UNDEF=${UNDEF:-0}
+  # An undefined REFERENCE is not an undefined control sequence. \cref{tab} is a legal macro
+  # call with a label that does not exist: TeX raises nothing, the page count is unaffected, and
+  # the PDF prints "??" where a table number belongs. Three rode into the paper exactly that way,
+  # when an editor truncated \cref{tab:models} to \cref{tab}.
+  REF=$(grep -c "LaTeX Warning: Reference" "$LOG" 2>/dev/null || true); REF=${REF:-0}
+  QQ=$(pdftotext "$PDF" - 2>/dev/null | grep -c "??" || true); QQ=${QQ:-0}
+  if [ "$REF" -gt 0 ] || [ "$QQ" -gt 0 ]; then
+    echo "BUILD IS BROKEN: $REF undefined reference(s) and $QQ \"??\" in the PDF"
+    grep "LaTeX Warning: Reference" "$LOG" | head -5
+    exit 1
+  fi
   if [ "$BAD" -gt 0 ] || [ "$UNDEF" -gt 0 ]; then
     echo "BUILD IS BROKEN: $BAD TeX error(s), $UNDEF undefined control sequence(s) in $LOG"
     grep -A 2 "^! " "$LOG" | head -8
