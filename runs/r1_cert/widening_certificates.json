@@ -1,0 +1,30 @@
+{
+ "_meta": {
+  "margin": 0.01,
+  "outside_battery": true,
+  "note": "not added to the 344-test family; reported at the nominal level"
+ },
+ "cells": {
+  "colmodernvbert-pre": {
+   "encoder": "ColModernVBERT",
+   "deficit": -0.007544757368338127,
+   "p": 1e-05,
+   "n": 2419,
+   "nominal": true
+  },
+  "colpali-v1.3-pre": {
+   "encoder": "ColPali",
+   "deficit": -0.0038165990854922634,
+   "p": 1e-05,
+   "n": 2419,
+   "nominal": true
+  },
+  "colsmol-500m-pre": {
+   "encoder": "ColSmol",
+   "deficit": 0.003621230069397699,
+   "p": 6e-05,
+   "n": 2419,
+   "nominal": true
+  }
+ }
+}
