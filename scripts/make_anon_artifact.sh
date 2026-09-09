@@ -19,16 +19,16 @@ rsync -a --exclude '.git' --exclude '.venv' --exclude 'data' --exclude 'paper' -
       --exclude 'scripts/sync_to_kajman.sh' --exclude '.DS_Store' --exclude 'errors.log' \
       --exclude '.github' --exclude '*.pyc' ./ "$OUT/anon/"
 # identity terms -> neutral placeholders (order matters: longer first)
-declare -a FROM=("/data/prusek/SUJBOT_benchmarks" "/data/prusek/compression-bench" "/data/prusek" "/scratch/prusek" "/home/prusek" "michalprusek/Compression" "SUJBOT_benchmarks" "SUJBOT" "sujbot" "kajman" "prusek" "tulen" "Průšek" "Prusek" "Veselý" "Vesely" "Jiří Franc" "Jiri Franc" "veselm73" "centrum.cz" "fjfi.cvut.cz" "cvut.cz" "ÚTIA" "UTIA")
-declare -a TO=("/data/USER/compression-bench" "/data/USER/compression-bench" "/data/USER" "/scratch/USER" "/home/USER" "ANON/Compression" "compression-bench" "ANON" "anon" "gpu-host" "USER" "gpu-host-2" "ANON" "ANON" "ANON" "ANON" "ANON" "ANON" "ANON" "example.org" "example.org" "example.org" "ANON-INSTITUTE" "ANON-INSTITUTE")
-files=$(grep -rIil -- "prusek\|kajman\|SUJBOT\|Průšek\|Vesel\|Franc\|veselm\|cvut\|fjfi\|UTIA\|ÚTIA\|michalprusek\|tulen\|CzReg" "$OUT/anon" || true)
+declare -a FROM=("/data/prusek/SUJBOT_benchmarks" "/data/prusek/compression-bench" "/data/prusek" "/scratch/prusek" "/home/prusek" "michalprusek/Compression" "SUJBOT_benchmarks" "SUJBOT" "sujbot" "SÚJB Czech legal" "a Czech" "SÚJB" "SUJB" "Sujb" "sujb" "Czech legal" "czech_paraphrase" "Czech" "czech" "kajman" "prusek" "tulen" "Průšek" "Prusek" "Veselý" "Vesely" "Jiří Franc" "Jiri Franc" "veselm73" "centrum.cz" "fjfi.cvut.cz" "cvut.cz" "ÚTIA" "UTIA")
+declare -a TO=("/data/USER/compression-bench" "/data/USER/compression-bench" "/data/USER" "/scratch/USER" "/home/USER" "ANON/Compression" "compression-bench" "ANON" "anon" "an in-domain legal" "an in-domain" "INDOMAIN" "INDOMAIN" "Indomain" "indomain" "in-domain legal" "indomain_paraphrase" "In-domain" "indomain" "gpu-host" "USER" "gpu-host-2" "ANON" "ANON" "ANON" "ANON" "ANON" "ANON" "ANON" "example.org" "example.org" "example.org" "ANON-INSTITUTE" "ANON-INSTITUTE")
+files=$(grep -rIil -- "prusek\|kajman\|SUJBOT\|Průšek\|Vesel\|Franc\|veselm\|cvut\|fjfi\|UTIA\|ÚTIA\|michalprusek\|tulen\|CzReg\|SÚJB\|SUJB\|sujb\|czech" "$OUT/anon" || true)
 for f in $files; do
   for i in "${!FROM[@]}"; do
     FROM_S="${FROM[$i]}" TO_S="${TO[$i]}" perl -pi -e 's/\Q$ENV{FROM_S}\E/$ENV{TO_S}/g' "$f"
   done
 done
 # refuse to pack if anything identifying survives (word-level, case-insensitive)
-left=$(grep -rIil -- "prusek\|kajman\|SUJBOT\|Průšek\|veselm\|cvut\|fjfi\|ÚTIA\|michalprusek\|tulen\|CzReg" "$OUT/anon" || true)
+left=$(grep -rIil -- "prusek\|kajman\|SUJBOT\|Průšek\|veselm\|cvut\|fjfi\|ÚTIA\|michalprusek\|tulen\|CzReg\|SÚJB\|SUJB\|sujb\|czech" "$OUT/anon" || true)
 if [ -n "$left" ]; then echo "REFUSING: identifiers survive in:"; echo "$left"; exit 1; fi
 # FILE NAMES ARE NOT COVERED EITHER. Every grep above reads file CONTENT; a path is never
 # examined. Two scripts shipped as scripts/cleanup_kajman_data.sh and scripts/kajman_setup.sh --
@@ -42,8 +42,8 @@ while IFS= read -r path; do
     newbase=${newbase//"${FROM[$i]}"/"${TO[$i]}"}
   done
   [ "$newbase" != "$base" ] && mv "$path" "$dir/$newbase"
-done < <(find "$OUT/anon" -depth -mindepth 1 | grep -iE 'prusek|kajman|sujbot|czreg|tulen|michalprusek' || true)
-badnames=$(find "$OUT/anon" -mindepth 1 | grep -iE 'prusek|kajman|sujbot|czreg|tulen|michalprusek' || true)
+done < <(find "$OUT/anon" -depth -mindepth 1 | grep -iE 'prusek|kajman|sujbot|sujb|czech|czreg|tulen|michalprusek' || true)
+badnames=$(find "$OUT/anon" -mindepth 1 | grep -iE 'prusek|kajman|sujbot|sujb|czech|czreg|tulen|michalprusek' || true)
 if [ -n "$badnames" ]; then
   echo "REFUSING: identifiers survive in PATH(s), which no content scan reads:"; echo "$badnames"; exit 1
 fi
@@ -55,7 +55,7 @@ fi
 binleft=""
 while IFS= read -r f; do
   grep -qI . "$f" 2>/dev/null && continue          # text: already covered above
-  if strings "$f" 2>/dev/null | grep -qiE "prusek|kajman|sujbot|michalprusek|tulen|czreg|fjfi|cvut|utia|/Users/"; then
+  if strings "$f" 2>/dev/null | grep -qiE "prusek|kajman|sujbot|sujb|czech|michalprusek|tulen|czreg|fjfi|cvut|utia|/Users/"; then
     binleft="$binleft$f"$'\n'
   fi
 done < <(find "$OUT/anon" -type f)

@@ -99,17 +99,17 @@ def test_the_shipped_counts_still_reproduce_from_the_committed_ledger():
     # skip the suite. Hence _paper_macro below: where the paper source is available the pin is
     # checked against what the paper actually typesets, so the two cannot drift apart again.
     assert tally("sweep", sweep)[:4] == (1249, 1053, 895, 566), "the size-sweep counts moved"
-    assert tally("high", high)[:4] == (405, 98, 0, 0), (
+    assert tally("high", high)[:4] == (401, 97, 0, 0), (
         "the high-power counts moved; the refusal count in particular is a paper claim")
 
     hp = [r for r in high if (r["mean_diff"] or "").strip()]
-    assert margin_sensitivity(hp) == [(0.005, 63), (0.01, 141), (0.02, 243)]
+    assert margin_sensitivity(hp) == [(0.005, 62), (0.01, 140), (0.02, 241)]
 
     # The paper lives in its own repository and is gitignored here, so this half is a bonus
     # check when it happens to be present, never a requirement.
     for macro, value in (("biteDeepN", 1249), ("biteDeepNS", 1053), ("biteDeepRef", 895),
-                         ("biteDeepOver", 566), ("biteWideN", 405), ("biteWideNS", 98),
-                         ("certAtHalf", 63), ("certAtDelta", 141), ("certAtDouble", 243)):
+                         ("biteDeepOver", 566), ("biteWideN", 401), ("biteWideNS", 97),
+                         ("certAtHalf", 62), ("certAtDelta", 140), ("certAtDouble", 241)):
         printed = _paper_macro(macro)
         if printed is not None:
             assert printed == str(value), (

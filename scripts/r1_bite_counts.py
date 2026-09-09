@@ -52,7 +52,12 @@ def num(x):
 # the "high-power" population). The -d128 truncation control stays: it is a paper checkpoint.
 # -pre joins them 2026-09-07: a checkpoint scored on its BACKBONE hidden states instead of
 # its head's output is the converse manipulation, not a release anyone can deploy.
-_NOT_A_RECIPE_MODEL = re.compile(r"-(f\d+|fp16|pre)$")
+# Both spellings of a prefix-truncation rung. The ladder was built twice under two naming
+# schemes, -f<width> and -t<width>, and configs/models/*-t2048.yaml is byte-identical to
+# *-f2048.yaml apart from its name, so they are one construction. Matching only -f left four
+# -t rungs counted as configurations on released encoders, which is precisely what the
+# exclusion exists to prevent, and it inflated the high-power population by four.
+_NOT_A_RECIPE_MODEL = re.compile(r"-([ft]\d+|fp16|pre)$")
 
 
 def select(rows, keep):
