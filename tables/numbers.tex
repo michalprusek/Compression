@@ -469,3 +469,12 @@
 % against a 128-dimensional head, so 6x to 16x the bytes before any compression.
 \newcommand{\preBytesLo}{6}
 \newcommand{\preBytesHi}{16}
+% --- Head-less binarized index against the index the vendor ships -------------------------------
+% scripts/r1_headless_vs_shipped.py, one-sided paired sign-flip for SUPERIORITY (margin 0), 1e5
+% permutations, 2,419 ViDoRe queries, outside the 344-test battery. Bytes/token: backbone width/8
+% binarized against 128 for a 128-d head stored int8. runs/r1_cert/headless_vs_shipped.json.
+%   ColModernVBERT +0.0360 p=1e-5  96 B vs 128 (0.75x) | ColSmol +0.0144 p=1e-5 120 B vs 128 (0.94x)
+%   ColPali        +0.0179 p=1e-5 256 B vs 128 (2.00x, the one that costs bytes)
+\newcommand{\headlessCmvbGain}{0.036}
+\newcommand{\headlessCsGain}{0.014}
+\newcommand{\headlessCsPct}{94}
