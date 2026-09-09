@@ -5,6 +5,10 @@ still open, and where every number comes from. Written 2026-07-26 by reconstruct
 `paper/` git history plus that day's session. **Append to this file rather than rewriting
 it** — the value is the trail.
 
+Its complement is `PROJECT_NOTES.md`: the wider project's settled verdicts (retrieval stack,
+parsers, adaptive K, generation modality), the dead ends worth not repeating, and the operating
+rules. Anything this log does not carry because the paper does not claim it belongs there.
+
 ---
 
 ## 1. What the paper is
