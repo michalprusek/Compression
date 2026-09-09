@@ -16,7 +16,8 @@ rsync -a --exclude '.git' --exclude '.venv' --exclude 'data' --exclude 'paper' -
       --exclude 'notes' --exclude 'presentation' --exclude 'dist' --exclude '__pycache__' \
       --exclude '*.egg-info' --exclude '.pytest_cache' --exclude '.remember' --exclude '.superpowers' \
       --exclude '.claude' --exclude '.idea' --exclude 'scripts/make_anon_artifact.sh' \
-      --exclude 'scripts/sync_to_kajman.sh' ./ "$OUT/anon/"
+      --exclude 'scripts/sync_to_kajman.sh' --exclude '.DS_Store' --exclude 'errors.log' \
+      --exclude '.github' --exclude '*.pyc' ./ "$OUT/anon/"
 # identity terms -> neutral placeholders (order matters: longer first)
 declare -a FROM=("/data/prusek/SUJBOT_benchmarks" "/data/prusek/compression-bench" "/data/prusek" "/scratch/prusek" "/home/prusek" "michalprusek/Compression" "SUJBOT_benchmarks" "SUJBOT" "sujbot" "kajman" "prusek" "tulen" "Průšek" "Prusek" "Veselý" "Vesely" "Jiří Franc" "Jiri Franc" "veselm73" "centrum.cz" "fjfi.cvut.cz" "cvut.cz" "ÚTIA" "UTIA")
 declare -a TO=("/data/USER/compression-bench" "/data/USER/compression-bench" "/data/USER" "/scratch/USER" "/home/USER" "ANON/Compression" "compression-bench" "ANON" "anon" "gpu-host" "USER" "gpu-host-2" "ANON" "ANON" "ANON" "ANON" "ANON" "ANON" "ANON" "example.org" "example.org" "example.org" "ANON-INSTITUTE" "ANON-INSTITUTE")
@@ -29,6 +30,21 @@ done
 # refuse to pack if anything identifying survives (word-level, case-insensitive)
 left=$(grep -rIil -- "prusek\|kajman\|SUJBOT\|Průšek\|veselm\|cvut\|fjfi\|ÚTIA\|michalprusek\|tulen\|CzReg" "$OUT/anon" || true)
 if [ -n "$left" ]; then echo "REFUSING: identifiers survive in:"; echo "$left"; exit 1; fi
+# BINARY FILES ARE NOT COVERED ABOVE. Every grep here carries -I, which SKIPS binary files, so
+# a PDF's metadata, an .ots proof or a stray .DS_Store could ship an identifier the text scan
+# certified as absent. The bundle really does contain all three kinds. Scan them through
+# `strings`, which is what a curious reviewer would run.
+binleft=""
+while IFS= read -r f; do
+  grep -qI . "$f" 2>/dev/null && continue          # text: already covered above
+  if strings "$f" 2>/dev/null | grep -qiE "prusek|kajman|sujbot|michalprusek|tulen|czreg|fjfi|cvut|utia|/Users/"; then
+    binleft="$binleft$f"$'\n'
+  fi
+done < <(find "$OUT/anon" -type f)
+if [ -n "$binleft" ]; then
+  echo "REFUSING: identifiers survive in BINARY file(s) the text scan cannot read:"; echo "$binleft"; exit 1
+fi
+
 # "Franc"/"Vesel" can be substrings of ordinary words; report, do not refuse
 grep -rIn -- "Franc\b\|Vesel" "$OUT/anon" | grep -v "France\|Francisco\|Francois" | head -5 || true
 ( cd "$OUT" && tar -czf artifact_anon.tar.gz anon && shasum -a 256 artifact_anon.tar.gz > artifact_anon.tar.gz.sha256 )
