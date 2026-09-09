@@ -1,0 +1,33 @@
+{
+ "_meta": {
+  "test": "one-sided paired sign-flip for superiority, margin 0",
+  "n_perm": 100000,
+  "outside_battery": true
+ },
+ "cells": {
+  "ColModernVBERT": {
+   "gain": 0.035961785835406476,
+   "p": 1e-05,
+   "n": 2419,
+   "bytes_headless": 96.0,
+   "bytes_shipped": 128,
+   "byte_ratio": 0.75
+  },
+  "ColSmol": {
+   "gain": 0.014357549005254884,
+   "p": 1e-05,
+   "n": 2419,
+   "bytes_headless": 120.0,
+   "bytes_shipped": 128,
+   "byte_ratio": 0.9375
+  },
+  "ColPali": {
+   "gain": 0.017941304969816434,
+   "p": 1e-05,
+   "n": 2419,
+   "bytes_headless": 256.0,
+   "bytes_shipped": 128,
+   "byte_ratio": 2.0
+  }
+ }
+}

@@ -191,7 +191,10 @@ def main():
             for i in (0, len(cps) - 1):
                 cx, cy, disp = cps[i]
                 left = i == 0
-                ax.annotate(f"$d$={disp}", xy=(cx, cy), xytext=(-5 if left else 5, -4),
+                # Left label goes BELOW: at its x the three ladders converge on the label's
+                # line and struck it through, while below is empty until the stars. Right label
+                # goes ABOVE: the margin rule runs at the height it used to sit at.
+                ax.annotate(f"$d$={disp}", xy=(cx, cy), xytext=(-4, -9) if left else (5, 6),
                             textcoords="offset points", ha="right" if left else "left",
                             va="center", fontsize=7.5, color="#00674c", zorder=4)
         else:
@@ -211,7 +214,14 @@ def main():
                 label="ColEmbed prefix")
         # Label every point with the width it was truncated to -- the manipulated variable.
         # All above the curve: below, the two flat rungs collide with the x tick labels.
+        # Only the ends and the rung that crosses the margin. Labelling all six put "d=1,641"
+        # on top of "d=4,096" at the flat end, where the rungs are closest together and the
+        # labels carry least: the argument is where the curve crosses, not each rung's width.
+        cross_row = next((r for r in rows if r["deficit"] >= margin), None)
+        keep = {id(rows[0]), id(rows[-1])} | ({id(cross_row)} if cross_row else set())
         for r in rows:
+            if id(r) not in keep:
+                continue
             ax.annotate(f"$d$={r['width']}", xy=(r["usable_width_pct"], r["deficit"]),
                         xytext=(5, -3) if r is rows[-1] else (0, 7),
                         textcoords="offset points",
@@ -239,13 +249,18 @@ def main():
             ey = [min(r["deficit"], YCAP) for r in er]
             crossing = next(((a["usable_width_pct"], b["usable_width_pct"])
                              for a, b in zip(er, er[1:]) if a["deficit"] < margin <= b["deficit"]), None)
-            lab = disp + (f", {crossing[0]:.0f}–{crossing[1]:.0f}%" if crossing else "")
+            # The crossing range used to ride in the legend label, which made the entries wide
+            # enough that a three-column legend spanned the whole panel and sat on 4b-v2's rise.
+            # The ranges are in the caption instead; the legend carries names only.
+            lab = disp
             ax.plot(ex, ey, style, color=color, markersize=3.6, zorder=3, clip_on=False, label=lab)
             top = max(er, key=lambda r: r["deficit"])
             if top["deficit"] > YCAP:
+                # Right of the capped point, not below it: below is where the legend sits and
+                # the value was rendered half-hidden under "4b-v2".
                 ax.annotate(f"{top['deficit']:.2f}", xy=(top["usable_width_pct"], YCAP),
-                            xytext=(5, -7), textcoords="offset points", ha="left", va="center",
-                            fontsize=7, color=color, zorder=4)
+                            xytext=(9, -16), textcoords="offset points", ha="left", va="center",
+                            fontsize=7, color=color, zorder=5)
             extra_x += ex
             extra_y += ey
         # C37: the manipulation run BACKWARDS. Three narrow checkpoints scored on the hidden
@@ -274,9 +289,12 @@ def main():
                     label="heads removed")
 
         series, _ = ax.get_legend_handles_labels()
-        ax.legend(handles=series + handles, loc="upper left", frameon=False, handlelength=1.1,
-                  borderpad=0.0, labelspacing=0.15, handletextpad=0.4,
-                  ncol=3 if extra_y else 1, columnspacing=0.7, fontsize=6.8 if extra_y else 7.5)
+        # Two narrow columns in the upper left, which is the one region no curve enters: every
+        # ladder is flat and near zero below 60% usable width. Three columns spanned the full
+        # width and covered 4b-v2's rise and its 0.18 annotation.
+        ax.legend(handles=series + handles, loc="upper left", frameon=False, handlelength=1.0,
+                  borderpad=0.0, labelspacing=0.12, handletextpad=0.35,
+                  ncol=2 if extra_y else 1, columnspacing=0.6, fontsize=6.8 if extra_y else 7.5)
 
         ax.set_xlabel("usable width $k_{90}/(d-1)$, int8 cache (%)")
         ax.set_ylabel("deficit at $8\\times$\n(nDCG@10 lost)")

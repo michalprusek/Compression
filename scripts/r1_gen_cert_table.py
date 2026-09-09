@@ -157,7 +157,14 @@ def main():
             # integers bare, everything else to one decimal, so 2.666.. prints as the 2.7 the
             # prose uses rather than 2.67
             rs = f"{r:.0f}" if (abs(r - round(r)) < 0.05 or r >= 10) else f"{r:.1f}"
-            cells.append(f"{PRETTY.get(best_m, best_m)}{mark} {rs}$\\times$" + tail)
+            # The corrected/nominal split is the table's main verdict and it hung on a
+            # 5 pt superscript. Bold the ratio where the certificate survives Bonferroni, so the
+            # distinction is visible before the caption is read; the superscript stays for the
+            # reader who wants the rule.
+            ratio_txt = f"{rs}$\\times$"
+            if best_v["p"] < thr:
+                ratio_txt = f"\\textbf{{{rs}}}$\\times$"
+            cells.append(f"{PRETTY.get(best_m, best_m)}{mark} {ratio_txt}" + tail)
         lines.append(f"{label} & " + " & ".join(cells) + " \\\\")
     # The legend used to be a \multicolumn row here; it now lives in the \caption in
     # paper/main.tex (same text, four fewer typeset lines, which the 12-page limit needs).
