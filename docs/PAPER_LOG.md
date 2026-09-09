@@ -2993,3 +2993,56 @@ recorded here because it is the obvious next experiment if this ever becomes wor
 
 Artifact: `runs/r1_cert/eigq_reconstruction.json`, `scripts/r1_eigq_reconstruction.py`. No cell was
 scored, no fit written, no published number moved.
+
+---
+
+## Round 16: a co-author's revision, and what an Overleaf round-trip costs (2026-09-09)
+
+A substantial editorial pass landed on Overleaf while the local tree was ahead: new paragraph
+headings through sections 1, 2, 3 and 7, a rewritten abstract split into two paragraphs, and a
+rewritten conclusion. **The push was refused, and that refusal was correct** — the local commit
+would have clobbered it. Taken as the base by explicit decision, then repaired.
+
+### The page
+
+The revision measured **13 body pages against a hard 12**, sharing page 13 with the References
+heading. The cause was not length. It added 623 characters, a fifth of a page. It added **twelve
+paragraph breaks** (60 blocks against 48), and in LNCS every break discards the remainder of a
+line. Merging twelve splits back — keeping every sentence, undoing only the breaks between them —
+plus redundancy cuts brought it to 12.
+
+**The lesson generalizes:** in a fixed-page class, fragmentation is more expensive than prose.
+Twelve breaks cost about a page; the 623 added characters cost a fifth of one.
+
+### Four defects a clean compile cannot see
+
+| what | how many | how it renders |
+|---|---|---|
+| `\,` lost its backslash | 7 | `\ppLo\,KB` became `\ppLo,KB` → a literal comma: "0.3,KB" |
+| `` `` `` became a single backtick | 2 | ``` ``harmless'' ``` → ``` `harmless'' ```, a mismatched pair |
+| macro replaced by a hand-typed literal | 3 | `\gbNarrow \gbWide \gbDense` → `44`, `469`, `1.2` |
+| doubled blank line | 1 | a stray paragraph break |
+
+Every one compiles without a warning. The page gate does not see them either: they change no
+macro name, so nothing is undefined, and a literal comma occupies the same width as a thin space.
+
+The macro substitution is the dangerous one. **The three literals were correct on the day they
+were typed**, which is precisely why it is a trap: the next ledger rebuild moves the macro and
+leaves the literal behind, and the paper then carries a number no script can regenerate. This
+project has already paid for that once, when an overwritten fit file cost a published row its
+reproducibility.
+
+**The check that finds them:** after any Overleaf pull, count LaTeX constructs on both sides
+before trusting the file — `\,`, `` `` ``/`` '' ``, `$`, `\cite`, `\cref`, `{,}`, and the set of
+macros from `tables/numbers.tex` actually referenced. Three macros silently leaving the used-set
+is what exposed the literals; nothing in the prose looked wrong.
+
+### The claim
+
+The revision had hedged the single claim to "determined **primarily** by the encoder head" in the
+abstract and "determines the **broad** compression regime" in the conclusion, and dropped the
+actionable half. The title still asserted *Belongs to the Encoder Head*. **A title that claims
+more than its own abstract is the first thing a reviewer notices**, so the sentence was restored
+verbatim in all three places the rule requires.
+
+Paper `50922ac` on Overleaf and GitHub, 12/12 body pages in all four anon x artifact states.
