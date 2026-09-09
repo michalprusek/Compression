@@ -76,18 +76,44 @@ def test_seed_is_part_of_the_dedup_key_because_the_unit_is_evaluations():
     assert len(select(rows, lambda r: True)) == 2
 
 
+
+def _paper_macro(name):
+    """What paper/tables/numbers.tex actually typesets for a macro, or None if unavailable."""
+    import re
+    src = Path(__file__).resolve().parents[1] / "paper" / "tables" / "numbers.tex"
+    if not src.exists():
+        return None
+    m = re.search(r"\\newcommand\{?\\" + name + r"\}?\{([^}]*)\}", src.read_text())
+    return m.group(1) if m else None
+
 @pytest.mark.skipif(not LEDGER.exists(), reason="ledger not present")
 def test_the_shipped_counts_still_reproduce_from_the_committed_ledger():
     rows = list(csv.DictReader(LEDGER.open()))
     sweep = select(rows, lambda r: r["dataset"] == "vidore_v3" and r["point"] in DEEP_POINTS)
     high = select(rows, lambda r: (r["dataset"], r["point"]) in HIGH_CELLS)
 
-    assert tally("sweep", sweep)[:4] == (1249, 1055, 897, 568), "the size-sweep counts moved"
-    assert tally("high", high)[:4] == (366, 88, 0, 0), (
+    # These pins are the numbers Sec. 4 prints. They were stale for two rounds: the ledger
+    # rebuild of 2026-09-07 regenerated every macro in numbers.tex and left the pins behind, so
+    # the suite failed on the FIRST assert and the three below it never ran at all. A pin that
+    # trails the paper is worse than no pin -- it fails for the wrong reason and trains you to
+    # skip the suite. Hence _paper_macro below: where the paper source is available the pin is
+    # checked against what the paper actually typesets, so the two cannot drift apart again.
+    assert tally("sweep", sweep)[:4] == (1249, 1053, 895, 566), "the size-sweep counts moved"
+    assert tally("high", high)[:4] == (405, 98, 0, 0), (
         "the high-power counts moved; the refusal count in particular is a paper claim")
 
     hp = [r for r in high if (r["mean_diff"] or "").strip()]
-    assert margin_sensitivity(hp) == [(0.005, 54), (0.01, 122), (0.02, 214)]
+    assert margin_sensitivity(hp) == [(0.005, 63), (0.01, 141), (0.02, 243)]
+
+    # The paper lives in its own repository and is gitignored here, so this half is a bonus
+    # check when it happens to be present, never a requirement.
+    for macro, value in (("biteDeepN", 1249), ("biteDeepNS", 1053), ("biteDeepRef", 895),
+                         ("biteDeepOver", 566), ("biteWideN", 405), ("biteWideNS", 98),
+                         ("certAtHalf", 63), ("certAtDelta", 141), ("certAtDouble", 243)):
+        printed = _paper_macro(macro)
+        if printed is not None:
+            assert printed == str(value), (
+                f"the paper typesets \\{macro}{{{printed}}} but the ledger yields {value}")
 
     lo, mid, hi = mde_range(sweep)
     assert (round(lo, 1), round(mid, 1), round(hi, 1)) == (0.6, 2.6, 10.9), (
