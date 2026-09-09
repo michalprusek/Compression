@@ -3050,3 +3050,73 @@ more than its own abstract is the first thing a reviewer notices**, so the sente
 verbatim in all three places the rule requires.
 
 Paper `50922ac` on Overleaf and GitHub, 12/12 body pages in all four anon x artifact states.
+
+---
+
+## Round 17: the artifact went out, and a full repository review (2026-09-09)
+
+### The leak the refuse-list could not see
+
+The artifact was published to an anonymous mirror, and an audit of what actually shipped found
+the proprietary corpus named in it: `runs/R1_REPORT.md` reads **"Corpora: SÚJB Czech legal"**, and
+the string `sujb` sits in **36 files** — config paths (`data/index/sujb/_pca/...`), test fixtures,
+fit tags. Three files also carry "Czech".
+
+**The refuse-list guarded `SUJBOT`.** The corpus is `SÚJB` — four letters, with a Ú. `SUJBOT` does
+not contain it, so every scan passed and every scan was right; it was checking a different string.
+A denylist protects exactly what is in it and nothing adjacent. The rewrite table now carries
+`SÚJB`, `SUJB`, `sujb`, `Czech`, `czech` and the phrase `SÚJB Czech legal` → `an in-domain legal`,
+and both refuse-lists match them. FROM and TO are checked to be the same length (34), because a
+table that slips by one maps every later term to the wrong placeholder.
+
+Two related gaps closed the same day, both found by looking at the *published* repository rather
+than at the bundle:
+
+- **File NAMES were never scanned.** `scripts/cleanup_kajman_data.sh` and `scripts/kajman_setup.sh`
+  shipped with contents rewritten to "gpu-host" and the host name still in the filename, which is
+  a directory listing. Paths now go through the same table with a backstop that refuses.
+- **Binary files were never scanned.** Every grep carries `-I`. Four `.DS_Store`, three Matplotlib
+  PDFs and thirteen `.ots` proofs were certified clean by a scan that never opened them. They were
+  clean, by luck. They now go through `strings`.
+
+**The mirror does not follow a fix.** 4open.science took its snapshot while the source repo was
+still public and kept serving it: plain `curl`, no cookies, no token, HTTP 200, `SÚJB` 35 times —
+half an hour after the source was corrected and made private. **A private source protects GitHub,
+not what has already been copied elsewhere.**
+
+### The packer that agreed with itself
+
+The bundle's sha256 changed on every build, because gzip stamps the clock into its header and tar
+walks the tree in filesystem order. The first fix used GNU tar flags; bsdtar accepts each of them
+alone, rejects the combination, and the failure flowed down a pipe into gzip, which compressed the
+empty stream. The result was a valid **20-byte archive holding zero files**, and the determinism
+check passed on it, because two empty archives do agree. **Byte-identical is not correct.** Packing
+is Python now: explicit member order and metadata, a raise instead of a pipe, and a refusal below
+500 files.
+
+### What the review found in the repository
+
+| check | result |
+|---|---|
+| every path the README promises | 38 of 38 exist |
+| the reviewer's headline reproduction | **322 cells rebuilt, every deficit identical to 5 decimals**; 16 p-values differ by ~0.01 at 2,000 permutations, all on refused cells far from any threshold |
+| battery integrity | 344 cells, no missing p, no NaN; `_meta` matches the paper |
+| battery macros | `\battN` `\battReject` `\battCorrected` `\battNominal` `\battFloor` all reproduce |
+| ledger duplicates | 2 of 2,667, byte-identical values, on an excluded rung |
+| TODO / FIXME in shipped code | none |
+| test suite | 12 failures, all one absent dependency (`ranx`) |
+
+**Two real defects, both fixed.**
+
+*The bite-count pins trailed the paper by two ledger rebuilds.* Three of four were stale and the
+suite failed on the first, so the two below it never ran. The paper was right — every macro had
+been regenerated at commit `23ebec5` — and the pins were what drifted. They now also check
+themselves against what `numbers.tex` typesets for nine macros, so the two cannot separate again.
+Mutation-tested.
+
+*Four truncation rungs counted as configurations on released encoders.* The exclusion matched
+`-f<width>` and missed `-t<width>`, though `*-t2048.yaml` is byte-identical to `*-f2048.yaml` apart
+from its name. The error inflated our own population. Six numbers move — high-power 405→401,
+98→97, 307→304, margin sensitivity 63/141/243→62/140/241 — and **the count carrying the claim, the
+43 recipes the certificate ships and the convention discards, does not move.** The battery holds no
+rung, so the 344-test family, its Bonferroni threshold and every certificate stand.
