@@ -30,6 +30,24 @@ done
 # refuse to pack if anything identifying survives (word-level, case-insensitive)
 left=$(grep -rIil -- "prusek\|kajman\|SUJBOT\|Průšek\|veselm\|cvut\|fjfi\|ÚTIA\|michalprusek\|tulen\|CzReg" "$OUT/anon" || true)
 if [ -n "$left" ]; then echo "REFUSING: identifiers survive in:"; echo "$left"; exit 1; fi
+# FILE NAMES ARE NOT COVERED EITHER. Every grep above reads file CONTENT; a path is never
+# examined. Two scripts shipped as scripts/cleanup_kajman_data.sh and scripts/kajman_setup.sh --
+# contents duly rewritten to "gpu-host", names untouched -- which puts the host name in a
+# directory listing, the first thing a reviewer reads. Rename before scanning, deepest first so
+# a renamed parent cannot invalidate a child's path.
+while IFS= read -r path; do
+  base=$(basename "$path"); dir=$(dirname "$path"); newbase="$base"
+  for i in "${!FROM[@]}"; do
+    case "${FROM[$i]}" in */*) continue ;; esac      # path rewrites make no sense in a basename
+    newbase=${newbase//"${FROM[$i]}"/"${TO[$i]}"}
+  done
+  [ "$newbase" != "$base" ] && mv "$path" "$dir/$newbase"
+done < <(find "$OUT/anon" -depth -mindepth 1 | grep -iE 'prusek|kajman|sujbot|czreg|tulen|michalprusek' || true)
+badnames=$(find "$OUT/anon" -mindepth 1 | grep -iE 'prusek|kajman|sujbot|czreg|tulen|michalprusek' || true)
+if [ -n "$badnames" ]; then
+  echo "REFUSING: identifiers survive in PATH(s), which no content scan reads:"; echo "$badnames"; exit 1
+fi
+
 # BINARY FILES ARE NOT COVERED ABOVE. Every grep here carries -I, which SKIPS binary files, so
 # a PDF's metadata, an .ots proof or a stray .DS_Store could ship an identifier the text scan
 # certified as absent. The bundle really does contain all three kinds. Scan them through
@@ -47,5 +65,46 @@ fi
 
 # "Franc"/"Vesel" can be substrings of ordinary words; report, do not refuse
 grep -rIn -- "Franc\b\|Vesel" "$OUT/anon" | grep -v "France\|Francisco\|Francois" | head -5 || true
-( cd "$OUT" && tar -czf artifact_anon.tar.gz anon && shasum -a 256 artifact_anon.tar.gz > artifact_anon.tar.gz.sha256 )
+# Deterministic: the sha256 below is quoted in the README and to the author, so two builds of
+# the same tree must agree. Plain `tar -czf` does not -- gzip stamps the current time into its
+# header and tar walks the directory in filesystem order, so three consecutive builds of
+# identical content produced three different digests. A first fix used GNU tar flags; bsdtar on
+# macOS accepted every flag on its own, failed on the combination, and gzip happily wrote the
+# empty stream through -- a 20-byte "archive" whose two builds agreed perfectly. Hence Python,
+# where the member order and every metadata field are set explicitly and a failure raises.
+python3 - "$OUT" <<'PACK'
+import gzip, hashlib, io, os, sys, tarfile
+out = sys.argv[1]
+paths = []
+for root, dirs, files in os.walk(os.path.join(out, "anon")):
+    dirs.sort()
+    for name in sorted(dirs) + sorted(files):
+        paths.append(os.path.join(root, name))
+paths.sort()
+buf = io.BytesIO()
+with tarfile.open(fileobj=buf, mode="w", format=tarfile.PAX_FORMAT) as tf:
+    for full in paths:
+        ti = tf.gettarinfo(full, arcname=os.path.relpath(full, out))
+        ti.uid = ti.gid = 0
+        ti.uname = ti.gname = ""
+        ti.mtime = 1767225600          # 2026-01-01, fixed
+        ti.mode = 0o755 if ti.isdir() or (ti.mode & 0o100) else 0o644
+        if ti.isfile():
+            with open(full, "rb") as fh:
+                tf.addfile(ti, fh)
+        else:
+            tf.addfile(ti)
+raw = buf.getvalue()
+gz = gzip.compress(raw, compresslevel=9, mtime=0)
+tgz = os.path.join(out, "artifact_anon.tar.gz")
+with open(tgz, "wb") as fh:
+    fh.write(gz)
+n = sum(1 for p in paths if os.path.isfile(p))
+if n < 500:
+    raise SystemExit(f"REFUSING: only {n} files packed, expected the full tree")
+digest = hashlib.sha256(gz).hexdigest()
+with open(tgz + ".sha256", "w") as fh:
+    fh.write(f"{digest}  artifact_anon.tar.gz\n")
+print(f"packed {n} files, {len(gz)/1048576:.1f} MB")
+PACK
 echo "packed $(du -sh "$OUT/artifact_anon.tar.gz" | cut -f1): $(cat "$OUT/artifact_anon.tar.gz.sha256")"
