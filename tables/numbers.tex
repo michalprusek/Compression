@@ -458,3 +458,14 @@
 % run. The prose says 79 and says why, rather than quoting \battCorrected and being wrong by
 % four: "over the corrected certificates" would claim coverage the artifact does not have.
 \newcommand{\tailCertN}{79}
+% --- Converse manipulation, non-inferiority OUTSIDE the 344-test battery -----------------------
+% scripts/r1_widening_certificates.py on the -pre run dirs, same margin (0.01), same permutation
+% count (1e5), same noninferiority() the battery uses; 2,419 queries each. Deliberately NOT added
+% to the family: three more cells would move the Bonferroni threshold for every other test after
+% the fact. runs/r1_cert/widening_certificates.json.
+%   ColModernVBERT -0.0075 p=1.0e-5 (floor) | ColPali -0.0038 p=1.0e-5 (floor) | ColSmol +0.0036 p=6.0e-5
+\newcommand{\preCertHi}{6\times10^{-5}}
+% Byte cost of removing the head: the un-projected states are 768, 960 and 2,048 dimensions
+% against a 128-dimensional head, so 6x to 16x the bytes before any compression.
+\newcommand{\preBytesLo}{6}
+\newcommand{\preBytesHi}{16}
