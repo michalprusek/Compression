@@ -47,12 +47,16 @@
 % worst mean_diff among the refusals: colqwen25-3b / vidore_v3 / 500 / pcapq32m8 = 0.0504.
 \newcommand{\biteWorst}{5.0}
 % HIGH-POWER tier = vidore_v3 points {all, wide40k, wide150k} + mmdocir point "all".
-\newcommand{\biteWideN}{405}          % compressed configurations
-\newcommand{\biteWideNS}{98}
+% --- CORRECTED 2026-09-09: the exclusion regex matched -f<width> rungs but not the
+% -t<width> spelling of the same ladder, so four rungs were counted as configurations on
+% released encoders. configs/models/*-t2048.yaml is byte-identical to *-f2048.yaml apart
+% from its name. High-power population 405 -> 401, and the six counts below move with it.
+\newcommand{\biteWideN}{401}          % compressed configurations
+\newcommand{\biteWideNS}{97}
 % The other direction, previously typed into Sec. 4 as bare digits and therefore
 % invisible to any recount: high-power configurations the paired test calls worse,
 % and how many of those an equivalence test still certifies.
-\newcommand{\biteWideWorse}{307}
+\newcommand{\biteWideWorse}{304}
 \newcommand{\biteWideRescued}{43}          % sig_below_full == False (18.5%)
 % --- margin sensitivity (Sec. 3.2) ---
 % Verdicts recomputed on the \biteWideN{} high-power configurations under the normal approx.
@@ -70,9 +74,9 @@
 % is also 41, which is why the staleness survived two read-throughs. They are unrelated --
 % \battCorrected counts battery tests surviving Bonferroni, this counts certificates under the
 % normal approximation at a given margin.
-\newcommand{\certAtHalf}{63}          % delta = 0.005
-\newcommand{\certAtDelta}{141}         % delta = 0.01
-\newcommand{\certAtDouble}{243}       % delta = 0.02
+\newcommand{\certAtHalf}{62}          % delta = 0.005
+\newcommand{\certAtDelta}{140}         % delta = 0.01
+\newcommand{\certAtDouble}{241}       % delta = 0.02
 % --- the 128-d wall on ViDoRe, in bytes ---
 % colnomic-multimodal-7b / vidore_v3 / all: full 283.7 KB/page, so the Bonferroni-corrected
 % 4x certificate (EigQ-2) is 70.9 KB/page; the most aggressive recipe run on this encoder,
