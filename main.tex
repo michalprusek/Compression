@@ -57,6 +57,11 @@
   \authorrunning{Anonymous}
   \institute{Anonymous Institution\\ \email{anonymous@example.org}}
 \else
+  % The one toggle whose wrong setting is a desk reject, and the easiest to forget because the
+  % de-anonymized build is the one you read all day. Say so on every build, next to the
+  % artifact notice, so the log carries the state rather than the author remembering it.
+  \AtEndDocument{\typeout{^^J*** ANONYMITY: \string\anonfalse -- this PDF carries the real
+    author block. Flip \string\anontrue{} before submitting to a double-blind venue.^^J}}
   \author{Michal Pr\r{u}\v{s}ek\inst{1,2} \and
   Maty\'a\v{s} Vesel\'y\inst{1} \and
   Ji\v{r}\'i Franc\inst{1}}
