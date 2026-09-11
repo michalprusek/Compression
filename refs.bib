@@ -1,5 +1,10 @@
 % Bibliography — every entry verified against primary sources (arXiv API / DBLP / ACL Anthology)
 % by the deep-research + bib-verification workflows, 2026-07-16.
+% Amended 2026-09-11 (reference audit): five uncited/redundant entries removed, five added
+% (kwiatkowski2019nq, lloyd1982quantization, max1960quantizing, beyer2024paligemma,
+% qwen3vl2025), venue upgrades where the accepted version was verifiable (REAL-MM-RAG ->
+% ACL 2025 Long; Prune-then-Merge -> Findings of ACL 2026; TurboQuant -> ICLR 2026;
+% ModernVBERT -> ICML 2026; RaBitQ x2 -> PACMMOD vol/no/pages/DOI; RankMe -> PMLR 202).
 
 @inproceedings{anymodality2026compression,
   author    = {Qin, Hanxiang and Martin, Alexander and Jha, Rohan and Zuo, Chunsheng and Kriz, Reno and Van Durme, Benjamin},
@@ -127,19 +132,6 @@
   year    = {2026}
 }
 
-@inproceedings{hofstatter2019runtime,
-  author    = {Sebastian Hofst{\"a}tter and Allan Hanbury},
-  title     = {Let's measure run time! {E}xtending the {IR} replicability infrastructure to include performance aspects},
-  booktitle = {Proceedings of the Open-Source {IR} Replicability Challenge ({OSIRRC} 2019) co-located with the 42nd International {ACM} {SIGIR} Conference on Research and Development in Information Retrieval ({SIGIR} 2019)},
-  series    = {{CEUR} Workshop Proceedings},
-  volume    = {2409},
-  pages     = {12--16},
-  address   = {Paris, France},
-  publisher = {CEUR-WS.org},
-  year      = {2019},
-  note      = {arXiv:1907.04614}
-}
-
 @inproceedings{hpccolpali2025,
   author    = {Bach, Duong and Pham, Nhat Minh},
   title     = {Hierarchical Patch Compression for {ColPali}: Efficient Multi-Vector Document Retrieval with Dynamic Pruning and Quantization},
@@ -180,13 +172,6 @@
   note      = {arXiv:2205.13147}
 }
 
-@article{learntopool2026,
-  author  = {Josef, Stefan},
-  title   = {Learn to Pool: Lightweight Fine-Tuning for Flexible Multi-Vector Compression},
-  journal = {arXiv preprint arXiv:2607.06036},
-  year    = {2026}
-}
-
 @article{lemur2026,
   author  = {J{\"a}{\"a}saari, Elias and Hyv{\"o}nen, Ville and Roos, Teemu},
   title   = {{LEMUR}: Learned Multi-Vector Retrieval},
@@ -216,18 +201,6 @@
   year    = {2025}
 }
 
-@inproceedings{macavaney2024plaidrepro,
-  author    = {Sean MacAvaney and Nicola Tonellotto},
-  title     = {A Reproducibility Study of {PLAID}},
-  booktitle = {Proceedings of the 47th International {ACM} {SIGIR} Conference on Research and Development in Information Retrieval ({SIGIR} 2024)},
-  pages     = {1411--1419},
-  publisher = {ACM},
-  address   = {Washington, DC, USA},
-  year      = {2024},
-  doi       = {10.1145/3626772.3657856},
-  note      = {arXiv:2404.14989}
-}
-
 @inproceedings{mmdocir2025,
   title     = {{MMDocIR}: Benchmarking Multimodal Retrieval for Long Documents},
   author    = {Dong, Kuicai and Chang, Yujing and Goh Xin Deik, Derrick and Li, Dexun and Tang, Ruiming and Liu, Yong},
@@ -250,12 +223,16 @@
   year    = {2026}
 }
 
-@article{prunemerge2026,
-  title   = {Sculpting the Vector Space: Towards Efficient Multi-Vector Visual Document Retrieval via {P}rune-then-{M}erge Framework},
-  author  = {Yan, Yibo and Ou, Mingdong and Cao, Yi and Zou, Xin and Huo, Jiahao and Liu, Shuliang and Kwok, James and Hu, Xuming},
-  journal = {arXiv preprint arXiv:2602.19549},
-  year    = {2026},
-  note    = {Accepted to ACL 2026 Findings}
+@inproceedings{prunemerge2026,
+  title     = {Sculpting the Vector Space: Towards Efficient Multi-Vector Visual Document Retrieval via {P}rune-then-{M}erge Framework},
+  author    = {Yan, Yibo and Ou, Mingdong and Cao, Yi and Zou, Xin and Huo, Jiahao and Liu, Shuliang and Kwok, James and Hu, Xuming},
+  booktitle = {Findings of the Association for Computational Linguistics: {ACL} 2026},
+  year      = {2026},
+  address   = {San Diego, California, USA},
+  publisher = {Association for Computational Linguistics},
+  pages     = {24883--24925},
+  doi       = {10.18653/v1/2026.findings-acl.1247},
+  note      = {arXiv:2602.19549}
 }
 
 @article{qwen25vl,
@@ -368,20 +345,28 @@
   note         = {Model card}
 }
 
-@inproceedings{gao2024rabitq,
-  author    = {Gao, Jianyang and Long, Cheng},
-  title     = {{RaBitQ}: Quantizing High-Dimensional Vectors with a Theoretical Error Bound for Approximate Nearest Neighbor Search},
-  booktitle = {Proceedings of the ACM on Management of Data (SIGMOD)},
-  year      = {2024},
-  note      = {arXiv:2405.12497}
+@article{gao2024rabitq,
+  author  = {Gao, Jianyang and Long, Cheng},
+  title   = {{RaBitQ}: Quantizing High-Dimensional Vectors with a Theoretical Error Bound for Approximate Nearest Neighbor Search},
+  journal = {Proceedings of the {ACM} on Management of Data},
+  volume  = {2},
+  number  = {3},
+  pages   = {167:1--167:27},
+  year    = {2024},
+  doi     = {10.1145/3654970},
+  note    = {arXiv:2405.12497}
 }
 
-@inproceedings{gao2025extrabitq,
-  author    = {Gao, Jianyang and Gou, Yutong and Xu, Yuexuan and Yang, Yongyi and Long, Cheng and Wong, Raymond Chi-Wing},
-  title     = {Practical and Asymptotically Optimal Quantization of High-Dimensional Vectors in {E}uclidean Space for Approximate Nearest Neighbor Search},
-  booktitle = {Proceedings of the ACM on Management of Data (SIGMOD)},
-  year      = {2025},
-  note      = {arXiv:2409.09913}
+@article{gao2025extrabitq,
+  author  = {Gao, Jianyang and Gou, Yutong and Xu, Yuexuan and Yang, Yongyi and Long, Cheng and Wong, Raymond Chi-Wing},
+  title   = {Practical and Asymptotically Optimal Quantization of High-Dimensional Vectors in {E}uclidean Space for Approximate Nearest Neighbor Search},
+  journal = {Proceedings of the {ACM} on Management of Data},
+  volume  = {3},
+  number  = {3},
+  pages   = {202:1--202:26},
+  year    = {2025},
+  doi     = {10.1145/3725413},
+  note    = {arXiv:2409.09913}
 }
 
 @article{huang1963transform,
@@ -394,12 +379,13 @@
   year    = {1963}
 }
 
-@article{modernvbert2025,
-  title   = {{ModernVBERT}: Towards Smaller Visual Document Retrievers},
-  author  = {Teiletche, Paul and Mac{\'e}, Quentin and Conti, Max and Loison, Antonio and
-             Viaud, Gautier and Colombo, Pierre and Faysse, Manuel},
-  journal = {arXiv preprint arXiv:2510.01149},
-  year    = {2025}
+@inproceedings{modernvbert2025,
+  title     = {{ModernVBERT}: Towards Smaller Visual Document Retrievers},
+  author    = {Teiletche, Paul and Mac{\'e}, Quentin and Conti, Max and Loison, Ant{\'o}nio and
+               Viaud, Gautier and Colombo, Pierre and Faysse, Manuel},
+  booktitle = {International Conference on Machine Learning ({ICML})},
+  year      = {2026},
+  note      = {arXiv:2510.01149}
 }
 
 @article{jayaram2026lowerbound,
@@ -410,11 +396,12 @@
   year    = {2026}
 }
 
-@article{turboquant2025,
-  title   = {{TurboQuant}: Online Vector Quantization with Near-optimal Distortion Rate},
-  author  = {Zandieh, Amir and Daliri, Majid and Hadian, Majid and Mirrokni, Vahab},
-  journal = {arXiv preprint arXiv:2504.19874},
-  year    = {2025}
+@inproceedings{turboquant2025,
+  title     = {{TurboQuant}: Online Vector Quantization with Near-optimal Distortion Rate},
+  author    = {Zandieh, Amir and Daliri, Majid and Hadian, Majid and Mirrokni, Vahab},
+  booktitle = {International Conference on Learning Representations ({ICLR})},
+  year      = {2026},
+  note      = {arXiv:2504.19874}
 }
 
 @article{rht2026,
@@ -428,8 +415,8 @@
 @misc{weaviaterq2026,
   title        = {Rotational Quantization ({RQ})},
   author       = {{Weaviate}},
-  howpublished = {Weaviate documentation},
-  note         = {Accessed 2026-07-26},
+  howpublished = {Weaviate documentation, \url{https://docs.weaviate.io/weaviate/configuration/compression/rq-compression}},
+  note         = {Accessed 2026-09-11},
   year         = {2026}
 }
 
@@ -441,18 +428,22 @@
   note      = {arXiv:2104.08663}
 }
 
-@article{roy2007effectiverank,
-  author  = {Roy, Olivier and Vetterli, Martin},
-  title   = {The Effective Rank: A Measure of Effective Dimensionality},
-  journal = {15th European Signal Processing Conference (EUSIPCO)},
-  pages   = {606--610},
-  year    = {2007}
+@inproceedings{roy2007effectiverank,
+  author    = {Roy, Olivier and Vetterli, Martin},
+  title     = {The Effective Rank: A Measure of Effective Dimensionality},
+  booktitle = {15th European Signal Processing Conference (EUSIPCO)},
+  pages     = {606--610},
+  year      = {2007}
 }
 
 @inproceedings{garrido2023rankme,
   author    = {Garrido, Quentin and Balestriero, Randall and Najman, Laurent and LeCun, Yann},
   title     = {{RankMe}: Assessing the Downstream Performance of Pretrained Self-Supervised Representations by Their Rank},
   booktitle = {Proceedings of the 40th International Conference on Machine Learning ({ICML})},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {202},
+  pages     = {10929--10974},
+  publisher = {PMLR},
   year      = {2023},
   note      = {arXiv:2210.02885}
 }
@@ -532,12 +523,16 @@
   note      = {arXiv:2012.14210}
 }
 
-@article{realmmrag2025,
+@inproceedings{realmmrag2025,
   author    = {Wasserman, Navve and Pony, Roi and Naparstek, Oshri and Goldfarb, Adi Raz and
                Schwartz, Eli and Barzelay, Udi and Karlinsky, Leonid},
   title     = {{REAL-MM-RAG}: A Real-World Multi-Modal Retrieval Benchmark},
-  journal   = {arXiv preprint},
+  booktitle = {Proceedings of the 63rd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)},
   year      = {2025},
+  address   = {Vienna, Austria},
+  publisher = {Association for Computational Linguistics},
+  pages     = {31660--31683},
+  doi       = {10.18653/v1/2025.acl-long.1528},
   note      = {arXiv:2502.12342}
 }
 
@@ -573,13 +568,6 @@
   year      = {2021}
 }
 
-@article{sap2026,
-  author  = {Liu, Zhuchenyang and Hu, Ziyu and Zhang, Yao and Xiao, Yu},
-  title   = {Structural Anchor Pruning: Training-Free Multi-Vector Compression for Visual Document Retrieval},
-  journal = {arXiv preprint arXiv:2601.20107},
-  year    = {2026}
-}
-
 @article{colchunk2026,
   author  = {Yan, Yibo and Ou, Mingdong and Cao, Yi and Huo, Jiahao and Zou, Xin and Liu, Shuliang and Kwok, James and Hu, Xuming},
   title   = {Visual Late Chunking: An Empirical Study of Contextual Chunking for Efficient Visual Document Retrieval},
@@ -587,9 +575,49 @@
   year    = {2026}
 }
 
-@article{marginmerge2026,
-  author  = {Mahdizadeh, Ailar and Salari, Aria and Rajabi, Sohail and Mirabbasi, Shahriar and Nasiopoulos, Panos and Morsali, Alireza},
-  title   = {Coverage Matters: {MarginMerge} for Compressing Multi-Vector Visual Document Retrievers},
-  journal = {arXiv preprint arXiv:2608.02969},
-  year    = {2026}
+@article{kwiatkowski2019nq,
+  author  = {Kwiatkowski, Tom and Palomaki, Jennimaria and Redfield, Olivia and Collins, Michael and Parikh, Ankur and Alberti, Chris and Epstein, Danielle and Polosukhin, Illia and Devlin, Jacob and Lee, Kenton and Toutanova, Kristina and Jones, Llion and Kelcey, Matthew and Chang, Ming-Wei and Dai, Andrew M. and Uszkoreit, Jakob and Le, Quoc and Petrov, Slav},
+  title   = {Natural Questions: A Benchmark for Question Answering Research},
+  journal = {Transactions of the Association for Computational Linguistics},
+  volume  = {7},
+  pages   = {452--466},
+  year    = {2019},
+  doi     = {10.1162/tacl_a_00276}
 }
+
+@article{lloyd1982quantization,
+  author  = {Lloyd, Stuart P.},
+  title   = {Least Squares Quantization in {PCM}},
+  journal = {IEEE Transactions on Information Theory},
+  volume  = {28},
+  number  = {2},
+  pages   = {129--137},
+  year    = {1982},
+  doi     = {10.1109/TIT.1982.1056489}
+}
+
+@article{max1960quantizing,
+  author  = {Max, Joel},
+  title   = {Quantizing for Minimum Distortion},
+  journal = {IRE Transactions on Information Theory},
+  volume  = {6},
+  number  = {1},
+  pages   = {7--12},
+  year    = {1960},
+  doi     = {10.1109/TIT.1960.1057548}
+}
+
+@article{beyer2024paligemma,
+  author  = {Beyer, Lucas and Steiner, Andreas and Susano Pinto, Andr{\'e} and Kolesnikov, Alexander and Wang, Xiao and Salz, Daniel and Neumann, Maxim and Alabdulmohsin, Ibrahim and Tschannen, Michael and Bugliarello, Emanuele and others},
+  title   = {{PaliGemma}: A Versatile {3B} {VLM} for Transfer},
+  journal = {arXiv preprint arXiv:2407.07726},
+  year    = {2024}
+}
+
+@article{qwen3vl2025,
+  author  = {Bai, Shuai and Cai, Yuxuan and Chen, Ruizhe and Chen, Keqin and Chen, Xionghui and Cheng, Zesen and Deng, Lianghao and Ding, Wei and Gao, Chang and Ge, Chunjiang and others},
+  title   = {{Qwen3-VL} Technical Report},
+  journal = {arXiv preprint arXiv:2511.21631},
+  year    = {2025}
+}
+
