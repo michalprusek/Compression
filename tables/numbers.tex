@@ -174,9 +174,9 @@
 % exempted the smallest non-transferring deficit is ColNomic EigQ-2 at 0.0032, so b = 0.003.
 \newcommand{\bufferB}{0.003}
 \newcommand{\bufferPoolFlip}{0.0008}
-% Non-pooling certificates the buffer covers, over both transfer axes: 10 carried at or
-% below b = 0.003, 10 of them still certified on the far side.
-\newcommand{\bufferCovered}{10}
+% Non-pooling certificates the buffer covers, over both transfer axes: 14 carried at or
+% below b = 0.003, all 14 still certified on the far side (scripts/r1_buffer_rule.py).
+\newcommand{\bufferCovered}{14}
 
 % --- int8 parity gate, all seven encoders (scripts/r1_int8_check.py, runs/r1_int8_check_*.json;
 % the three narrow ones were added 2026-09-04 by scripts/_c21_int8_narrow.sh, same bar, same
@@ -334,7 +334,7 @@
 \newcommand{\parCnFullKB}{284}
 \newcommand{\parCnFullNdcg}{0.611}
 \newcommand{\parCeBinNdcg}{0.636}
-\newcommand{\parCeBinKB}{380}
+\newcommand{\parCeBinKB}{381}
 
 % --- The tail of the per-query loss (Sec. 4), by scripts/r1_deficit_tails.py from the
 % per-query exports runs/r1_cert/per_query/*.csv.gz; artifact runs/r1_cert/deficit_tails.json.

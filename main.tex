@@ -195,7 +195,7 @@ of scope, and retrieval is \emph{single-stage}: every page is scored directly, w
 cross-encoder re-scoring a shortlist. What compression buys is footprint, not speed: at our
 sweep's end, 150{,}000 pages, a 128-dimensional index occupies \gbNarrow\,GB and ColEmbed's
 \gbWide\,GB against \gbDense\,GB for a dense bi-encoder, and certified recipes bring these to
-11 and 59\,GB.
+11 and 58\,GB.
 
 
 \emph{Visual late interaction and its indexes.} The storage problem is ColBERT's legacy~\cite{khattab2020colbert}, answered in text retrieval by residual quantization, pruning and bit-vector indexes~\cite{santhanam2022colbertv2,santhanam2022plaid,nardini2024emvb,lee2023xtr,dessert2023}.
@@ -270,7 +270,7 @@ narrow checkpoints, while ColSmol~\cite{colsmol2025} adds a sixth backbone famil
 Qwen3-VL backbone families~\cite{tomoro2026,colembed2026}. ColNomic and ColQwen compare
 fine-tunes of Qwen2.5-VL~\cite{qwen25vl}, while ColNomic-3B and its 7B sibling vary model size.
 ColPali~v1.3~\cite{faysse2025colpali} and NemoRet~\cite{nemoretriever2025} add PaliGemma and
-Llama-3.2 backbones. All eleven main checkpoints run on ViDoRe, seven on MMDocIR and eleven on
+Llama-3.2 backbones. All eleven main checkpoints run on ViDoRe, eight on MMDocIR and eleven on
 the slide corpus introduced later; claims about corpus growth therefore rest on a smaller
 subset. Auxiliary representations used only for the head manipulations in
 \cref{sec:checkpoint} are excluded from this eleven-checkpoint grid, including the truncated
@@ -366,7 +366,7 @@ binarization its parent certifies at the $p$-floor. It does: the slice (0.574 ag
 \begin{figure}[tb]
 \centering
 \includegraphics[width=0.84\linewidth]{figures/fig_doseresp}
-\caption{Curves: the three wide checkpoints and NemoRet's head-less 1B sibling prefix-truncated to six widths and re-normalized, binarization applied within each width, ends and the crossing rung labelled; 4b-v2's last two rungs sit at the 0.10 cap, value beside them. Diamonds: PCA rotations. Stars: the three checkpoints scored on the hidden states their heads read, ColModernVBERT, ColSmol and ColPali left to right, all left of every native encoder and well inside the margin. Shading: ColEmbed's own crossing, 59--67\%, and the band the native 128-dimensional checkpoints occupy, 69--80\%. Deficits on fp16 caches, usable widths from the int8 cache. ViDoRe, 19{,}252 pages, 2{,}419 q.}
+\caption{Curves: the three wide checkpoints and NemoRet's head-less 1B sibling prefix-truncated to six widths and re-normalized, binarization applied within each width, ends and the crossing rung labelled; 4b-v2's last two rungs sit at the 0.10 cap, value beside them. Diamonds: PCA rotations. Stars: the three checkpoints scored on the hidden states their heads read, ColModernVBERT, ColSmol and ColPali left to right, all left of every native narrow encoder and well inside the margin. Shading: ColEmbed's own crossing, 59--67\%, and the band the native 128-dimensional checkpoints occupy, 69--80\%. Deficits on fp16 caches, usable widths from the int8 cache. ViDoRe, 19{,}252 pages, 2{,}419 q.}
 \label{fig:doseresp}
 \end{figure} Sweeping the width (\cref{fig:doseresp}) turns two bins into a curve, and repeating the sweep on the other two wide checkpoints and on NemoRet's head-less 1B sibling, four ladders in all, with the prediction filed first that the margin is crossed inside the same band, shows what transfers: monotonicity does, the band does not. ColEmbed's deficit rises from $+0.001$ at 4{,}096 dimensions to $+0.078$ at 128 and crosses the margin at 59--67\% usable width; NemoRet's crosses at \ladderNR\%, the band's upper edge, its 1B sibling's at \ladderOneB\%, the lower edge, and 4b-v2's at \ladderFourB\%, far below it, losing \fourBTop{} at width 128 where ColEmbed loses \ceTop{}. A prefix moves usable width and $d$ together, so a second trajectory separates them: refitting PCA-$k$ reaches each $d$ at a lower usable width and tolerates more there. At equal $d$ the spectrum tracks tolerance; at equal spectrum $d$ does not.
 
