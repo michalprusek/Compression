@@ -8,3 +8,7 @@ main.out
 main.pdf
 figures/*.png
 ECIR2027_draft.pdf
+
+# Records the Overleaf commit sync_overleaf.sh last published, so it can tell a project that
+# is merely BEHIND from one a co-author has edited. Local state, not shared.
+.overleaf-synced-*
