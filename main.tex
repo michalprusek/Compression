@@ -288,9 +288,9 @@ corpus-growth claims rely on the five checkpoints of \cref{tab:scale}, and repre
 only for the head manipulations of \cref{sec:checkpoint} sit outside the eleven.
 
 \emph{Corpora and corpus growth.}
-Every reported score uses public data: ViDoRe~v3~\cite{vidore3} supplies the English queries for
-the corpus-size sweep, MMDocIR~\cite{mmdocir2025} a second corpus of 20{,}395 pages and 1{,}658
-queries, and \cref{sec:corpus} a third. To isolate corpus size we hold 92 queries and all of their
+Every reported score uses public data: ViDoRe~v3~\cite{vidore3} supplies the sweep's English
+queries, MMDocIR~\cite{mmdocir2025} a second corpus of 20{,}395 pages and 1{,}658 queries, and
+\cref{sec:corpus} a third. To isolate corpus size we hold 92 queries and all of their
 relevant pages fixed and grow only the candidate pool with \emph{distractors}, following
 CoRECT~\cite{caspari2026corect}: pages carrying no relevance judgment for any fixed query,
 unlabelled rather than certified irrelevant. The sweep covers seven sizes from 500 to 150k pages;
@@ -347,9 +347,12 @@ and keep the largest ratio certifying below it, a \emph{certified operating poin
 survives every margin; that the narrow ones stop short of $8\times$ does not.
 
 \emph{Multiplicity.}
-The pre-registered family contains \battN{} non-inferiority tests, covering every recipe in
-\cref{tab:cert} plus the controls and the EigQ-h variant, with family-wise error controlled by
-Bonferroni correction at $\alpha=0.05/\battN{}$. Of the \battN{}, \battReject{} pass
+The margin and the test were fixed before any scale result was collected, and each checkpoint's
+cells were filed before that checkpoint was scored, so the correction denominator was never chosen
+after seeing a $p$-value. The family is staged in that sense rather than fixed entire in advance:
+EigQ was developed on the first three checkpoints and held out on the eight added later
+(\cref{sec:checkpoint}). It contains \battN{} tests, covering every recipe in \cref{tab:cert}
+plus the controls and the EigQ-h variant, corrected at $\alpha=0.05/\battN{}$. Of the \battN{}, \battReject{} pass
 the nominal $0.05$ level and \battCorrected{} survive correction; the other \battNominal{} are
 marked nominal-only in \cref{tab:cert}. We retain Bonferroni as pre-registered (Holm would recover
 a handful more; artifact). The \biteWideN{} high-power comparisons of this section use a normal
@@ -358,15 +361,15 @@ approximation to the same test and add no certificate.
 \emph{What the certificate changes.}
 The difference is largest where power is short. On the 92-query sweep the conventional criterion
 finds no significant difference in \biteDeepNS{} of \biteDeepN{} evaluations; the certificate
-refuses \biteDeepRef{} of them, \biteDeepOver{} because the loss already exceeds the margin and
-the rest because it cannot be bounded below it. The worst configuration waved through loses
-\biteWorst{} nDCG points.
+refuses \biteDeepRef{} of them, \biteDeepOver{} for exceeding the margin and the rest for not
+being boundable below it. The worst configuration waved through loses \biteWorst{} nDCG points.
 
 \emph{What a certified mean does not imply.}
 Compression is not gentle per query: the headline cell moves nearly half of them, costing
 \tailCeHurt\% an average \tailCeMean{} while as many gain \tailCeGain{}. A certificate differs from a refusal by that tail's size, not its
-absence: across the \tailCertN{} corrected certificates its 95th percentile is under
-\tailWorstP{} nDCG points against \tailTruncP{} for the refused truncation. At high power the
+absence: across the \tailCertN{} corrected
+certificates with per-query exports its 95th percentile is under \tailWorstP{} nDCG@10 against
+\tailTruncP{} for the refused truncation. At high power the
 failure mode reverses: all \biteWideNS{} configurations the conventional test cannot distinguish
 from the reference certify, and so do \biteWideRescued{} of the \biteWideWorse{} it calls
 significantly worse, a detectable loss still falling below the margin.
@@ -460,9 +463,9 @@ wide checkpoint, so nominal width alone does not make a representation wide.
 \preBytesLo--\preBytesHi$\times$ the bytes before compression, which is what the head buys; whether
 that is the better purchase is answered by the bottom rows of \cref{tab:storage}. Binarized, a hidden state costs $d/8$ bytes per token against 128
 for a 128-dimensional int8 index: ColModernVBERT's bypassed binary index is a quarter smaller than
-the checkpoint's own and scores \headlessCmvbGain{} higher, ColSmol's is \headlessCsPct\% of the
-bytes at \headlessCsGain{} higher (2{,}419 paired queries, outside the battery), and ColPali's
-costs twice the bytes for \headlessCpGain{}. On two of three checkpoints, then, training's
+the checkpoint's own and scores \headlessCmvbGain{} higher, ColSmol's is \headlessCsPct\% of the bytes at
+\headlessCsGain{} higher (outside the battery), and ColPali's costs twice the bytes for
+\headlessCpGain{}. On two of three checkpoints, then, training's
 bottleneck is beaten on bytes and on quality by a sign code applied to the state the head reads,
 while the projected index compresses further in turn, to 40--50\% of the bypassed index's bytes at
 lower quality: the two take different points on the frontier. A regime is also no buying guide: only
@@ -504,25 +507,24 @@ Both corpora so far are document pages, so we added a third layout: \slidesPages
 from \slidesDecks{} decks with \slidesQueries{} VLM-generated queries~\cite{realmmrag2025}, one
 gold slide each. Before embedding a slide we filed, per encoder, the probe recipe and the verdict
 counting as success: each wide checkpoint must certify $8\times$ binarization \emph{under
-Bonferroni correction}, and each narrow one must fail that and certify EigQ-3 at $2.7\times$. A
-wide checkpoint failing binarization, or a narrow one certifying it, would have falsified the
-corpus claim; certificates carried at a ViDoRe deficit above \bufferB{}, and all pooling
-certificates, were named free to lapse without counting against it.
+Bonferroni correction}, and each narrow one must fail that and certify EigQ-3 at $2.7\times$. Certificates carried at a ViDoRe deficit above \bufferB{}, and all pooling certificates, were
+named in advance as free to lapse; the falsifier is in the pre-registration (artifact).
 
 Six of the seven predictions hold on the probe exactly as filed, and so do ColSmol's and the
-Tomoro heads', added later. The seventh, 4b-v2's slide binarization, is the one demotion the
-battery's own rule called in advance: filed before either Tomoro index existed, it declared that
-growing the family from 276 to 308 tests would move exactly that cell ($p=\slidesFourBp{}$) from
-corrected to nominal and nothing else. It did. Read by largest certified ratio rather than by the
-probe, all seven hold. Under the final \battN{}-test family the two halves survive
-unequally. Binarization still separates the groups in every column of \cref{tab:cert}: the
-wide slide deficits are \slidesBinCE{}, \slidesBinNR{} and \slidesBinFourB{} against
-\slidesBinNarrowLo{}--\slidesBinNarrowHi{} for the four pre-registered narrow ones, and no narrow
-checkpoint certifies binarization on any corpus. EigQ-3 is weaker: correction at $0.05/\battN{}$
-leaves it standing on slides for three of the eight narrow checkpoints, ColNomic and the two
-Tomoro heads, while ColNomic-3B, ColQwen and ColPali read nominal-only and ColModernVBERT and
-ColSmol miss the nominal level. What slides reproduce under correction is the separation the probe
-measures, not every certificate inside a regime.
+Tomoro heads', added later. The seventh, 4b-v2's slide binarization, lapsed exactly as the
+battery's own rule predicted: that rule, filed before either Tomoro index existed, declared that
+growing the family from 276 to 308 tests would move that one cell ($p=\slidesFourBp{}$) from
+corrected to nominal and nothing else.
+
+Under the final \battN{}-test family fewer certificates survive than the probe language suggests,
+in both groups. On MMDocIR no wide checkpoint holds a corrected $8\times$
+binarization certificate; all three fall just past the threshold. On slides EigQ-3 survives
+correction for three of the eight narrow checkpoints, ColNomic and the two Tomoro heads, reads
+nominal-only for ColNomic-3B, ColQwen and ColPali, and misses nominal for ColModernVBERT and
+ColSmol. What holds in every column is the size of the loss rather than the verdict on it:
+under $8\times$ binarization the wide checkpoints lose \slidesBinCE{}--\slidesBinFourB{} on
+slides and 0.002--0.004 on MMDocIR, against 0.012--0.048 and 0.020--0.036 for the narrow ones. Loss patterns transfer more consistently than certification
+verdicts.
 
 The probe is also not the ceiling: on slides ColEmbed's largest corrected certificate rises from
 $8\times$ to a $124\times$ composition while its regime verdict does not move, which is why a
@@ -545,14 +547,13 @@ Retrieval gets much harder over the 300-fold sweep (uncompressed ColNomic falls 
 at both ends changes its corrected verdict (\cref{tab:scale}), the one movement being ColNomic's
 nominal-only EigQ-1, lapsing at 150k at 0.0075, inside the margin. Failing to detect a slope would repeat the inference \cref{sec:cert}
 replaces, so we bound it. We regress each query's paired deficit on $\log_2$ corpus size and,
-deficits along a nested ladder being dependent by construction, test the slope by permutation,
-confirming any nominal effect with $t$, Wilcoxon and sign tests (adopted
-\emph{post hoc}, then applied both ways). The one-sided 95\% upper bound on the slope, times the
-number of doublings, bounds the drift the span could have added; fitted along a strictly nested
-single-source ladder (19k, 39k, 75k and 150k pages), so the slope varies page count alone, it
-reads \driftCeil{} nDCG points for the worst of eleven recipes across three encoders, three of
-whose slopes are non-zero ($p$ down to $5\times10^{-5}$). Drift is real, and certified negligible,
-not undetected; the 92-query sweep bounds it only at 1.9--3.6 points, its power, not its slope.
+deficits along a nested ladder being dependent by construction, test the slope by permutation, confirming any nominal effect with $t$ and Wilcoxon tests (adopted \emph{post hoc},
+then applied both ways). The one-sided 95\% upper bound on the slope, times the number of
+doublings, bounds the drift the span could have added. Fitted along a strictly nested ladder (19k,
+39k, 75k, 150k pages), so the slope varies page count alone, it reads \driftCeil{} nDCG points for
+the worst of eleven recipes across three encoders, three of which have a non-zero slope. Drift is
+real, and certified negligible, not undetected; the 92-query sweep bounds it only at 1.9--3.6
+points, its power, not its slope.
 
 \emph{An out-of-modality test.}
 ColBERTv2~\cite{santhanam2022colbertv2}, a 128-dimensional late-interaction encoder over
@@ -576,9 +577,8 @@ slides, ColEmbed excluded), pre-registering a $\pm0.006$ band. The pure \emph{ro
 does not: \xfitCbOut{} of \xfitCbN{} pairs that quantize after the projection fall outside by up
 to 0.014, seven against us. EigQ has a basis and scales but no codebook, and moves with the code
 instead: \xfitEqThreeOut{} of \xfitEqThreeN{} EigQ-3 pairs leave the band against \xfitEqOneOut{}
-at one bit (artifact). Representation geometry therefore transfers better than the parameters
-fitted on top of it: a PCA or EigQ basis ships with
-the recipes we certify, while a codebook, and at one bit the code, can stay corpus-specific.
+at one bit (artifact). A fitted basis therefore ships with the recipe; a codebook, and at one bit
+the code, can stay corpus-specific.
 
 \section{What Follows, and What Does Not}\label{sec:production}
 
@@ -589,18 +589,18 @@ the recipes we certify, while a codebook, and at one bit the code, can stay corp
 
 \emph{What to do with a checkpoint.}
 A certified ratio measures residual compressibility, so compare encoders on quality at the final
-bytes per page, where \cref{tab:storage} orders them differently from the ratio column. Certify
+bytes per page, where \cref{tab:storage} orders them differently. Certify
 per checkpoint; ship the recipe and its basis with the weights; re-certify after an order of
 magnitude of growth, and before a new corpus re-certify pooling and any recipe whose deficit
-exceeded \bufferB{} or that carries a corpus-fitted codebook. Certify the recipe, not the
-operator: our two operator-level predictions, EigQ-1 over binarization and EigQ over residual
-quantization, both failed. Speed is not what binarization buys: on wide checkpoints it runs \latGpuSlow{} times
+exceeded \bufferB{} or that carries a corpus-fitted codebook. Certify the recipe, not the operator: both of our
+operator-level predictions failed (\cref{sec:checkpoint}). Speed is not what binarization buys: on wide checkpoints it runs \latGpuSlow{} times
 \emph{slower} than full precision on an L40S until packed kernels mature, and \latCpuFast{} times
 faster on CPU.
 
 \emph{Limitations.}
-Past 40k pages the dense sweep covers only ColNomic (\cref{tab:scale}), uses ViDoRe's English
-queries, and changes distractor domain as it grows; outside the battery, ColNomic's EigQ-3 deficit
+Past 40k pages the 92-query sweep covers only ColNomic, while the high-power set reaches 150k for
+three checkpoints (\cref{tab:scale}); the sweep uses ViDoRe's English queries and changes
+distractor domain as it grows; outside the battery, ColNomic's EigQ-3 deficit
 stays below \langWorst{} on ViDoRe's translated queries, and re-embedding ColEmbed's index moves
 no headline certificate (artifact). The three native wide checkpoints are all NVIDIA releases, the only vendor we know
 shipping head-less ones, although removing the head reproduces the regime shift in three lineages
@@ -612,9 +612,8 @@ scope~\cite{kusupati2022matryoshka,mmmatryoshka2026,crisp2025}.
 All results are conditional on the available relevance judgments; missing labels, particularly
 near-duplicate slides, may bias the measured differences. We compare existing heads with post-hoc
 codecs and never retrain under alternative projection objectives, so we cannot conclude that
-post-hoc compression beats learned projections in general. Finally, we ask how to compress a
-late-interaction index, not whether to deploy one rather than a dense encoder and
-reranker~\cite{qwen3vlembed}.
+post-hoc compression beats learned projections in general. Finally, we ask how to compress a late-interaction index, not
+whether to deploy one at all~\cite{qwen3vlembed}.
 
 \emph{Conclusion.}
 Projection heads and post-hoc compression are two ways of reducing the same late-interaction
