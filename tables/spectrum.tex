@@ -5,38 +5,42 @@
 % width. Fan-ins, for the record: Tomoro 4096/2560, ColNomic 3584, ColNomic-3B / ColQwen /
 % ColPali 2048, ColSmol 960 (its head is named `linear` and ships in the base checkpoint),
 % ColModernVBERT 768. It replaced the k_90 column, which was redundant: k_90 = usable x (d-1).
-\begin{tabular}{@{}llrclcr@{}}
+% 2026-09-11: the max-scale column (largest corpus reached, sweep/high-power) was dropped. Its
+% high-power half is the non-dash pattern of tables/cert.tex; its sweep half (ColEmbed 40k,
+% NemoRet / 4b-v2 / ColQwen 19k, ColNomic 150k, none of the other seven) is no longer typeset:
+% Sec. 6 names the three 150k encoders; the limitations say the sweep past 40k is ColNomic only.
+\begin{tabular}{@{}llrclr@{}}
 \toprule
-Encoder & Checkpoint & $d$ & Head & License & Max scale & Usable \\
+Encoder & Checkpoint & $d$ & Head & License & Usable \\
 \midrule
-ColEmbed (8B) & {\tiny\texttt{nemotron-colembed-vl-8b-v2}} & 4096 & none & CC-BY-NC & 40k/150k & 40.1\% \\
-NemoRet (4B) & {\tiny\texttt{llama-nemoretriever-colembed-3b-v1}} & 3072 & none & NVIDIA NC & 19k/40k & 38.7\% \\
+ColEmbed (8B) & {\tiny\texttt{nemotron-colembed-vl-8b-v2}} & 4096 & none & CC-BY-NC & 40.1\% \\
+NemoRet (4B) & {\tiny\texttt{llama-nemoretriever-colembed-3b-v1}} & 3072 & none & NVIDIA NC & 38.7\% \\
 % 2026-09-04: the mid-width release, Qwen3-VL-4B backbone; usable width from
 % runs/r1_cert/usable_width.json (int8, 200 ViDoRe pages, seed 0), prediction filed before scoring.
-4b-v2 (4B) & {\tiny\texttt{nemotron-colembed-vl-4b-v2}} & 2560 & none & CC-BY-NC & 19k/40k & 33.6\% \\
+4b-v2 (4B) & {\tiny\texttt{nemotron-colembed-vl-4b-v2}} & 2560 & none & CC-BY-NC & 33.6\% \\
 % 2026-09-06 (C27): TomoroAI's 320-d heads on the Qwen3-VL backbones that ColEmbed 8B and 4b-v2 use.
 % Usable width from runs/r1_cert/usable_width.json (int8, 200 ViDoRe pages, seed 0); both
 % descriptors filed before scoring (PREREGISTRATION_tomoro_{8b,4b}.md).
-Tomoro-8B (8B) & {\tiny\texttt{TomoroAI/tomoro-colqwen3-embed-8b}} & 320 & $\to$320 & Apache-2.0 & --/19k & 67.1\% \\
-Tomoro-4B (4B) & {\tiny\texttt{TomoroAI/tomoro-colqwen3-embed-4b}} & 320 & $\to$320 & Apache-2.0 & --/19k & 64.6\% \\
-ColNomic (7B) & {\tiny\texttt{colnomic-embed-multimodal-7b}} & 128 & $\to$128 & Apache-2.0 & 150k/150k & 80.3\% \\
+Tomoro-8B (8B) & {\tiny\texttt{TomoroAI/tomoro-colqwen3-embed-8b}} & 320 & $\to$320 & Apache-2.0 & 67.1\% \\
+Tomoro-4B (4B) & {\tiny\texttt{TomoroAI/tomoro-colqwen3-embed-4b}} & 320 & $\to$320 & Apache-2.0 & 64.6\% \\
+ColNomic (7B) & {\tiny\texttt{colnomic-embed-multimodal-7b}} & 128 & $\to$128 & Apache-2.0 & 80.3\% \\
 % 2026-09-06 (C33): the 7B's size sibling, same head and lineage; usable width from usable_width.json
 % (int8, 200 ViDoRe pages, seed 0): 78.0%; mean-direction share 0.181 (above the rule's 0.15).
-ColNomic-3B (3B) & {\tiny\texttt{colnomic-embed-multimodal-3b}} & 128 & $\to$128 & Apache-2.0 & --/19k & 78.0\% \\
-ColQwen (3B) & {\tiny\texttt{vidore/colqwen2.5-v0.2}} & 128 & $\to$128 & non-comm. & 19k/150k & 75.6\% \\
-ColPali (3B) & {\tiny\texttt{vidore/colpali-v1.3}} & 128 & $\to$128 & Gemma & --/19k & 69.3\% \\
+ColNomic-3B (3B) & {\tiny\texttt{colnomic-embed-multimodal-3b}} & 128 & $\to$128 & Apache-2.0 & 78.0\% \\
+ColQwen (3B) & {\tiny\texttt{vidore/colqwen2.5-v0.2}} & 128 & $\to$128 & non-comm. & 75.6\% \\
+ColPali (3B) & {\tiny\texttt{vidore/colpali-v1.3}} & 128 & $\to$128 & Gemma & 69.3\% \\
 % 2026-09-04: the one encoder with no LLM decoder (250M bidirectional); its 55.9% sits below the
 % wide/narrow boundary the truncation ladder calibrated, and it certifies like a narrow encoder.
-ColModernVBERT (250M) & {\tiny\texttt{ModernVBERT/colmodernvbert}} & 128 & $\to$128 & MIT & --/19k & 55.9\% \\
+ColModernVBERT (250M) & {\tiny\texttt{ModernVBERT/colmodernvbert}} & 128 & $\to$128 & MIT & 55.9\% \\
 % 2026-09-04 (C24): the fourth narrow family (SmolVLM / Idefics3, SmolLM2 decoder). Usable
 % width from runs/r1_cert/usable_width.json (int8, 200 ViDoRe pages, seed 0): 60.6%, the first
 % native checkpoint INSIDE the 59-67% crossing band; its mean-direction share is 0.119 (narrow).
 % Both descriptors were filed mechanically before scoring (PREREGISTRATION_colsmol.md).
-ColSmol (500M) & {\tiny\texttt{vidore/colSmol-500M}} & 128 & $\to$128 & MIT & --/19k & 60.6\% \\
+ColSmol (500M) & {\tiny\texttt{vidore/colSmol-500M}} & 128 & $\to$128 & MIT & 60.6\% \\
 \midrule
 % The 1024 (59.1%) and 512 (66.7%) truncation rungs were dropped for space; the dose-response
 % sweep (fig_doseresp) runs on fp16 caches but labels all six rungs with these int8-derived
 % widths; the fp16 caches' own spectra read 51.6% / 61.6% for these rungs.
-\multicolumn{2}{@{}l}{\emph{ColEmbed prefix-truncated} (d128)} & 128 & prefix & & --/19k & 78.7\% \\
+\multicolumn{2}{@{}l}{\emph{ColEmbed prefix-truncated} (d128)} & 128 & prefix & & 78.7\% \\
 \bottomrule
 \end{tabular}
