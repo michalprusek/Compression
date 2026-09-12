@@ -1,0 +1,104 @@
+TODO — Michal (2026-09-11). Only items we cannot close without him.
+Verified against BOTH public repos (compression-tolerance-encoder-head @ 8aa74b6,
+Compression: all branches incl. paper-assets-readable-figures): none of the data
+below ships anywhere public.
+
+DATA (lives on his host):
+[ ] Re-run r1_cert_tests.py with BENCH_CERT_EXPORT -> commit the 22 missing ResQ
+    per-query csv.gz (both repos ship exactly 322/344, zero resq;
+    resq_eval.json is summary-only).
+[ ] Ship the ColBERTv2/NQ battery p-values (no NQ run in either repo; the
+    R1_REPORT ColBERT text is the MUVERA/FDE control, not the text ladder).
+    Else we soften "only the 19k cell clears a corrected threshold".
+[ ] State the exact sub-population behind "median MDE 2.6". The shipped ledger
+    (r1_frontier.csv, mde column) does NOT reproduce it: sweep rows give
+    3.0-3.2, all rows 2.75. Either he names the scoping, or we change the paper
+    to the ledger-reproducible ~3.1 (safe direction: strengthens "too small to
+    certify").
+[ ] Add sign_p to ladder_slopes + regenerate interaction_deep.json (verified:
+    only perm_p/t_p/wilcoxon_p ship). Else we drop "and sign" from Sec 6.
+[ ] One-line manifest note marking the two fp16 MMDocIR indexes (ColPali + d128;
+    configs only carry compute dtype, and fp16 configs exist only for other
+    encoders' twins).
+[ ] LOW: "17-candidate search" — the count is corroborated twice in the public
+    docs/PAPER_LOG.md (study branch), but no candidate list ships. Confirm or
+    we point the disclosure at the log.
+
+DECISIONS (co-author sign-off):
+[ ] Where the operational regime definition goes (text is in his
+    PREREGISTRATION_slides_corpus.md; reviewer point 1).
+[ ] Conclusion "recipe certified once" -> "regime characterized once" + title
+    question (reviewer point 2).
+[ ] Rename "The head added: truncating..." + soften "projection, not width"
+    (reviewer point 3).
+[ ] Confirm the query-populations meaning change from his Overleaf round.
+[ ] FREEZE the science: no more battery growth before submission.
+
+RETRACTED 2026-09-12: an earlier version of this block claimed
+PREREGISTRATION_slides_corpus.md and the 344-test noninferiority.json do not ship. BOTH SHIP, in
+compression-tolerance-encoder-head @ 8aa74b6. That check had only looked at the LOCAL runs/ tree
+in this checkout, which is a thin subset. Nothing was needed from Michal for the Sec. 6
+reconciliation; it is done and verified against the artifact.
+
+ADDED 2026-09-12 (artifact comparison, both public repos):
+VERIFIED GOOD -- no action needed:
+    tables/cert_cross.tex, cert_scale.tex, storage.tex and storage_macros.tex all regenerate
+    BYTE-IDENTICAL from the artifact (r1_gen_split_tables.py + r1_gen_storage_table.py against
+    compression-tolerance-encoder-head @ 8aa74b6). 322 per-query exports ship under
+    runs/r1_cert/per_query/ (0 resq, as known). 21 OpenTimestamps .ots proofs back the
+    pre-registration dates -- the paper never mentions this and probably should.
+
+[ ] SHIP THE ROBUSTNESS ANALYSIS. scripts/r1_cert_robustness.py, scripts/r1_cert_calibration.py
+    and runs/r1_cert/{robustness,calibration}.json exist ONLY in this untracked working tree.
+    Sec. 4's \robExpN / \robCorrDis / \calNatLo / \calNatHi / \calTailX all rest on them, and the
+    artifact pointer has been REMOVED from that sentence until they land. The 322 per-query
+    inputs are already public, so this is a commit, not a re-run.
+
+[ ] MULTILINGUAL EVIDENCE. Sec. 7 says ColNomic's EigQ-3 deficit stays below \langWorst (0.0022)
+    on ViDoRe's translated query sets. configs/datasets/vidore_v3.yaml declares six languages,
+    but the only language evidence that ships is the finance_en / finance_fr split inside
+    by_domain_vidore_v3_eq3.json. No per-language result for es/de/it/pt. Either ship it or we
+    scope the sentence to French.
+
+[ ] SLOPE-TEST PROVENANCE (was already open; now pinned down exactly). Sec. 6 says the slope is
+    "tested by permutation, confirming any nominal effect with t, Wilcoxon and sign tests".
+    interaction_wide.json -- the NESTED fit the drift bound actually uses -- ships only t_p and
+    wilcoxon_p: no perm_p, no sign_p anywhere in either interaction file. "Three of those slopes
+    are non-zero (p down to 5e-5)" matches t_p exactly (3 cells, min 5.53e-5); by wilcoxon_p it
+    is SEVEN. So the sentence names two tests whose p-values do not ship for that fit, and the
+    count is test-dependent. Ship perm_p + sign_p for the nested ladder, or we name the t-test.
+    (Everything else in that paragraph verified: 11 recipes, 3 encoders, nested sizes
+    19252/39252/75252/150253, drift ceiling 0.32 worst and 0.04 best.)
+
+[ ] FREEZE confirmation still outstanding (see DECISIONS above). The Tomoro RULE's "declared
+    consequence" mechanism worked exactly as filed -- 276 -> 308 demoted slides-4b/bin and
+    nothing else -- and Sec. 6 now leans on that. Any further battery growth breaks it.
+
+ADDED 2026-09-12 (full numeric audit of the 12-page draft vs the artifact):
+Checked every inline literal and ledger macro in the body prose. 12 empirical claims
+reproduce exactly (wide/narrow ViDoRe bin ranges -0.0009..0.0024 and 0.0069..0.0376;
+abstract's "at most 0.004 on every corpus" = 0.0040 on slides; ColEmbed prefix ladder
+40.1% at 4096 -> 78.7% at 128 and PCA-128 at 72.4%; MMDocIR parent 0.0022 / truncation
+0.0599; cross-fit band 0.006, codebook 8 of 17 outside by up to 0.0142, rotation 1 of 10;
+ColNomic sweep 0.89 -> 0.65; EigQ-1 nominal-only at 19k/40k then lapsing at 150k at
+0.0075; 44/469 GB -> 11/58). Two do not:
+
+[ ] MDE 2.6 -- STILL NOT REPRODUCIBLE, now checked a second way. The r1_frontier.csv mde
+    column gives a median of 2.08 over all rows and 2.79 over sweep-size rows (<=19252);
+    an earlier pass with different scoping got 2.75 and 3.0-3.2. None of these is 2.6.
+    Name the sub-population or we move the paper to the ledger value. Note the safe
+    direction: a LARGER MDE strengthens "too small to certify our one-point margin".
+
+[ ] "Ten recipes change verdict" (Sec 6) -- THE SCOPE IS NOT STATED and I could not
+    reconstruct it. Comparing every ViDoRe-19k cell with its MMDocIR counterpart gives 25
+    verdict changes, 22 of them losses; restricting to the main encoder families and
+    dropping the rq/uq controls still gives 14. The three reverse-direction gains are
+    NemoRet ss8/ss16/ss32, as the 2026-09-10 audit noted. That audit recorded the
+    ten-recipe decomposition as reproducing exactly, so a scoping exists -- but a reviewer
+    who checks will hit the same wall I did. Either state the scope in the sentence
+    ("ten of the recipes carried as certificates at 19k", or whatever it actually is) or
+    point at the script that produces the count.
+    (The ColNomic EigQ-2 half of that sentence DOES check out: corrected eq2 at ViDoRe
+    19k, eq2 not certified on MMDocIR while eq3 is, so its top corrected ratio drops
+    4x -> 2.7x exactly as written.)
+
