@@ -137,9 +137,10 @@ projection yields a compact native index with little residual headroom, while a 
 checkpoint stores a far larger one and leaves that budget to post-hoc operators. How much
 compression \emph{remains} (residual compressibility, what a ratio measures) is therefore not how
 small the final index \emph{is} (storage efficiency, the bytes per page at a given retrieval
-quality), and the two can order encoders differently. What transfers across corpora is
-the \emph{regime}: a susceptibility class fixed by a probe recipe rather than a band of ratios,
-filed per encoder before the third corpus was embedded (\cref{sec:corpus}).
+quality), and the two can order encoders differently. What transfers across corpora is not the exact maximum certified ratio, but the encoder's
+\emph{compression regime}: a high- or low-tolerance class defined by the outcome of a fixed
+probe recipe. We assigned this regime to each encoder before embedding the third corpus
+(\cref{sec:corpus}).
 
 \emph{What ``harmless'' has to mean.}
 Compression is commonly declared safe when a significance test finds no difference, but that
@@ -149,34 +150,30 @@ evidence that the mean loss falls below it~\cite{sakai2025equiv,schuirmann1987to
 \cref{sec:cert} sets out.
 
 \emph{Contributions.}
-We evaluate recipes built from four standard operators, token pooling, principal component
-analysis (PCA), product quantization (PQ) and 1-bit binarization, together with stronger
-quantization variants and controls, over eleven encoders from six backbone families and three
-public corpora, allocating runs to the contrasts each claim needs rather than to every
-encoder--corpus--recipe combination.\footnote{Operators, the ledger, the pre-registration, the
-\battN{}-test battery with per-query scores, and the table scripts \ifartifact{} are at
-\url{\artifacturl}.\else{} will be released upon publication.\fi}
+We study post-hoc compression across eleven encoders from six backbone
+families and three public corpora, using targeted experimental
+contrasts.\footnote{Code, the experimental ledger, pre-registration,
+the \battN{}-test battery with per-query scores, and table scripts
+\ifartifact{} are at \url{\artifacturl}.\else{} will be released
+upon publication.\fi}
 
-\textbf{(i) Learned and post-hoc compression are alternative ways of reducing the same
-representation.}
-The three head-less checkpoints tolerate $8\times$ binarization and the eight with a trained
-projection head do not, and which side a checkpoint falls on follows the head rather than the
-backbone family or the parameter count. Manipulating the
-bottleneck confirms the trade-off in both directions: truncating a head-less output removes its
-headroom, bypassing a trained head restores it, on two of three checkpoints to an index both
-smaller and more accurate than the checkpoint's own.
+\textbf{(i) Projection heads shape compression tolerance.}
+On ViDoRe, $8\times$ binarization certifies under correction for all three
+head-less encoders but none of the eight projected ones. Narrowing outputs
+reduces tolerance; bypassing heads increases it. For two of three
+checkpoints, bypassing the head and binarizing also yields smaller, more
+accurate indexes than the native projected int8 indexes
+(outside the pre-registered family).
 
-\textbf{(ii) The compression regime transfers across corpora and corpus sizes.}
-The seven regime predictions filed before a third corpus was embedded held when scored there, the
-binarization probe still separates the two groups under the final test family, and growing the
-collection from 19k to 150k pages moves the deficit only within bounds we certify. What transfers
-is the regime, not the exact best recipe.
+\textbf{(ii) Compression patterns persist across corpora and scale.}
+The broad head-dependent pattern persists across corpora, although
+individual certification verdicts can change. For the evaluated recipes,
+growth from 19k to 150k pages adds only small, bounded compression loss.
 
-\textbf{(iii) Safe compression requires evidence that the loss is small.}
-On 92 queries the conventional failure-to-reject criterion accepts configurations losing five
-times our pre-specified margin; at high power it makes the opposite mistake, rejecting detectable
-losses that stay below it. Non-inferiority testing addresses both.
-
+\textbf{(iii) Non-inferiority changes safety verdicts.}
+With 92 queries, failure-to-reject approves losses up to five times our
+margin; at high power, the same criterion rejects sub-margin losses.
+Non-inferiority instead tests the acceptable-loss bound directly.
 \section{Background and Related Work}\label{sec:background}
 
 \emph{Late interaction and its index.}
