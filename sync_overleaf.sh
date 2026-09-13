@@ -54,6 +54,7 @@ fi
 FILES=(
   main.tex refs.bib llncs.cls splncs04.bst
   tables/numbers.tex tables/storage_macros.tex tables/spectrum.tex
+  tables/spectrum_full.tex
   tables/storage.tex tables/cert_cross.tex tables/cert_scale.tex
   figures/fig_doseresp.pdf
 )

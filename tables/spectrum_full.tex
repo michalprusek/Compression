@@ -1,0 +1,39 @@
+% APPENDIX TABLE (tab:models-full): the wide form of tab:models. Added 2026-09-13, when Table 1
+% was cut back to what the argument uses. Everything Table 1 carries, plus the two identifying
+% columns it no longer has room for: the exact published checkpoint, and the backbone fan-in the
+% head reduces (Table 1 typesets only the resulting ratio).
+%
+% SOURCES are Table 1's, unchanged -- see the header of tables/spectrum.tex for the provenance of
+% every column and for the four in-repo cross-checks on the fan-ins. Nothing here is a new
+% measurement; this table and Table 1 must agree cell for cell on the seven shared columns.
+%
+% Stored: "backbone" = the checkpoint stores its backbone's last hidden states, l2-normalized;
+% "projection" = a trained head maps them to the stored width. Fan-in is that head's input width,
+% so Red. = Fan-in / d. For the head-less rows fan-in IS d and the reduction is 1x.
+% The @{\hspace{5pt}} sits between Fan-in and $d$: on the three head-less rows they hold the same
+% number, and at 3pt of gap "4,096 4,096" reads as one five-digit figure. See the note in main.tex
+% on why the gap is widened here and not through \tabcolsep.
+\begin{tabular}{@{}lllr@{\hspace{5pt}}rrrrl@{}}
+\toprule
+ & & Stored & Fan- & & KB/ & & Usable & \\
+Encoder & Checkpoint & repr. & in & $d$ & page & Red. & width & License \\
+\midrule
+ColEmbed (8B) & {\tiny\texttt{nemotron-colembed-vl-8b-v2}} & backbone & 4{,}096 & 4{,}096 & 3{,}050 & $1\times$ & 40.1\% & CC-BY-NC \\
+NemoRet (4B) & {\tiny\texttt{llama-nemoretriever-colembed-3b-v1}} & backbone & 3{,}072 & 3{,}072 & 5{,}406 & $1\times$ & 38.7\% & NVIDIA NC \\
+4b-v2 (4B) & {\tiny\texttt{nemotron-colembed-vl-4b-v2}} & backbone & 2{,}560 & 2{,}560 & 1{,}907 & $1\times$ & 33.6\% & CC-BY-NC \\
+Tomoro-8B (8B) & {\tiny\texttt{TomoroAI/tomoro-colqwen3-embed-8b}} & projection & 4{,}096 & 320 & 391 & $12.8\times$ & 67.1\% & Apache-2.0 \\
+Tomoro-4B (4B) & {\tiny\texttt{TomoroAI/tomoro-colqwen3-embed-4b}} & projection & 2{,}560 & 320 & 391 & $8\times$ & 64.6\% & Apache-2.0 \\
+ColNomic (7B) & {\tiny\texttt{colnomic-embed-multimodal-7b}} & projection & 3{,}584 & 128 & 284 & $28\times$ & 80.3\% & Apache-2.0 \\
+ColNomic-3B (3B) & {\tiny\texttt{colnomic-embed-multimodal-3b}} & projection & 2{,}048 & 128 & 284 & $16\times$ & 78.0\% & Apache-2.0 \\
+ColQwen (3B) & {\tiny\texttt{vidore/colqwen2.5-v0.2}} & projection & 2{,}048 & 128 & 284 & $16\times$ & 75.6\% & non-comm. \\
+ColPali (3B) & {\tiny\texttt{vidore/colpali-v1.3}} & projection & 2{,}048 & 128 & 129 & $16\times$ & 69.3\% & Gemma \\
+ColModernVBERT (250M) & {\tiny\texttt{ModernVBERT/colmodernvbert}} & projection & 768 & 128 & 128 & $6\times$ & 55.9\% & MIT \\
+ColSmol (500M) & {\tiny\texttt{vidore/colSmol-500M}} & projection & 960 & 128 & 127 & $7.5\times$ & 60.6\% & MIT \\
+\midrule
+% The truncation control. Its KB/page is ColEmbed's 3,050 scaled by 128/4096 -- prefix truncation
+% keeps the pages and the patch count and narrows only the token, so at int8 that is exact, not an
+% estimate. Red. is "--" because the 32x is a prefix, not a head. The 1024 (59.1%) and 512 (66.7%)
+% rungs are not typeset; fig_doseresp's fp16 caches read 51.6% / 61.6% for those two.
+\multicolumn{2}{@{}l}{\emph{ColEmbed prefix-truncated} (d128)} & prefix & 4{,}096 & 128 & 95 & -- & 78.7\% & \\
+\bottomrule
+\end{tabular}

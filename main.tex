@@ -101,6 +101,20 @@
     is public. ***^^J}}
 \fi
 
+% ---------------------------------------------------------------------------------------------
+% SUPPLEMENT. tab:models was cut back on 2026-09-13 to the columns the argument uses; the wide
+% form (exact checkpoints, head fan-ins) is tables/spectrum_full.tex, typeset as an appendix
+% AFTER the bibliography so the 12-page body gate is unaffected -- check_pages.sh counts pages
+% before the References heading, and the appendix falls after it.
+%
+% VENUE CAVEAT, unresolved: ECIR's call gives "12 pages + unlimited references", which says
+% nothing about appendices. If they count against the 12, this is a ONE-line edit: flip
+% \suppfalse and ship tables/spectrum_full.tex as a standalone supplement in the artifact. The
+% pointer in tab:models' caption is guarded by the same switch, so the \suppfalse build has no
+% dangling \cref and still passes the gate. Both states were build-verified 2026-09-13.
+\newif\ifsupp
+\supptrue
+
 \maketitle
 
 \begin{abstract}
@@ -260,7 +274,7 @@ index}, the vectors it stores, cached int8, divided by the compressed size, and 
 one operator or composition applied to one encoder.
 
 \begin{table}[tb]
-\caption{Evaluated encoders, projection heads, and token-spectrum statistics. License = most restrictive governing term.}
+\caption{Evaluated encoders: what each checkpoint stores, what its native index costs, and how wide its token spectrum is. KB/page repeats the Native column of \cref{tab:storage}. The truncation control is a prefix of ColEmbed rather than a head, so it has no head reduction and its KB/page is ColEmbed's scaled by $128/4{,}096$. License = most restrictive governing term.\ifsupp{} Exact checkpoints and head fan-ins: \cref{tab:models-full}.\fi}
 \label{tab:models}
 \centering
 \scriptsize\renewcommand{\arraystretch}{0.92}
@@ -271,8 +285,10 @@ one operator or composition applied to one encoder.
 \emph{Encoders and experimental contrasts.}
 The eleven checkpoints of \cref{tab:models} vary in width, head, backbone family and model size.
 The \emph{head} is the trained output projection from backbone hidden state to
-stored vector, read from the published weights; ``none'' means the checkpoint stores that state
-directly. \emph{Usable width} is the fraction of non-mean eigendirections holding 90\% of token
+stored vector, read from the published weights; \emph{backbone state} means the checkpoint stores
+that state directly, and \emph{head reduction} is the head's input width over the stored width
+$d$. The native index is cached int8, so a token costs $d$ bytes.
+\emph{Usable width} is the fraction of non-mean eigendirections holding 90\% of token
 energy, from 200 int8 ViDoRe pages. Four contrasts are built in:
 ColEmbed/Tomoro-8B and 4b-v2/Tomoro-4B hold a Qwen3-VL~\cite{qwen3vl2025} backbone fixed across an
 unprojected and a 320-dimensional projected output~\cite{tomoro2026,colembed2026};
@@ -621,5 +637,38 @@ nDCG@10 point, not a failure to detect a loss.
 
 \bibliographystyle{splncs04}
 \bibliography{refs}
+
+% The appendix sits after the bibliography on purpose; see the SUPPLEMENT note in the preamble.
+\ifsupp
+\appendix
+% Number it A1, not 5. The body has four tables, so a caption pointing at "Table 5" sends the
+% reader looking for a fifth one among them.
+\setcounter{table}{0}
+\renewcommand{\thetable}{A\arabic{table}}
+\section{Encoder Details}\label{app:models}
+
+\begin{table}[h]
+\caption{The wide form of \cref{tab:models}: every column of that table, plus the exact published
+checkpoint and the backbone fan-in each head reduces. \emph{Stored}: \emph{backbone} = the
+checkpoint stores its backbone's last hidden states, $\ell_2$-normalized; \emph{projection} = a
+trained head maps them to the stored width. Red.\ = Fan-in\,/\,$d$, so it is $1\times$ exactly
+when fan-in is $d$. The index is cached int8, so a token costs $d$ bytes. Usable and KB/page are
+as in \cref{tab:models}, and the two tables agree cell for cell on the columns they share.}
+\label{tab:models-full}
+\centering
+% \tiny, not \scriptsize: nine columns carrying the full checkpoint strings run 56pt past
+% \textwidth at 7pt and still 17pt past it at 6pt. The alternative to shrinking was abbreviating
+% "backbone"/"projection" down to five characters and squeezing \tabcolsep, which buys the same
+% width by making the table harder to read. \tiny is the size the body table already sets these
+% checkpoint strings in, so it is a precedent in this document, not a new liberty.
+\tiny\renewcommand{\arraystretch}{0.92}
+% Measured, not guessed: at \tiny this table has only ~5.5pt of slack left against \textwidth, so
+% a uniform 3.5pt (+36pt over nine columns) overflows by 30pt. The one gap that actually misreads
+% -- Fan-in against $d$, "4,096 4,096" on the head-less rows -- is widened in the column spec of
+% tables/spectrum_full.tex instead, which costs 2pt.
+\setlength{\tabcolsep}{1.5pt}
+\input{tables/spectrum_full}
+\end{table}
+\fi
 
 \end{document}
