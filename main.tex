@@ -475,7 +475,7 @@ on the int8 cache, a prefix loses 0.047 at 78.7\% usable width where a refitted 
 \begin{figure}[tb]
 \centering
 \includegraphics[width=0.84\linewidth]{figures/fig_doseresp}
-\caption{Narrowing a head-less representation raises its usable width and its $8\times$ binarization deficit together. Curves: the three wide checkpoints and NemoRet's head-less 1B sibling, prefix-truncated to six widths and re-normalized, ColEmbed's ends and crossing rung labelled; 4b-v2 leaves the frame at 0.10, top value at the arrow. Diamonds: ColEmbed refitted with PCA-$k$. Stars: ColModernVBERT, ColSmol and ColPali on the hidden states their heads read. Shading: ColEmbed's crossing band, 59--67\%, and the 69--80\% ColNomic, ColQwen and ColPali occupy. ViDoRe, 19{,}252 pages, 2{,}419 q.; ladders on fp16 caches, diamonds and stars on int8, which is why the prefix-versus-PCA contrast is made in the text at $d=128$ (artifact).}
+\caption{Narrowing a head-less representation raises its usable width and its $8\times$ binarization deficit together. Curves: the three wide checkpoints and NemoRet's head-less 1B sibling, prefix-truncated to six widths and re-normalized; dotted guides join the rungs at equal truncation ratio, labelled above; 4b-v2 leaves the frame at 0.10, top value at the arrow. Diamonds: ColEmbed refitted with PCA-$k$. Stars: ColModernVBERT, ColSmol and ColPali on the hidden states their heads read. Shading: ColEmbed's crossing band, 59--67\%, and the 69--80\% ColNomic, ColQwen and ColPali occupy. ViDoRe, 19{,}252 pages, 2{,}419 q.; ladders on fp16 caches, diamonds and stars on int8, which is why the prefix-versus-PCA contrast is made in the text at $d=128$ (artifact).}
 \label{fig:doseresp}
 \end{figure}
 

@@ -7,7 +7,14 @@ Reads runs/r1_cert/doseresp*.json (the four prefix ladders), runs/r1_cert/wideni
 
     python scripts/r1_gen_doseresp_fig.py [OUT.pdf]
 
-Design (2026-09-11 redesign, label pass 2026-09-12):
+Design (2026-09-11 redesign, label pass 2026-09-12, truncation guides 2026-09-14):
+  * Equal-truncation guides: a dotted line joins the rungs each ladder reaches at 2x, 4x, 8x
+    and 16x truncation, labelled in a row above the frame. d is ladder-specific (ColEmbed
+    reaches 1024 at 59.1% usable width, NemoRet-1B at 48.8%, 4b-v2 at 40.5%), so no single
+    dimension axis can serve all four ladders; the guides do, and they show that ColEmbed,
+    NemoRet and NemoRet-1B reach each ratio at nearly the same width while 4b-v2 gets there far
+    narrower. They replace ColEmbed's in-plot d labels. The canvas is TOP_PT taller for the
+    label row; the plot area is unchanged.
   * The key is a one-row strip UNDER the x label, outside the data area, and carries only
     the series names; inside the plot stay ColEmbed's rung labels and the off-frame value.
     The 7-entry in-plot legend this replaced covered a third of the panel and was struck
@@ -84,6 +91,7 @@ STRIP_PT = 10.5   # points below zero: spine + PAD_PT + a SMALL_FS wash label + 
                   # reach of the markers that sit on zero (the PCA diamonds)
 PAD_PT = 1.0      # clearance the audit demands around every label
 GAP_PT = 1.2      # a rule stops this far short of a label set on it
+TOP_PT = 11.5     # the guide-label row above the frame: tick room + label + clearance
 
 RC = {
     "pdf.fonttype": 42,
@@ -300,7 +308,7 @@ def main():
         if MODE in ("1", "2"):
             extra = 0.145  # inches the key needs below the axes (row + a 4 pt gap)
             grow = MODE == "1"
-            h = FIG_H + extra if grow else FIG_H
+            h = (FIG_H + extra if grow else FIG_H) + TOP_PT / 72
             fig.set_size_inches(FIG_W, h)
             ax = fig.add_axes([L, (B * FIG_H + extra) / h, W,
                                (H * FIG_H - (0 if grow else extra)) / h])
@@ -345,22 +353,12 @@ def main():
         # the off-frame value stay in the plot; without one (MODE 0), each series is named once
         # beside its own end.
         NAMES = MODE == "0"
-        # ColEmbed: the calibration ladder, its ends and crossing rung named.
-        # First rung: above it, clear of the margin rule. (Below it there is no room: the
-        # bottom spine ran through the text.)
-        x0, y0, d0 = ce[0]
-        ax.annotate(f"$d$={d0}", (x0, y0), xytext=(0, 7), textcoords="offset points",
-                    ha="center", va="bottom", color=FJORD, **T)
-        xe, ye, de = ce[-1]
-        ax.annotate(f"ColEmbed\n$d$={de}" if NAMES else f"$d$={de}", (xe, ye), xytext=(6, 0),
-                    textcoords="offset points", ha="left", va="center", color=FJORD,
-                    linespacing=1.0, **T)
-        xc_, yc_, dc_ = next(p for p in ce if p[1] >= margin)
-        # The crossing rung: up-left, inside the crossing band, between the 1B ladder and the
-        # 0.05 gridline. No leader: any leader from this point crosses the 1B line, which
-        # passes over ColEmbed here.
-        ax.annotate(f"$d$={dc_}", (xc_, yc_), xytext=(-8, 8.5), textcoords="offset points",
-                    ha="right", va="center", color=FJORD, **T)
+        # ColEmbed's rungs are no longer labelled with d: the equal-truncation guides above the
+        # frame carry the ratio for every ladder. Without a key (MODE 0) the series is named.
+        xe, ye, _ = ce[-1]
+        if NAMES:
+            ax.annotate("ColEmbed", (xe, ye), xytext=(6, 0), textcoords="offset points",
+                        ha="left", va="center", color=FJORD, **T)
         # NemoRet: below-right of its end, under ColEmbed's last segment
         xe, ye, _ = nr[-1]
         if NAMES:
@@ -405,6 +403,30 @@ def main():
         ax.set_yticklabels(["0", "0.05", "0.10"])
         ax.spines["bottom"].set_bounds(XL, 82.5)
         ax.spines["left"].set_bounds(0, YCAP)
+
+        # Equal-truncation guides: one dotted line per ratio through that ratio's rung on every
+        # ladder still inside the frame. ColEmbed, NemoRet and NemoRet-1B bunch at nearly the
+        # same usable width, so the label sits above the bunch (its median rung) with a faint
+        # leader down to its highest rung; the guide then runs left to 4b-v2's rung.
+        ladders = {"ColEmbed": ce, "NemoRet": nr, "NemoRet-1B": nr1b, "4b-v2": fb}
+        for r in (2, 4, 8, 16):
+            pts = [(x, y, name) for name, lad in ladders.items() for (x, y, dd) in lad
+                   if lad[0][2] == r * dd and y <= YCAP]
+            bunch = sorted((p for p in pts if p[2] != "4b-v2"), key=lambda p: -p[1])
+            if not bunch:
+                continue
+            path = [p for p in pts if p[2] == "4b-v2"] + bunch
+            ax.plot([p[0] for p in path], [p[1] for p in path], ls=(0, (1.2, 1.3)), color=SLATE,
+                    lw=0.8, zorder=2.6, label=f"guide {r}x", clip_on=False)
+            xm = sorted(p[0] for p in bunch)[len(bunch) // 2]
+            ax.plot([xm, xm], [bunch[0][1], YT], ls=(0, (1.2, 1.3)), color=MIST, lw=0.6,
+                    zorder=0.6, label=f"leader {r}x", clip_on=False)
+            ax.annotate(f"{r}×", (xm, YT), xytext=(0, 6.5), textcoords="offset points",
+                        ha="center", va="center", color=SLATE, fontsize=LABEL_FS, zorder=6,
+                        clip_on=False)
+        ax.annotate("truncation", (76.0, YT), xytext=(0, 6.5), textcoords="offset points",
+                    ha="left", va="center", color=SLATE, fontsize=LABEL_FS, zorder=6,
+                    clip_on=False)
         ax.grid(False)  # gridlines are drawn by hand below, so they can be gapped and audited
 
         # The one-row marker key under the x label (MODE 1/2).
