@@ -24,6 +24,7 @@
 \usepackage[activate={true,nocompatibility},final,tracking=true,factor=1100,stretch=20,shrink=20]{microtype}
 \input{tables/numbers}
 \input{tables/storage_macros}
+\input{tables/probe_macros}
 % Test-robustness evidence (2026-09-11): runs/r1_cert/robustness.json (paired t-test +
 % studentized bootstrap against the shipped sign-flip battery, scripts/r1_cert_robustness.py)
 % and runs/r1_cert/calibration.json (boundary-null false-certification rates,
@@ -34,6 +35,23 @@
 \newcommand{\calNatLo}{0.049}  % native-n false-certification range at alpha = 0.05
 \newcommand{\calNatHi}{0.053}
 \newcommand{\calTailX}{13}     % worst n=92 deviation factor at the corrected threshold
+% Calibration AT the corrected threshold, pooled over calibration.json's four populations
+% (4+5+7+4 false certificates in 4 x 30,000 boundary-null replicates; Clopper-Pearson CI), see
+% runs/r1_cert/decision_ledger.md. Deck/document-clustered sensitivity (2026-09-14):
+% runs/r1_cert/bounds_clustered.json from scripts/r1_cert_bounds.py -- 79 corrected certificates
+% among the 322 exported cells, 73 survive one sign per deck/document, 6 lost (cmvb-19k/eq3,
+% cp-mmdocir/eq3, cq-mmdocir/eq3, nr-mmdocir/eq2, slides-4b/pool25, slides-cn/pool50; iid adjusted
+% bounds 0.0090--0.0100), 2 gained (mmdocir/rq2, slides-ts8/pool50), no /bin cell changes its
+% corrected verdict. Registration counts from runs/r1_cert/decision_ledger.csv (filed_before_run).
+% ARTIFACT TODO: bounds_clustered.json, decision_ledger.{csv,md}, cluster_maps/ and their scripts
+% live on the paper-numbers branch; the "(artifact)" pointers below need them shipped.
+\newcommand{\calCorrRate}{1.7\times10^{-4}}
+\newcommand{\calCorrCI}{1.0\text{--}2.6\times10^{-4}}
+\newcommand{\cluKept}{73}
+\newcommand{\cluCorrN}{79}
+\newcommand{\cluLost}{six}
+\newcommand{\regBefore}{192}
+\newcommand{\regAfter}{152}
 \setlength{\textfloatsep}{4pt plus 2pt minus 2pt}
 \setlength{\floatsep}{4pt plus 2pt minus 2pt}
 \setlength{\intextsep}{4pt plus 2pt minus 2pt}
@@ -345,10 +363,16 @@ shifting each per-query difference by the margin and randomly sign-flipping it,
 $\battNperm{}$ times~\cite{smucker2007significance}, so no $p$-value falls below $\battFloorP{}$;
 a recipe is \emph{certified} when the null is rejected. This assumes symmetry of the shifted differences, which nDCG differences do
 not satisfy exactly, so we calibrated it on boundary nulls: at certification sizes ($n \ge
-1{,}658$) the false-certification rate is \calNatLo{}--\calNatHi{} at $\alpha=0.05$, while at $n =
-92$, which no corrected test uses, the far tail deviates up to \calTailX{}$\times$. A paired one-sided $t$-test and a studentized bootstrap agree nominally on all \robExpN{} exported
+1{,}658$) the false-certification rate is \calNatLo{}--\calNatHi{} at $\alpha=0.05$ and
+$\calCorrRate$ (95\% CI $\calCorrCI$, 120{,}000 replicates) at the corrected $1.45\times10^{-4}$,
+while at $n = 92$, which no corrected test uses, the far tail deviates up to \calTailX{}$\times$.
+A paired one-sided $t$-test and a studentized bootstrap agree nominally on all \robExpN{} exported
 cells and, after correction, on all but \robCorrDis{}, each within $6\times10^{-5}$ of the
-threshold; two are binarization probes of \cref{sec:corpus}.
+threshold, two of them binarization probes. Queries from one slide deck or document may be
+dependent: flipping signs per deck or document keeps \cluKept{} of the \cluCorrN{} exported
+corrected certificates, the \cluLost{} lost, ColModernVBERT's EigQ-3 of \cref{tab:storage} among
+them, all within 0.001 of the margin, and changes no binarization probe's corrected verdict
+(artifact).
 
 \emph{Choosing $\delta$.}
 An operating point read off a quality--storage
@@ -361,13 +385,15 @@ survives every margin; that the narrow ones stop short of $8\times$ does not.
 
 \emph{Multiplicity.}
 The margin and the test were fixed after the 92-query sweep was first scored but before any run
-the family contains. The family is staged rather than fixed entire in advance: cells were filed
-before scoring for NemoRet, the slide corpus and the four checkpoints added after it, but not for
-the first checkpoints, and EigQ was developed on the first three checkpoints and held out on the
-eight added later (\cref{sec:checkpoint}). It contains \battN{} tests, covering every recipe in \cref{tab:cert}
-plus the controls and the EigQ-h variant, corrected at $\alpha=0.05/\battN{}$. Of the \battN{}, \battReject{} pass
-the nominal $0.05$ level and \battCorrected{} survive correction; the other \battNominal{} are
-marked nominal-only in \cref{tab:cert}. We retain Bonferroni (Holm, computable from the
+the family contains. The family is staged rather than fixed entire in advance: \regBefore{} of its
+\battN{} tests, among them every cell of NemoRet, the slide corpus and the four checkpoints added
+after it, were filed before they were scored and \regAfter{} only afterwards, among them every
+ViDoRe and MMDocIR recipe of the first three checkpoints; EigQ was developed on those three and
+held out on the eight added later (\cref{sec:checkpoint}). A decision ledger records each test's registration,
+population, reference, $p$-values and decision (artifact). The family holds every certificate the tables report, except those marked outside it,
+plus the controls, corrected at $\alpha=0.05/\battN{}$: \battReject{} tests pass the nominal
+$0.05$ level, \battCorrected{} survive correction and \battNominal{} are nominal-only. We retain
+Bonferroni (Holm, computable from the
 shipped $p$-values, would recover five more). The \biteWideN{} high-power comparisons of this section use a normal
 approximation to the same test and add no certificate.
 
@@ -399,7 +425,7 @@ are regimes of residual compressibility alone: a 4{,}096-dimensional binary toke
 bytes against 128 for a 128-dimensional int8 one.
 At $8\times$ binarization the three wide checkpoints lose between $-0.001$ and
 $+0.002$ and all certify, while the eight narrow ones lose 0.007 to 0.038 and none certifies under
-correction. Under the four standard operators the 128-dimensional encoders certify nothing beyond
+correction (\cref{tab:probe}). Under the four standard operators the 128-dimensional encoders certify nothing beyond
 pooling at $2\times$, while ColEmbed still holds \stackRetWide\% of its quality at $124\times$
 (uncertified, 0.012). \Cref{tab:storage} places them on the other axis. The narrow checkpoints are
 not bad at compression: they arrive already compressed by training, so post-hoc operators
@@ -409,7 +435,7 @@ still end larger, at \storWideFinalLo--\storWideFinalHi\,KB.
 
 \begin{table}[tb]
 \centering
-\caption{Residual compressibility against storage efficiency on ViDoRe at 19k (2{,}419 queries). Native = the checkpoint's own index, cached int8; its size varies at equal $d$ because checkpoints differ in patches per page. Certified = the largest ratio certified under Bonferroni correction and the recipe reaching it, in the notation of \cref{tab:cert}, which also carries the nominal-only certificates. \textsuperscript{b} = certified outside the pre-registered family, against the bypassed index uncompressed.}
+\caption{Residual compressibility against storage efficiency on ViDoRe at 19k (2{,}419 queries). Native = the checkpoint's own index, cached int8; its size varies at equal $d$ because checkpoints differ in patches per page. Certified = the largest ratio certified under Bonferroni correction and the recipe reaching it: bin = binarization; EigQ-h$h$ = $h$ eigen-coordinates at int8, sign bits for the rest. \textsuperscript{b} = certified outside the pre-registered family, against the bypassed index uncompressed.}
 \label{tab:storage}
 \scriptsize\renewcommand{\arraystretch}{0.88}\setlength{\tabcolsep}{3pt}
 \input{tables/storage}
@@ -507,45 +533,43 @@ checkpoints, and the eight added since are held out.
 
 \begin{table}[tb]
 \centering
-\caption{Cross-corpus certification: the largest ratio certified non-inferior to the reference per corpus, \emph{under Bonferroni correction} at $0.05/\battN{}$ ($\delta=0.01$; \cref{sec:cert}). bin = binarization; EigQ-h$h$ = $h$ eigen-coordinates at int8, sign bits for the rest; d128 = truncated ColEmbed; PCA$\to$PQ = a PCA-then-PQ composition; ColEmbed's slide index is its SDPA re-embed. $(+k)$ = $k$ further corrected recipes below the cell; ``nom $R$'' = ratio $R$ clears only the nominal $0.05$ level, never a certificate; ``none'' = run, nothing corrected; ``--'' = not in the battery.}
-\label{tab:cert}
-\scriptsize\renewcommand{\arraystretch}{0.88}\setlength{\tabcolsep}{1.5pt}
-% The 40k / 150k columns live in tab:scale (tables/cert_scale.tex). Both files are emitted by
-% r1_gen_split_tables.py from the same battery as cert.tex, which stays the generator's output.
-\input{tables/cert_cross}
+\caption{The fixed probe: nDCG@10 deficit of $8\times$ binarization per encoder and corpus, with one-sided upper confidence bounds from inverting the certification test, ordinary (95\%) and Bonferroni-adjusted (adj.); a bound below $\delta=0.01$ certifies at its level. \textbf{Bold} = certified under correction, $^{n}$ = nominal only, $^{\dagger}$ = outside the battery, no test, -- = not run. Head = projection width; prefix = ColEmbed cut to 128 coordinates; ColEmbed's slide index is its SDPA re-embed.}
+\label{tab:probe}
+\scriptsize\renewcommand{\arraystretch}{0.88}\setlength{\tabcolsep}{2pt}
+% Generated by scripts/r1_gen_probe_table.py (paper-numbers branch) from the battery, the bounds
+% in runs/r1_cert/bounds_clustered.json and the ledger. It replaced the largest-certified-ratio
+% table (tables/cert_cross.tex, no longer \input) on 2026-09-14: the regime claim rests on this
+% one probe, and the full per-corpus certificate catalogue is the battery in the artifact.
+\input{tables/probe}
 \end{table}
 
-\emph{A third corpus predicted in advance.}
-Both corpora so far are document pages, so we added a third layout: \slidesPages{} slide pages
+\emph{One probe, three corpora.}
+A third corpus adds a new layout: \slidesPages{} slide pages
 from \slidesDecks{} decks with \slidesQueries{} VLM-generated queries~\cite{realmmrag2025}, one
-gold slide each. Before embedding a slide we filed, per encoder, the probe recipe and the verdict
-counting as success: each wide checkpoint must certify $8\times$ binarization \emph{under
-Bonferroni correction}, and each narrow one must fail that and certify EigQ-3 at $2.7\times$. Certificates carried at a ViDoRe deficit above \bufferB{}, and all pooling certificates, were
-named in advance as free to lapse; the falsifier is in the pre-registration (artifact).
+gold slide each. \Cref{tab:probe} applies one recipe, $8\times$ binarization, to every
+encoder--corpus pair we ran. The losses separate the groups in every column: the head-less
+checkpoints lose \probeWideVidLo{} to \probeWideVidHi{} on ViDoRe, \probeWideMMLo--\probeWideMMHi{}
+on MMDocIR and \probeWideSlLo--\probeWideSlHi{} on slides, the projected ones
+\probeNarrowVidLo--\probeNarrowVidHi, \probeNarrowMMLo--\probeNarrowMMHi{} and
+\probeNarrowSlLo--\probeNarrowSlHi. The verdicts are less stable than the losses: on MMDocIR none of the three
+head-less checkpoints keeps a corrected certificate, their adjusted bounds reaching the margin at
+1{,}658 queries, and on slides 4b-v2's does not either. Loss patterns transfer more consistently
+than certification verdicts.
 
-On the binarization half of the probe all seven predictions held when the slide cells were scored,
-and so did ColSmol's and the Tomoro heads', added later. 4b-v2's certificate then lapsed exactly
-as the battery's own rule predicted: that rule, filed before either Tomoro index existed, declared that
-growing the family from 276 to 308 tests would move that one cell ($p=\slidesFourBp{}$) from
-corrected to nominal and nothing else.
-
-Under the final \battN{}-test family fewer certificates survive than the probe language suggests,
-in both groups. On MMDocIR no wide checkpoint holds a corrected $8\times$
-binarization certificate; all three fall just past the threshold. On slides EigQ-3 survives
-correction for three of the eight narrow checkpoints, ColNomic and the two Tomoro heads, reads
-nominal-only for ColNomic-3B, ColQwen and ColPali, and misses nominal for ColModernVBERT and
-ColSmol. What holds in every column is the size of the loss rather than the verdict on it:
-under $8\times$ binarization the wide checkpoints lose \slidesBinCE{}--\slidesBinFourB{} on
-slides and 0.002--0.004 on MMDocIR, against 0.012--0.048 and 0.020--0.036 for the narrow ones. Loss patterns transfer more consistently than certification
-verdicts.
-
-The probe is also not the ceiling: on slides ColEmbed's largest corrected certificate rises from
-$8\times$ to a $124\times$ composition while its regime verdict does not move, which is why a
-regime is defined by the probe rather than by the largest ratio.
+\emph{The prediction, as filed.}
+Before embedding a slide we filed, per encoder, the verdict on this probe counting as success:
+each wide checkpoint must certify it \emph{under Bonferroni correction}, and each narrow one must
+fail it and certify EigQ-3 at $2.7\times$; pooling, and certificates carried at a ViDoRe deficit
+above \bufferB{}, were free to lapse (artifact). Scored when the slide cells entered the family,
+every binarization verdict came out as filed, for the checkpoints added later too. The EigQ-3 half
+held for ColNomic and the Tomoro heads, lapsed for ColModernVBERT as named in advance, reached only
+the nominal level for ColNomic-3B, ColQwen and ColPali, and not even that for ColSmol. Under the
+final \battN{}-test family 4b-v2's slide certificate ($p=\slidesFourBp{}$) is nominal-only, the one
+demotion the battery's growth rule declared before the family grew from 276 to 308 tests.
 
 \begin{table}[tb]
 \centering
-\caption{Scale certification on ViDoRe: the largest ratio certified \emph{under correction} at each size, among recipes tested at every size the checkpoint reached (notation of \cref{tab:cert}). ColQwen's only such recipe is binarization, certified nowhere; its EigQ certificates stop at 19k.}
+\caption{Scale certification on ViDoRe: the largest ratio certified \emph{under correction} at each size, among recipes tested at every size the checkpoint reached (notation of \cref{tab:storage}). $(+k)$ = $k$ further corrected recipes; ``nom $R$'' = ratio $R$ clears only the nominal level. ColQwen's only such recipe is binarization, certified nowhere; its EigQ certificates stop at 19k.}
 \label{tab:scale}
 \scriptsize\renewcommand{\arraystretch}{0.88}\setlength{\tabcolsep}{4pt}
 \input{tables/cert_scale}
@@ -555,8 +579,7 @@ regime is defined by the probe rather than by the largest ratio.
 Retrieval gets much harder over the 300-fold sweep (uncompressed ColNomic falls from 0.89 to
 0.65), but the \emph{gap} to a compressed index does not grow: no recipe tested
 at both ends changes its corrected verdict (\cref{tab:scale}), the one movement being ColNomic's
-nominal-only EigQ-1, lapsing at 150k at 0.0075, inside the margin. Failing to detect a slope would repeat the inference \cref{sec:cert}
-replaces, so we bound it. We regress each query's paired deficit on $\log_2$ corpus size and,
+nominal-only EigQ-1, lapsing at 150k at 0.0075, inside the margin. Rather than fail to detect a slope, we bound it: we regress each query's paired deficit on $\log_2$ corpus size and,
 deficits along a nested ladder being dependent by construction, test the slope by permutation, confirming any nominal effect with $t$ and Wilcoxon tests (adopted \emph{post hoc},
 then applied both ways). The one-sided 95\% upper bound on the slope, times the number of
 doublings, bounds the drift the span could have added. Fitted along a strictly nested ladder (19k,
@@ -570,19 +593,17 @@ ColBERTv2~\cite{santhanam2022colbertv2}, a 128-dimensional late-interaction enco
 \emph{text} tokens sharing no weights or data with those above, certifies EigQ-3 at every size
 from 19k to 150k passages of Natural Questions~\cite{kwiatkowski2019nq,thakur2021beir}, outside
 the battery. Its binarization deficit does grow with size, \cbBinAt{} to \cbBinTop{}, and only its
-19k cell clears a corrected threshold: the one encoder where size costs a certificate.
+19k cell clears a corrected threshold.
 
 \emph{What does move.}
 Between ViDoRe at 19k and MMDocIR, ten recipes on released checkpoints lose even a nominal
-certificate: three involve pooling, six were nominal-only, and one, ColNomic's EigQ-2, is a corrected
-certificate whose top ratio drops from $4\times$ to $2.7\times$. Pooling aside, every recipe
-certified at 19k with a deficit of at most \bufferB{} stays at least nominally certified on MMDocIR
-and at 150k, but five, the three wide binarizations and two controls, fall below the corrected
-threshold on MMDocIR: a corpus moves the exact best recipe and, near the threshold, the verdict.
+certificate: three pooling, six nominal-only, and ColNomic's corrected EigQ-2, whose top ratio
+drops from $4\times$ to $2.7\times$. Pooling aside, every recipe certified at 19k with a deficit
+of at most \bufferB{} stays at least nominally certified on MMDocIR and at 150k, but five, the
+three wide binarizations among them, lose the corrected level on MMDocIR.
 
 \emph{The fitted transform can matter.}
-PCA, PQ and EigQ need a basis fitted on documents; were that corpus-specific, tolerance would be
-too. We fitted on one corpus and scored on the other both ways (ViDoRe pages against
+PCA, PQ and EigQ need a basis fitted on documents. We fitted on one corpus and scored on the other both ways (ViDoRe pages against
 slides, ColEmbed excluded), pre-registering a $\pm0.006$ band. The pure \emph{rotation} transfers:
 \xfitRotOut{} of \xfitRotN{} PCA-$k$ pairs leaves the band, in our favour. What is fitted after it
 does not: \xfitCbOut{} of \xfitCbN{} pairs that quantize after the projection fall outside by up
