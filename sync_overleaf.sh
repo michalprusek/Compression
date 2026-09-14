@@ -55,12 +55,12 @@ FILES=(
   main.tex refs.bib llncs.cls splncs04.bst
   tables/numbers.tex tables/storage_macros.tex tables/spectrum.tex
   tables/spectrum_full.tex
-  tables/storage.tex tables/cert_cross.tex tables/cert_scale.tex
+  tables/storage.tex tables/probe.tex tables/probe_macros.tex tables/cert_scale.tex
   figures/fig_doseresp.pdf
 )
 # Files that used to be in the project and are no longer \input; they must be REMOVED or a
 # reviewer downloading the Overleaf zip gets stale tables next to live ones.
-STALE=(tables/cert.tex figures/fig_deficit.pdf)
+STALE=(tables/cert.tex tables/cert_cross.tex figures/fig_deficit.pdf)
 
 if [ ! -d "$MIRROR/.git" ]; then
   echo "cloning $REMOTE"
