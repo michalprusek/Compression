@@ -230,7 +230,7 @@ out of scope and compression reduces storage rather than latency. At
 150{,}000 pages, ColNomic's 128-dimensional index occupies \gbNarrow\,GB and ColEmbed's
 \gbWide\,GB against \gbDense\,GB for a dense bi-encoder; the certified recipes reduce the first
 two to 11 and 58\,GB. Width alone does not fix that cost: tokenization sets how many vectors a
-page pays for, and the six 128-dimensional checkpoints differ more than twofold.
+page pays for (\cref{tab:models}).
 
 \emph{Visual late interaction and its indexes.}
 The storage problem originates with ColBERT~\cite{khattab2020colbert} and has been addressed in
@@ -292,7 +292,7 @@ index}, the vectors it stores, cached int8, divided by the compressed size, and 
 one operator or composition applied to one encoder.
 
 \begin{table}[tb]
-\caption{Evaluated encoders by backbone family: what each checkpoint stores (head reduction $1\times$ = no head, the backbone state itself), what its native index costs, and how wide its token spectrum is. KB/page repeats the Native column of \cref{tab:storage}. The truncation control is a prefix of ColEmbed rather than a head, so it has no head reduction and its KB/page is ColEmbed's scaled by $128/4{,}096$. License = most restrictive governing term.\ifsupp{} Exact checkpoints and head fan-ins: \cref{tab:models-full}.\else{} Exact checkpoints and head fan-ins: artifact.\fi}
+\caption{Evaluated encoders by backbone family: what each checkpoint stores (head reduction $1\times$ = no head), what its native index costs (as in \cref{tab:storage}), and how wide its token spectrum is. The truncation control is a prefix of ColEmbed, not a head. License = most restrictive governing term.\ifsupp{} Exact checkpoints and head fan-ins: \cref{tab:models-full}.\else{} Exact checkpoints and head fan-ins: artifact.\fi}
 \label{tab:models}
 \centering
 \scriptsize\renewcommand{\arraystretch}{0.92}
@@ -411,10 +411,9 @@ significantly worse, a detectable loss still falling below the margin.
 \section{Where Does Compression Happen?}\label{sec:checkpoint} Unless stated otherwise, this
 section reports paired nDCG@10 deficits, uncompressed minus compressed, on ViDoRe at 19k.
 
-\textbf{Two ways to compress the representation.} Each of the eight narrow checkpoints carries a
-head, reducing hidden states of 768--4{,}096 dimensions to 128 or 320 for storage; the three wide
-ones store the backbone's last hidden states, $\ell_2$-normalized. \Cref{tab:models} reads this
-off published weights, so the split is checkable before embedding a page. We name the groups
+\textbf{Two ways to compress the representation.} The eight narrow checkpoints of \cref{tab:models}
+carry a head reducing 768--4{,}096 hidden dimensions to 128 or 320; the three wide ones store
+$\ell_2$-normalized backbone states, a split readable off published weights before embedding a page. We name the groups
 \emph{wide} and \emph{narrow} after the vector they store, but they split on the head, and they
 are regimes of residual compressibility alone: a 4{,}096-dimensional binary token still costs 512
 bytes against 128 for a 128-dimensional int8 one.
@@ -480,7 +479,7 @@ on the int8 cache, a prefix loses 0.047 at 78.7\% usable width where a refitted 
 \end{figure}
 
 \emph{Removing the head.} The converse is the sharper test. We re-embedded three narrow
-checkpoints from three backbone families (\cref{tab:models}) storing the hidden states their heads read, nothing else
+checkpoints from three backbone families storing the hidden states their heads read, nothing else
 changed, filing first the prediction that each bypassed index would lose less to binarization than
 its projected parent. All three move, and by more than the prediction required:
 under $8\times$ binarization ColModernVBERT's deficit falls from \preCmvbPar{} to \preCmvbPre{}
