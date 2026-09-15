@@ -227,7 +227,7 @@ at 19k the dense Qwen3-VL-Embedding-8B~\cite{qwen3vlembed} (one 4{,}096-d fp16 v
 scores \denseWide{} against ColEmbed's \ceFullWide{}
 (\cref{tab:storage}); a cross-encoder reranker over its top 20 reaches \rerankWide{} at about
 7\,s per query (artifact). Width alone does not set that cost: tokenization sets how many vectors
-a page pays for (\cref{tab:storage}).
+a page pays for (\cref{tab:models}).
 
 \emph{Visual late interaction and its indexes.}
 The storage problem originates with ColBERT~\cite{khattab2020colbert} and has been addressed in
@@ -287,7 +287,7 @@ pool, project, quantize; the most aggressive, pool50$\to$PCA-256$\to$PQ-64, reac
 \emph{recipe} is one operator or composition applied to one encoder.
 
 \begin{table}[tb]
-\caption{Encoders by backbone family: what each stores (head reduction $1\times$ = no head; KB/page in \cref{tab:storage}), how wide its spectrum is, and its $8\times$ binarization deficit on ViDoRe (paired nDCG@10, 19k pages, 2{,}419 queries; bounds and verdicts in \cref{tab:probe}). Below the rule, \cref{sec:checkpoint}'s manipulated representations: ColEmbed cut to a 128-coordinate prefix and three checkpoints re-embedded from the state its head reads. License = most restrictive governing term.\ifsupp{} Exact checkpoints and head fan-ins: \cref{tab:models-full}.\else{} Exact checkpoints and head fan-ins: artifact.\fi}
+\caption{Encoders by backbone family: what each stores (head reduction $1\times$ = no head), its usable width, and its $8\times$ binarization deficit on ViDoRe (paired nDCG@10, 19k pages, 2{,}419 queries; bounds in \cref{tab:probe}). Below the rule, \cref{sec:checkpoint}'s manipulated representations: ColEmbed's 128-coordinate prefix and three checkpoints re-embedded from the state their head reads. Patches = mean patch vectors per ViDoRe page; \cref{tab:storage}'s KB/page is patches${}\times d/1024$.\ifsupp{} Checkpoints, licenses, fan-ins: \cref{tab:models-full}.\else{} Checkpoints, licenses, fan-ins: artifact.\fi}
 \label{tab:models}
 \centering
 \scriptsize\renewcommand{\arraystretch}{0.92}
