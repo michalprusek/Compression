@@ -140,19 +140,21 @@
 \maketitle
 
 \begin{abstract}
-Late-interaction retrievers keep one vector per image patch rather than one per page, so their
-indexes are \ratioLo{} to \ratioHi{} times larger than a dense retriever's. Across eleven encoders
-and three public corpora we replace ``no significant difference'' with a one-sided
-non-inferiority certificate at a margin of one nDCG@10 point, fixed in advance, over half of its
-\battN{} tests filed before scoring. What decides how much can go is the projection head. The
-three encoders storing raw backbone states lose at most 0.004 nDCG@10 under
-$8\times$ binarization on every corpus; the eight whose trained heads already reduce that state
-to 128--320 dimensions lose \probeNarrowVidLo--\probeNarrowSlHi{} under the same code and
-certify only \storNarrowRatioLo--\storNarrowRatioHi$\times$ under stronger ones, yet their indexes
-end 2--14 times smaller: the head spends the compression budget in advance. Narrowing a
-head-less state removes its headroom, re-embedding three projected checkpoints from the state
-their head reads restores it, and for two of them the head-less binarized index is smaller and
-more accurate than the shipped one. Loss patterns transfer across corpora and scale; not every certification verdict does.
+Late-interaction retrievers store one vector per image patch, not one per page, so their indexes
+are \ratioLo{} to \ratioHi{} times larger than a dense retriever's, and checkpoints differ widely
+in how much post-hoc compression they tolerate. Because a non-significant difference is not
+evidence of harmlessness, we certify a recipe only when a non-inferiority test bounds its mean
+loss below one nDCG@10 point; across eleven encoders and three public corpora, that tolerance is
+readable off the projection head. The three checkpoints storing the raw backbone state lose at
+most 0.004 nDCG@10 under one-bit binarization, an $8\times$ reduction; the eight whose trained
+head reduces that state to 128--320 dimensions lose one to five points under the same code and
+certify only \storNarrowRatioLo--\storNarrowRatioHi$\times$ further, even under stronger codecs.
+The head spends the compression budget in advance, and the projected indexes still end 2--14
+times smaller: residual compressibility is not storage efficiency. Changing the bottleneck moves
+a checkpoint between regimes: truncating a head-less state removes its tolerance, re-embedding
+three projected checkpoints without their heads restores it, and for two of them the head-less
+binarized index beats the shipped uncompressed index on bytes and quality. Loss patterns transfer
+across corpora and from 19k to 150k pages; certificates stay corpus- and recipe-specific.
 
 \keywords{Late interaction \and Multi-vector retrieval \and Visual document retrieval \and
 Index compression \and Non-inferiority testing.}
@@ -185,7 +187,8 @@ per page at a given quality), and the two order encoders differently (\cref{fig:
 Second, this is a property of the stored representation, not of the backbone or the corpus:
 a bottleneck imposed on a head-less checkpoint removes its headroom, the head removed from a
 projected one restores it, and for two of the three checkpoints we tried the head-less binarized
-index is smaller \emph{and} more accurate than the shipped one. We call the two behaviours the wide and narrow \emph{compression
+index is smaller \emph{and} more accurate than the shipped one.
+We call the two behaviours the wide and narrow \emph{compression
 regimes}. Third, the regime transfers but exact verdicts do not: the loss under one fixed probe
 separates the two groups on the eight checkpoints run on MMDocIR, on all eleven on a slide
 corpus and, where tested, from 19k to 150k pages, while whether a given
@@ -247,9 +250,7 @@ quantizers~\cite{gao2024rabitq,gao2025extrabitq,turboquant2025} serve vector
 databases~\cite{weaviaterq2026} for candidate generation before full-precision rescoring; here
 the codes themselves are scored.
 
-\emph{Scale and statistical evidence.} Compression may bite harder as collections grow: smaller score gaps near the top ranks make approximate representations likelier to reorder results~\cite{reimers2021curse,jayaram2026lowerbound}. CoRECT studies this for single-vector text bi-encoders from 10\,K to 100\,M passages~\cite{caspari2026corect} but compares methods rather than certifying how far a checkpoint can be compressed, and its safety criterion, like several related studies~\cite{reneuir2022,hakaribench2026,colbandit2026}, is failure to reject a difference. Our one-sided non-inferiority test uses a margin fixed before the certification runs;
-the multiple-testing family was assembled in stages, with its registration status
-reported explicitly in Section~4. Following IR work on power, multiplicity and equivalence testing~\cite{sakai2016power,urbano2019significance,carterette2012multiple,sakai2025equiv}; the closest design applies a two-sided $\pm0.05$ equivalence test to pruned text ColBERT~\cite{schlatt2026pruning}. We know of no prior work combining visual late interaction, corpus-scale sweeps, composed compression and non-inferiority certification~\cite{lirworkshop2026}.
+\emph{Scale and statistical evidence.} Compression may bite harder as collections grow: smaller score gaps near the top ranks make approximate representations likelier to reorder results~\cite{reimers2021curse,jayaram2026lowerbound}. CoRECT studies this for single-vector text bi-encoders from 10\,K to 100\,M passages~\cite{caspari2026corect} but compares methods rather than certifying how far a checkpoint can be compressed, and its safety criterion, like several related studies~\cite{reneuir2022,hakaribench2026,colbandit2026}, is failure to reject a difference. Our one-sided non-inferiority test uses a margin fixed before the certification runs; the multiple-testing family was assembled in stages, with its registration status reported explicitly in \cref{sec:cert}. It follows IR work on power, multiplicity and equivalence testing~\cite{sakai2016power,urbano2019significance,carterette2012multiple,sakai2025equiv}; the closest design applies a two-sided $\pm0.05$ equivalence test to pruned text ColBERT~\cite{schlatt2026pruning}. We know of no prior work combining visual late interaction, corpus-scale sweeps, composed compression and non-inferiority certification~\cite{lirworkshop2026}.
 
 \section{Operators, Encoders and Corpora}\label{sec:setup}
 
@@ -288,7 +289,7 @@ pool, project, quantize; the most aggressive, pool50$\to$PCA-256$\to$PQ-64, reac
 \emph{recipe} is one operator or composition applied to one encoder.
 
 \begin{table}[tb]
-\caption{Encoders by backbone family: what each stores (head reduction $1\times$ = no head), its usable width, and its $8\times$ binarization deficit on ViDoRe (paired nDCG@10, 19k pages, 2{,}419 queries; bounds in \cref{tab:probe}). Below the rule, \cref{sec:checkpoint}'s manipulated representations: ColEmbed's 128-coordinate prefix and three checkpoints re-embedded from the state their head reads. Patches = mean patch vectors per ViDoRe page; \cref{tab:storage}'s KB/page is patches${}\times d/1024$.\ifsupp{} Checkpoints, licenses, fan-ins: \cref{tab:models-full}.\else{} Checkpoints, licenses, fan-ins: artifact.\fi}
+\caption{Encoders by backbone family. Deficit: $8\times$ binarization on ViDoRe, paired nDCG@10, 19k pages, 2{,}419 queries, bounds in \cref{tab:probe}. Below the rule: the manipulated representations of \cref{sec:checkpoint}. Patches = mean patch vectors per ViDoRe page. Checkpoints, licenses, fan-ins: \ifsupp\cref{tab:models-full}\else artifact\fi.}
 \label{tab:models}
 \centering
 \scriptsize\renewcommand{\arraystretch}{0.92}
