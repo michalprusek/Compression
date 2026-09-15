@@ -175,11 +175,11 @@ files, the \battN{}-test battery with per-query scores, and table scripts
 upon publication.\fi}
 First, how much post-hoc compression a checkpoint tolerates is set by how it stores its vectors.
 Three of our eleven checkpoints store their backbone's raw hidden state,
-2{,}560--4{,}096 dimensions wide, and survive one-bit binarization, an $8\times$ reduction, with at
-most 0.004 nDCG@10 loss on any corpus; the eight whose trained projection head has already reduced
+2{,}560--4{,}096 dimensions wide, and survive one-bit binarization, an $8\times$ reduction, losing at most 0.004
+nDCG@10 on any corpus; the eight whose trained projection head has already reduced
 that state to 128 or 320 dimensions lose about one to five nDCG points under the same code and
 certify only \storNarrowRatioLo--\storNarrowRatioHi$\times$ further. The head spends the
-compression budget in advance, so how much compression \emph{remains} (residual compressibility,
+compression budget in advance, so how much \emph{remains} (residual compressibility,
 what a ratio measures) is not how small the final index \emph{is} (storage efficiency, the bytes
 per page at a given quality), and the two order encoders differently (\cref{fig:frontier}).
 Second, this is a property of the stored representation, not of the backbone or the corpus:
@@ -191,12 +191,11 @@ regimes}. Third, the regime transfers but exact verdicts do not: the loss under 
 separates the two groups on the eight checkpoints run on MMDocIR, on all eleven on a slide
 corpus and, where tested, from 19k to 150k pages, while whether a given
 recipe passes a strict certificate depends on corpus and recipe, so a deployment still certifies
-per checkpoint and corpus. That certificate is the other contribution: compression is commonly
+per checkpoint and corpus. The certificate is the other contribution: compression is usually
 declared safe when a significance test finds no difference, an invalid inference (the evaluation
 may just be too small to detect the loss; at 92 queries it approves losses of five times our
-margin), so we fix a non-inferiority margin of $\delta=0.01$ nDCG@10 in advance and require
-evidence that the mean loss falls below it~\cite{sakai2025equiv,schuirmann1987tost}
-(\cref{sec:cert}).
+margin), so we fix a margin of $\delta=0.01$ nDCG@10 in advance and require evidence that the
+mean loss falls below it~\cite{sakai2025equiv,schuirmann1987tost} (\cref{sec:cert}).
 
 \begin{figure}[tb]
 \centering
@@ -311,18 +310,18 @@ corpus-growth claims rest on the five checkpoints run at more than one size (Col
 \cref{sec:checkpoint}, outside the eleven.
 
 \emph{Corpora and corpus growth.}
-All data are public: ViDoRe~v3~\cite{vidore3} supplies the sweep's English queries, MMDocIR~\cite{mmdocir2025} a second corpus (20{,}395 pages, 1{,}658 queries) and
+All data are public: ViDoRe~v3~\cite{vidore3} supplies the sweep's English queries, MMDocIR~\cite{mmdocir2025} a second corpus (20{,}395 pages, 1{,}658 queries),
 \cref{sec:corpus} a third. To isolate corpus size we hold 92 queries and their relevant pages
-fixed and grow only the candidate pool with \emph{distractors}, following
-CoRECT~\cite{caspari2026corect}: pages with no relevance judgment for any fixed query,
-unlabelled, not certified irrelevant. The sweep covers seven sizes from 500 to 150k pages: the
-first four nested samples of ViDoRe's unjudged pages, the last three adding MMDocIR at 39k and
-govdocs1~\cite{garfinkel2009govdocs} beyond it, not nested. Sizes to 19k average three
-distractor draws; redrawing them moves paired deficits far less than absolute scores (artifact).
+fixed and grow only the pool with \emph{distractors} (CoRECT~\cite{caspari2026corect}): pages
+with no relevance judgment for any sweep query, unlabelled, not certified irrelevant. The sweep's
+seven sizes run from 500 to 150k pages: the first four nested samples of ViDoRe's unjudged pages,
+the last three adding MMDocIR at 39k and govdocs1~\cite{garfinkel2009govdocs} beyond it, not
+nested. Sizes to 19k average three distractor draws; redraws move paired deficits far less than
+absolute scores (artifact).
 
 \emph{Two query populations.}
 The 92-query sweep traces corpus size but, at a median minimum detectable effect of 2.6 nDCG
-points (80\% power), cannot certify a one-point margin; certification uses all 2{,}419 ViDoRe
+points, cannot certify a one-point margin; certification uses all 2{,}419 ViDoRe
 queries at 19k, 40k and 150k pages, plus MMDocIR; every corpus-scale certificate rests there.
 The 92 sweep queries are 5--7 points easier; their scores do not measure deployment difficulty.
 
@@ -517,11 +516,11 @@ the eight projected checkpoints' certified indexes at 6--13$\times$ fewer bytes
 \textbf{Can stronger codecs erase the difference?} If projected representations only looked hard to
 compress because our codecs were weak, stronger ones should close the gap; the two we tried
 help. EigQ-3 certifies under correction on all eight narrow encoders, past the $2\times$ pooling
-ceiling the standard operators reached, and residual quantization beats EigQ at matched bytes on
+ceiling of the standard operators, and residual quantization beats EigQ at matched bytes on
 \resqNarrowN{} of them, so part of the limit we first measured was the operators'. The
-difference in residual headroom remains: residual quantization certifies nothing at $\resqOneRatio\times$, no
-128-dimensional encoder certifies past $4\times$ under correction on any corpus, and no
-320-dimensional one past $\tsEightHead\times$. \Cref{sec:setup}'s controls put the gain in
+difference in residual headroom remains: residual quantization certifies nothing at
+$\resqOneRatio\times$, and under correction no 128-dimensional encoder certifies past $4\times$
+on any corpus, no 320-dimensional one past $\tsEightHead\times$. \Cref{sec:setup}'s controls put the gain in
 magnitude bits, not the basis, a Haar-random rotation certifying wherever EigQ-$b$
 does~\cite{rht2026}; on the wide checkpoints not even magnitude bits help, ResQ-1 losing
 \resqWideLo--\resqWideHi{} \emph{more} than binarization at the same bytes. EigQ postdates our
@@ -554,8 +553,7 @@ on MMDocIR and \probeWideSlLo--\probeWideSlHi{} on slides, the projected ones
 \probeNarrowSlLo--\probeNarrowSlHi. The verdicts are less stable: on MMDocIR none of the three
 head-less checkpoints keeps a corrected certificate, their adjusted bounds reaching the margin at
 1{,}658 queries, nor does 4b-v2's on slides; a verdict at the margin says as much about query
-count as about loss, hence the bounds. Loss patterns transfer more consistently than
-certification verdicts.
+count as about loss, hence the bounds. Loss patterns transfer more consistently than verdicts.
 
 \emph{The prediction, as filed.}
 Before embedding a slide we filed, per encoder, the verdict on this probe counting as success:
@@ -636,17 +634,17 @@ Past 40k pages the 92-query sweep covers only ColNomic and the high-power set on
 ColNomic and ColQwen; the sweep uses English queries and changes
 distractor domain as it grows; outside the battery, ColNomic's EigQ-3 deficit stays below
 \langWorst{} on ViDoRe's translated queries and re-embedding ColEmbed moves no headline
-certificate (artifact). All three native wide checkpoints are NVIDIA releases, the only vendor we
-know shipping head-less ones, though removing the head reproduces the regime shift in three
-lineages from other vendors. We stop at 150{,}000 pages and exhaustive scoring and claim nothing
+certificate (artifact). All three native wide checkpoints are NVIDIA's, the only vendor we know
+shipping head-less ones, though removing the head reproduces the regime shift in three other
+vendors' lineages. We stop at 150{,}000 pages and exhaustive scoring and claim nothing
 for million-document collections or approximate
 retrieval~\cite{dhulipala2024muvera,dessert2023,lemur2026}; all operators are post-hoc;
 training-time alternatives are out of scope~\cite{kusupati2022matryoshka,mmmatryoshka2026,crisp2025}.
 All results are conditional on the available relevance judgments; missing labels, particularly
 near-duplicate slides, may bias the measured differences. Width and head are confounded across
 released checkpoints: \cref{sec:checkpoint}'s matched-width and equal-spectrum comparisons
-separate spectrum from width, not a trained head from an untrained bottleneck of the same width,
-and we never retrain under other projection objectives, so we cannot conclude that post-hoc
+separate spectrum from width, not a trained head from an untrained bottleneck of equal width,
+and we never retrain under other projection objectives, so we cannot say that post-hoc
 compression beats learned projections in general, nor do we test the mechanism, e.g.\ by
 removing the mean direction before binarizing.
 
