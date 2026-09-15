@@ -200,7 +200,7 @@ mean loss falls below it~\cite{sakai2025equiv,schuirmann1987tost} (\cref{sec:cer
 \begin{figure}[tb]
 \centering
 \includegraphics[width=0.84\linewidth]{figures/fig_frontier}
-\caption{Storage efficiency on ViDoRe (19k pages, 2{,}419 queries). Each released checkpoint runs from its native int8 index (hollow) to the smallest index certified under correction (filled; \cref{tab:storage}); circles: head-less, squares: projected. Stars: ColModernVBERT, ColSmol and ColPali, heads removed and binarized. Diamond: a dense bi-encoder.}
+\caption{Storage efficiency on ViDoRe (19k pages, 2{,}419 queries): each checkpoint's index from its native int8 form (hollow) to the smallest index certified under correction (filled; \cref{tab:storage}), with that index's nDCG@10 at the right. Dotted paths: ColPali, ColModernVBERT and ColSmol re-embedded without their heads (circle) and binarized (star), whose nDCG@10 is the second value. Dashed rule: a dense bi-encoder.}
 \label{fig:frontier}
 \end{figure}
 

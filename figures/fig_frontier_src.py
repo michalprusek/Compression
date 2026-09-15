@@ -1,11 +1,26 @@
-"""Plot the storage frontier (Figure 1): nDCG@10 against KB per page on ViDoRe at 19k.
+"""Plot the storage frontier (Figure 1): every checkpoint's index on a log byte axis, from its
+native int8 form to its largest certified one, with the certified nDCG@10 as a column.
 
-Reads paper/tables/storage.tex, so the figure cannot disagree with Table 2: every point IS a
-cell of that table. The released checkpoints run from their native int8 index (hollow) to their
-largest corrected certificate (filled); the three head-bypassed binarized indexes are stars, the
-dense bi-encoder reference row a diamond. Run from the paper worktree:
+Reads paper/tables/storage.tex, so the figure cannot disagree with Table 2: every mark IS a cell
+of that table. Run from the paper worktree:
 
-    python figures/fig_frontier_src.py [OUT.pdf]
+    python figures/fig_frontier_src.py [OUT.pdf]          # DESIGN=rows (default)
+    DESIGN=scatter python figures/fig_frontier_src.py     # the 2026-09-15 morning design
+
+DESIGN=rows (the paper's choice, "version C" of three variants shown on 2026-09-15): one row
+per released checkpoint, head-less rows first, hollow marker at the native index and a filled
+one at the largest index certified under correction, joined by a path; the three checkpoints
+that were also re-embedded without their heads carry a second, dotted path on the same row
+(hollow circle = the head-less index uncompressed, star = binarized), 1.6 pt above the parent's
+solid path because on two rows the star lies LEFT of the parent's hollow square -- the binarized
+head-less index is smaller than the native projected one, which is Sec. 5's result. The dense
+bi-encoder is a dashed vertical rule at 8 KB, its quality in the rule's label. The nDCG@10 column
+prints the certified index's quality, and "a / b" on the three double rows = projected / head
+removed. Groups are named by the marker key under the axis, not by title rows. 11 rows at a
+6.6 pt pitch, canvas 1.71 in tall (the scatter was 1.62 in).
+
+DESIGN=scatter: nDCG@10 against KB per page, native (hollow) -> certified (filled) per
+checkpoint, stars for the bypassed indexes, a diamond for the dense index, direct labels.
 
 Why it exists (2026-09-15, after the mock ECIR reviews): the least specialist reviewer asked for
 one summary figure, bytes against quality, both groups and the bypassed points, and a plain
@@ -22,6 +37,7 @@ bbox so type prints at its nominal size; no text on anything, enforced by audit(
 to write the file on a hit. No key: the caption states the marker semantics and every series
 the prose names is labelled directly. x is log (8 KB to 5.4 MB per page); y linear.
 """
+import os
 import re
 import sys
 from pathlib import Path
@@ -30,6 +46,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib.lines import Line2D  # noqa: E402
 from matplotlib.markers import MarkerStyle  # noqa: E402
 from matplotlib.path import Path as MPath  # noqa: E402
 from matplotlib.transforms import Bbox  # noqa: E402
@@ -174,7 +191,7 @@ def audit(fig, ax, pad_pt=PAD_PT):
     return hits
 
 
-def main():
+def scatter():
     g = read_table()
     headless = g["Head-less"]
     projected = g["Projected"]
@@ -291,6 +308,119 @@ def main():
         fig.savefig(OUT)
         fig.savefig(OUT.with_suffix(".png"), dpi=300)
         print(f"-> {OUT}  (label audit clean: {len(ax.texts)} labels)")
+
+
+def rows():
+    g = read_table()
+    headless, projected, bypassed = g["Head-less"], g["Projected"], g["Head bypassed"]
+    (denc, dd, dnkb, dnnd, drec, dratio, dfkb, dfnd), = g["Reference"]
+    assert len(headless) == 3 and len(projected) == 8 and len(bypassed) == 3
+    bypass_of = {r[0]: r for r in bypassed}
+    ROW, GAP = 6.6, 3.0                 # row pitch (5.8 pt names, 5.5 pt values), block gap
+    blocks = [("head-less", headless), ("projected", projected)]
+    n_rows = sum(len(b) for _, b in blocks)
+    plot_pt = n_rows * ROW + (len(blocks) - 1) * GAP + 2
+    top_pt, bottom_pt = 9.5, 36.0       # column header + dense label above; ticks, x label, key below
+    fig_h = (plot_pt + top_pt + bottom_pt) / 72
+    MK = dict(markeredgecolor=WHITE, markeredgewidth=0.7)
+    DOTTED = (0, (1.0, 1.2))
+
+    with plt.rc_context(RC):
+        fig = plt.figure(figsize=(FIG_W, fig_h))
+        L, R = 0.215, 0.835             # row names at the left, the nDCG@10 column at the right
+        ax = fig.add_axes([L, bottom_pt / 72 / fig_h, R - L, plot_pt / 72 / fig_h])
+        ax.set_xscale("log")
+        ax.set_xlim(XL, XR)
+        y, ticks, names, table, seps = plot_pt - 1, [], [], [], []
+        for bi, (title, rws) in enumerate(blocks):
+            if bi:
+                seps.append(y - GAP / 2)
+                y -= GAP
+            for r in rws:
+                y -= ROW / 2
+                table.append((y, title, r))
+                ticks.append(y)
+                names.append(r[0])
+                y -= ROW / 2
+        ax.set_ylim(0, plot_pt)
+        ax.set_yticks(ticks)
+        ax.set_yticklabels(names, fontsize=5.8)
+        ax.tick_params(axis="y", length=0, pad=3)
+        for sy in seps:
+            ax.plot([XL, XR], [sy, sy], color=MIST, alpha=0.5, lw=0.5, zorder=0.4, label="sep")
+        # the dense index: one rule at 8 KB, its quality in the label
+        ax.plot([dfkb, dfkb], [0, plot_pt], ls=(0, (4, 2.5)), color=SLATE, lw=0.8, zorder=1.5,
+                label="dense")
+        ax.text(dfkb * 1.12, plot_pt + 1.2, f"dense bi-encoder: {dfkb:.0f} KB, {dfnd:.3f}",
+                ha="left", va="bottom", fontsize=SMALL_FS, color=SLATE, zorder=6)
+
+        def path(yy, nkb, fkb, color, native_marker, final_marker, ms, enc, star=False):
+            ax.plot([nkb, fkb], [yy, yy], ls=DOTTED if star else "-", color=color, lw=0.9,
+                    alpha=0.75, zorder=2, solid_capstyle="round", label=f"segment {enc}")
+            ax.plot([nkb], [yy], native_marker, ms=ms, color=color, markerfacecolor=WHITE,
+                    markeredgecolor=color, markeredgewidth=0.9, zorder=3, ls="",
+                    label=f"native {enc}")
+            if star:
+                ax.plot([fkb], [yy], final_marker, ms=6.0, color=color, markerfacecolor=WHITE,
+                        markeredgecolor=color, markeredgewidth=0.9, zorder=4, ls="",
+                        label=f"star {enc}")
+            else:
+                ax.plot([fkb], [yy], final_marker, ms=ms, color=color, markerfacecolor=color,
+                        zorder=4, ls="", label=f"certified {enc}", **MK)
+
+        for yy, title, r in table:
+            enc, d, nkb, nnd, rec, ratio, fkb, fnd = r
+            # a row that also carries its head-removed path gets the two paths 1.6 pt apart: the
+            # parent's solid path below, the dotted head-removed one above
+            dy = 0.8 if enc in bypass_of else 0.0
+            if title == "head-less":
+                path(yy, nkb, fkb, FJORD, "o", "o", 4.2, enc)
+            else:
+                path(yy - dy, nkb, fkb, MIDNIGHT, "s", "s", 3.4, enc)
+            value = f"{fnd:.3f}"
+            if enc in bypass_of:
+                b = bypass_of[enc]
+                path(yy + dy, b[2], b[6], MIDNIGHT, "o", "*", 4.0, enc + " no head", star=True)
+                value += f" / {b[7]:.3f}"
+            ax.text(1.02, yy, value, transform=ax.get_yaxis_transform(), ha="left", va="center",
+                    fontsize=5.5, color=SLATE, zorder=6, clip_on=False)
+        ax.text(1.02, plot_pt + 1.2, "nDCG@10", transform=ax.get_yaxis_transform(), ha="left",
+                va="bottom", fontsize=SMALL_FS, color=SLATE, zorder=6, clip_on=False)
+        ax.set_xlabel("index size, KB per page (log)")
+        ax.set_xticks([10, 100, 1000])
+        ax.set_xticklabels(["10", "100", "1,000"])
+        ax.set_xticks([20, 30, 40, 50, 60, 70, 80, 90, 200, 300, 400, 500, 600, 700, 800, 900,
+                       2000, 3000, 4000, 5000, 6000, 7000, 8000], minor=True)
+        ax.set_xticklabels([], minor=True)
+        ax.spines["left"].set_visible(False)
+        ax.grid(False)
+        fig.legend(handles=[
+            Line2D([], [], color=FJORD, marker="o", ms=4.2, lw=0.9, label="head-less", **MK),
+            Line2D([], [], color=MIDNIGHT, marker="s", ms=3.4, lw=0.9, label="projected", **MK),
+            Line2D([], [], color=MIDNIGHT, marker="o", ms=4.2, ls="", markerfacecolor=WHITE,
+                   markeredgecolor=MIDNIGHT, markeredgewidth=0.9, label="native"),
+            Line2D([], [], color=MIDNIGHT, marker="s", ms=3.4, ls="", label="certified", **MK),
+            Line2D([], [], color=MIDNIGHT, marker="*", ms=6.0, ls=DOTTED, lw=0.9,
+                   markerfacecolor=WHITE, markeredgecolor=MIDNIGHT, markeredgewidth=0.9,
+                   label="head removed, binarized")],
+            loc="lower center", ncol=5, frameon=False, fontsize=6.4, handlelength=1.1,
+            handletextpad=0.35, columnspacing=0.8, borderaxespad=0.0, labelcolor=SLATE,
+            bbox_to_anchor=(0.5, 0.0))
+
+        # value texts sit 6.6 pt apart, so the audit pad is 0.4 pt here (table leading), not 1 pt
+        hits = audit(fig, ax, pad_pt=0.4)
+        for name, what in hits:
+            print(f"   OVERLAP: '{name}' hits {what}")
+        if hits:
+            raise SystemExit(f"{len(hits)} label collision(s); figure not written")
+        fig.savefig(OUT)
+        fig.savefig(OUT.with_suffix(".png"), dpi=300)
+        print(f"-> {OUT}  (rows design, label audit clean: {len(ax.texts)} labels, "
+              f"canvas {FIG_W:.3f} x {fig_h:.3f} in)")
+
+
+def main():
+    {"rows": rows, "scatter": scatter}[os.environ.get("DESIGN", "rows")]()
 
 
 if __name__ == "__main__":
