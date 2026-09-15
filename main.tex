@@ -172,7 +172,7 @@ widely in how much they tolerate, and the practical question is whether that tol
 known before a collection is measured.
 
 \emph{What we find, in plain terms.}\footnote{Code, the experimental ledger, pre-registration
-files, the \battN{}-test battery with per-query scores, and table scripts
+files, the \battN{}-test battery with per-query scores, table scripts and a statistical supplement
 \ifartifact{} are at \url{\artifacturl}.\else{} will be released
 upon publication.\fi}
 First, how much post-hoc compression a checkpoint tolerates is set by how it stores its vectors.
@@ -345,48 +345,45 @@ their MMDocIR and ${\geq}40$k certificates substrate-scoped.
 
 \emph{The certificate.}
 Let $d_q$ be the per-query nDCG@10 difference between the uncompressed and the compressed index,
-positive when compression hurt. Our null is that the true mean loss is at least the margin,
-$\mathbb{E}[d_q] \ge \delta$~\cite{schuirmann1987tost}, rejected only when the observed loss falls
-far enough below $\delta$ that a true loss of $\delta$ would rarely produce it; missing power never
-counts as evidence of safety.
-Rather than assume normal differences, we build the reference distribution by shifting each
-per-query difference by the margin and sign-flipping it at random,
-$\battNperm{}$ times~\cite{smucker2007significance}, so no $p$-value falls below $\battFloorP{}$;
-a recipe is \emph{certified} when the null is rejected. This assumes symmetry of the shifted differences, which nDCG differences do
-not satisfy exactly, so we calibrated it on boundary nulls: at certification sizes ($n \ge
-1{,}658$) the false-certification rate is \calNatLo{}--\calNatHi{} at $\alpha=0.05$ and
-$\calCorrRate$ (95\% CI $\calCorrCI$) at the corrected $1.45\times10^{-4}$,
-while at $n = 92$, which no corrected test uses, the far tail deviates up to \calTailX{}$\times$.
-A paired one-sided $t$-test and a studentized bootstrap agree nominally on all \robExpN{} exported
-cells and, after correction, on all but \robCorrDis{}, each within $6\times10^{-5}$ of the
-threshold, two of them binarization probes. Queries from one deck or document may be dependent: flipping signs per deck or document
-keeps \cluKept{} of the \cluCorrN{} exported corrected certificates, the \cluLost{} lost
-(ColModernVBERT's EigQ-3 of \cref{tab:storage} among them) all within 0.001 of the margin, and
-changes no binarization probe's corrected verdict (artifact).
+positive when compression hurt. A recipe is \emph{certified} only on evidence that its mean loss
+lies below the margin $\delta = 0.01$: the null hypothesis is
+\begin{equation*}
+H_0:\ \mathbb{E}[d_q] \ge \delta,
+\end{equation*}
+rejected only when the observed mean loss falls far enough below $\delta$ that a true loss of
+$\delta$ would rarely produce it~\cite{schuirmann1987tost}. This inversion is what the paper rests
+on: failing to detect a difference never counts as safety. The test shifts each paired difference
+by $\delta$ and sign-flips it at random $\battNperm{}$ times~\cite{smucker2007significance};
+inverting it gives the one-sided upper confidence bounds of \cref{tab:probe}. One point is the gap
+between neighbouring checkpoints in \cref{tab:storage} (0.003--0.012 among the top eight
+uncompressed), one place in a ranking; following Sakai~\cite{sakai2025equiv} we pre-specify
+$\delta$ and keep the largest ratio certifying below it, a \emph{certified operating point}. The
+certified levels move with $\delta$, but that the wide encoders tolerate more survives every
+margin we tried; that the narrow ones stop short of $8\times$ does not (supplement).
 
-\emph{Choosing $\delta$.}
-An operating point read off a quality--storage
-trade-off~\cite{briefcomparison2026,anymodality2026compression,caspari2026corect} does not say how
-much loss a deployment accepts, so following Sakai~\cite{sakai2025equiv} we pre-specify $\delta$
-and keep the largest ratio certifying below it, a \emph{certified operating point}. One point is
-the gap between neighbouring checkpoints in \cref{tab:storage} (0.003--0.012 among the top eight
-uncompressed), one place in a ranking. The certified \emph{levels} move with $\delta$ (at $\delta \in
-\{0.005, 0.01, 0.02\}$ our \biteWideN{} high-power configurations yield \certAtHalf{},
-\certAtDelta{} and \certAtDouble{} certificates), but that the wide encoders tolerate more
-survives every margin; that the narrow ones stop short of $8\times$ does not.
+\emph{Registration and correction.}
+The family holds \battN{} tests, every certificate the tables report except those marked outside
+it, plus the controls, corrected jointly by Bonferroni at $\alpha = 0.05/\battN{}$;
+\battCorrected{} survive correction and \battNominal{} more pass only the nominal level. The
+design was staged, not pre-registered whole. The margin and the test were fixed after the
+92-query sweep was first scored but before any run the family contains; \regBefore{} tests,
+among them every cell of NemoRet, the slide corpus and the four checkpoints added after it, were
+filed before they were scored, and \regAfter{} earlier tests, every ViDoRe and MMDocIR recipe of
+the first three checkpoints, entered the family retrospectively. EigQ was developed on those
+three and held out on the eight added later (\cref{sec:checkpoint}). A decision ledger records
+each test's registration, population, reference, $p$-values and decision (artifact).
 
-\emph{Multiplicity.}
-The margin and the test were fixed after the 92-query sweep was first scored but before any run
-the family contains. The family is staged, not fixed entire in advance: \regBefore{} of its
-\battN{} tests, among them every cell of NemoRet, the slide corpus and the four checkpoints added
-after it, were filed before they were scored and \regAfter{} only afterwards, among them every
-ViDoRe and MMDocIR recipe of the first three checkpoints; EigQ was developed on those three and
-held out on the eight added later (\cref{sec:checkpoint}). A decision ledger records each test's registration,
-population, reference, $p$-values and decision (artifact). The family holds every certificate the tables report, except those marked outside it,
-plus the controls, corrected at $\alpha=0.05/\battN{}$: \battReject{} tests pass the nominal
-$0.05$ level, \battCorrected{} survive correction and \battNominal{} are nominal-only. We retain
-Bonferroni (Holm, from the shipped $p$-values, recovers five more). The \biteWideN{} high-power comparisons of this section use a normal
-approximation to the same test and add no certificate.
+\emph{Robustness.}
+The conclusions do not depend on the test's technicalities. Sign flipping assumes symmetry of the
+shifted differences, which nDCG differences satisfy only approximately; calibrated on boundary
+nulls, the test holds its level at certification sizes, at $\alpha = 0.05$ and, within
+Monte-Carlo resolution, at the corrected threshold, and misbehaves only in the far tail at
+$n = 92$, which no corrected test uses. A paired $t$-test and a studentized bootstrap return every
+nominal verdict and every corrected one except four cells within $6\times10^{-5}$ of the
+threshold; flipping signs per deck or document, for queries that may be dependent, moves only
+certificates within 0.001 of the margin, ColModernVBERT's EigQ-3 of \cref{tab:storage} among the
+six lost, and changes no binarization probe's verdict; Holm in place of Bonferroni adds five
+certificates. None of this moves a regime claim. Rates, counts and cells are in the supplement.
 
 \emph{What the certificate changes.}
 The difference is largest where power is short. On the 92-query sweep the conventional criterion,
@@ -404,7 +401,7 @@ queries) moves nearly half of them, costing
 absence: across the \tailCertN{} corrected
 certificates with per-query exports its 95th percentile is under \tailWorstP{} against
 \tailTruncP{} for the refused truncation. At high power the
-failure mode reverses: all \biteWideNS{} configurations the conventional test cannot distinguish
+failure mode reverses (\biteWideN{} configurations, a normal approximation to the same test, no certificate added): all \biteWideNS{} configurations the conventional test cannot distinguish
 from the reference certify, and so do \biteWideRescued{} of the \biteWideWorse{} it calls
 worse, a detectable loss below the margin.
 
