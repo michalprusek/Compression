@@ -187,8 +187,8 @@ per page at a given quality), and the two order encoders differently (\cref{fig:
 Second, this is a property of the stored representation, not of the backbone or the corpus:
 a bottleneck imposed on a head-less checkpoint removes its headroom, the head removed from a
 projected one restores it, and for two of the three checkpoints we tried the head-less binarized
-index is smaller \emph{and} more accurate than the shipped one (outside the pre-registered test
-family). We call the two behaviours the wide and narrow \emph{compression
+index is smaller \emph{and} more accurate than the shipped one.
+We call the two behaviours the wide and narrow \emph{compression
 regimes}. Third, the regime transfers but exact verdicts do not: the loss under one fixed probe
 separates the two groups on the eight checkpoints run on MMDocIR, on all eleven on a slide
 corpus and, where tested, from 19k to 150k pages, while whether a given
@@ -250,7 +250,7 @@ quantizers~\cite{gao2024rabitq,gao2025extrabitq,turboquant2025} serve vector
 databases~\cite{weaviaterq2026} for candidate generation before full-precision rescoring; here
 the codes themselves are scored.
 
-\emph{Scale and statistical evidence.} Compression may bite harder as collections grow: smaller score gaps near the top ranks make approximate representations likelier to reorder results~\cite{reimers2021curse,jayaram2026lowerbound}. CoRECT studies this for single-vector text bi-encoders from 10\,K to 100\,M passages~\cite{caspari2026corect} but compares methods rather than certifying how far a checkpoint can be compressed, and its safety criterion, like several related studies~\cite{reneuir2022,hakaribench2026,colbandit2026}, is failure to reject a difference. Ours is a one-sided non-inferiority test at a margin fixed before the certification runs, its family staged and mostly filed before scoring (\cref{sec:cert}), following IR work on power, multiplicity and equivalence testing~\cite{sakai2016power,urbano2019significance,carterette2012multiple,sakai2025equiv}; the closest design applies a two-sided $\pm0.05$ equivalence test to pruned text ColBERT~\cite{schlatt2026pruning}. We know of no prior work combining visual late interaction, corpus-scale sweeps, composed compression and non-inferiority certification~\cite{lirworkshop2026}.
+\emph{Scale and statistical evidence.} Compression may bite harder as collections grow: smaller score gaps near the top ranks make approximate representations likelier to reorder results~\cite{reimers2021curse,jayaram2026lowerbound}. CoRECT studies this for single-vector text bi-encoders from 10\,K to 100\,M passages~\cite{caspari2026corect} but compares methods rather than certifying how far a checkpoint can be compressed, and its safety criterion, like several related studies~\cite{reneuir2022,hakaribench2026,colbandit2026}, is failure to reject a difference. Our one-sided non-inferiority test uses a margin fixed before the certification runs; the multiple-testing family was assembled in stages, with its registration status reported explicitly in \cref{sec:cert}. It follows IR work on power, multiplicity and equivalence testing~\cite{sakai2016power,urbano2019significance,carterette2012multiple,sakai2025equiv}; the closest design applies a two-sided $\pm0.05$ equivalence test to pruned text ColBERT~\cite{schlatt2026pruning}. We know of no prior work combining visual late interaction, corpus-scale sweeps, composed compression and non-inferiority certification~\cite{lirworkshop2026}.
 
 \section{Operators, Encoders and Corpora}\label{sec:setup}
 
