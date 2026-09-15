@@ -482,9 +482,11 @@ changed, filing first the prediction that each bypassed index would lose less to
 its projected parent. All three move, and by more than the prediction required:
 under $8\times$ binarization ColModernVBERT's deficit falls from \preCmvbPar{} to \preCmvbPre{}
 and ColPali's from \preCpPar{} to \preCpPre{}, below every native wide checkpoint's, and
-ColSmol's from \preCsPar{} to \preCsPre{}, just above them. All three certify at $\delta=0.01$
-on 2{,}419 queries, below the battery's corrected threshold, but outside its family: adding cells
-after the fact would move every other test's threshold. Quality rises to
+ColSmol's from \preCsPar{} to \preCsPre{}, just above them. All three bypassed representations pass the $\delta=0.01$ non-inferiority test on
+2{,}419 queries, with $p$-values smaller than the main battery's Bonferroni cutoff.
+Because these experiments were added after the 344-test family had been fixed, however,
+we report them as post-hoc tests outside that family rather than retroactively changing
+the multiplicity correction. Quality rises to
 \preQualLo--\preQualHi\% of the projected parent's, so no reading is taken on a broken retriever,
 and the widest bypassed state, \preWidest{} dimensions, is narrower than every wide checkpoint, so
 nominal width alone does not make a representation wide. Every head-less representation is
