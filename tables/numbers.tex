@@ -480,3 +480,16 @@
 \newcommand{\headlessCsGain}{0.014}
 \newcommand{\headlessCsPct}{94}
 \newcommand{\headlessCpGain}{0.018}
+
+% --- Matched-width comparators for the head-bypassed states (Sec. 5; added 2026-09-15 after the
+% mock reviews' width-vs-head objection: every head-less representation is wider than every
+% projected one, so the bypassed states need comparators of THEIR width on THEIR substrate).
+% ColEmbed's PCA curve, ledger tag_suffix "pcacurve", point all, seed s0, int8 (the substrate the
+% -pre stars and tab:storage's bypassed rows use): deficit = pca{k} minus bin-pca{k} nDCG@10, the
+% same quantity Fig. 2's diamonds plot.
+%   k=1024: 0.63652 - 0.63436 = 0.0022 | k=512: 0.63263 - 0.62948 = 0.0031
+%   (k=128: 0.61194 - 0.59726 = 0.0147, the "0.015" Sec. 5 already quotes at d=128.)
+% Against them: ColModernVBERT's bypassed 768-d state -0.0075, ColSmol's 960-d +0.0036, ColPali's
+% 2,048-d -0.0038 (widening_certificates.json; \preCmvbPre / \preCsPre / \preCpPre above).
+\newcommand{\pcaBinKilo}{0.002}
+\newcommand{\pcaBinHalfKilo}{0.003}
