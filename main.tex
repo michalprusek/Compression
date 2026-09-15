@@ -344,66 +344,41 @@ their MMDocIR and ${\geq}40$k certificates substrate-scoped.
 \section{What Counts as Harmless}\label{sec:cert}
 
 \emph{The certificate.}
-Let $d_q$ be the per-query nDCG@10 difference between the uncompressed and the compressed index,
-positive when compression hurt. A recipe is \emph{certified} only on evidence that its mean loss
-lies below the margin $\delta = 0.01$: the null hypothesis is
+Compression is usually declared safe when a significance test finds no difference between the
+compressed and the uncompressed index. That inference is invalid: a small evaluation cannot detect
+the loss. We turn the burden around. Let $d_q$ be the per-query nDCG@10 loss from compression,
+positive when compression hurt; a recipe is \emph{certified} only on evidence that its mean loss
+lies below a margin $\delta = 0.01$,
 \begin{equation*}
 H_0:\ \mathbb{E}[d_q] \ge \delta,
 \end{equation*}
-rejected only when the observed mean loss falls far enough below $\delta$ that a true loss of
-$\delta$ would rarely produce it~\cite{schuirmann1987tost}. This inversion is what the paper rests
-on: failing to detect a difference never counts as safety. The test shifts each paired difference
-by $\delta$ and sign-flips it at random $\battNperm{}$ times~\cite{smucker2007significance};
-inverting it gives the one-sided upper confidence bounds of \cref{tab:probe}. One point is the gap
-between neighbouring checkpoints in \cref{tab:storage} (0.003--0.012 among the top eight
-uncompressed), one place in a ranking; following Sakai~\cite{sakai2025equiv} we pre-specify
-$\delta$ and keep the largest ratio certifying below it, a \emph{certified operating point}. The
-certified levels move with $\delta$, but that the wide encoders tolerate more survives every
-margin we tried; that the narrow ones stop short of $8\times$ does not (supplement).
+rejected only when the observed mean falls far enough below $\delta$ that a true loss of $\delta$
+would rarely produce it~\cite{schuirmann1987tost,sakai2025equiv}. One point is one place in the
+ranking of \cref{tab:storage}; a different margin changes how many recipes certify, not which
+group tolerates more (supplement). The test sign-flips the margin-shifted paired differences
+$\battNperm{}$ times~\cite{smucker2007significance}; inverting it gives the upper confidence bounds
+of \cref{tab:probe}. The difference is largest where power is short: on the 92-query sweep the
+conventional criterion, a two-sided paired permutation test at $\alpha = 0.05$, Holm-corrected
+over the recipes at each size, finds no significant difference in \biteDeepNS{} of \biteDeepN{}
+compressed evaluations; the certificate at its nominal level refuses \biteDeepRef{} of them,
+\biteDeepOver{} for a mean loss above the margin, and the worst configuration waved through loses
+\biteWorst{} points.
 
-\emph{Registration and correction.}
-The family holds \battN{} tests, every certificate the tables report except those marked outside
-it, plus the controls, corrected jointly by Bonferroni at $\alpha = 0.05/\battN{}$;
-\battCorrected{} survive correction and \battNominal{} more pass only the nominal level. The
-design was staged, not pre-registered whole. The margin and the test were fixed after the
-92-query sweep was first scored but before any run the family contains; \regBefore{} tests,
-among them every cell of NemoRet, the slide corpus and the four checkpoints added after it, were
-filed before they were scored, and \regAfter{} earlier tests, every ViDoRe and MMDocIR recipe of
-the first three checkpoints, entered the family retrospectively. EigQ was developed on those
-three and held out on the eight added later (\cref{sec:checkpoint}). A decision ledger records
-each test's registration, population, reference, $p$-values and decision (artifact).
+\emph{Family, registration, robustness.}
+The family holds \battN{} tests, corrected jointly by Bonferroni at $\alpha = 0.05/\battN{}$. It
+was assembled in stages, not pre-registered whole: the margin and the test were fixed before any
+run it contains, \regBefore{} tests were filed before they were scored and \regAfter{} only
+afterwards; a decision ledger records each (artifact). The conclusions do not depend on the
+test's technicalities: calibration on boundary nulls, a paired $t$-test, a studentized bootstrap
+and sign flips per deck or document move only a few certificates sitting at the margin, none that
+a regime claim rests on (supplement).
 
-\emph{Robustness.}
-The conclusions do not depend on the test's technicalities. Sign flipping assumes symmetry of the
-shifted differences, which nDCG differences satisfy only approximately; calibrated on boundary
-nulls, the test holds its level at certification sizes, at $\alpha = 0.05$ and, within
-Monte-Carlo resolution, at the corrected threshold, and misbehaves only in the far tail at
-$n = 92$, which no corrected test uses. A paired $t$-test and a studentized bootstrap return every
-nominal verdict and every corrected one except four cells within $6\times10^{-5}$ of the
-threshold; flipping signs per deck or document, for queries that may be dependent, moves only
-certificates within 0.001 of the margin, ColModernVBERT's EigQ-3 of \cref{tab:storage} among the
-six lost, and changes no binarization probe's verdict; Holm in place of Bonferroni adds five
-certificates. None of this moves a regime claim. Rates, counts and cells are in the supplement.
-
-\emph{What the certificate changes.}
-The difference is largest where power is short. On the 92-query sweep the conventional criterion,
-a two-sided paired permutation test at $\alpha=0.05$, Holm-corrected over the recipes at each
-corpus size, finds no significant difference in \biteDeepNS{} of \biteDeepN{} evaluations; the
-certificate, the sign-flip test above at its nominal level, where its false-certification rate at
-$n=92$ is \calNomLo{}--\calNomHi{}, refuses \biteDeepRef{} of them, \biteDeepOver{} for exceeding
-the margin and the rest for not being boundable below it. The worst configuration waved through
-loses \biteWorst{} points.
-
-\emph{What a certified mean does not imply.}
-Compression is not gentle per query: the headline cell (ColEmbed's ViDoRe binarization, 2{,}419
-queries) moves nearly half of them, costing
-\tailCeHurt\% an average \tailCeMean{} while as many gain \tailCeGain{}. A certificate differs from a refusal by that tail's size, not its
-absence: across the \tailCertN{} corrected
-certificates with per-query exports its 95th percentile is under \tailWorstP{} against
-\tailTruncP{} for the refused truncation. At high power the
-failure mode reverses (\biteWideN{} configurations, a normal approximation to the same test, no certificate added): all \biteWideNS{} configurations the conventional test cannot distinguish
-from the reference certify, and so do \biteWideRescued{} of the \biteWideWorse{} it calls
-worse, a detectable loss below the margin.
+\emph{What a certificate does not say.}
+It bounds the mean, not the tail: the headline cell, ColEmbed's ViDoRe binarization, moves nearly
+half of its 2{,}419 queries, costing \tailCeHurt\% an average \tailCeMean{} while as many gain
+\tailCeGain{}. And significantly worse is not harmful: at high power, \biteWideRescued{} of the
+\biteWideWorse{} configurations a conventional test calls worse certify, a detectable loss below
+the margin (supplement).
 
 \section{Where Does Compression Happen?}\label{sec:checkpoint} Unless stated otherwise, this
 section reports paired nDCG@10 deficits, uncompressed minus compressed, on ViDoRe at 19k (2{,}419
@@ -484,7 +459,7 @@ under $8\times$ binarization ColModernVBERT's deficit falls from \preCmvbPar{} t
 and ColPali's from \preCpPar{} to \preCpPre{}, below every native wide checkpoint's, and
 ColSmol's from \preCsPar{} to \preCsPre{}, just above them. All three bypassed representations pass the $\delta=0.01$ non-inferiority test on
 2{,}419 queries, with $p$-values smaller than the main battery's Bonferroni cutoff.
-Because these experiments were added after the 344-test family had been fixed, however,
+Because these experiments were added after the \battN{}-test family had been fixed, however,
 we report them as post-hoc tests outside that family rather than retroactively changing
 the multiplicity correction. Quality rises to
 \preQualLo--\preQualHi\% of the projected parent's, so no reading is taken on a broken retriever,
