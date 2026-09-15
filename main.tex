@@ -188,8 +188,9 @@ Second, this is a property of the stored representation, not of the backbone or 
 a bottleneck imposed on a head-less checkpoint removes its headroom, the head removed from a
 projected one restores it, and for two of the three checkpoints we tried the head-less binarized
 index is smaller \emph{and} more accurate than the shipped one.
-We call the two behaviours the wide and narrow \emph{compression
-regimes}. Third, the regime transfers but exact verdicts do not: the loss under one fixed probe
+We call these two behavioural classes the \emph{wide} and \emph{narrow} compression regimes;
+the names are shorthand for the head-less and projected classes, not width labels
+(\cref{sec:checkpoint}). Third, the regime transfers but exact verdicts do not: the loss under one fixed probe
 separates the two groups on the eight checkpoints run on MMDocIR, on all eleven on a slide
 corpus and, where tested, from 19k to 150k pages, while whether a given
 recipe passes a strict certificate depends on corpus and recipe, so a deployment still certifies
@@ -386,10 +387,13 @@ queries).
 
 \textbf{Two ways to compress the representation.} The eight narrow checkpoints of \cref{tab:models}
 carry a head reducing 768--4{,}096 hidden dimensions to 128 or 320; the three wide ones store
-$\ell_2$-normalized backbone states, a split readable off published weights. We name the groups
-\emph{wide} and \emph{narrow} after the vector they store, but they split on the head and are
-regimes of residual compressibility alone: a 4{,}096-dimensional binary token still costs 512
-bytes against 128 for a 128-dimensional int8 one.
+$\ell_2$-normalized backbone states, a split readable off published weights. We call these two
+behavioural classes the \emph{wide} and \emph{narrow} compression regimes. A \emph{regime} is the
+behaviour under the fixed $8\times$ binarization probe, high tolerance for the head-less class and
+low for the projected one; \emph{wide} and \emph{narrow} are shorthand for the two classes, after
+the vector each stores, not width labels: they correlate with stored width, but the split is on
+the head and concerns residual compressibility alone, a 4{,}096-dimensional binary token still
+costing 512 bytes against 128 for a 128-dimensional int8 one.
 At $8\times$ binarization the three wide checkpoints lose $-0.001$ to $+0.002$ and all
 certify, the eight narrow ones lose 0.007 to 0.038 and none certifies under correction
 (\cref{tab:models,tab:probe}), and under the four standard operators the 128-dimensional
