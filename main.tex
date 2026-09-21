@@ -140,21 +140,8 @@
 \maketitle
 
 \begin{abstract}
-Late-interaction retrievers store one vector per image patch, not one per page, so their indexes
-are \ratioLo{} to \ratioHi{} times larger than a dense retriever's, and checkpoints differ widely
-in how much post-hoc compression they tolerate. Because a non-significant difference is not
-evidence of harmlessness, we certify a recipe only when a non-inferiority test bounds its mean
-loss below one nDCG@10 point; across eleven encoders and three public corpora, that tolerance is
-readable off the projection head. The three checkpoints storing the raw backbone state lose at
-most 0.004 nDCG@10 under one-bit binarization, an $8\times$ reduction; the eight whose trained
-head reduces that state to 128--320 dimensions lose one to five points under the same code and
-certify only \storNarrowRatioLo--\storNarrowRatioHi$\times$ further, even under stronger codecs.
-The head spends the compression budget in advance, and the projected indexes still end 2--14
-times smaller: residual compressibility is not storage efficiency. Changing the bottleneck moves
-a checkpoint between regimes: truncating a head-less state removes its tolerance, re-embedding
-three projected checkpoints without their heads restores it, and for two of them the head-less
-binarized index beats the shipped uncompressed index on bytes and quality. Loss patterns transfer
-across corpora and from 19k to 150k pages; certificates stay corpus- and recipe-specific.
+Visual late-interaction retrievers store every patch vector of a page, so a page costs 127 KB to 5.3 MB, compared with 8 KB for a dense retriever. Checkpoints differ widely in how much additional post-hoc compression they tolerate, which so far has had to be measured separately on each corpus. We show that this tolerance falls into two regimes that can be identified directly from the published weights: a wide regime for checkpoints without a trained projection head, and a narrow regime for checkpoints whose representation has already passed through such a bottleneck. Each claim of harmlessness rests on a non-inferiority certificate: positive evidence that the mean loss stays below one nDCG@10 point, rather than a non-significant difference, which on 92 queries can miss losses five times larger. Across eleven checkpoints from six backbone families and three public corpora, the three wide-regime checkpoints lose at most 0.004 nDCG@10 under 8× compression. The eight narrow-regime checkpoints lose up to five points at the same compression level and, depending on the checkpoint, certify only 2.7–6.3× additional compression beyond their shipped index, even with more sophisticated compression methods. The projection head therefore behaves as a learned compression bottleneck, but not always as the best one: for two of the three wide-regime checkpoints, bypassing it and compressing the backbone representation yields an index that is both smaller and more accurate than the shipped representation. Regime membership is stable across all three corpora and, where tested, up to 150k pages; the exact safe compression level is not. The checkpoint architecture therefore tells a practitioner which compression regime to expect, while a certificate on the target corpus determines how far compression can safely be pushed.
+
 
 \keywords{Late interaction \and Multi-vector retrieval \and Visual document retrieval \and
 Index compression \and Non-inferiority testing.}
