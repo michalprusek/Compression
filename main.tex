@@ -207,19 +207,20 @@ mean loss falls below it~\cite{sakai2025equiv,schuirmann1987tost} (\cref{sec:cer
 
 \textbf{The deployment setting.}
 We study collections of $10^2$ to $10^5$ pages where exhaustive single-stage late-interaction
-scoring remains feasible, so approximate candidate generation and reranking are out of scope:
-reranking is what costs at inference, about 7\,s per query for a cross-encoder over the top 20
-against 4--9\,ms to score 500 pages exhaustively on an L40S (artifact). Compression here reduces
+scoring remains feasible, so approximate candidate generation and reranking are out of scope.
+Reranking is what costs at inference: a cross-encoder scores one query--page pair in
+\rerankPerPair\,ms, so \rerankPerQuery\,s over the top 20, against \latFullGpu\,ms to score
+500 pages exhaustively on an L40S (artifact). Compression here reduces
 storage, not latency: binarization scores \latCpuFast{} times faster on CPU but \latGpuSlow{}
-times \emph{slower} on GPU (artifact). At 150{,}000 pages, ColNomic's 128-dimensional index
+times \emph{slower} on GPU, where we score unpacked bit vectors and not packed Hamming
+codes (artifact). At 150{,}000 pages, ColNomic's 128-dimensional index
 occupies \gbNarrow\,GB and ColEmbed's \gbWide\,GB against \gbDense\,GB for a dense bi-encoder;
 the recipes we certify in \cref{sec:cert} bring ColNomic's to 11\,GB and ColEmbed's to 58\,GB.
-On the same 2{,}419 ViDoRe queries
-at 19k the dense Qwen3-VL-Embedding-8B~\cite{qwen3vlembed} (one 4{,}096-d fp16 vector per page)
-scores \denseWide{} against ColEmbed's \ceFullWide{}
+On the same 2{,}419 ViDoRe queries at 19k the dense
+Qwen3-VL-Embedding-8B~\cite{qwen3vlembed} scores \denseWide{} against ColEmbed's \ceFullWide{}
 (\cref{tab:storage}); a cross-encoder reranker over its top 20 reaches \rerankWide{} at that
-cost. Width alone does not set an index's size: tokenization sets how many vectors
-a page pays for (\cref{tab:models}). We take each checkpoint's tokenizer as shipped and reduce
+latency. Width alone does not set an index's size: a page costs patches $\times$ width $\times$ bytes,
+so the six 128-dimensional checkpoints differ more than twofold in bytes per page (\cref{tab:models}). We take each checkpoint's tokenizer as shipped and reduce
 its output only post hoc.
 
 \textbf{Visual late interaction and its indexes.}
@@ -234,9 +235,7 @@ binarization~\cite{clavie2024tokenpooling,ma2025lightcolpali,docpruner2025,brief
 dimreduction2024,jegou2011pq,caspari2026corect,colchunk2026}.
 The closest studies report near-lossless quality at high compression
 ratios~\cite{prunemerge2026,anymodality2026compression,hpccolpali2025} but do not sweep corpus
-size or test non-inferiority; our head-less binarization result confirms them under a stricter
-criterion, while the head dependence, its reversal by manipulating the head, and the certificates
-across corpora and scale are new. Rotated scalar
+size or test non-inferiority; our head-less binarization result confirms them under both. Rotated scalar
 quantizers~\cite{gao2024rabitq,gao2025extrabitq,turboquant2025} serve vector
 databases~\cite{weaviaterq2026} for candidate generation before full-precision rescoring; here
 the codes themselves are scored.
@@ -283,9 +282,9 @@ reference's 8 bits per coordinate this costs $bd/8$ bytes: EigQ-1 matches binari
 $8\times$, EigQ-2 gives $4\times$ and EigQ-3 $8/3 \approx 2.7\times$.
 Three controls locate the gain: expanded binarization (xb2) spends the same bytes on $2d$ random
 sign codes rather than magnitude bits, rq-$b$ swaps the eigenbasis for a Haar-random rotation, and
-uq-$b$ keeps the scales but removes the rotation. Both random constructions are the $Q$ factor of a
-QR decomposition of a Gaussian matrix, the random projection that rotated
-quantizers~\cite{gao2024rabitq,rht2026} use in place of a fitted basis.
+uq-$b$ keeps the scales but removes the rotation. Both draw Haar-orthogonal directions, the $Q$ factor of a
+QR decomposition of a Gaussian matrix and, for xb2, two such blocks stacked: the random
+projection that rotated quantizers~\cite{gao2024rabitq,rht2026} use in place of a fitted basis.
 
 \textbf{Implementation choices and composition.}
 All operators are post-hoc, applied to a frozen encoder's cached embeddings without retraining.
@@ -298,10 +297,11 @@ pool, project, quantize; the most aggressive, pool50$\to$PCA-256$\to$PQ-64, reac
 \emph{recipe} is one operator or composition applied to one encoder.
 Embeddings are cached in int8, not the fp16 an encoder emits: the sweep holds up to 150{,}000
 pages per checkpoint and int8 halves that on disk. Ratios are therefore taken against the int8
-index, and the substrate paragraph below reports what the cast costs in quality.
+index, which is the conservative choice: against fp16 every ratio below
+would double. The substrate paragraph reports what the cast costs in quality.
 
 \begin{table}[tb]
-\caption{Encoders by backbone family. Deficit: $8\times$ binarization on ViDoRe, paired nDCG@10, 19k pages, 2{,}419 queries, bounds in \cref{tab:probe}. Below the rule: the manipulated representations of \cref{sec:checkpoint}. Patches = mean patch vectors per page, over the same 19k. Checkpoints, licenses, fan-ins: \ifsupp\cref{tab:models-full}\else artifact\fi.}
+\caption{Encoders by backbone family. Deficit: $8\times$ binarization on ViDoRe, paired nDCG@10 at 19k over 2{,}419 queries, bounds in \cref{tab:probe}. Below the rule: the manipulated representations of \cref{sec:checkpoint}. Patches = mean patch vectors per page there. Checkpoints, licenses, fan-ins: \ifsupp\cref{tab:models-full}\else artifact\fi.}
 \label{tab:models}
 \centering
 \scriptsize\renewcommand{\arraystretch}{0.92}
@@ -320,8 +320,7 @@ energy, from 200 int8 ViDoRe pages. Grouped by backbone, \cref{tab:models} build
 contrasts: within Qwen3-VL each size ships both head-less and with a 320-dimensional head, within
 Qwen2.5-VL model size and vendor vary, and four further families add breadth. All eleven are evaluated on ViDoRe, eight on MMDocIR and all on the slide corpus below;
 corpus-growth claims rest on the five checkpoints run at more than one size (ColEmbed, NemoRet,
-4b-v2, ColNomic and ColQwen). The table's last four rows are the manipulated representations of
-\cref{sec:checkpoint}, outside the eleven.
+4b-v2, ColNomic and ColQwen).
 
 \textbf{Corpora and corpus growth.}
 All data are public: ViDoRe~v3~\cite{vidore3} supplies the sweep's English queries, MMDocIR~\cite{mmdocir2025} a second corpus (20{,}395 pages, 1{,}658 queries),
@@ -333,11 +332,11 @@ seven sizes run from 500 to 150k pages: the first four nested samples of ViDoRe'
 the last three adding MMDocIR at 39k and, beyond it, govdocs1~\cite{garfinkel2009govdocs}, a
 public corpus of documents from US government web domains; not nested. Sizes to 19k average three distractor draws; redraws move paired deficits far less than
 absolute scores (artifact).
-That sweep traces the shape of the loss across sizes but certifies nothing: at a median minimum
-detectable effect of 2.6 nDCG points it cannot bound a one-point margin, and its queries are
-5--7 points easier, so its scores do not measure deployment difficulty. Certification uses all
-2{,}419 ViDoRe queries at 19k, 40k and 150k pages, plus MMDocIR; every corpus-scale certificate
-rests there.
+That sweep is what traces the shape of the loss across sizes: those 92 queries and their
+relevant pages are the population held fixed as the pool grows, so a non-monotonic response to
+corpus size shows up there. Certification is the other job, and needs power the sweep does not
+have at a median minimum detectable effect of 2.6 nDCG points: it uses all 2{,}419 ViDoRe
+queries at 19k, 40k and 150k pages plus MMDocIR, and every corpus-scale certificate rests there.
 
 \textbf{Evaluation substrate.}
 All retrieval uses exhaustive exact scoring. nDCG@10 is the metric; recall@10 and MRR@10 (artifact)
@@ -369,12 +368,10 @@ group tolerates more (supplement). To test it we subtract the margin from every 
 random, $\battNperm{}$ times: this simulates a world where the true mean loss is exactly $\delta$,
 and the share of those shuffles that look at least as good as what we observed is the
 $p$-value~\cite{smucker2007significance}. Running the same test across margins gives the smallest
-margin the data still reject, the upper confidence bounds of \cref{tab:probe}. The difference is largest where power is short: on the 92-query sweep the
-conventional criterion, a two-sided paired permutation test at $\alpha = 0.05$, Holm-corrected
-over the recipes at each size, finds no significant difference in \biteDeepNS{} of \biteDeepN{}
-compressed evaluations; the certificate at its nominal level refuses \biteDeepRef{} of them,
-\biteDeepOver{} for a mean loss above the margin, and the worst configuration waved through loses
-\biteWorst{} points.
+margin the data still reject, the upper confidence bounds of \cref{tab:probe}. The difference is largest where power is short: on the 92-query sweep a
+conventional two-sided test, Holm-corrected at each size, finds no significant difference in
+\biteDeepNS{} of \biteDeepN{} compressed evaluations, where the certificate refuses
+\biteDeepRef{}; the worst configuration it waves through loses \biteWorst{} points (supplement).
 
 \textbf{Family, registration, robustness.}
 The family holds \battN{} tests, corrected jointly by Bonferroni at $\alpha = 0.05/\battN{}$;
@@ -385,9 +382,9 @@ not pre-registered whole: the margin and the test were fixed before any run it c
 sign flips per deck, move only certificates already at the margin (supplement).
 
 \textbf{What a certificate does not say.}
-It bounds the mean, not the tail: the headline cell, ColEmbed's ViDoRe binarization, moves nearly
-half of its 2{,}419 queries, costing \tailCeHurt\% an average \tailCeMean{} while as many gain
-\tailCeGain{}: a recipe can be certified and still hurt a quarter of the queries (supplement).
+It bounds the mean, not the tail: the headline cell, ColEmbed's ViDoRe binarization, costs
+\tailCeHurt\% of its 2{,}419 queries an average \tailCeMean{} while as many gain \tailCeGain{}.
+A recipe can be certified and still be worse for a quarter of queries (supplement).
 
 \section{Where Does Compression Happen?}\label{sec:checkpoint} Unless stated otherwise, this
 section reports paired nDCG@10 deficits, uncompressed minus compressed, on ViDoRe at 19k (2{,}419
@@ -395,13 +392,11 @@ queries).
 
 \textbf{Two ways to compress the representation.} The eight narrow checkpoints of \cref{tab:models}
 carry a head reducing 768--4{,}096 hidden dimensions to 128 or 320; the three wide ones store
-$\ell_2$-normalized backbone states, a split readable off published weights. We call these two
-behavioural classes the \emph{wide} and \emph{narrow} compression regimes. A \emph{regime} is the
-behaviour under the fixed $8\times$ binarization probe, high tolerance for the head-less class and
-low for the projected one; \emph{wide} and \emph{narrow} are shorthand for the two classes, after
-the vector each stores, not width labels: they correlate with stored width, but the split is on
-the head and concerns residual compressibility alone, a 4{,}096-dimensional binary token still
-costing 512 bytes against 128 for a 128-dimensional int8 one.
+$\ell_2$-normalized backbone states, a split readable off published weights. A \emph{regime} is the behaviour under the
+fixed $8\times$ binarization probe, high tolerance for the head-less class and low for the
+projected one. \emph{Wide} and \emph{narrow} name the vector each class stores and are not width
+labels: the split is on the head and concerns residual compressibility alone, a
+4{,}096-dimensional binary token still costing 512 bytes against 128 for a 128-dimensional int8 one.
 At $8\times$ binarization the three wide checkpoints lose $-0.001$ to $+0.002$ and all
 certify, the eight narrow ones lose 0.007 to 0.038 and none certifies under correction
 (\cref{tab:models,tab:probe}), and under the four standard operators the 128-dimensional
@@ -413,7 +408,7 @@ still end larger, at \storWideFinalLo--\storWideFinalHi\,KB.
 
 \begin{table}[tb]
 \centering
-\caption{Residual compressibility against storage efficiency on ViDoRe at 19k (2{,}419 queries). Native = the checkpoint's own int8 index; sizes differ at equal $d$ because patches per page differ. Certified = the largest ratio certified under correction and the recipe reaching it: bin = binarization; EigQ-h$h$ = $h$ eigen-coordinates at int8, sign bits for the rest. \textsuperscript{b} = certified outside the family, against the uncompressed bypassed index.}
+\caption{Residual compressibility against storage efficiency on ViDoRe at 19k (2{,}419 queries). Native = the checkpoint's own int8 index. Certified = the largest ratio certified under correction and the recipe reaching it: bin = binarization; bin+$h$ = binarization with the $h$ largest eigen-coordinates kept at int8. * = certified outside the family, against the uncompressed bypassed index.}
 \label{tab:storage}
 \scriptsize\renewcommand{\arraystretch}{0.88}\setlength{\tabcolsep}{3pt}
 \input{tables/storage}
@@ -424,7 +419,7 @@ differ in a 320-dimensional head: ColEmbed certifies $8\times$ binarization at $
 Tomoro-8B refuses it at \tsEightBin{} and stops at $\tsEightHead\times$; 4b-v2 and Tomoro-4B
 repeat the contrast. ColNomic's 3B sibling lands narrow beside the 7B (binarization \cnbBin{},
 EigQ-2 certified). Each vendor fine-tunes its own weights, so these are matched backbones, not
-the controlled interventions below.
+interventions.
 
 \textbf{Why a head should matter.} An unprojected hidden state inherits the anisotropy of a
 transformer's residual stream: a few directions dominate
@@ -433,10 +428,9 @@ code that keeps direction and discards magnitude loses least, while a trained pr
 its retrieval signal over the dimensions it keeps. Usable width (\cref{tab:models}, the
 effective-rank family~\cite{roy2007effectiverank,garrido2023rankme}) reads 33.6--40.1\% for the
 three wide checkpoints against 55.9--80.3\% for the eight narrow ones. These are descriptors, not
-the rule: filed as predictions before each new checkpoint was scored, each failed on a later one
-(ColSmol, at \csWidth\%, sits inside the crossing band yet certifies like a narrow encoder; the
-bypassed states' top-direction shares fall between both filed thresholds), and no spectral
-threshold we pre-registered separates the groups without exception (artifact).
+the rule: each was filed as a prediction and failed on a later checkpoint (ColSmol, at
+\csWidth\%, sits inside the crossing band yet certifies narrow), and no spectral threshold we
+pre-registered separates the groups without exception (artifact).
 What they do is order tolerance within one construction, along the four ladders of
 \cref{fig:doseresp}.
 
@@ -452,14 +446,13 @@ continuous (\cref{fig:doseresp}): the deficit rises along all four ladders and a
 margin. The rise
 transfers; the filed prediction that the crossings fall in one band does not, nor does strict
 monotonicity (artifact). A prefix moves
-usable width and $d$ together, so refitting PCA-$k$ separates them: on one substrate, at $d=128$
-on the int8 cache, a prefix loses 0.047 at 78.7\% usable width where a refitted PCA loses 0.015 at
-72.4\%. At equal $d$ the spectrum tracks tolerance; at equal spectrum $d$ does not.
+usable width and $d$ together, so refitting PCA-$k$ separates them: at $d=128$ on the int8
+cache, a prefix loses 0.047 at 78.7\% usable width where a refitted PCA loses 0.015 at 72.4\%. At equal $d$ the spectrum tracks tolerance; at equal spectrum $d$ does not.
 
 \begin{figure}[tb]
 \centering
 \includegraphics[width=0.84\linewidth]{figures/fig_doseresp}
-\caption{Narrowing a head-less representation raises its usable width and its $8\times$ binarization deficit together (ViDoRe, 19k pages, 2{,}419 queries). Lines: the three wide checkpoints and NemoRet's 1B sibling (2{,}048-d, ladder only), prefix-truncated to six widths; dotted guides join equal truncation ratios; 4b-v2's ladder leaves the frame, reaching 0.18 at 128-d. Diamonds: ColEmbed reduced by PCA-$k$. Stars: ColModernVBERT, ColSmol and ColPali, heads removed. Shading: ColEmbed's crossing band and the usable widths of native ColNomic, ColQwen and ColPali. Usable width is measured on the int8 cache throughout; ladder deficits use fp16 caches, diamonds and stars int8.}
+\caption{Narrowing a head-less representation raises its usable width and its $8\times$ binarization deficit together (ViDoRe, 19k pages, 2{,}419 queries). Lines: the three wide checkpoints and NemoRet's 1B sibling (2{,}048-d, ladder only), prefix-truncated to six widths; dotted guides join equal truncation ratios; 4b-v2's ladder leaves the frame, reaching 0.18 at 128-d. Diamonds: ColEmbed reduced by PCA-$k$. Stars: ColModernVBERT, ColSmol and ColPali, heads removed. Shading: ColEmbed's crossing band and the usable widths of native ColNomic, ColQwen and ColPali. Usable width is from the int8 cache throughout; ladder deficits from fp16, diamonds and stars from int8.}
 \label{fig:doseresp}
 \end{figure}
 
@@ -471,23 +464,20 @@ under $8\times$ binarization ColModernVBERT's deficit falls from \preCmvbPar{} t
 and ColPali's from \preCpPar{} to \preCpPre{}, below every native wide checkpoint's, and
 ColSmol's from \preCsPar{} to \preCsPre{}, just above them. All three bypassed representations pass the $\delta=0.01$ non-inferiority test on
 2{,}419 queries, with $p$-values smaller than the main battery's Bonferroni cutoff.
-Because these experiments were added after the \battN{}-test family had been fixed, however,
-we report them as post-hoc tests outside that family rather than retroactively changing
-the multiplicity correction. Quality rises to
+Added after the \battN{}-test family was fixed, they are reported as post-hoc tests outside it
+rather than by changing the correction retroactively. Quality rises to
 \preQualLo--\preQualHi\% of the projected parent's, so no reading is taken on a broken retriever,
 and the widest bypassed state, \preWidest{} dimensions, is narrower than every wide checkpoint, so
 nominal width alone does not make a representation wide. Every head-less representation is
-nonetheless wider than every projected one, so we also compare at matched width on one substrate
-(int8): ColEmbed reduced by PCA to 1{,}024 or 512 dimensions and binarized loses \pcaBinKilo{}
-and \pcaBinHalfKilo{}, against \preCmvbPre{} for ColModernVBERT's bypassed 768-dimensional state
-and \preCsPre{} for ColSmol's 960-dimensional one, so a state a head was trained to read
-binarizes about as well as a head-less state of its width; a trained head against an untrained
-bottleneck of the same width is what these data cannot separate (\cref{sec:production}).
+nonetheless wider than every projected one, so we also compare at matched width (int8): ColEmbed
+reduced by PCA to 1{,}024 or 512 dimensions and binarized loses \pcaBinKilo{} and
+\pcaBinHalfKilo{}, against \preCmvbPre{} for ColModernVBERT's bypassed 768-dimensional state and
+\preCsPre{} for ColSmol's 960-dimensional one, so a state a head was trained to read binarizes
+about as well as a head-less state of its width (\cref{sec:production}).
 
-\textbf{Learned projection versus post-hoc compression.} Removing a head costs
-\preBytesLo--\preBytesHi$\times$ the bytes before compression; whether the head is the better
-purchase is answered by the bottom rows of \cref{tab:storage}. Binarized, a hidden state costs $d/8$ bytes per token against 128
-for a 128-dimensional int8 index: ColModernVBERT's bypassed binary index is a quarter smaller than
+\textbf{Learned projection versus post-hoc compression.} Whether the head is the better purchase
+is answered by the bottom rows of \cref{tab:storage}. Binarized, a hidden state costs $d/8$ bytes
+per token against 128 for a 128-dimensional int8 index: ColModernVBERT's bypassed binary index is a quarter smaller than
 the checkpoint's own and scores \headlessCmvbGain{} higher, ColSmol's is \headlessCsPct\% of the bytes at
 \headlessCsGain{} higher (outside the battery), and ColPali's costs twice the bytes for
 \headlessCpGain{}. On two of three checkpoints, then, training's
@@ -495,7 +485,7 @@ bottleneck is beaten on bytes and on quality by a sign code applied to the state
 while the projected index compresses further in turn, to 40--50\% of the bypassed index's bytes at
 lower quality: the two take different points on the frontier. A regime is also no buying guide: only
 ColEmbed's binarized index reaches that frontier, at \storCeBinKB\,KB, while NemoRet's and
-4b-v2's are beaten on bytes and quality by the projected Tomoro-8B's EigQ-h8 at
+4b-v2's are beaten on bytes and quality by the projected Tomoro-8B's bin+8 at
 \storTsEightKB\,KB, which also beats ColNomic's \emph{uncompressed} index (\parCnFullNdcg{} at
 \parCnFullKB\,KB); and the dense bi-encoder's 8-KB index (\denseWide{}) matches or beats four of
 the eight projected checkpoints' certified indexes at 6--13$\times$ fewer bytes
@@ -513,13 +503,17 @@ magnitude bits, not the basis, a Haar-random rotation certifying wherever EigQ-$
 does~\cite{rht2026}; on the wide checkpoints not even magnitude bits help, ResQ-1 losing
 \resqWideLo--\resqWideHi{} \emph{more} than binarization at the same bytes. EigQ postdates our
 data and was not pre-registered: designed on the first three checkpoints, held out on the other
-eight.
+eight. Composition reaches further than any operator alone, and stops at the same place: of the
+\recipeN{} post-hoc recipes in our ledger the most aggressive to certify anywhere is
+pool50$\to$PCA-256$\to$PQ-64, $124\times$, and on the slide corpus only; on ViDoRe it misses the
+margin at \ceStackVidDef{}, and the one step past it we ran, binarizing in place of PQ at
+$\stackBinRatio\times$, was never entered into the battery (supplement).
 
 \section{Does the Regime Transfer Across Corpora?}\label{sec:corpus}
 
 \begin{table}[tb]
 \centering
-\caption{The fixed probe: nDCG@10 deficit of $8\times$ binarization per encoder and corpus, with one-sided upper confidence bounds from inverting the certification test, ordinary (95\%) and Bonferroni-adjusted (adj.); a bound below $\delta=0.01$ certifies at its level. \textbf{Bold} = certified under correction, $^{n}$ = nominal only, $^{\dagger}$ = ledger aggregate, no test (ColNomic's ViDoRe probe predates the battery; it exceeds $\delta$ regardless), -- = not run. Head = projection width; prefix = ColEmbed cut to 128-d. ColEmbed's slide index uses the SDPA kernel, which reproduces its ViDoRe deficit within 0.0001. Reference: the int8 cache, except the fp16 MMDocIR cells of ColPali and the prefix row.}
+\caption{The fixed probe: nDCG@10 deficit of $8\times$ binarization per encoder and corpus, with one-sided upper bounds from inverting the test, ordinary (95\%) and Bonferroni-adjusted (adj.); a bound below $\delta=0.01$ certifies at its level. \textbf{Bold} = certified under correction, $^{n}$ = nominal only, $^{\dagger}$ = ledger aggregate, no test (it exceeds $\delta$ regardless), -- = not run. Head = projection width. Reference: the int8 cache, but fp16 for ColPali's MMDocIR cell and the prefix row.}
 \label{tab:probe}
 \scriptsize\renewcommand{\arraystretch}{0.88}\setlength{\tabcolsep}{2pt}
 % Generated by scripts/r1_gen_probe_table.py (paper-numbers branch) from the battery, the bounds
@@ -539,9 +533,9 @@ regimes in every column: the head-less checkpoints lose \probeWideVidLo{} to \pr
 on ViDoRe, \probeWideMMLo--\probeWideMMHi{} on MMDocIR and \probeWideSlLo--\probeWideSlHi{} on
 slides, the projected ones \probeNarrowVidLo--\probeNarrowVidHi, \probeNarrowMMLo--\probeNarrowMMHi{}
 and \probeNarrowSlLo--\probeNarrowSlHi. The slide column was predicted before a slide was
-embedded: we filed per encoder the verdict counting as success, each head-less checkpoint
-certifying $8\times$ under correction and each projected one failing it, and every binarization
-verdict came out as filed; the EigQ-3 half of the prediction held only in part (supplement).
+embedded: we filed per encoder the verdict counting as success, head-less checkpoints
+certifying $8\times$ under correction and projected ones failing it; every binarization verdict
+came out as filed, the EigQ-3 half of the prediction only in part (supplement).
 
 % Generated by scripts/r1_gen_scale_deficit_table.py (paper-numbers) from the artifact's
 % per-query exports; the former largest-ratio table (tables/cert_scale.tex) now sits in the
@@ -576,14 +570,12 @@ loss: on MMDocIR, with 1{,}658 queries, none of the three head-less checkpoints 
 certificate for the binarization it certifies on ViDoRe, their adjusted bounds reaching the
 margin, nor does 4b-v2 on slides (\cref{tab:probe}, which is why the bounds stand beside the
 verdicts). Between ViDoRe and MMDocIR ten recipes on released checkpoints lose even a nominal
-certificate, three of them pooling, and ColNomic's corrected EigQ-2 drops from $4\times$ to
-$2.7\times$; pooling aside, every recipe certified at 19k with a deficit of at most \bufferB{}
+certificate; pooling aside, every recipe certified at 19k with a deficit of at most \bufferB{}
 stays at least nominally certified on MMDocIR and at 150k. A deployment therefore certifies per
-checkpoint and corpus. What was fitted matters too: fitting a transform on one corpus and scoring
-on the other, ViDoRe against slides both ways within a pre-registered $\pm0.006$ band, the
-rotation transfers (\xfitRotOut{} of \xfitRotN{} PCA-$k$ pairs leave the band), a codebook fitted
-after it does not (\xfitCbOut{} of \xfitCbN{} pairs, by up to 0.014), and EigQ moves with the code
-(\xfitEqThreeOut{} of \xfitEqThreeN{} EigQ-3 pairs against \xfitEqOneOut{} at one bit; artifact).
+checkpoint and corpus. What was fitted matters too: fitting a transform on one corpus and
+scoring on the other, ViDoRe against slides both ways within a pre-registered $\pm0.006$ band,
+the rotation transfers, a codebook fitted after it does not, and EigQ moves with the code at one
+bit (artifact).
 A fitted basis ships with the recipe; a codebook, and at one bit the code, can stay
 corpus-specific.
 
@@ -600,39 +592,41 @@ binarized at $8\times$: it lost at most 0.004 in every setting tested. A project
 certifies \storNarrowRatioLo--\storNarrowRatioHi$\times$ at most, under EigQ or residual
 quantization, not the standard operators, and re-embedding it without the head and binarizing is
 worth a trial: on two of three checkpoints it beat the shipped index on bytes and quality. Then
-compare encoders on quality at the final bytes per page (\cref{tab:storage}), where no ratio
-predicts the order and the 8-KB dense index is the floor. The rest is guidance from our settings,
-not a rule: certify per checkpoint; ship the recipe and its basis with the weights;
-re-certify on a new corpus and after tenfold growth, pooling first, then any recipe whose deficit
-exceeded \bufferB{} or carries a corpus-fitted codebook. Certify the recipe, not the operator:
-both our operator-level predictions failed (\cref{sec:checkpoint}).
+compare encoders on quality at the final bytes per page (\cref{tab:storage}), where the 8-KB
+dense index is the floor. The rest is guidance from our settings,
+not a rule: certify per checkpoint; re-certify on a new corpus and after tenfold growth,
+pooling first, then any recipe whose deficit exceeded \bufferB{} or carries a corpus-fitted
+codebook. Certify the recipe, not the operator: both our operator-level predictions failed
+(\cref{sec:checkpoint}).
+
+\textbf{What a provider can do.} A head is a compression decision made for the user, and not
+always the better one: on two of three checkpoints, binarizing the state the head reads beat the
+shipped index on bytes \emph{and} quality. Publish the fan-in, or the head-less representation
+beside the projected one; ship the fitted basis with the weights, since the rotation transfers
+across corpora and the codebook does not; and quote bytes per page at a quality, not a width or
+a ratio, neither of which orders the result.
 
 \textbf{Limitations.}
-Past 40k pages the 92-query sweep covers only ColNomic and the high-power set only ColEmbed,
-ColNomic and ColQwen; the sweep uses English queries and changes
-distractor domain as it grows; outside the battery, ColNomic's EigQ-3 deficit stays below
-\langWorst{} on ViDoRe's translated queries and re-embedding ColEmbed moves no headline
-certificate (artifact). All three native wide checkpoints are NVIDIA's, the only vendor we know
+Past 40k pages the 92-query sweep covers only ColNomic (\cref{tab:scale}); it uses English
+queries and changes distractor domain as it grows, though ColNomic's EigQ-3 deficit stays below
+\langWorst{} on ViDoRe's translated queries (artifact). All three native wide checkpoints are NVIDIA's, the only vendor we know
 shipping head-less ones, though removing the head reproduces the regime shift in three other
 vendors' lineages. We stop at 150{,}000 pages and exhaustive scoring and claim nothing
 for million-document collections or approximate
 retrieval~\cite{dhulipala2024muvera,dessert2023,lemur2026}; all operators are post-hoc and vary no
 tokenizer or page resolution; training-time alternatives are out of
 scope~\cite{kusupati2022matryoshka,mmmatryoshka2026,crisp2025}.
-All results are conditional on the available relevance judgments; missing labels, particularly
-near-duplicate slides, may bias the differences. Width and head are confounded across
-released checkpoints: \cref{sec:checkpoint}'s matched-width and equal-spectrum comparisons
-separate spectrum from width, not a trained head from an untrained bottleneck of equal width,
-and we never retrain under other projection objectives, so we cannot say that post-hoc
-compression beats learned projections, nor do we test the mechanism, e.g.\ by
+All results are conditional on the available relevance judgments. Width and head are confounded across
+released checkpoints: \cref{sec:checkpoint} separates spectrum from width, not a trained head
+from an untrained bottleneck of equal width. We never retrain, so we cannot say post-hoc
+compression beats learned projections, and we do not test the mechanism directly, e.g.\ by
 removing the mean direction before binarizing.
 
 \textbf{Conclusion.}
-Projection heads and post-hoc compression both reduce one late-interaction index,
-and changing the bottleneck moves a checkpoint between them. Loss under a fixed probe is more
-stable across corpora and sizes than checkpoints, while exact certificates stay
-corpus- and recipe-dependent: each is evidence of a mean loss below one nDCG@10 point, not a
-failure to detect one.
+Projection heads and post-hoc compression reduce the same index, and changing the
+bottleneck moves a checkpoint between regimes. Loss under a fixed probe varies less across
+corpora and sizes than across checkpoints; exact certificates stay corpus- and recipe-dependent,
+each evidence of a mean loss below one nDCG@10 point, not a failure to detect one.
 
 \bibliographystyle{splncs04}
 \bibliography{refs}

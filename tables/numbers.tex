@@ -93,6 +93,20 @@
 % --- sourced and verified, but currently unused in the prose (kept, not deleted) ---
 % nemotron-colembed-v2-8b/vidore_v3/all, stack-pool50-pca256-m64 0.62268 (25.2 KB/page).
 \newcommand{\ceStackWide}{0.623}
+% Its deficit on that tier, which is what Sec. 5 quotes for the 124x composition: full 0.63492
+% minus stack-pool50-pca256-m64 0.62268 = 0.01224, above the margin, so the recipe is refused on
+% ViDoRe and certified under correction only on the slide corpus (tables/cert_cross.tex).
+\newcommand{\ceStackVidDef}{0.012}
+% Distinct post-hoc compression recipes in runs/r1_frontier.csv, excluding the uncompressed
+% reference, the dense/rerank baselines and the FDE family that was cut from the paper: 44, of
+% which 21 are compositions. The compositions were swept on the three checkpoints that carry the
+% corpus sweep (ColEmbed 15, ColNomic 8, ColQwen 7) plus one on ColPali.
+\newcommand{\recipeN}{44}
+\newcommand{\recipeComposedN}{21}
+% The most aggressive composition run on any checkpoint: ColEmbed, pool50 -> PCA-256 ->
+% binarization, 11.9 KB/page against the 3,050.5 KB native int8 index = 256x. It was never
+% entered into the battery, so it carries no verdict; the sweep tier has it losing 0.016.
+\newcommand{\stackBinRatio}{256}
 % qwen3-vl-embedding-8b/vidore_v3/wide19k/s0, dense 0.59000.
 \newcommand{\denseWide}{0.590}
 % vidore_v3/19000/s0, dense_rerank 0.70448 (92-query deep ladder).
@@ -234,6 +248,15 @@
 % CPU full/bin: ColEmbed 2073/100 = 21x, NemoRet 3804/170 = 22x, 4b-v2 1285/77 = 17x faster.
 \newcommand{\latGpuSlow}{two to four}
 \newcommand{\latCpuFast}{17--22}
+% Exhaustive FULL-PRECISION scoring at those same 500 pages, GPU medians from the same files:
+% 4b-v2 4.0, ColEmbed 5.4, NemoRet 9.0 ms. Section 2 contrasts it with the reranker below.
+\newcommand{\latFullGpu}{4--9}
+% Cross-encoder reranking cost, MEASURED, not estimated: scripts/rerank_budget.py's
+% MS_PER_PAIR, qwen3-vl-reranker-8b on an L40S, 356.62 ms per (query, page) pair seeing the
+% page image (252.42 ms seeing text). Depth 20 is the reranked block, so 20 x 356.62 = 7.13 s
+% per query; the quality it buys is \rerankWide. Rounded to three and two significant figures.
+\newcommand{\rerankPerPair}{357}
+\newcommand{\rerankPerQuery}{7.1}
 % Unrotated control uq-b on ColNomic (C30, aggregate; battery cells wide19k/uq2,uq3 and mmdocir/uq2,uq3):
 % uq-3 -0.0002 / +0.0012, uq-2 +0.0023 / +0.0046, uq-1 +0.0121 / +0.0195 (ViDoRe / MMDocIR);
 % EigQ-3 +0.0009 / -0.0017, EigQ-2 +0.0032 / +0.0072, EigQ-1 +0.0061 / +0.0147.
