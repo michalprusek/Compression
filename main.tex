@@ -199,7 +199,7 @@ mean loss falls below it~\cite{sakai2025equiv,schuirmann1987tost} (\cref{sec:cer
 \begin{figure}[b]
 \centering
 \includegraphics[width=0.84\linewidth]{figures/fig_frontier}
-\caption{Storage efficiency on ViDoRe (19k pages, 2{,}419 queries): each checkpoint's index from its native int8 form (hollow) to the smallest index certified under correction (filled; \cref{tab:storage}), with that index's nDCG@10 at the right. Dotted paths: ColPali, ColModernVBERT and ColSmol re-embedded without their heads (circle) and binarized (star), whose nDCG@10 is the second value. Bottom row: the dense bi-encoder Qwen3-VL-Embedding-8B, one vector per page.}
+\caption{Quality against index size on ViDoRe (19k pages, 2{,}419 queries); up and to the left is better. Each checkpoint runs from its native int8 index (hollow) to the smallest index certified under correction (filled; \cref{tab:storage}), circles head-less and squares projected. Stars: ColPali, ColModernVBERT and ColSmol re-embedded without their heads and binarized. Diamond: the dense bi-encoder Qwen3-VL-Embedding-8B, one vector per page. Dashed: the frontier, which 3 of the 26 indexes plotted reach. \Cref{tab:storage} names every point.}
 \label{fig:frontier}
 \end{figure}
 
