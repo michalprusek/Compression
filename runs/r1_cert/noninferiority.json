@@ -781,219 +781,363 @@
  },
  "cp-mmdocir/eq1": {
   "n": 1658,
-  "mean_deficit": 0.026500437117146135,
+  "mean_deficit": 0.029287325693606755,
   "margin": 0.01,
-  "p": 0.999980000199998,
+  "p": 1.0,
   "certified": false,
-  "run_dir": "20260728-102025_colpali-v1.3_mmdocir_image_r1_all_s0_eq1",
-  "hits": 99998,
-  "hits_source": "read off the shipped p; export recount agrees",
+  "run_dir": "20260930-174822_colpali-v1.3-int8_mmdocir_image_r1_all_s0_eq1",
+  "hits": 100000,
+  "hits_source": "counted from the int8 per-query export (runs/r1_cert/per_query), 2026-09-30",
   "p_floored": 0.99998,
-  "n_perm": 100000
+  "n_perm": 100000,
+  "substrate": "int8 (converted from fp16 2026-09-30)",
+  "fp16_previous": {
+   "mean_deficit": 0.026500437117146135,
+   "p": 0.999980000199998,
+   "hits": 99998,
+   "certified": false,
+   "run_dir": "20260728-102025_colpali-v1.3_mmdocir_image_r1_all_s0_eq1"
+  }
  },
  "cp-mmdocir/eq2": {
   "n": 1658,
-  "mean_deficit": 0.003030958955633893,
+  "mean_deficit": 0.0017384264173703255,
   "margin": 0.01,
-  "p": 0.0019299807001929982,
+  "p": 0.00034999650003499967,
   "certified": true,
-  "run_dir": "20260728-102025_colpali-v1.3_mmdocir_image_r1_all_s0_eq2",
-  "hits": 192,
-  "hits_source": "read off the shipped p; export recount agrees",
+  "run_dir": "20260930-174822_colpali-v1.3-int8_mmdocir_image_r1_all_s0_eq2",
+  "hits": 34,
+  "hits_source": "counted from the int8 per-query export (runs/r1_cert/per_query), 2026-09-30",
   "p_floored": 0.00192,
-  "n_perm": 100000
+  "n_perm": 100000,
+  "substrate": "int8 (converted from fp16 2026-09-30)",
+  "fp16_previous": {
+   "mean_deficit": 0.003030958955633893,
+   "p": 0.0019299807001929982,
+   "hits": 192,
+   "certified": true,
+   "run_dir": "20260728-102025_colpali-v1.3_mmdocir_image_r1_all_s0_eq2"
+  }
  },
  "cp-mmdocir/eq3": {
   "n": 1658,
-  "mean_deficit": 0.003438022429255997,
+  "mean_deficit": 0.003196727985524728,
   "margin": 0.01,
-  "p": 0.00014999850001499985,
+  "p": 0.00011999880001199988,
   "certified": true,
-  "run_dir": "20260728-102025_colpali-v1.3_mmdocir_image_r1_all_s0_eq3",
-  "hits": 14,
-  "hits_source": "read off the shipped p; export recount agrees",
+  "run_dir": "20260930-174822_colpali-v1.3-int8_mmdocir_image_r1_all_s0_eq3",
+  "hits": 11,
+  "hits_source": "counted from the int8 per-query export (runs/r1_cert/per_query), 2026-09-30",
   "p_floored": 0.00014,
-  "n_perm": 100000
+  "n_perm": 100000,
+  "substrate": "int8 (converted from fp16 2026-09-30)",
+  "fp16_previous": {
+   "mean_deficit": 0.003438022429255997,
+   "p": 0.00014999850001499985,
+   "hits": 14,
+   "certified": true,
+   "run_dir": "20260728-102025_colpali-v1.3_mmdocir_image_r1_all_s0_eq3"
+  }
  },
  "cp-mmdocir/ss8": {
   "n": 1658,
-  "mean_deficit": 0.01425552163695134,
+  "mean_deficit": 0.016363780458383593,
   "margin": 0.01,
-  "p": 0.8940710592894071,
+  "p": 0.967080329196708,
   "certified": false,
-  "run_dir": "20260728-102025_colpali-v1.3_mmdocir_image_r1_all_s0_ss8",
-  "hits": 89407,
-  "hits_source": "read off the shipped p; export recount agrees",
+  "run_dir": "20260930-174822_colpali-v1.3-int8_mmdocir_image_r1_all_s0_ss8",
+  "hits": 96708,
+  "hits_source": "counted from the int8 per-query export (runs/r1_cert/per_query), 2026-09-30",
   "p_floored": 0.89407,
-  "n_perm": 100000
+  "n_perm": 100000,
+  "substrate": "int8 (converted from fp16 2026-09-30)",
+  "fp16_previous": {
+   "mean_deficit": 0.01425552163695134,
+   "p": 0.8940710592894071,
+   "hits": 89407,
+   "certified": false,
+   "run_dir": "20260728-102025_colpali-v1.3_mmdocir_image_r1_all_s0_ss8"
+  }
  },
  "cp-mmdocir/ss16": {
   "n": 1658,
-  "mean_deficit": 0.015725819664537725,
+  "mean_deficit": 0.01628094873341375,
   "margin": 0.01,
-  "p": 0.966540334596654,
+  "p": 0.978280217197828,
   "certified": false,
-  "run_dir": "20260728-102025_colpali-v1.3_mmdocir_image_r1_all_s0_ss16",
-  "hits": 96654,
-  "hits_source": "read off the shipped p; export recount agrees",
+  "run_dir": "20260930-174822_colpali-v1.3-int8_mmdocir_image_r1_all_s0_ss16",
+  "hits": 97828,
+  "hits_source": "counted from the int8 per-query export (runs/r1_cert/per_query), 2026-09-30",
   "p_floored": 0.96654,
-  "n_perm": 100000
+  "n_perm": 100000,
+  "substrate": "int8 (converted from fp16 2026-09-30)",
+  "fp16_previous": {
+   "mean_deficit": 0.015725819664537725,
+   "p": 0.966540334596654,
+   "hits": 96654,
+   "certified": false,
+   "run_dir": "20260728-102025_colpali-v1.3_mmdocir_image_r1_all_s0_ss16"
+  }
  },
  "cp-mmdocir/ss32": {
   "n": 1658,
-  "mean_deficit": 0.01307820401467198,
+  "mean_deficit": 0.011740109770808204,
   "margin": 0.01,
-  "p": 0.893471065289347,
+  "p": 0.7614823851761482,
   "certified": false,
-  "run_dir": "20260728-102025_colpali-v1.3_mmdocir_image_r1_all_s0_ss32",
-  "hits": 89347,
-  "hits_source": "read off the shipped p; export recount agrees",
+  "run_dir": "20260930-174822_colpali-v1.3-int8_mmdocir_image_r1_all_s0_ss32",
+  "hits": 76148,
+  "hits_source": "counted from the int8 per-query export (runs/r1_cert/per_query), 2026-09-30",
   "p_floored": 0.89347,
-  "n_perm": 100000
+  "n_perm": 100000,
+  "substrate": "int8 (converted from fp16 2026-09-30)",
+  "fp16_previous": {
+   "mean_deficit": 0.01307820401467198,
+   "p": 0.893471065289347,
+   "hits": 89347,
+   "certified": false,
+   "run_dir": "20260728-102025_colpali-v1.3_mmdocir_image_r1_all_s0_ss32"
+  }
  },
  "cp-mmdocir/bin": {
   "n": 1658,
-  "mean_deficit": 0.020918110833437434,
+  "mean_deficit": 0.02542505126658625,
   "margin": 0.01,
-  "p": 0.998980010199898,
+  "p": 0.999980000199998,
   "certified": false,
-  "run_dir": "20260728-100948_colpali-v1.3_mmdocir_image_r1_all_s0_bin",
-  "hits": 99898,
-  "hits_source": "read off the shipped p; export recount agrees",
+  "run_dir": "20260930-171034_colpali-v1.3-int8_mmdocir_image_r1_all_s0_bin",
+  "hits": 99998,
+  "hits_source": "counted from the int8 per-query export (runs/r1_cert/per_query), 2026-09-30",
   "p_floored": 0.99898,
-  "n_perm": 100000
+  "n_perm": 100000,
+  "substrate": "int8 (converted from fp16 2026-09-30)",
+  "fp16_previous": {
+   "mean_deficit": 0.020918110833437434,
+   "p": 0.998980010199898,
+   "hits": 99898,
+   "certified": false,
+   "run_dir": "20260728-100948_colpali-v1.3_mmdocir_image_r1_all_s0_bin"
+  }
  },
  "cp-mmdocir/pool50": {
   "n": 1658,
-  "mean_deficit": 0.004838228893715432,
+  "mean_deficit": 0.004426051266586249,
   "margin": 0.01,
-  "p": 0.012629873701262987,
+  "p": 0.006359936400635994,
   "certified": true,
-  "run_dir": "20260728-100948_colpali-v1.3_mmdocir_image_r1_all_s0_pool50",
-  "hits": 1262,
-  "hits_source": "read off the shipped p; export recount agrees",
+  "run_dir": "20260930-171034_colpali-v1.3-int8_mmdocir_image_r1_all_s0_pool50",
+  "hits": 635,
+  "hits_source": "counted from the int8 per-query export (runs/r1_cert/per_query), 2026-09-30",
   "p_floored": 0.01262,
-  "n_perm": 100000
+  "n_perm": 100000,
+  "substrate": "int8 (converted from fp16 2026-09-30)",
+  "fp16_previous": {
+   "mean_deficit": 0.004838228893715432,
+   "p": 0.012629873701262987,
+   "hits": 1262,
+   "certified": true,
+   "run_dir": "20260728-100948_colpali-v1.3_mmdocir_image_r1_all_s0_pool50"
+  }
  },
  "cp-mmdocir/pcapq64m16": {
   "n": 1658,
-  "mean_deficit": 0.026368698537184695,
+  "mean_deficit": 0.020254977683956572,
   "margin": 0.01,
-  "p": 1.0,
+  "p": 0.99880001199988,
   "certified": false,
-  "run_dir": "20260728-100948_colpali-v1.3_mmdocir_image_r1_all_s0_pcapq64m16",
-  "hits": 100000,
-  "hits_source": "read off the shipped p; export recount agrees",
+  "run_dir": "20260930-171034_colpali-v1.3-int8_mmdocir_image_r1_all_s0_pcapq64m16",
+  "hits": 99880,
+  "hits_source": "counted from the int8 per-query export (runs/r1_cert/per_query), 2026-09-30",
   "p_floored": 1.0,
-  "n_perm": 100000
+  "n_perm": 100000,
+  "substrate": "int8 (converted from fp16 2026-09-30)",
+  "fp16_previous": {
+   "mean_deficit": 0.026368698537184695,
+   "p": 1.0,
+   "hits": 100000,
+   "certified": false,
+   "run_dir": "20260728-100948_colpali-v1.3_mmdocir_image_r1_all_s0_pcapq64m16"
+  }
  },
  "d128-mmdocir/eq1": {
   "n": 1658,
-  "mean_deficit": 0.059018430536932745,
+  "mean_deficit": 0.05527853618817853,
   "margin": 0.01,
   "p": 1.0,
   "certified": false,
-  "run_dir": "20260728-095052_nemotron-colembed-v2-8b-d128_mmdocir_image_r1_all_s0_eq1",
+  "run_dir": "20260930-185630_nemotron-colembed-v2-8b-d128-int8_mmdocir_image_r1_all_s0_eq1",
   "hits": 100000,
-  "hits_source": "read off the shipped p; export recount agrees",
+  "hits_source": "counted from the int8 per-query export (runs/r1_cert/per_query), 2026-09-30",
   "p_floored": 1.0,
-  "n_perm": 100000
+  "n_perm": 100000,
+  "substrate": "int8 (converted from fp16 2026-09-30)",
+  "fp16_previous": {
+   "mean_deficit": 0.059018430536932745,
+   "p": 1.0,
+   "hits": 100000,
+   "certified": false,
+   "run_dir": "20260728-095052_nemotron-colembed-v2-8b-d128_mmdocir_image_r1_all_s0_eq1"
+  }
  },
  "d128-mmdocir/eq2": {
   "n": 1658,
-  "mean_deficit": 0.021165306001475634,
+  "mean_deficit": 0.022819902895054284,
   "margin": 0.01,
-  "p": 0.999680003199968,
+  "p": 1.0,
   "certified": false,
-  "run_dir": "20260728-095052_nemotron-colembed-v2-8b-d128_mmdocir_image_r1_all_s0_eq2",
-  "hits": 99968,
-  "hits_source": "read off the shipped p; export recount agrees",
+  "run_dir": "20260930-185630_nemotron-colembed-v2-8b-d128-int8_mmdocir_image_r1_all_s0_eq2",
+  "hits": 100000,
+  "hits_source": "counted from the int8 per-query export (runs/r1_cert/per_query), 2026-09-30",
   "p_floored": 0.99968,
-  "n_perm": 100000
+  "n_perm": 100000,
+  "substrate": "int8 (converted from fp16 2026-09-30)",
+  "fp16_previous": {
+   "mean_deficit": 0.021165306001475634,
+   "p": 0.999680003199968,
+   "hits": 99968,
+   "certified": false,
+   "run_dir": "20260728-095052_nemotron-colembed-v2-8b-d128_mmdocir_image_r1_all_s0_eq2"
+  }
  },
  "d128-mmdocir/eq3": {
   "n": 1658,
-  "mean_deficit": 0.006749684920057666,
+  "mean_deficit": 0.0038807255729794935,
   "margin": 0.01,
-  "p": 0.06473935260647394,
-  "certified": false,
-  "run_dir": "20260728-095052_nemotron-colembed-v2-8b-d128_mmdocir_image_r1_all_s0_eq3",
-  "hits": 6473,
-  "hits_source": "read off the shipped p; export recount agrees",
+  "p": 0.002059979400205998,
+  "certified": true,
+  "run_dir": "20260930-185630_nemotron-colembed-v2-8b-d128-int8_mmdocir_image_r1_all_s0_eq3",
+  "hits": 205,
+  "hits_source": "counted from the int8 per-query export (runs/r1_cert/per_query), 2026-09-30",
   "p_floored": 0.06473,
-  "n_perm": 100000
+  "n_perm": 100000,
+  "substrate": "int8 (converted from fp16 2026-09-30)",
+  "fp16_previous": {
+   "mean_deficit": 0.006749684920057666,
+   "p": 0.06473935260647394,
+   "hits": 6473,
+   "certified": false,
+   "run_dir": "20260728-095052_nemotron-colembed-v2-8b-d128_mmdocir_image_r1_all_s0_eq3"
+  }
  },
  "d128-mmdocir/ss8": {
   "n": 1658,
-  "mean_deficit": 0.049929525019951966,
+  "mean_deficit": 0.04999929191797346,
   "margin": 0.01,
   "p": 1.0,
   "certified": false,
-  "run_dir": "20260728-095052_nemotron-colembed-v2-8b-d128_mmdocir_image_r1_all_s0_ss8",
+  "run_dir": "20260930-185630_nemotron-colembed-v2-8b-d128-int8_mmdocir_image_r1_all_s0_ss8",
   "hits": 100000,
-  "hits_source": "read off the shipped p; export recount agrees",
+  "hits_source": "counted from the int8 per-query export (runs/r1_cert/per_query), 2026-09-30",
   "p_floored": 1.0,
-  "n_perm": 100000
+  "n_perm": 100000,
+  "substrate": "int8 (converted from fp16 2026-09-30)",
+  "fp16_previous": {
+   "mean_deficit": 0.049929525019951966,
+   "p": 1.0,
+   "hits": 100000,
+   "certified": false,
+   "run_dir": "20260728-095052_nemotron-colembed-v2-8b-d128_mmdocir_image_r1_all_s0_ss8"
+  }
  },
  "d128-mmdocir/ss16": {
   "n": 1658,
-  "mean_deficit": 0.040244694317968746,
+  "mean_deficit": 0.03929593425814234,
   "margin": 0.01,
   "p": 1.0,
   "certified": false,
-  "run_dir": "20260728-095052_nemotron-colembed-v2-8b-d128_mmdocir_image_r1_all_s0_ss16",
+  "run_dir": "20260930-185630_nemotron-colembed-v2-8b-d128-int8_mmdocir_image_r1_all_s0_ss16",
   "hits": 100000,
-  "hits_source": "read off the shipped p; export recount agrees",
+  "hits_source": "counted from the int8 per-query export (runs/r1_cert/per_query), 2026-09-30",
   "p_floored": 1.0,
-  "n_perm": 100000
+  "n_perm": 100000,
+  "substrate": "int8 (converted from fp16 2026-09-30)",
+  "fp16_previous": {
+   "mean_deficit": 0.040244694317968746,
+   "p": 1.0,
+   "hits": 100000,
+   "certified": false,
+   "run_dir": "20260728-095052_nemotron-colembed-v2-8b-d128_mmdocir_image_r1_all_s0_ss16"
+  }
  },
  "d128-mmdocir/ss32": {
   "n": 1658,
-  "mean_deficit": 0.021606333090829405,
+  "mean_deficit": 0.021637158624849218,
   "margin": 0.01,
-  "p": 0.999770002299977,
+  "p": 0.999780002199978,
   "certified": false,
-  "run_dir": "20260728-095052_nemotron-colembed-v2-8b-d128_mmdocir_image_r1_all_s0_ss32",
-  "hits": 99977,
-  "hits_source": "read off the shipped p; export recount agrees",
+  "run_dir": "20260930-185630_nemotron-colembed-v2-8b-d128-int8_mmdocir_image_r1_all_s0_ss32",
+  "hits": 99978,
+  "hits_source": "counted from the int8 per-query export (runs/r1_cert/per_query), 2026-09-30",
   "p_floored": 0.99977,
-  "n_perm": 100000
+  "n_perm": 100000,
+  "substrate": "int8 (converted from fp16 2026-09-30)",
+  "fp16_previous": {
+   "mean_deficit": 0.021606333090829405,
+   "p": 0.999770002299977,
+   "hits": 99977,
+   "certified": false,
+   "run_dir": "20260728-095052_nemotron-colembed-v2-8b-d128_mmdocir_image_r1_all_s0_ss32"
+  }
  },
  "d128-mmdocir/bin": {
   "n": 1658,
-  "mean_deficit": 0.05994607707604843,
+  "mean_deficit": 0.062326851025331725,
   "margin": 0.01,
   "p": 1.0,
   "certified": false,
-  "run_dir": "20260728-093802_nemotron-colembed-v2-8b-d128_mmdocir_image_r1_all_s0_bin",
+  "run_dir": "20260930-182259_nemotron-colembed-v2-8b-d128-int8_mmdocir_image_r1_all_s0_bin",
   "hits": 100000,
-  "hits_source": "read off the shipped p; export recount agrees",
+  "hits_source": "counted from the int8 per-query export (runs/r1_cert/per_query), 2026-09-30",
   "p_floored": 1.0,
-  "n_perm": 100000
+  "n_perm": 100000,
+  "substrate": "int8 (converted from fp16 2026-09-30)",
+  "fp16_previous": {
+   "mean_deficit": 0.05994607707604843,
+   "p": 1.0,
+   "hits": 100000,
+   "certified": false,
+   "run_dir": "20260728-093802_nemotron-colembed-v2-8b-d128_mmdocir_image_r1_all_s0_bin"
+  }
  },
  "d128-mmdocir/pool50": {
   "n": 1658,
-  "mean_deficit": 0.005676577168202642,
+  "mean_deficit": 0.0055125566948130275,
   "margin": 0.01,
-  "p": 0.015109848901510984,
+  "p": 0.010949890501094989,
   "certified": true,
-  "run_dir": "20260728-093802_nemotron-colembed-v2-8b-d128_mmdocir_image_r1_all_s0_pool50",
-  "hits": 1510,
-  "hits_source": "read off the shipped p; export recount agrees",
+  "run_dir": "20260930-182259_nemotron-colembed-v2-8b-d128-int8_mmdocir_image_r1_all_s0_pool50",
+  "hits": 1094,
+  "hits_source": "counted from the int8 per-query export (runs/r1_cert/per_query), 2026-09-30",
   "p_floored": 0.0151,
-  "n_perm": 100000
+  "n_perm": 100000,
+  "substrate": "int8 (converted from fp16 2026-09-30)",
+  "fp16_previous": {
+   "mean_deficit": 0.005676577168202642,
+   "p": 0.015109848901510984,
+   "hits": 1510,
+   "certified": true,
+   "run_dir": "20260728-093802_nemotron-colembed-v2-8b-d128_mmdocir_image_r1_all_s0_pool50"
+  }
  },
  "d128-mmdocir/pcapq64m16": {
   "n": 1658,
-  "mean_deficit": 0.07276346171585087,
+  "mean_deficit": 0.0696423287092883,
   "margin": 0.01,
   "p": 1.0,
   "certified": false,
-  "run_dir": "20260728-093802_nemotron-colembed-v2-8b-d128_mmdocir_image_r1_all_s0_pcapq64m16",
+  "run_dir": "20260930-182259_nemotron-colembed-v2-8b-d128-int8_mmdocir_image_r1_all_s0_pcapq64m16",
   "hits": 100000,
-  "hits_source": "read off the shipped p; export recount agrees",
+  "hits_source": "counted from the int8 per-query export (runs/r1_cert/per_query), 2026-09-30",
   "p_floored": 1.0,
-  "n_perm": 100000
+  "n_perm": 100000,
+  "substrate": "int8 (converted from fp16 2026-09-30)",
+  "fp16_previous": {
+   "mean_deficit": 0.07276346171585087,
+   "p": 1.0,
+   "hits": 100000,
+   "certified": false,
+   "run_dir": "20260728-093802_nemotron-colembed-v2-8b-d128_mmdocir_image_r1_all_s0_pcapq64m16"
+  }
  },
  "ce-19k/bin": {
   "n": 2419,
