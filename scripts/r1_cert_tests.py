@@ -1,6 +1,6 @@
 """Archive the R1 certification evidence as JSON: one record per (corpus, method)
 non-inferiority test (margin 0.01, sign-flip permutation of margin-shifted paired
-per-query differences; 10^4 flips by default, BENCH_CERT_NPERM overrides and the archived
+per-query differences, p = (hits + 1) / (n_perm + 1); 10^4 flips by default, BENCH_CERT_NPERM overrides and the archived
 battery was built at 10^5) plus deep-ladder scale-interaction slopes
 (per-query OLS on log2 size, Student-t Upper95, within-query permutation p) for the
 new operators. Written to runs/r1_cert/*.json so certificates cited in the paper are
@@ -56,6 +56,38 @@ def per_query(pattern):
     return d, dict(zip(list(rd.keys()), evaluate(q, Run(rd), "ndcg@10", return_mean=False)))
 
 
+def perm_p(hits, n_perm):
+    """Monte-Carlo permutation p-value, (hits + 1) / (n_perm + 1) (Phipson & Smyth 2010).
+
+    The observed labelling is itself one of the equally likely sign patterns, so it is counted
+    in both the numerator and the denominator. The earlier estimator, max(hits / n_perm,
+    1 / n_perm), is anti-conservative: it maps hits = 0 and hits = 1 to the same p and, at the
+    Bonferroni threshold 0.05/344 with 10^5 flips, certified a cell with 14 hits that the exact
+    estimator refuses. Every permutation p in the study goes through this one function.
+    """
+    return (int(hits) + 1) / (int(n_perm) + 1)
+
+
+def signflip_hits(dd, margin, n_perm, seed=0, chunk=10_000):
+    """Number of sign patterns whose mean is <= the observed margin-shifted mean.
+
+    Draws exactly the stream `np.random.default_rng(seed).choice([-1, 1], size=(n_perm, n))`
+    would, in row chunks (numpy's bounded-integer stream is row-order invariant; pinned by
+    tests/test_cert_spec.py), so the counts match the battery built with the one-shot matrix
+    while holding 10^5 x 2,419 flips as int8 chunks instead of a 1.9 GB int64 array.
+    """
+    sh = np.asarray(dd, dtype=float) - margin
+    a, obs = np.abs(sh), sh.mean()
+    rng = np.random.default_rng(seed)
+    hits, done = 0, 0
+    while done < n_perm:
+        c = min(chunk, n_perm - done)
+        f = rng.choice(np.array([-1, 1], dtype=np.int8), size=(c, len(sh)))
+        hits += int(((f * a).mean(axis=1) <= obs).sum())
+        done += c
+    return hits
+
+
 def noninferiority(full, method, margin=0.01, n_perm=None, seed=0):
     # Resolution matters at the tail: with B flips a floored p is bounded above by roughly 3/B,
     # so B = 1e4 gives 3e-4 against a Bonferroni threshold of 0.05/107 = 4.7e-4 -- it clears,
@@ -77,12 +109,12 @@ def noninferiority(full, method, margin=0.01, n_perm=None, seed=0):
                 "p": 1.0, "certified": False,
                 "refused": f"only {len(cm)} paired queries, need {MIN_N}"}
     dd = np.array([full[u] - method[u] for u in cm])
-    sh = dd - margin
-    rng = np.random.default_rng(seed)
-    flips = rng.choice([-1, 1], size=(n_perm, len(dd)))
-    p = max(float(((flips * np.abs(sh)).mean(axis=1) <= sh.mean()).mean()), 1.0 / n_perm)
+    hits = signflip_hits(dd, margin, n_perm, seed=seed)
+    p = perm_p(hits, n_perm)
+    # `hits` and `n_perm` are stored so every p in the artifact can be re-derived under any
+    # estimator; the old floored p threw the count away at hits in {0, 1}.
     return {"n": len(cm), "mean_deficit": float(dd.mean()), "margin": margin,
-            "p": p, "certified": bool(p < 0.05)}
+            "hits": hits, "n_perm": n_perm, "p": p, "certified": bool(p < 0.05)}
 
 
 # How many distractor draws each deep-ladder point carries. Points to 19k were run with three;
@@ -153,7 +185,7 @@ def ladder_slopes(model, method, points=(500, 2000, 8000, 19000), seeds=("s0", "
     for i in range(10_000):
         yp = np.take_along_axis(y, rng.permuted(np.tile(np.arange(len(points)), (n, 1)), axis=1), axis=1)
         perm[i] = ((yp * xc).sum(axis=1) / (xc ** 2).sum()).mean()
-    p = max(float((np.abs(perm) >= abs(obs)).mean()), 1e-4)
+    p = perm_p(int((np.abs(perm) >= abs(obs)).sum()), len(perm))
     t_p = float(stats.ttest_1samp(slopes, 0.0).pvalue)
     w_p = float(stats.wilcoxon(slopes).pvalue)
     return {"n_queries": n, "slope": mean, "upper95": upper95, "perm_p": p,
@@ -480,12 +512,13 @@ def main():
     # silently, because every verdict still looks reasonable. It happened once. Downstream
     # readers can now check rather than assume.
     n_perm = int(os.environ.get("BENCH_CERT_NPERM", 10_000))
-    cert["_meta"] = {"n_perm": n_perm, "p_floor": 1.0 / n_perm, "n_tests": len(cert)}
+    cert["_meta"] = {"n_perm": n_perm, "p_floor": perm_p(0, n_perm), "n_tests": len(cert),
+                     "p_estimator": "(hits + 1) / (n_perm + 1)"}
     # An export run may use a small n_perm to be quick; it must not overwrite the shipped
     # battery, which the paper quotes at 1e5.
     target = (export_dir / "noninferiority_export_run.json") if export_dir else (out / "noninferiority.json")
     target.write_text(json.dumps(cert, indent=1))
-    print(f"\nbattery: {len(cert)} tests at {n_perm:,} permutations (p-floor {1/n_perm:.0e})")
+    print(f"\nbattery: {len(cert)} tests at {n_perm:,} permutations (p-floor {perm_p(0, n_perm):.1e})")
 
     # All nine deep-ladder recipes, not just the two new operators. The other seven were
     # previously computed outside the repo, so the table they feed could not be regenerated;

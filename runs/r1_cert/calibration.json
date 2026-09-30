@@ -1,0 +1,358 @@
+{
+ "_design": {
+  "margin": 0.01,
+  "n_flips": 50000,
+  "p_floor": 1.999960000799984e-05,
+  "p_estimator": "(hits + 1) / (B + 1); rate_floored = max(hits / B, 1 / B) on the same draws",
+  "boundary_null": "d - mean(d) + margin (translation, shape preserved)",
+  "levels": {
+   "nominal_05": 0.05,
+   "nominal_01": 0.01,
+   "corrected": 0.00014534883720930232
+  },
+  "reps": {
+   "n=92": 200000,
+   "native": 30000
+  },
+  "sources": [
+   "ce-19k/bin",
+   "wide19k/eq3",
+   "mmdocir/eq1",
+   "colpali19k/eq3"
+  ],
+  "seed": 0,
+  "note": "n=92 draws from the high-power populations; the 92-query sweep's own per-query exports are not part of the battery. Shipped battery uses 100,000 flips; both p-floors lie below the corrected threshold."
+ },
+ "ce-19k/bin": {
+  "n_native": 2419,
+  "mean_deficit": -0.0008599313766019016,
+  "zero_fraction": 0.5303844563869368,
+  "skewness": -1.0637728229899837,
+  "excess_kurtosis": 13.981243890497993,
+  "n=92": {
+   "nominal_05": {
+    "alpha": 0.05,
+    "certified": 7966,
+    "reps": 200000,
+    "rate": 0.03983,
+    "ci95": [
+     0.038977112735424736,
+     0.04069625737711427
+    ],
+    "certified_floored": 7966,
+    "rate_floored": 0.03983
+   },
+   "nominal_01": {
+    "alpha": 0.01,
+    "certified": 1302,
+    "reps": 200000,
+    "rate": 0.00651,
+    "ci95": [
+     0.006162211224311372,
+     0.006872205711149336
+    ],
+    "certified_floored": 1302,
+    "rate_floored": 0.00651
+   },
+   "corrected": {
+    "alpha": 0.00014534883720930232,
+    "certified": 5,
+    "reps": 200000,
+    "rate": 2.5e-05,
+    "ci95": [
+     8.117480152398544e-06,
+     5.834068812573337e-05
+    ],
+    "certified_floored": 8,
+    "rate_floored": 4e-05
+   }
+  },
+  "native": {
+   "nominal_05": {
+    "alpha": 0.05,
+    "certified": 1482,
+    "reps": 30000,
+    "rate": 0.0494,
+    "ci95": [
+     0.046974899702788245,
+     0.0519128223883942
+    ],
+    "certified_floored": 1482,
+    "rate_floored": 0.0494
+   },
+   "nominal_01": {
+    "alpha": 0.01,
+    "certified": 285,
+    "reps": 30000,
+    "rate": 0.0095,
+    "ci95": [
+     0.008433355246043136,
+     0.010663174355571578
+    ],
+    "certified_floored": 285,
+    "rate_floored": 0.0095
+   },
+   "corrected": {
+    "alpha": 0.00014534883720930232,
+    "certified": 3,
+    "reps": 30000,
+    "rate": 0.0001,
+    "ci95": [
+     2.062287888741252e-05,
+     0.00029221434613875953
+    ],
+    "certified_floored": 4,
+    "rate_floored": 0.00013333333333333334
+   }
+  }
+ },
+ "wide19k/eq3": {
+  "n_native": 2419,
+  "mean_deficit": 0.0009443877635386513,
+  "zero_fraction": 0.6453079785035138,
+  "skewness": 0.7664789318527095,
+  "excess_kurtosis": 22.396075062086688,
+  "n=92": {
+   "nominal_05": {
+    "alpha": 0.05,
+    "certified": 12282,
+    "reps": 200000,
+    "rate": 0.06141,
+    "ci95": [
+     0.060361680661659006,
+     0.06247105336282035
+    ],
+    "certified_floored": 12282,
+    "rate_floored": 0.06141
+   },
+   "nominal_01": {
+    "alpha": 0.01,
+    "certified": 3108,
+    "reps": 200000,
+    "rate": 0.01554,
+    "ci95": [
+     0.015002457133984917,
+     0.016091650128687882
+    ],
+    "certified_floored": 3108,
+    "rate_floored": 0.01554
+   },
+   "corrected": {
+    "alpha": 0.00014534883720930232,
+    "certified": 110,
+    "reps": 200000,
+    "rate": 0.00055,
+    "ci95": [
+     0.0004520541261668268,
+     0.0006628613113964693
+    ],
+    "certified_floored": 120,
+    "rate_floored": 0.0006
+   }
+  },
+  "native": {
+   "nominal_05": {
+    "alpha": 0.05,
+    "certified": 1543,
+    "reps": 30000,
+    "rate": 0.05143333333333333,
+    "ci95": [
+     0.04896075609355042,
+     0.0539932221626695
+    ],
+    "certified_floored": 1543,
+    "rate_floored": 0.05143333333333333
+   },
+   "nominal_01": {
+    "alpha": 0.01,
+    "certified": 312,
+    "reps": 30000,
+    "rate": 0.0104,
+    "ci95": [
+     0.009282959270315368,
+     0.011613311292735858
+    ],
+    "certified_floored": 312,
+    "rate_floored": 0.0104
+   },
+   "corrected": {
+    "alpha": 0.00014534883720930232,
+    "certified": 4,
+    "reps": 30000,
+    "rate": 0.00013333333333333334,
+    "ci95": [
+     3.633000222191423e-05,
+     0.0003413507773657806
+    ],
+    "certified_floored": 5,
+    "rate_floored": 0.00016666666666666666
+   }
+  }
+ },
+ "mmdocir/eq1": {
+  "n_native": 1658,
+  "mean_deficit": 0.014656028950542823,
+  "zero_fraction": 0.7774427020506635,
+  "skewness": 0.9399640710044957,
+  "excess_kurtosis": 8.809311776128801,
+  "n=92": {
+   "nominal_05": {
+    "alpha": 0.05,
+    "certified": 12536,
+    "reps": 200000,
+    "rate": 0.06268,
+    "ci95": [
+     0.06162155745550804,
+     0.06375113931717616
+    ],
+    "certified_floored": 12536,
+    "rate_floored": 0.06268
+   },
+   "nominal_01": {
+    "alpha": 0.01,
+    "certified": 3486,
+    "reps": 200000,
+    "rate": 0.01743,
+    "ci95": [
+     0.016860962210844595,
+     0.018013085348890182
+    ],
+    "certified_floored": 3486,
+    "rate_floored": 0.01743
+   },
+   "corrected": {
+    "alpha": 0.00014534883720930232,
+    "certified": 363,
+    "reps": 200000,
+    "rate": 0.001815,
+    "ci95": [
+     0.0016332128289780847,
+     0.002011460554608462
+    ],
+    "certified_floored": 377,
+    "rate_floored": 0.001885
+   }
+  },
+  "native": {
+   "nominal_05": {
+    "alpha": 0.05,
+    "certified": 1600,
+    "reps": 30000,
+    "rate": 0.05333333333333334,
+    "ci95": [
+     0.05081737506355511,
+     0.055936220505555245
+    ],
+    "certified_floored": 1600,
+    "rate_floored": 0.05333333333333334
+   },
+   "nominal_01": {
+    "alpha": 0.01,
+    "certified": 349,
+    "reps": 30000,
+    "rate": 0.011633333333333334,
+    "ci95": [
+     0.010450753933232628,
+     0.012911844564632824
+    ],
+    "certified_floored": 349,
+    "rate_floored": 0.011633333333333334
+   },
+   "corrected": {
+    "alpha": 0.00014534883720930232,
+    "certified": 5,
+    "reps": 30000,
+    "rate": 0.00016666666666666666,
+    "ci95": [
+     5.4118356617001336e-05,
+     0.0003889011777481986
+    ],
+    "certified_floored": 7,
+    "rate_floored": 0.00023333333333333333
+   }
+  }
+ },
+ "colpali19k/eq3": {
+  "n_native": 2419,
+  "mean_deficit": -0.001503788755684167,
+  "zero_fraction": 0.6196775527077305,
+  "skewness": -0.6649068068523022,
+  "excess_kurtosis": 19.250849574485404,
+  "n=92": {
+   "nominal_05": {
+    "alpha": 0.05,
+    "certified": 8527,
+    "reps": 200000,
+    "rate": 0.042635,
+    "ci95": [
+     0.04175370259324363,
+     0.043529584384169755
+    ],
+    "certified_floored": 8527,
+    "rate_floored": 0.042635
+   },
+   "nominal_01": {
+    "alpha": 0.01,
+    "certified": 1447,
+    "reps": 200000,
+    "rate": 0.007235,
+    "ci95": [
+     0.006868227202162884,
+     0.007616161748778341
+    ],
+    "certified_floored": 1447,
+    "rate_floored": 0.007235
+   },
+   "corrected": {
+    "alpha": 0.00014534883720930232,
+    "certified": 7,
+    "reps": 200000,
+    "rate": 3.5e-05,
+    "ci95": [
+     1.4071927286917437e-05,
+     7.211203862891195e-05
+    ],
+    "certified_floored": 10,
+    "rate_floored": 5e-05
+   }
+  },
+  "native": {
+   "nominal_05": {
+    "alpha": 0.05,
+    "certified": 1529,
+    "reps": 30000,
+    "rate": 0.05096666666666667,
+    "ci95": [
+     0.04850488753515035,
+     0.05351585150983036
+    ],
+    "certified_floored": 1529,
+    "rate_floored": 0.05096666666666667
+   },
+   "nominal_01": {
+    "alpha": 0.01,
+    "certified": 284,
+    "reps": 30000,
+    "rate": 0.009466666666666667,
+    "ci95": [
+     0.008401934620488332,
+     0.010627938137262833
+    ],
+    "certified_floored": 284,
+    "rate_floored": 0.009466666666666667
+   },
+   "corrected": {
+    "alpha": 0.00014534883720930232,
+    "certified": 3,
+    "reps": 30000,
+    "rate": 0.0001,
+    "ci95": [
+     2.062287888741252e-05,
+     0.00029221434613875953
+    ],
+    "certified_floored": 4,
+    "rate_floored": 0.00013333333333333334
+   }
+  }
+ }
+}

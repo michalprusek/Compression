@@ -37,7 +37,11 @@ def main() -> None:
         if ref is None:
             mism.append((cell, "not in shipped battery")); continue
         d_ok = abs(rec["mean_deficit"] - ref["mean_deficit"]) < 1e-6
-        p_ok = (abs(rec["p"] - ref["p"]) < 1e-12) if not quick else (abs(rec["p"] - ref["p"]) < 0.01 or (rec["p"] <= 2e-4 and ref["p"] <= 2e-4))
+        # The export rounds each score to 6 decimals; at 10^5 flips that moves at most one
+        # flip whose statistic ties the observed mean to within ~1e-7 (7 of 322 cells, all at
+        # p > 0.2). So the exact rebuild allows one flip, i.e. 1 / (n_perm + 1) in p.
+        tol = 1.0 / (n_perm + 1) + 1e-12
+        p_ok = (abs(rec["p"] - ref["p"]) <= tol) if not quick else (abs(rec["p"] - ref["p"]) < 0.01 or (rec["p"] <= 2e-4 and ref["p"] <= 2e-4))
         if not (d_ok and p_ok):
             mism.append((cell, f"deficit {rec['mean_deficit']:+.5f} vs {ref['mean_deficit']:+.5f}, p {rec['p']:.2e} vs {ref['p']:.2e}"))
     print(f"{n} cells rebuilt at n_perm={n_perm}; {len(mism)} mismatch(es)"
