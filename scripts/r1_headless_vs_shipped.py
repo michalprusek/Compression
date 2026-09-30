@@ -29,7 +29,7 @@ PAIRS = [("colmodernvbert-pre", "colmodernvbert", 768, 128, "ColModernVBERT"),
 
 def main() -> int:
     import numpy as np
-    from r1_cert_tests import per_query
+    from r1_cert_tests import per_query, perm_p
 
     n_perm = int(os.environ.get("BENCH_CERT_NPERM", 100_000))
     rng = np.random.default_rng(0)
@@ -45,7 +45,7 @@ def main() -> int:
         # battery uses, so the p means what every other p in the paper means.
         flips = rng.choice([-1.0, 1.0], size=(n_perm, len(d)))
         null = (flips * d).mean(axis=1)
-        p = max((null >= obs).sum() / n_perm, 1.0 / n_perm)
+        p = perm_p(int((null >= obs).sum()), n_perm)
         b_headless, b_shipped = dbb / 8, dhead      # bytes/token: 1 bit vs int8
         out[name] = {"gain": float(obs), "p": float(p), "n": len(uids),
                      "bytes_headless": b_headless, "bytes_shipped": b_shipped,

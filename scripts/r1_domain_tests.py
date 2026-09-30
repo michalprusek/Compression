@@ -27,7 +27,7 @@ from pathlib import Path
 
 import numpy as np
 
-from r1_cert_tests import noninferiority, per_query
+from r1_cert_tests import noninferiority, per_query, perm_p
 
 
 def heterogeneity(full: dict, meth: dict, key, n_perm: int = 10_000, seed: int = 0) -> dict:
@@ -63,7 +63,7 @@ def heterogeneity(full: dict, meth: dict, key, n_perm: int = 10_000, seed: int =
         "argmax": max(means, key=means.get),
         "argmin": min(means, key=means.get),
         "between_ss": obs,
-        "p": max(float((perm >= obs).mean()), 1.0 / n_perm),
+        "p": perm_p(int((perm >= obs).sum()), n_perm),
     }
 
 GROUPERS = {
@@ -187,7 +187,7 @@ def main() -> None:
         rng = np.random.default_rng(0)
         null_r = np.array([mean_pairwise_r(np.array([rng.permutation(row) for row in mat]))
                            for _ in range(10_000)])
-        cons_p = max(float((null_r >= obs_r).mean()), 1e-4)
+        cons_p = perm_p(int((null_r >= obs_r).sum()), len(null_r))
     else:  # a single fit carries no consistency information
         obs_r, cons_p = float("nan"), float("nan")
     consistency = {

@@ -5,8 +5,10 @@ such record, and the paper's 10^5 claim then rests on nobody having forgotten an
 variable. Rerunning purely to write metadata costs hours, so instead: read the count OUT of the
 battery.
 
-A permutation test's p-value is (hits + 1) / n_perm floored at 1/n_perm, so every p in the file
-must be an integer multiple of 1/n_perm, and the count is recoverable from the grid.
+LEGACY FORMAT ONLY. Batteries built before 2026-09-30 used p = max(hits / n_perm, 1 / n_perm), so
+every p in such a file is an integer multiple of 1/n_perm and the count is recoverable from the
+grid. Current batteries use (hits + 1) / (n_perm + 1) and record `hits` and `n_perm` per test
+(scripts/r1_cert_tests.perm_p); they carry _meta and this script leaves them alone.
 
 WHAT THIS CANNOT SEE. If some tests ran at 10^4 and others at 10^5, the 10^4 p-values are still
 multiples of 1e-5, so the mix passes. The check catches a floor that is not 1/integer and

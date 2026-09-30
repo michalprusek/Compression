@@ -3,7 +3,7 @@
   "n_queries": 92,
   "slope": 0.00017178418937066283,
   "upper95": 0.002307960297420564,
-  "perm_p": 0.7967,
+  "perm_p": 0.7967203279672033,
   "t_p": 0.8939869925962342,
   "wilcoxon_p": 0.8447901715148161,
   "model": "colnomic-multimodal-7b",
@@ -52,13 +52,14 @@
   "display_model": "ColNomic",
   "display_method": "binary",
   "ratio": "8",
-  "shown_in_table": true
+  "shown_in_table": true,
+  "perm_p_floored": 0.7967
  },
  "cn/pool50": {
   "n_queries": 92,
   "slope": -0.001021444025720577,
   "upper95": 0.0002513076482217227,
-  "perm_p": 0.0103,
+  "perm_p": 0.0103989601039896,
   "t_p": 0.18564689131275033,
   "wilcoxon_p": 0.4347059140576277,
   "model": "colnomic-multimodal-7b",
@@ -107,13 +108,14 @@
   "display_model": "ColNomic",
   "display_method": "pool50",
   "ratio": "2",
-  "shown_in_table": true
+  "shown_in_table": true,
+  "perm_p_floored": 0.0103
  },
  "ce/bin": {
   "n_queries": 92,
   "slope": 0.0015442652288365044,
   "upper95": 0.0031982383572665006,
-  "perm_p": 0.042,
+  "perm_p": 0.0420957904209579,
   "t_p": 0.12424192945939735,
   "wilcoxon_p": 0.24651332757283828,
   "model": "nemotron-colembed-v2-8b",
@@ -156,13 +158,14 @@
   "display_model": "ColEmbed",
   "display_method": "binary",
   "ratio": "8",
-  "shown_in_table": true
+  "shown_in_table": true,
+  "perm_p_floored": 0.042
  },
  "ce/pcapq256m64": {
   "n_queries": 92,
   "slope": 0.002870593697193779,
   "upper95": 0.005769068134869628,
-  "perm_p": 0.0117,
+  "perm_p": 0.0117988201179882,
   "t_p": 0.10325751389543196,
   "wilcoxon_p": 0.03680577390632342,
   "model": "nemotron-colembed-v2-8b",
@@ -205,13 +208,14 @@
   "display_model": "ColEmbed",
   "display_method": "PCA-256$\\to$PQ-64",
   "ratio": "62",
-  "shown_in_table": true
+  "shown_in_table": true,
+  "perm_p_floored": 0.0117
  },
  "cq/bin": {
   "n_queries": 92,
   "slope": 0.0015040285247634655,
   "upper95": 0.006379643619230665,
-  "perm_p": 0.4397,
+  "perm_p": 0.43975602439756023,
   "t_p": 0.6094573129733611,
   "wilcoxon_p": 0.12904028446866736,
   "model": "colqwen25-3b",
@@ -251,13 +255,14 @@
   "display_model": "ColQwen",
   "display_method": "binary",
   "ratio": "8",
-  "shown_in_table": true
+  "shown_in_table": true,
+  "perm_p_floored": 0.4397
  },
  "cn/eq3": {
   "n_queries": 92,
   "slope": -0.00035622113207947766,
   "upper95": 0.0013632853863320092,
-  "perm_p": 0.6789,
+  "perm_p": 0.678932106789321,
   "t_p": 0.7314447341225552,
   "wilcoxon_p": 0.6969650851892535,
   "model": "colnomic-multimodal-7b",
@@ -297,13 +302,14 @@
   "display_model": "ColNomic",
   "display_method": "EigQ-3",
   "ratio": "2.7",
-  "shown_in_table": false
+  "shown_in_table": false,
+  "perm_p_floored": 0.6789
  },
  "cn/xb2": {
   "n_queries": 92,
   "slope": -0.0010275284895789546,
   "upper95": 0.001668807583439327,
-  "perm_p": 0.4101,
+  "perm_p": 0.41015898410158985,
   "t_p": 0.5281436406836957,
   "wilcoxon_p": 0.6175106880510738,
   "model": "colnomic-multimodal-7b",
@@ -343,13 +349,14 @@
   "display_model": "ColNomic",
   "display_method": "xb2",
   "ratio": "4",
-  "shown_in_table": false
+  "shown_in_table": false,
+  "perm_p_floored": 0.4101
  },
  "cn/stack14x": {
   "n_queries": 92,
   "slope": 0.0013639344655828548,
   "upper95": 0.0043235936581758954,
-  "perm_p": 0.1583,
+  "perm_p": 0.1583841615838416,
   "t_p": 0.44576912084131765,
   "wilcoxon_p": 0.30644145535053324,
   "model": "colnomic-multimodal-7b",
@@ -398,13 +405,14 @@
   "display_model": "ColNomic",
   "display_method": "pool50$\\to$PCA-64$\\to$PQ-16",
   "ratio": "14",
-  "shown_in_table": false
+  "shown_in_table": false,
+  "perm_p_floored": 0.1583
  },
  "ce/pool50": {
   "n_queries": 92,
   "slope": 0.00021485963907914006,
   "upper95": 0.0012762220678527389,
-  "perm_p": 0.659,
+  "perm_p": 0.659034096590341,
   "t_p": 0.7373400452058951,
   "wilcoxon_p": 0.8824577783798314,
   "model": "nemotron-colembed-v2-8b",
@@ -447,6 +455,7 @@
   "display_model": "ColEmbed",
   "display_method": "pool50",
   "ratio": "2",
-  "shown_in_table": false
+  "shown_in_table": false,
+  "perm_p_floored": 0.659
  }
 }

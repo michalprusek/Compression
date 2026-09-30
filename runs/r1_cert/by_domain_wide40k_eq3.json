@@ -18,7 +18,8 @@
    "argmax": "finance_en",
    "argmin": "computer_science",
    "between_ss": 0.027353664250460007,
-   "p": 0.2265
+   "p": 0.22657734226577342,
+   "p_floored": 0.2265
   }
  },
  "consistency": {
@@ -36,7 +37,7 @@
    "physics"
   ],
   "mean_pairwise_r": NaN,
-  "p": 0.0001,
+  "p": 0.00019998000199980003,
   "group_mean_deficit": {
    "computer_science": -0.004265239738865107,
    "energy": 0.0035452850525296794,
@@ -58,6 +59,8 @@
    "physics": NaN
   },
   "max_spread_of_group_means": 0.009373017637199884,
-  "margin": 0.01
+  "margin": 0.01,
+  "p_floored": 0.0001,
+  "p_note": "old p at the floor: hits in {0, 1}, reported at hits = 1"
  }
 }
