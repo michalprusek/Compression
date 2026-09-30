@@ -98,11 +98,14 @@
 % ViDoRe and certified under correction only on the slide corpus (tables/cert_cross.tex).
 \newcommand{\ceStackVidDef}{0.012}
 % Distinct post-hoc compression recipes in runs/r1_frontier.csv, excluding the uncompressed
-% reference, the dense/rerank baselines and the FDE family that was cut from the paper: 44, of
-% which 21 are compositions. The compositions were swept on the three checkpoints that carry the
-% corpus sweep (ColEmbed 15, ColNomic 8, ColQwen 7) plus one on ColPali.
-\newcommand{\recipeN}{44}
-\newcommand{\recipeComposedN}{21}
+% reference, the dense/rerank baselines and the FDE family that was cut from the paper.
+% 2026-09-30 CORRECTION: the same rule applied to the ledger the artifact ships
+% (origin/paper-assets-readable-figures, 2,668 rows) gives 56 recipes, 24 of them compositions;
+% the former 44 / 21 counted the 2026-08-18 local ledger (1,638 rows), which lacks ResQ, uq, the
+% pca320/384/1024/1641 rungs and the PCA-curve rows. The compositions were swept on the three
+% checkpoints that carry the corpus sweep (ColEmbed, ColNomic, ColQwen) plus one on ColPali.
+\newcommand{\recipeN}{56}
+\newcommand{\recipeComposedN}{24}
 % The most aggressive composition run on any checkpoint: ColEmbed, pool50 -> PCA-256 ->
 % binarization, 11.9 KB/page against the 3,050.5 KB native int8 index = 256x. It was never
 % entered into the battery, so it carries no verdict; the sweep tier has it losing 0.016.
