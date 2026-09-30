@@ -128,6 +128,19 @@ families:
     binary_query_also: []
     pools: []
     stacks: []
+  # E2 (2026-09-30, runs/r1_cert/PREREGISTRATION_head_vs_untrained_128.md): 128-d projections
+  # of the cached PRE-HEAD states (768/960/2,048-d) -- the published head W, PCA-128, Haar-128 --
+  # each via its own --fit-tag and --tag-suffix. Selected only via --family pre128.
+  'pre128':
+    fde: []
+    fde_rescore: []
+    pca_dims: [128]
+    pq: []
+    binary:
+    - pca: 128
+    binary_query_also: []
+    pools: []
+    stacks: []
   # PCA-CURVE ONLY (item F). Not reachable by native-dim dispatch: r1_grid picks a family from
   # the cached width, which for ColEmbed is '4096'. This one is selected explicitly with
   # --family 4096f, so adding dims here cannot change what a normal ColEmbed grid run expands
