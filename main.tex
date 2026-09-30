@@ -220,7 +220,9 @@ the backbone, the width, the vendor or the corpus. Matched backbones and two int
 as predictions before they were run, imposing a bottleneck and removing a head, separate the
 backbone and the vendor and bound the width (\cref{sec:checkpoint}); stronger codecs test
 whether the limit is only the operators' (\cref{sec:practical}); the same probe on three corpora
-and up to 150k pages tests the corpus (\cref{sec:corpus}). Every test uses a
+and up to 150k pages tests the corpus (\cref{sec:corpus}). The claim's sharpest consequence is practical: removing a
+shipped head and binarizing the state it reads beat the shipped index on bytes and quality for
+two of three checkpoints (\cref{sec:practical}). Every test uses a
 non-inferiority certificate at a margin of $\delta=0.01$ nDCG@10 fixed in advance, positive
 evidence of a small mean loss rather than a failure to find a
 difference~\cite{sakai2025equiv,schuirmann1987tost} (\cref{sec:setup}): the certificate is the
@@ -499,6 +501,10 @@ needs a same-backbone, same-substrate comparison at equal width, which is pendin
 
 \section{Stronger Codecs and Bytes per Page}\label{sec:practical}
 
+Residual compressibility is one side of the deployment trade-off: a checkpoint that tolerates
+more additional compression need not produce the smaller final index. This section first asks
+whether stronger codecs recover the spent budget, then what it costs in bytes.
+
 \textbf{Stronger codecs.} Two stronger codecs test whether projected representations only
 looked hard to compress; the claim fails if one of them recovers $8\times$ under correction on
 a projected checkpoint. EigQ-3, designed on three of these checkpoints and held out on the
@@ -544,8 +550,11 @@ the eight projected checkpoints' certified indexes at 6--13$\times$ fewer bytes.
 intervention of \cref{sec:checkpoint} as indexes. Binarized, a hidden state costs $d/8$ bytes
 per token against 128 for a 128-dimensional int8 index: ColModernVBERT's bypassed binary index is a quarter smaller than
 the checkpoint's own and scores \headlessCmvbGain{} higher, ColSmol's is \headlessCsPct\% of the bytes at
-\headlessCsGain{} higher (outside the battery), and ColPali's costs twice the bytes for
-\headlessCpGain{}. On two of three checkpoints, then, the shipped index is beaten on bytes and
+\headlessCsGain{} higher, and ColPali's costs twice the bytes for
+\headlessCpGain{}. Each gain passes a one-sided paired sign-flip test for superiority over the
+shipped index, $p\le2\times10^{-5}$ ($10^5$ flips, outside the family), a different comparison
+from \cref{tab:storage}'s asterisk, which is non-inferiority against the uncompressed bypassed
+index. On two of three checkpoints, then, the shipped index is beaten on bytes and
 on quality by a sign code applied to the state the head reads: a comparison with the shipped
 head, not with learned compression in general, and no dominance, since the
 projected index compresses further in turn, to 40--50\% of the bypassed index's bytes on those
