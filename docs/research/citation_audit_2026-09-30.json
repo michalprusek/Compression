@@ -1,0 +1,1415 @@
+{
+ "audited": [
+  {
+   "key": "akram2026jinav5",
+   "exists": true,
+   "ids": "arXiv:2602.15547; DOI:10.48550/arXiv.2602.15547; CorpusId:285659408",
+   "metadata_issues": [
+    "No issues: the 7 authors, their order, the title and the year match Semantic Scholar and arXiv.",
+    "Still an arXiv preprint. No peer-reviewed version found."
+   ],
+   "published_version": "",
+   "supports_context": "yes",
+   "support_note": "Sec. 5.3.4 (GOR loss and quantization robustness): \"Without L_GOR, performance degrades over 50% more on both MTEB and RTEB benchmarks, from -1.90 to -3.08 on MTEB and from -2.51 to -3.92 on RTEB. This robustness was the goal of GOR regularization: Ensuring fuller use of the available dimensions in embedding space, making the resulting representations less sensitive to information loss.\" This supports the claim that what matters is how many dimensions are actually used, and that representations using fewer of them binarize worse. The paper does not use the word 'collapse into a subspace'; that is our paraphrase of 'fuller use of the available dimensions'. The model is a dense single-vector text embedder, which our sentence already says ('Dense text embedders qualify this').",
+   "relevance": "supporting",
+   "relevance_note": "Direct evidence from a dense text embedder, next to shakir2024binaryquant, that binarization robustness depends on the dimensions actually used, not the nominal width. It backs the qualification in our width argument.",
+   "proposed_text_change": "",
+   "challenge": null
+  },
+  {
+   "key": "anymodality2026compression",
+   "exists": true,
+   "ids": "DOI:10.1145/3805712.3809589 (Crossref, verified); arXiv:2602.21202; CorpusId:286000944",
+   "metadata_issues": [
+    "No issues. Crossref confirms: authors Hanxiang Qin, Alexander Martin, Rohan Jha, Chunsheng Zuo, Reno Kriz, Benjamin Van Durme (same order); title; Proceedings of the 49th International ACM SIGIR Conference; pages 1519-1530; published 19 July 2026; DOI correct.",
+    "Optional: add publisher = {ACM} to match other ACM proceedings entries."
+   ],
+   "published_version": "SIGIR 2026 (Proceedings of the 49th International ACM SIGIR Conference on Research and Development in Information Retrieval), pp. 1519-1530, DOI 10.1145/3805712.3809589",
+   "supports_context": "yes",
+   "support_note": "Abstract: the methods compress multi-vector documents \"under a constant vector budget\", and the attention-guided clustering \"achieves competitive or improved performance compared to a full, uncompressed index\", across BEIR, ViDoRe, MSR-VTT and MultiVENT. This matches 'little or no loss at high compression ratios'. It is also true that they evaluate at fixed benchmark corpus sizes and run no non-inferiority test, so 'do not sweep corpus size or test non-inferiority' holds from the abstract. Caveat: their compression reduces the number of vectors (sequence length), not bits or dimensions.",
+   "relevance": "core",
+   "relevance_note": "One of the closest prior studies of compressing multi-vector (including ViDoRe visual) indexes, published at SIGIR 2026. Our gap statement is set against it.",
+   "proposed_text_change": "",
+   "challenge": null
+  },
+  {
+   "key": "bergum2024vespacolpali",
+   "exists": true,
+   "ids": "URL https://blog.vespa.ai/scaling-colpali-to-billions/ (resolves; Vespa blog, author Jo Kristian Bergum, 20 Sept 2024)",
+   "metadata_issues": [
+    "No issues: the URL resolves; the author (Jo Kristian Bergum, Chief Scientist) and the date (20 September 2024) match the note.",
+    "The page gives the title as 'Scaling ColPali to billions of PDFs with Vespa' (lower-case 'billions'). The bib's title case is a normal style choice, so no change is required."
+   ],
+   "published_version": "",
+   "supports_context": "yes",
+   "support_note": "The blog reports DocVQA nDCG@5 of 52.4 for float-float, 49.5 for binary-binary and 51.6 for binary retrieval with float reranking. It calls the drop \"a small price to pay for the efficiency gain\" and says binarization will \"retain the most of the accuracy\". It reports no significance test or confidence interval. This matches 'use no test and call small point estimates near-lossless'. 'Near-lossless' is our paraphrase, not the blog's wording.",
+   "relevance": "supporting",
+   "relevance_note": "A widely used practitioner source for 32x binarization of ColPali indexes. It is a concrete example of the no-test efficiency claims we criticise, and it is the one non-academic example in that list. It could be cut if space is short, but it is the most direct industry precedent for our 8x/32x binarization setting.",
+   "proposed_text_change": "",
+   "challenge": null
+  },
+  {
+   "key": "beyer2024paligemma",
+   "exists": true,
+   "ids": "arXiv:2407.07726; DOI:10.48550/arXiv.2407.07726; CorpusId:271088378",
+   "metadata_issues": [
+    "No issues: the first 10 authors are in the correct order (Beyer, Steiner, Susano Pinto, Kolesnikov, Wang, Salz, Neumann, Alabdulmohsin, Tschannen, Bugliarello). The paper has 35 authors, so 'and others' is acceptable.",
+    "The arXiv title is 'PaliGemma: A versatile 3B VLM for transfer'. The bib's title case is a style choice.",
+    "No peer-reviewed version found (arXiv v2, 10 Oct 2024, has no journal-ref)."
+   ],
+   "published_version": "",
+   "supports_context": "yes",
+   "support_note": "Cited only as the backbone name for ColPali v1.3 in the encoder table. PaliGemma is the 3B VLM (SigLIP-So400m plus Gemma-2B) that ColPali is built on, so the attribution is correct.",
+   "relevance": "supporting",
+   "relevance_note": "Standard attribution for the backbone column of the encoder table. The other backbones there are presumably cited the same way, so this citation should stay for consistency.",
+   "proposed_text_change": "",
+   "challenge": null
+  },
+  {
+   "key": "bordes2023expand",
+   "exists": true,
+   "ids": "arXiv:2304.05369; DOI:10.48550/arXiv.2304.05369; CorpusId:258060037",
+   "metadata_issues": [
+    "No issues: the 5 authors, their order, the title and the year match arXiv and Semantic Scholar.",
+    "Only arXiv v1 exists, with no journal-ref or comments. Semantic Scholar lists no peer-reviewed version (DBLP could not be reached)."
+   ],
+   "published_version": "",
+   "supports_context": "yes",
+   "support_note": "Section 'Wider representations are binarizable': \"when using a representation size of 2048, the performances decrease significantly when binarizing the representation. In contrast, when using a wider representation, the performances between the binarized and continuous representation are extremely close.\" Conclusion: \"larger representations are binarizable without any significant performance loss.\" This supports 'wider representations binarize nearly losslessly', and 'neither was tested on a retrieval index' is correct: they test SimCLR/ResNet-50 linear-probe classification. Caveat: their binarization sets non-zero post-ReLU activations to 1 on sparse representations of width 32768, which is not sign binarization of dense token vectors. A reviewer could notice the analogy is loose.",
+   "relevance": "supporting",
+   "relevance_note": "It is the only support for the wider-representations-binarize claim, and it connects the projection-head and width story to prior self-supervised learning (SSL) work. It fits our projection-head argument.",
+   "proposed_text_change": "",
+   "challenge": null
+  },
+  {
+   "key": "briefcomparison2026",
+   "exists": true,
+   "ids": "arXiv:2603.22434; DOI:10.48550/arXiv.2603.22434; CorpusId:286770567",
+   "metadata_issues": [
+    "The authors (Jha, Zuo, Kriz, Van Durme), the title and the year are correct.",
+    "The venue note is slightly off. arXiv comments say 'First Late Interaction Workshop at ECIR 2026'. The workshop's official name (Springer overview chapter DOI 10.1007/978-3-032-21324-2_11; arXiv:2511.00444) is 'LIR: The First Workshop on Late Interaction and Multi Vector Retrieval @ ECIR 2026'. I found no archival proceedings for individual workshop papers, so keep the arXiv entry with a corrected note."
+   ],
+   "published_version": "LIR: First Workshop on Late Interaction and Multi Vector Retrieval @ ECIR 2026 (workshop paper; no archival proceedings found)",
+   "supports_context": "yes",
+   "support_note": "Abstract: \"we present an evaluation of training-free methods targeting the token sequence length ... token merging is strictly superior to token pruning for reducing index size while maintaining retrieval effectiveness.\" This fits the citation as an example of post-hoc token reduction by pooling (merging) or pruning.",
+   "relevance": "supporting",
+   "relevance_note": "Directly on point for our taxonomy of post-hoc token-axis compression, and it is an ECIR-community workshop paper. It is one of five citations on that clause, so it counts as fair related work rather than sole support.",
+   "proposed_text_change": "",
+   "challenge": null
+  },
+  {
+   "key": "carterette2012multiple",
+   "exists": true,
+   "ids": "DOI:10.1145/2094072.2094076; DBLP journals/tois/Carterette12; CorpusId:2599956",
+   "metadata_issues": [],
+   "published_version": "",
+   "supports_context": "yes",
+   "support_note": "Cited as IR work on multiplicity in significance testing. Semantic Scholar/DBLP record: TOIS 30(1), 4:1-4:34, 2012, sole author Ben Carterette. The paper is the standard IR reference on multiple-comparison correction, which is what the sentence says it is.",
+   "relevance": "supporting",
+   "relevance_note": "Grounds the paper's family-wise/multiplicity handling in IR evaluation methodology. It is fair related work for a paper whose contribution rests on non-inferiority testing over many operator x encoder cells.",
+   "proposed_text_change": "",
+   "challenge": null
+  },
+  {
+   "key": "caspari2026corect",
+   "exists": true,
+   "ids": "DOI:10.1007/978-3-032-21321-1_48 (Crossref); arXiv:2510.19340; CorpusId:282272678; Springer book 10.1007/978-3-032-21321-1 = LNCS 16486, Part IV",
+   "metadata_issues": [],
+   "published_version": "ECIR 2026, LNCS 16486 (Part IV), pp. 383-398",
+   "supports_context": "yes",
+   "support_note": "All three contexts check out. The introduction says it scales 'the corpus size from 10K to 100M passages and up to 10M documents'. Its models are dense single-vector text retrievers, and it benchmarks 'eight representative types of compression methods' against each other, so it compares methods rather than certifying a checkpoint. On the safety criterion, the abstract says 'non-learned compression achieves substantial index size reduction, even on up to 100M passages, with statistically insignificant performance loss', which is failure to reject a difference. It also uses distractors: 'each query is paired with exactly 100 mined distractors ... The remainder of each corpus is filled with truly random documents', mined from 'the top 100 irrelevant or unjudged documents'. That matches our borrowing of the distractor design. One nuance: CoRECT's distractors are mined hard negatives plus random fill, so our 'pages unjudged for every sweep query' follows the idea without copying the construction.",
+   "relevance": "core",
+   "relevance_note": "The closest prior work on compression versus corpus size. It is the foil for the non-inferiority argument and the source of the distractor-pool design.",
+   "proposed_text_change": "",
+   "challenge": null
+  },
+  {
+   "key": "chen2020simclr",
+   "exists": true,
+   "ids": "arXiv:2002.05709; DBLP conf/icml/ChenK0H20; CorpusId:211096730",
+   "metadata_issues": [
+    "Asta lists the last author as 'Geoffrey E. Hinton'. The entry's 'Hinton, Geoffrey' is acceptable, but 'Hinton, Geoffrey E.' matches the index. PMLR vol. 119, pp. 1597-1607 match DBLP conf/icml/ChenK0H20 (the pages were not fetched separately)."
+   ],
+   "published_version": "ICML 2020 (PMLR 119)",
+   "supports_context": "yes",
+   "support_note": "Sec. 4.2: 'even when nonlinear projection is used, the layer before the projection head, h, is still much better (>10%) than the layer after, z = g(h), which shows that the hidden layer before the projection head is a better representation than the layer after.' The paper measures this by linear evaluation, which is classification, as our sentence says. The claim that it was never tested on a retrieval index is ours and is consistent with the paper.",
+   "relevance": "supporting",
+   "relevance_note": "The main external precedent for projection heads discarding information. That is the paper's title mechanism, so the citation is justified even though the paper is outside IR.",
+   "proposed_text_change": "",
+   "challenge": null
+  },
+  {
+   "key": "clavie2024tokenpooling",
+   "exists": true,
+   "ids": "arXiv:2409.14683; DOI:10.48550/arXiv.2409.14683; DBLP journals/corr/abs-2409-14683; CorpusId:272827538",
+   "metadata_issues": [
+    "No peer-reviewed version found: Semantic Scholar venue is arXiv.org and DBLP lists only CoRR. The DBLP search API returned an error, so the check relies on Semantic Scholar plus the CoRR key. The entry is correct as an arXiv preprint."
+   ],
+   "published_version": "",
+   "supports_context": "yes",
+   "support_note": "The paper introduces Token Pooling: 'reducing the total number of vectors retained at indexing time, by average pooling token representations through simple clustering approaches ... hierarchical clustering yields the best results.' The pooling factor sets the number of clusters, matching our 'merges similar patch vectors, keeping p% (pool-p)'. One nuance: the original work is on text ColBERT (ColBERTv2 and a Japanese ColBERT), not on visual patch vectors. The pool-p operator applied to ColPali patches is the later adoption in the ColPali/Vespa ecosystem.",
+   "relevance": "core",
+   "relevance_note": "The source of one of the four evaluated operators (pool-p).",
+   "proposed_text_change": "",
+   "challenge": null
+  },
+  {
+   "key": "colbandit2026",
+   "exists": true,
+   "ids": "arXiv:2602.02827; CorpusId:288903843",
+   "metadata_issues": [
+    "No peer-reviewed version found in Semantic Scholar (empty venue). The DBLP query was rate-limited (HTTP 429). Authors, order and title match arXiv exactly."
+   ],
+   "published_version": "",
+   "supports_context": "partly",
+   "support_note": "The paper does use the phrase: 'Col-Bandit maintains near-lossless performance compared to the Full ColBERT baseline' (App. B.4). Its fidelity is judged against thresholds such as '>= 90% fidelity' and 'retains >= 98.7% of Full ColBERT's Recall@1', and the retrieved passages show no significance or equivalence test on these task-metric comparisons. That supports 'no test ... call small point estimates near-lossless'. Caveat: Col-Bandit gives a delta-PAC guarantee on top-K identification at alpha_ef=1, so it is not free of statistical guarantees. The deployed setting, though, 'carries no formal certificate' in the authors' own words. The method is query-time MaxSim pruning, not index compression, but the sentence says 'other efficiency comparisons', which covers it.",
+   "relevance": "supporting",
+   "relevance_note": "One of three examples of untested 'near-lossless' claims in late-interaction efficiency work, and it is on-topic (ColBERT and visual REAL-MM-RAG). With two other examples in the same \\cite it could be dropped if space is needed, but it fits the sentence.",
+   "proposed_text_change": "",
+   "challenge": null
+  },
+  {
+   "key": "colchunk2026",
+   "exists": true,
+   "ids": "arXiv:2604.10167; DOI:10.48550/arXiv.2604.10167; DBLP journals/corr/abs-2604-10167; CorpusId:287425051",
+   "metadata_issues": [
+    "No peer-reviewed version found (Semantic Scholar venue arXiv.org; DBLP lists CoRR only). Semantic Scholar spells the third author 'Yinni Cao' but the arXiv listing gives 'Yi Cao', and the entry follows arXiv. arXiv gives 'James Kwok', which the entry matches."
+   ],
+   "published_version": "",
+   "supports_context": "yes",
+   "support_note": "ColChunk 'employs hierarchical clustering on patch-level embeddings, fused with a 2D position prior' as 'an offline compression framework' that is training-free and 'drastically reduc[es] the vector count' (>90% storage reduction on 24 VDR datasets). That is post-hoc token reduction by pooling or clustering on visual multi-vector indexes, as the sentence says.",
+   "relevance": "supporting",
+   "relevance_note": "Recent visual-document token-reduction work that sits beside pool-p. It is fair related work, one of five citations in a list.",
+   "proposed_text_change": "",
+   "challenge": null
+  },
+  {
+   "key": "colembed2026",
+   "exists": true,
+   "ids": "arXiv:2602.03992 (v2, 2026-04-01); DOI 10.48550/arXiv.2602.03992; CorpusId:285285953; DBLP journals/corr/abs-2602-03992",
+   "metadata_issues": [
+    "All 12 authors, their order and the title match arXiv and Semantic Scholar exactly.",
+    "The arXiv Comments field reads 'Proceedings of the 1st Late Interaction Workshop (LIR) @ ECIR 2026, April 02, 2026'. The current note says '1st Late Interaction Workshop (LIR) at ECIR 2026' and omits 'Proceedings of'. No proceedings volume or page numbers were found in any index, so the arXiv journal field is still the right primary reference.",
+    "Optional: add the DOI 10.48550/arXiv.2602.03992."
+   ],
+   "published_version": "Proceedings of the 1st Late Interaction Workshop (LIR) @ ECIR 2026, 2 April 2026 (from the arXiv comment; no volume or pages found in Crossref or Semantic Scholar)",
+   "supports_context": "yes",
+   "support_note": "The quote is verbatim. In the 'Ablation on Embedding-size Reduction' section the paper says: \"our experience with bi-encoders indicates that binary quantization performs poorly when the embedding dimensionality is too small, and these techniques require further testing with late-interaction embedding size of 128.\" The paper is by NVIDIA and releases 3B (Eagle 2/Llama 3.2), 4B (Qwen3-VL-4B) and 8B (Qwen3-VL-8B) variants. This matches the table rows ColEmbed (8B) and 4b-v2 (4B) on Qwen3-VL. For the '32-fold range of token widths' claim, the 8B model's 4,096-d output against the 128-d ColQwen/ColNomic gives 32x. You asked to name the vendor as NVIDIA: main.tex line 187 already reads \"NVIDIA, which ships all three head-less checkpoints, leaves part of this open\", and line 656 says \"NVIDIA's, the only vendor we know shipping head-less ones\". The cites.json context ('The vendor of all three head-less checkpoints') is an older snapshot, so no further edit is needed.",
+   "relevance": "core",
+   "relevance_note": "This paper is both the source of two evaluated checkpoints (ColEmbed 8B and 4b-v2) and the vendor's own statement of the open question that motivates the 8x binarization test.",
+   "proposed_text_change": "",
+   "challenge": null
+  },
+  {
+   "key": "colnomic2025",
+   "exists": true,
+   "ids": "https://www.nomic.ai/news/nomic-embed-multimodal (resolves; dated 2 April 2025); https://huggingface.co/nomic-ai/colnomic-embed-multimodal-7b (base Qwen/Qwen2.5-VL-7B-Instruct, Apache-2.0)",
+   "metadata_issues": [
+    "The title and author ('Nomic Team', publisher Nomic AI, 2025) match the BibTeX that the model card itself recommends. That card's citation URL is https://nomic.ai/blog/posts/nomic-embed-multimodal, while the news page actually carries a different headline: 'Nomic Embed Multimodal: Open Source Multimodal Embedding Models for Text, Images, PDFs, and Charts'. Either form is defensible; the entry follows the vendor's requested citation.",
+    "The paper also cites this key for ColNomic-3B, but the note links only the 7B model card. Add the 3B card (nomic-ai/colnomic-embed-multimodal-3b).",
+    "Optional: add the release date (2 April 2025)."
+   ],
+   "published_version": "",
+   "supports_context": "yes",
+   "support_note": "The announcement releases ColNomic Embed Multimodal 3B and 7B (multi-vector, late interaction). The 7B card lists base Qwen2.5-VL-7B-Instruct, which matches the table's Qwen2.5-VL rows. The 128-d token width is not stated on either page I fetched; it comes from the released checkpoint config.",
+   "relevance": "core",
+   "relevance_note": "This is the source of two evaluated checkpoints (ColNomic 7B and 3B).",
+   "proposed_text_change": "",
+   "challenge": null
+  },
+  {
+   "key": "colqwen25modelcard",
+   "exists": true,
+   "ids": "https://huggingface.co/vidore/colqwen2.5-v0.2 (resolves; base Qwen/Qwen2.5-VL-3B-Instruct; 128-d multi-vector)",
+   "metadata_issues": [
+    "The card's heading is 'ColQwen2.5: Visual Retriever based on Qwen2.5-VL-3B-Instruct with ColBERT strategy'. The BibTeX title adds '-v0.2' (the repo name), which is acceptable but not verbatim.",
+    "The card names no corporate author and is hosted under the 'vidore' Hugging Face organization. 'ILLUIN Technology' (the ColPali authors' company) is plausible but not stated on the card.",
+    "The card asks users to cite the ColPali paper (Faysse et al., arXiv:2407.01449), which the paper already cites as faysse2025colpali. Keeping the model card for the specific checkpoint is fine.",
+    "The year (2025) could not be checked against a date on the card; it is consistent with Qwen2.5-VL's release in early 2025."
+   ],
+   "published_version": "",
+   "supports_context": "yes",
+   "support_note": "The card confirms base Qwen2.5-VL-3B-Instruct and 128-dimensional per-token embeddings, matching the table row 'ColQwen (3B) ... 128' under Qwen2.5-VL and the low end of the 32-fold width range.",
+   "relevance": "core",
+   "relevance_note": "This is the source of an evaluated checkpoint.",
+   "proposed_text_change": "",
+   "challenge": null
+  },
+  {
+   "key": "colsmol2025",
+   "exists": true,
+   "ids": "https://huggingface.co/vidore/colSmol-500M (resolves; base HuggingFaceTB/SmolVLM-500M-Instruct; 128-d)",
+   "metadata_issues": [
+    "The card's heading is 'ColSmolVLM-Instruct-500M: Visual Retriever based on SmolVLM-Instruct-500M with ColBERT strategy'. The BibTeX title 'ColSmol-500M: ... SmolVLM-500M-Instruct ...' uses the repo and base-model names instead. This is minor; you can match the card heading or keep the repo name.",
+    "The card names no corporate author (it is under the 'vidore' Hugging Face organization). 'ILLUIN Technology' is plausible but not stated. The card asks users to cite ColPali (arXiv:2407.01449).",
+    "The year (2025) is not dated on the card; it is consistent with SmolVLM-500M's release in early 2025."
+   ],
+   "published_version": "",
+   "supports_context": "yes",
+   "support_note": "The card confirms a 128-d ColBERT-style multi-vector retriever built on SmolVLM-500M-Instruct, matching the table row 'ColSmol (500M) ... 128'. The table's 'SmolLM2' backbone label refers to SmolVLM's language model; the card does not state it.",
+   "relevance": "core",
+   "relevance_note": "This is the source of an evaluated checkpoint.",
+   "proposed_text_change": "",
+   "challenge": null
+  },
+  {
+   "key": "crisp2025",
+   "exists": true,
+   "ids": "arXiv:2505.11471; DOI 10.48550/arXiv.2505.11471; CorpusId:278714636; DBLP journals/corr/abs-2505-11471",
+   "metadata_issues": [
+    "The six authors, their order and the title all match arXiv and Semantic Scholar.",
+    "No peer-reviewed version was found: arXiv has one version with no journal-ref, Semantic Scholar lists the venue as arXiv.org, and a Crossref bibliographic search returned no match. The preprint entry is correct.",
+    "Optional: add the DOI 10.48550/arXiv.2505.11471."
+   ],
+   "published_version": "",
+   "supports_context": "yes",
+   "support_note": "The paper supports the 'bottlenecks trained into the encoder' framing. Abstract: CRISP is \"a novel multi-vector training method which learns inherently clusterable representations directly within the end-to-end training process. By integrating clustering into the training phase rather than imposing it post-hoc...\". That is a token-count reduction trained into the model, the counterpart of our post-hoc operators.",
+   "relevance": "supporting",
+   "relevance_note": "It is fair related work: it is the trained counterpart of token pooling and it explicitly contrasts itself with post-hoc clustering. It is one of three cites for an out-of-scope category, but the only one covering token-count reduction learned at training time.",
+   "proposed_text_change": "",
+   "challenge": null
+  },
+  {
+   "key": "dessert2023",
+   "exists": true,
+   "ids": "arXiv:2210.15748; Crossref DOI 10.52202/075280-2974 (Advances in Neural Information Processing Systems 36, pp. 67972-67992, 2023); CorpusId:253224149",
+   "metadata_issues": [
+    "The authors, their order and the title are correct.",
+    "Missing pages 67972--67992 and DOI 10.52202/075280-2974 (from Crossref).",
+    "Semantic Scholar lists the year as 2022 because it uses the arXiv date. The NeurIPS 2023 year in the entry is correct, per Crossref."
+   ],
+   "published_version": "Advances in Neural Information Processing Systems 36 (NeurIPS 2023), pp. 67972-67992, DOI 10.52202/075280-2974",
+   "supports_context": "yes",
+   "support_note": "The cite appears in a scope-limitation sentence ('claiming nothing for million-document collections or approximate retrieval'). DESSERT is an approximate (LSH-based) algorithm for vector-set search with vector-set queries, i.e. approximate multi-vector retrieval, so it is an apt example.",
+   "relevance": "marginal",
+   "relevance_note": "It is one of four cites illustrating approximate multi-vector retrieval in a limitations sentence. MUVERA (dhulipala2024muvera) alone would carry the point, so DESSERT could be dropped if bibliography space is tight. Keeping it is harmless.",
+   "proposed_text_change": "Optional, only if the bibliography needs trimming: 'claiming nothing for million-document collections or approximate retrieval~\\cite{dhulipala2024muvera,dessert2023,lemur2026,jayaram2026lowerbound}.' -> 'claiming nothing for million-document collections or approximate retrieval~\\cite{dhulipala2024muvera,lemur2026,jayaram2026lowerbound}.'",
+   "challenge": {
+    "upheld": false,
+    "reasons": [
+     "I'm rejecting the \"marginal, can be dropped\" verdict and keeping the citation. The finding itself says the reference exists and fits the sentence, and both hold. dessert2023 is cited once, at main.tex line 659: \"claiming nothing for million-document collections or approximate retrieval~\\cite{dhulipala2024muvera,dessert2023,lemur2026,jayaram2026lowerbound}\". Semantic Scholar confirms the paper (ARXIV:2210.15748, S2 58ff95eac4b28d6c4852b18e2431d0a7d3ffae78): \"DESSERT: An Efficient Algorithm for Vector Set Search with Vector Set Queries\" by Engels, Coleman, Lakshman and Shrivastava, at NeurIPS. Its abstract calls it a \"new approximate search algorithm\" for sets of vectors that speeds up ColBERT 2-5x. That is exactly approximate multi-vector retrieval, the scope the sentence sets aside. It is also not redundant with MUVERA. MUVERA collapses each vector set into one fixed-size vector (fixed-dimensional encodings, FDE), while DESSERT searches the sets directly with LSH (locality-sensitive hashing) retrieval tables. Dropping it would narrow what the scope sentence covers, even though a single cite could technically carry the point. The finding offers the removal only as optional and calls keeping it harmless, so there is no defect to fix, and uncertain cases are kept by default. One small discrepancy that does not affect this decision: the .bib says year 2023, while Semantic Scholar lists 2022, the arXiv preprint year. The NeurIPS 2023 booktitle is consistent with a 2023 year.",
+     "I recommend keeping dessert2023. The paper exists and is correctly identified. Asta ARXIV:2210.15748 (S2 58ff95eac4b28d6c4852b18e2431d0a7d3ffae78) resolves to \"DESSERT: An Efficient Algorithm for Vector Set Search with Vector Set Queries\" by Engels, Coleman, Lakshman and Shrivastava, venue NeurIPS. The venue matches the bib entry. S2 lists the year as 2022 because that is when the arXiv preprint appeared; the bib uses 2023, the year of the NeurIPS proceedings, which is fine.\n\nThe one citing sentence is paper/main.tex line 659: \"claiming nothing for million-document collections or approximate retrieval~\\cite{dhulipala2024muvera,dessert2023,lemur2026,jayaram2026lowerbound}\". The abstract describes DESSERT as \"a new approximate search algorithm\" for sets of vectors. It also reports plugging it into ColBERT for a 2-5x speedup on MS MARCO and LoTTE. That makes it a direct, well-known example of the approximate multi-vector retrieval the paper says it does not cover.\n\nIt also adds something the other cites do not. MUVERA uses fixed-dimensional encodings, while DESSERT uses LSH retrieval tables, so the list covers two different families of approximation. The audit itself rates the cite as supported and existing, and its proposed change is optional and only for trimming. By the task rule, a reference that is relevant, supported and existing counts as refuted, and we keep citations by default. The user's relayed request (to name the vendor as NVIDIA) concerns the vendor mention earlier in the same passage, not this reference."
+    ]
+   }
+  },
+  {
+   "key": "dhulipala2024muvera",
+   "exists": true,
+   "ids": "arXiv:2405.19504; DOI:10.52202/079017-3204 (NeurIPS 2024 proceedings, Crossref); CorpusId:276288333",
+   "metadata_issues": [
+    "The NeurIPS proceedings title (Crossref DOI 10.52202/079017-3204) is 'MUVERA: Multi-Vector Retrieval via Fixed Dimensional Encoding', with Encoding in the singular. The arXiv title uses 'Encodings'.",
+    "Pages 101042--101073 and the proceedings DOI are missing.",
+    "The author list and order (Dhulipala, Hadian, Jayaram, Lee, Mirrokni) match the NeurIPS page and Crossref. Semantic Scholar lists a DBLP key 'JayaramDHLM24' that implies a different order, but the proceedings are authoritative, so the entry keeps the proceedings order."
+   ],
+   "published_version": "NeurIPS 2024 (Advances in Neural Information Processing Systems 37, main track), pp. 101042-101073",
+   "supports_context": "yes",
+   "support_note": "The sentence cites MUVERA as an approximate multi-vector retrieval approach that is outside our scope ('claiming nothing for million-document collections or approximate retrieval'). The abstract matches: MUVERA 'reduces multi-vector similarity search to single-vector similarity search' so that standard MIPS tools can be used. This is an accurate pointer to approximate retrieval.",
+   "relevance": "supporting",
+   "relevance_note": "This is the standard reference for approximate or FDE-based multi-vector retrieval. It is needed to scope the limitations sentence and is not padding. The same sentence at l.656 already names NVIDIA as the vendor ('NVIDIA's, the only vendor we know shipping head-less ones'), so the relayed request 'name the vendor as NVIDIA' is already met there.",
+   "proposed_text_change": "",
+   "challenge": null
+  },
+  {
+   "key": "dimreduction2024",
+   "exists": true,
+   "ids": "arXiv:2403.14001; ACL Anthology 2024.lrec-main.579; CorpusId:268554003",
+   "metadata_issues": [
+    "No error: every field (authors, title, editors, booktitle, month, address, publisher, pages 6530--6543) matches the ACL Anthology BibTeX exactly.",
+    "Optional: add url = https://aclanthology.org/2024.lrec-main.579/. LREC-COLING 2024 papers have no DOI."
+   ],
+   "published_version": "LREC-COLING 2024 (already given)",
+   "supports_context": "partly",
+   "support_note": "The paper evaluates unsupervised dimensionality reduction (PCA, SVD, KPCA, Gaussian random projection, autoencoders) on pretrained single-vector sentence embeddings. It therefore supports the claim that post-hoc reduction 'on dimensions' exists and that PCA is a standard operator. It does not study multi-vector or late-interaction indexes. The second context ('PCA-k [cite] projects each vector onto k directions') uses it as a reference for a standard operator, which is acceptable. A reviewer may note that it is not a late-interaction source.",
+   "relevance": "supporting",
+   "relevance_note": "This is the only citation behind the 'dimensions' axis and the PCA-k operator, so it should stay. A multi-vector PCA reference would be stronger if one exists in the bibliography.",
+   "proposed_text_change": "",
+   "challenge": null
+  },
+  {
+   "key": "docpruner2025",
+   "exists": true,
+   "ids": "arXiv:2509.23883; CorpusId:281675267",
+   "metadata_issues": [
+    "The authors and title match arXiv. arXiv lists the last author as 'Xuming Hu' and James Kwok without a middle initial, so the entry is correct.",
+    "No peer-reviewed version was found: Semantic Scholar lists the venue as arXiv.org only.",
+    "Style: journal='arXiv preprint arXiv:2509.23883' is acceptable. Adding a DOI (10.48550/arXiv.2509.23883) is optional."
+   ],
+   "published_version": "",
+   "supports_context": "yes",
+   "support_note": "The sentence cites it for post-hoc reduction on tokens 'by pooling or pruning'. The abstract says: 'DocPruner leverages the intra-document patch attention distribution to dynamically identify and discard redundant embeddings for each document ... 50-60% reduction in storage for leading multi-vector VDR models.' This is patch-level pruning for visual multi-vector retrieval, which matches the claim.",
+   "relevance": "supporting",
+   "relevance_note": "This is direct related work: token-axis compression of ColPali-family indexes. It is one of five cites in a list, but it is the only pruning (as opposed to pooling) example, so it should be kept.",
+   "proposed_text_change": "",
+   "challenge": null
+  },
+  {
+   "key": "ernst2004permutation",
+   "exists": true,
+   "ids": "DOI:10.1214/088342304000000396; CorpusId:16746275",
+   "metadata_issues": [
+    "No error: author, title, journal, vol 19, no 4, pp 676--685, year 2004 and DOI match Crossref and Semantic Scholar. Crossref gives the date as Nov 2004."
+   ],
+   "published_version": "",
+   "supports_context": "yes",
+   "support_note": "Ernst's review presents permutation and randomization tests as exact under exchangeability. For paired data, the sign-flipping randomization test is exact when the differences are symmetric about zero under the null. Our sentence makes exactly this claim ('exact when the shifted losses are symmetric about zero under that null') and then correctly adds that per-query nDCG differences are not symmetric. The full-text snippet search returned no passage, so no quote was retrieved. The judgment rests on the paper's scope as stated in its title and abstract.",
+   "relevance": "supporting",
+   "relevance_note": "It is the methodological justification for the exactness condition of the non-inferiority sign-flip test. It is paired with good2005permutation, and one of the two could go if space is tight, but it is a proper citation.",
+   "proposed_text_change": "",
+   "challenge": null
+  },
+  {
+   "key": "faysse2025colpali",
+   "exists": true,
+   "ids": "arXiv:2407.01449; CorpusId:270870444 (Semantic Scholar venue: ICLR)",
+   "metadata_issues": [
+    "No error: the 7 authors and their order match. Semantic Scholar confirms the publication venue as ICLR, and ICLR 2025 is correct. Semantic Scholar's 'year 2024' reflects the arXiv date.",
+    "Optional: add url = https://openreview.net/forum?id=ogjBpZ8uSi. OpenReview was behind a browser check and could not be verified directly."
+   ],
+   "published_version": "ICLR 2025 (already given)",
+   "supports_context": "yes",
+   "support_note": "ColPali introduced late interaction over VLM patch embeddings for document page images and showed gains on ViDoRe for visually rich documents. The paper supports all three contexts: the improvement on visually rich documents, 'ColPali brought late interaction to document images', and the table row for the ColPali model.",
+   "relevance": "core",
+   "relevance_note": "This is the founding paper of the model family the whole study compresses.",
+   "proposed_text_change": "",
+   "challenge": null
+  },
+  {
+   "key": "gao2024rabitq",
+   "exists": true,
+   "ids": "DOI:10.1145/3654970; arXiv:2405.12497; CorpusId:269929866",
+   "metadata_issues": [
+    "Authors, title, journal, vol 2, no 3 and DOI match Crossref (published 29 May 2024). Crossref lists pages as 1-27 and gives no article number. ACM PACMMOD uses article numbers, and 167:1--167:27 matches the DBLP/ACM style (DBLP key journals/pacmmod/GaoL24). No change needed."
+   ],
+   "published_version": "Proceedings of the ACM on Management of Data (SIGMOD 2024), vol 2 no 3 (already given)",
+   "supports_context": "yes",
+   "support_note": "The paper says RaBitQ 'quantizes D-dimensional vectors into D-bit strings' after a random rotation, and 'the error bound can be further concisely presented as Equation (15), i.e., it guarantees an error bound of O(1/sqrt(D))', which it calls asymptotically optimal. This supports our statement that 'for a randomly rotated sign code the error of each similarity estimate shrinks roughly as one over the square root of the dimensions'. It also supports the first context: RaBitQ is used for ANN candidate generation, with the error bound deciding when to re-rank.",
+   "relevance": "core",
+   "relevance_note": "It is the theoretical basis for the proposed mechanism (why narrow heads leave few dimensions over which binarization error can average out) and the anchor for rotated scalar quantizers.",
+   "proposed_text_change": "",
+   "challenge": null
+  },
+  {
+   "key": "gao2025extrabitq",
+   "exists": true,
+   "ids": "DOI:10.1145/3725413; arXiv:2409.09913; S2 ee6b8cd0d0db8772eb4c366b160a8f4e5a89357c",
+   "metadata_issues": [
+    "All authors (6, correct order), title, journal, vol 3, issue 3, year 2025, DOI match Crossref.",
+    "Crossref and Semantic Scholar give pages as 1-26 and no article number. I could not confirm the article number 202 (ACM DL returned 403 and DBLP was unreachable), so it is kept as is. Check it on the ACM DL page before camera-ready."
+   ],
+   "published_version": "Proceedings of the ACM on Management of Data 3(3), 2025 (SIGMOD 2025)",
+   "supports_context": "yes",
+   "support_note": "Extended RaBitQ is the multi-bit extension of RaBitQ. It applies a random rotation and then scalar-quantizes each coordinate, and it is used for ANN candidate generation followed by re-ranking. That matches our description of it as a 'rotated scalar quantizer'.",
+   "relevance": "supporting",
+   "relevance_note": "Fair related work for the rotation-plus-scalar-quantization family that EigQ and our binarization are compared against. It is cited together with RaBitQ and TurboQuant, so it is somewhat redundant with RaBitQ, but it is the multi-bit variant, which matters for the b-bit operators.",
+   "proposed_text_change": "",
+   "challenge": null
+  },
+  {
+   "key": "garfinkel2009govdocs",
+   "exists": true,
+   "ids": "DOI:10.1016/j.diin.2009.06.016",
+   "metadata_issues": [
+    "Authors, order, title, journal, volume 6, pages S2-S11 and year 2009 all match Crossref (issue date Sept 2009).",
+    "Crossref gives no issue number. 'number = {Supplement}' is conventional for DFRWS supplements and harmless."
+   ],
+   "published_version": "",
+   "supports_context": "yes",
+   "support_note": "This is the standard citation for the GovDocs1 corpus: about 1M documents crawled from .gov web servers, released as part of the standardized forensic corpora. Our sentence uses it only as the source of US-government distractor documents, which is what the paper provides.",
+   "relevance": "core",
+   "relevance_note": "It is the dataset credit for the distractor pages that take the corpus-size sweep to 150k. Keep it.",
+   "proposed_text_change": "",
+   "challenge": null
+  },
+  {
+   "key": "ge2014opq",
+   "exists": true,
+   "ids": "DOI:10.1109/TPAMI.2013.240",
+   "metadata_issues": [
+    "DOI is missing; add 10.1109/TPAMI.2013.240.",
+    "Authors, title, journal, volume 36, issue 4, pages 744-755 and year 2014 match Crossref."
+   ],
+   "published_version": "",
+   "supports_context": "yes",
+   "support_note": "OPQ learns an orthogonal rotation of the space before product quantization, which is exactly 'mixing the coordinates before quantizing them'. Its non-parametric solution with an eigenvalue-allocation initialization is also a close relative of our eigenbasis rotation (EigQ).",
+   "relevance": "supporting",
+   "relevance_note": "This is the canonical learned-rotation-before-quantization reference, and it anchors the transform-coding framing of EigQ together with Huang and Schultheiss (1963).",
+   "proposed_text_change": "",
+   "challenge": null
+  },
+  {
+   "key": "good2005permutation",
+   "exists": true,
+   "ids": "DOI:10.1007/b138696; ISBN 038720279X",
+   "metadata_issues": [
+    "Title punctuation: Crossref and Springer give 'Permutation, Parametric and Bootstrap Tests of Hypotheses', without the comma before 'and'.",
+    "3rd edition, Springer Series in Statistics, 2005 and the DOI are correct. The ISBN 0-387-20279-X is from Crossref."
+   ],
+   "published_version": "",
+   "supports_context": "yes",
+   "support_note": "This is a standard textbook result: the one-sample sign-flip permutation test is exact when, under the null, the observations are symmetric about the hypothesized value. Good covers this assumption for one-sample permutation tests. I did not retrieve a verbatim passage from the book because it is not in the full-text indexes.",
+   "relevance": "supporting",
+   "relevance_note": "It backs a methodological statement about the exactness condition of the non-inferiority permutation test. It is paired with Ernst (2004), so one of the two would be enough, but a textbook citation for the exactness condition is reasonable.",
+   "proposed_text_change": "",
+   "challenge": null
+  },
+  {
+   "key": "hakaribench2026",
+   "exists": true,
+   "ids": "arXiv:2606.22778",
+   "metadata_issues": [
+    "Single author (Yuichi Tateno), title and year 2026 match arXiv (submitted 2026-06-22, v1).",
+    "No peer-reviewed version found. It is still an arXiv preprint."
+   ],
+   "published_version": "",
+   "supports_context": "yes",
+   "support_note": "Context 1 (efficiency comparisons call small point estimates near-lossless without a test): the paper says 'adding rescore restores int8 to almost lossless (-0.09)'. It reports efficiency deltas as point estimates; bootstrap CIs appear only for the ranking correlation, not for the quantization deltas. Context 2 (robustness tracks training more than nominal dimension): the paper says 'robustness to binary quantization is determined by a model's training characteristics (not explained by size or dimension)'. Both contexts are supported.",
+   "relevance": "supporting",
+   "relevance_note": "This is the only support for the 'robustness tracks training, not nominal dimension' clause, and it is an example of untested near-lossless claims. It is a recent single-author preprint, but it carries two sentences, so keep it.",
+   "proposed_text_change": "",
+   "challenge": null
+  },
+  {
+   "key": "hpccolpali2025",
+   "exists": true,
+   "ids": "DOI:10.5220/0013732500004000; arXiv:2506.21601",
+   "metadata_issues": [
+    "The published version at KDIR 2025 (IC3K), Volume 1, pp. 98-109, SCITEPRESS, Marbella, is correctly given; the conference ran 22-24 Oct 2025.",
+    "Author names: SCITEPRESS lists 'Bach Duong and Pham Nhat Minh', arXiv lists 'Duong Bach', and Crossref splits them as given=Bach family=Duong and given=Pham family=Minh, which is inconsistent. The bib form 'Bach, Duong and Pham, Nhat Minh' is consistent with arXiv and gives the right family name for Pham. Keep it, but confirm the first author's family name with the PDF.",
+    "ISBN 978-989-758-769-6 did not appear in Crossref or on the SCITEPRESS page, so it is unverified. I dropped it; it is optional for a proceedings entry anyway."
+   ],
+   "published_version": "KDIR 2025 (17th IC3K), Volume 1, pp. 98-109, SCITEPRESS, DOI 10.5220/0013732500004000",
+   "supports_context": "yes",
+   "support_note": "From the abstract: K-means quantization gives 'up to 32x storage reduction', and attention-guided pruning cuts late-interaction compute 'by up to 60% with less than 2% nDCG@10 loss'. It is evaluated on ViDoRe and SEC-Filings, with no corpus-size sweep and no non-inferiority test. That matches 'report little or no loss at high compression ratios but do not sweep corpus size or test non-inferiority'.",
+   "relevance": "core",
+   "relevance_note": "It is one of the three closest prior studies of ColPali index compression, and it is the contrast our contribution positions against.",
+   "proposed_text_change": "",
+   "challenge": null
+  },
+  {
+   "key": "huang1963transform",
+   "exists": true,
+   "ids": "DOI:10.1109/TCOM.1963.1088759; CorpusId:124763993",
+   "metadata_issues": [
+    "DOI missing (10.1109/TCOM.1963.1088759).",
+    "Crossref/S2 list the journal as 'IEEE Transactions on Communications'. The 1963 journal was published as 'IEEE Transactions on Communications Systems' (vol. CS-11), so the entry's name is historically correct and can stay. Volume 11, issue 3, pp. 289-296 and the Sept. 1963 date all match Crossref.",
+    "Authors (J. Huang, P. Schultheiss) and title match. The initials 'J. J. Y.' are not in the indexes (they give only 'J.'), but they agree with the usual citation of this paper."
+   ],
+   "published_version": "",
+   "supports_context": "yes",
+   "support_note": "The sentence says transform coding mixes (decorrelates) coordinates before quantizing them. Huang & Schultheiss is the classic source for this: it applies a Karhunen-Loeve transform to correlated Gaussian variables and then gives each decorrelated coordinate its own number of bits. That is the origin of the eigenbasis-rotate-then-quantize design that EigQ uses.",
+   "relevance": "supporting",
+   "relevance_note": "This is the canonical origin of transform coding and the right citation for the eigenbasis-rotation idea behind EigQ-b. Together with OPQ it is the whole support for that sentence. Keep it.",
+   "proposed_text_change": "",
+   "challenge": null
+  },
+  {
+   "key": "jayaram2026lowerbound",
+   "exists": true,
+   "ids": "arXiv:2607.20393; DOI:10.48550/arXiv.2607.20393; CorpusId:290448668",
+   "metadata_issues": [
+    "Authors, order, title and year match arXiv. There is no peer-reviewed version yet (submitted 2026-07-22; S2 lists v2 only on arXiv).",
+    "The arXiv ID sits in the journal field. That style is acceptable, but eprint/archivePrefix is cleaner. The DOI is optional."
+   ],
+   "published_version": "",
+   "supports_context": "partly",
+   "support_note": "Our sentence: 'claiming nothing for million-document collections or approximate retrieval [muvera, dessert, lemur, jayaram]'. The paper is a pure theory result. Abstract: 'every single-vector approximation of all pairwise MAX-IP values to additive error eps has dimension D >= m^{c/eps^{2-2delta}}', which nearly matches MUVERA's upper bound. It bounds the dimension needed to fold Chamfer/MAX-IP into one vector (an FDE-style approximation). It is not an approximate-retrieval system and says nothing about corpus scale. It fits the sentence only loosely, as theory behind MUVERA-style approximation. Side note: the vendor in the same paragraph (line 656) is already named as NVIDIA ('All three native wide checkpoints are NVIDIA's'), so the user's request is already met there.",
+   "relevance": "marginal",
+   "relevance_note": "This is a single-vector dimension lower bound, and the paper does not use single-vector reduction or approximate search. MUVERA, DESSERT and LEMUR already cover 'approximate retrieval'. It is padding that a reviewer may question, especially since FDE was cut from the paper.",
+   "proposed_text_change": "claiming nothing for million-document collections or approximate retrieval~\\cite{dhulipala2024muvera,dessert2023,lemur2026,jayaram2026lowerbound}. -> claiming nothing for million-document collections or approximate retrieval~\\cite{dhulipala2024muvera,dessert2023,lemur2026}.",
+   "challenge": {
+    "upheld": true,
+    "reasons": [
+     "The finding holds. The reference exists: arXiv 2607.20393v2 (Jayaram, Lin, Mirrokni, Woodruff, 2026, cs.DS/cs.IR). Its title and authors match the BibTeX entry.\n\nThe only citing sentence is at main.tex:657-659, in the Limitations paragraph: \"claiming nothing for million-document collections or approximate retrieval~\\cite{muvera,dessert,lemur,jayaram}\". The retrieved abstract shows a pure complexity result. It proves a lower bound, D >= m^{c/eps^{2-2delta}}, on the dimension of any single-vector approximation of MAX-IP/Chamfer, and that bound nearly matches MUVERA's upper bound. The paper is not an approximate-retrieval method or system, and it says nothing about scaling to millions of documents.\n\nMUVERA, DESSERT and LEMUR already cover \"approximate retrieval\" in that sentence. The paper makes no argument that relies on how hard it is to fold multi-vector scores into one vector, and FDE was cut from the paper. That leaves jayaram2026lowerbound as tangential padding: related to the sentence only loosely, through MUVERA, and not needed to support it. Dropping it loses no support. The proposed change is to remove only this key and keep the other three.\n\nSide check on the user's request \"jmenuj vendora jako NVIDIA\": line 655-656 already says \"All three native wide checkpoints are NVIDIA's\", so nothing needs to change there.",
+     "I could not refute the finding; it holds. The paper exists (arXiv:2607.20393, Jayaram, Lin, Mirrokni, Woodruff, 2026, cs.DS/cs.IR) and the BibTeX entry matches it. Its abstract is a pure theory result: any single-vector approximation of MAX-IP/Chamfer to additive error eps needs dimension D >= m^{c/eps^{2-2delta}}. That nearly matches MUVERA's upper bound. The paper has no retrieval system, no approximate-search index and nothing on corpus scale. main.tex cites it only once, at line 659, in the scope disclaimer \"claiming nothing for million-document collections or approximate retrieval\". A grep of main.tex finds no FDE or single-vector-reduction content elsewhere, so this citation is the only link. The bound is relevant only as theory behind MUVERA-style folding. MUVERA, DESSERT and LEMUR already cover \"approximate retrieval\", and the sentence does not need it. The finding's \"marginal\" relevance and \"partly\" support are accurate, and dropping it loses nothing. The side note also checks out: line 656 of main.tex already names the vendor as NVIDIA, which satisfies the user's request."
+    ]
+   }
+  },
+  {
+   "key": "jegou2011pq",
+   "exists": true,
+   "ids": "DOI:10.1109/TPAMI.2010.57; CorpusId:5850884; PMID:21088323",
+   "metadata_issues": [],
+   "published_version": "",
+   "supports_context": "yes",
+   "support_note": "PQ splits a vector into M subvectors and quantizes each with its own codebook. With 256 centroids each code fits in one byte, which matches our description ('stores each as a one-byte codebook index'). It is also the canonical citation for vector quantization of embeddings in the related-work list. Crossref confirms vol. 33, no. 1, pp. 117-128, Jan. 2011.",
+   "relevance": "core",
+   "relevance_note": "PQ is one of the compression operators we evaluate, so the method description needs this citation.",
+   "proposed_text_change": "",
+   "challenge": null
+  },
+  {
+   "key": "khattab2020colbert",
+   "exists": true,
+   "ids": "DOI:10.1145/3397271.3401075; arXiv:2004.12832; CorpusId:216553223",
+   "metadata_issues": [
+    "DOI missing (10.1145/3397271.3401075).",
+    "Publisher/address (ACM) missing (optional). Authors, title, venue and pages 39-48 match Crossref."
+   ],
+   "published_version": "SIGIR 2020 (already the cited venue)",
+   "supports_context": "yes",
+   "support_note": "ColBERT introduced late interaction (per-token embeddings with MaxSim scoring) and with it the per-token storage cost our paper addresses. 'The problem originates with ColBERT' is accurate.",
+   "relevance": "core",
+   "relevance_note": "This is the origin of the late-interaction model family the paper compresses. It is indispensable.",
+   "proposed_text_change": "",
+   "challenge": null
+  },
+  {
+   "key": "kusupati2022matryoshka",
+   "exists": true,
+   "ids": "DOI:10.52202/068431-2192; arXiv:2205.13147; CorpusId:252683450; DBLP:conf/nips/KusupatiBRWSRHC22",
+   "metadata_issues": [
+    "Pages missing: 30233-30249 (Crossref and the NeurIPS proceedings BibTeX).",
+    "DOI missing: 10.52202/068431-2192.",
+    "Volume (35) and editors are not structured fields. The booktitle bakes in '35 (NeurIPS 2022)', which is acceptable. The arXiv note is redundant now that the proceedings version exists.",
+    "All 11 authors match the proceedings, in the same order."
+   ],
+   "published_version": "NeurIPS 2022 (Advances in Neural Information Processing Systems 35), pp. 30233-30249",
+   "supports_context": "yes",
+   "support_note": "MRL trains nested low-dimensional prefixes into the encoder, which is 'a bottleneck trained into the encoder'. The sentence only says we do not vary such bottlenecks, and MRL is the canonical example.",
+   "relevance": "supporting",
+   "relevance_note": "This is fair related work for the 'trained vs post-hoc' distinction, which is central to the paper's thesis that shipped projection heads consume the compression budget. Keep it.",
+   "proposed_text_change": "",
+   "challenge": null
+  },
+  {
+   "key": "lee2023xtr",
+   "exists": true,
+   "ids": "DOI:10.52202/075280-0677; arXiv:2304.01982; CorpusId:257921404; DBLP:conf/nips/LeeDDLNCZ23",
+   "metadata_issues": [
+    "Pages missing: 15384-15405 (Crossref, Advances in Neural Information Processing Systems 36).",
+    "DOI missing: 10.52202/075280-0677.",
+    "Authors (7, in order), title and venue are correct. 'Vincent Y. Zhao' is shown as 'Vincent Zhao' in S2; the middle initial is fine."
+   ],
+   "published_version": "NeurIPS 2023 (Advances in Neural Information Processing Systems 36), pp. 15384-15405",
+   "supports_context": "partly",
+   "support_note": "The sentence says text retrieval addressed multi-vector cost 'by residual quantization, pruning and bit-vector indexes [colbertv2, plaid, emvb, xtr]'. XTR fits none of these three labels well. It changes training so that token retrieval alone finds the right document, and it drops the gather/rescoring stage. That is a cost reduction on the retrieval side, not index compression by quantization, pruning or bit vectors. The label list undersells it.",
+   "relevance": "supporting",
+   "relevance_note": "This is fair related work on making multi-vector retrieval cheaper, but it sits beside our storage-compression focus. Keep it, but name what it does so the list stays accurate.",
+   "proposed_text_change": "text retrieval has addressed it by residual quantization, pruning and bit-vector indexes~\\cite{santhanam2022colbertv2,santhanam2022plaid,nardini2024emvb,lee2023xtr}. -> text retrieval has addressed it by residual quantization, pruning, bit-vector indexes and token-only retrieval~\\cite{santhanam2022colbertv2,santhanam2022plaid,nardini2024emvb,lee2023xtr}.",
+   "challenge": null
+  },
+  {
+   "key": "lemur2026",
+   "exists": true,
+   "ids": "arXiv:2601.21853 (v1 2026-01-29, v2 2026-05-21, arXiv comment 'Accepted to ICML 2026'); S2 paperId 152535bdb37f8eae9210ad0a96f9c37b4cee0a86; CorpusId 285140741",
+   "metadata_issues": [
+    "Authors (J\u00e4\u00e4saari, Hyv\u00f6nen, Roos), title and year match arXiv and Semantic Scholar.",
+    "Accepted to ICML 2026 per the arXiv comments, but the PMLR proceedings volume for ICML 2026 was not yet listed at proceedings.mlr.press on 2026-09-30, so there are no pages or volume yet. Suggest citing it as @inproceedings for ICML 2026 with arXiv in a note, and adding the PMLR volume/pages once they are out. Keeping the current @article 'arXiv preprint' form with the acceptance note is also acceptable."
+   ],
+   "published_version": "ICML 2026 (43rd International Conference on Machine Learning). Accepted per the arXiv comment; PMLR volume not yet published",
+   "supports_context": "yes",
+   "support_note": "The paper cites it in the scope limit 'claiming nothing for million-document collections or approximate retrieval'. LEMUR is an approximate multi-vector similarity search method. Its abstract says it will 'reduce inference under this model to single-vector similarity search in its latent space, enabling the use of existing single-vector search indexes to accelerate retrieval', and the method is 'an order of magnitude faster than prior multi-vector similarity search methods'. That fits as an example of the approximate-retrieval setting the paper excludes. On the user's request to name the vendor as NVIDIA: the same Limitations paragraph (main.tex l.655-656) already reads 'All three native wide checkpoints are NVIDIA's, the only vendor we know shipping head-less ones', so no text change is needed.",
+   "relevance": "supporting",
+   "relevance_note": "This is a scope-boundary citation, grouped with MUVERA, DESSERT and the lower-bound paper to mark approximate multi-vector search as out of scope. It is recent (ICML 2026) and multi-vector specific, so it is reasonable, but the other three already make the point, so it is on the marginal side.",
+   "proposed_text_change": "",
+   "challenge": null
+  },
+  {
+   "key": "lirworkshop2026",
+   "exists": true,
+   "ids": "DOI:10.1007/978-3-032-21324-2_11 (Crossref: LNCS / Advances in Information Retrieval, pp. 158-168, first online 2026-03-24); arXiv:2511.00444; CorpusId 282738469",
+   "metadata_issues": [
+    "Authors (7, in order), title, pages 158-168, DOI, editors (11, match the Crossref book record 10.1007/978-3-032-21324-2), publisher and year 2026 are all correct.",
+    "Crossref book subtitle confirms 'ECIR 2026, Delft, The Netherlands, March 29 - April 2, 2026, Proceedings, Part III'. The LNCS volume 16485 comes from a web-search summary only; Springer and DBLP pages were blocked, so it is not confirmed from a primary page. It is probably right, but check it once on the Springer book page."
+   ],
+   "published_version": "",
+   "supports_context": "partly",
+   "support_note": "The paper's sentence: 'ColPali brought late interaction to document images [faysse2025colpali, lirworkshop2026]'. This is a workshop proposal, not a research paper. It only restates the claim secondhand: 'Some work showed that late interaction methods can seamlessly work in multimodal settings with the introduction of ColPali', and 'Early work in the area has suggested that late-interaction models are well suited to most modalities, with ColPali [10] and VideoColBERT [30]'. The primary support is Faysse et al. The workshop overview adds no evidence. It does name storage footprint as the main drawback ('The major drawback of late-interaction methods lies in their efficiency issues stemming from the need to store a considerable number of vectors'), which would be a better place to cite it.",
+   "relevance": "marginal",
+   "relevance_note": "This is secondary support for a claim that faysse2025colpali already covers. An ECIR audience may like seeing the LIR workshop cited, but it is not needed here. Either drop it, or move it to a sentence about the storage cost of late interaction, which it does state.",
+   "proposed_text_change": "ColPali brought late interaction to document images~\\cite{faysse2025colpali,lirworkshop2026}; -> ColPali brought late interaction to document images~\\cite{faysse2025colpali};",
+   "challenge": {
+    "upheld": false,
+    "reasons": [
+     "I'm refuting this finding. The reference exists and it supports the citing sentence. I checked arXiv:2511.00444 (also DOI 10.1007/978-3-032-21324-2_11, LNCS 16485, pp. 158-168) through Asta snippet_search and the arXiv abstract.\n\nIts Motivation section says \"Some work showed that late interaction methods can seamlessly work in multimodal settings with the introduction of ColPali\". Its Topics section says \"late-interaction models are well suited to most modalities, with ColPali [10] ... outperforming all other retriever families\".\n\nThat is what main.tex line 257 claims (\"ColPali brought late interaction to document images\"). The audit called the support \"partly\" and the source \"only secondary\", but the source backs the sentence's claim directly. Both the audit and I agree that faysse2025colpali is the primary source for this claim.\n\nThe workshop overview adds a peer-reviewed ECIR 2026 paper (published in LNCS) that places ColPali within the late-interaction line of work. That is relevant framing for an ECIR 2027 submission. The citation is not wrong or harmful; it is at worst redundant. Dropping it is a style choice, not a fix. The audit's own suggestion to cite it for the storage-cost point instead is a reason to keep it, perhaps in a second place, not to remove it here.\n\nUnder the rule of keeping citations by default when a case is borderline, I refute.\n\nYour request to name the vendor as NVIDIA does not apply here. This citation and sentence do not name any vendor, so there was nothing to rename.",
+     "The reference exists and is correct: arXiv:2511.00444, \"LIR: The First Workshop on Late Interaction and Multi Vector Retrieval @ ECIR 2026\" by Clavi\u00e9, Li, Chaffin, Khattab, Aarsen, Faysse and Li. It is in the ECIR 2026 proceedings (LNCS 16485, DOI 10.1007/978-3-032-21324-2_11), and the BibTeX fields match.\n\nIt supports the citing sentence at main.tex:257, \"ColPali brought late interaction to document images~\\cite{faysse2025colpali,lirworkshop2026}\". Its abstract says late interaction has \"recently been shown to be particularly well-suited for novel use cases, such as ... cross-modality retrieval\". The audit's own quotes from its body name ColPali as the work that brought late interaction to multimodal settings. So it is a correct secondary citation, not a wrong one.\n\nThe audit concedes exists=true and supports=partly. Its only objection is that the citation is redundant, which is a matter of style. Primary plus survey or overview co-citation is a normal pattern. This is also an ECIR submission, and the citation points to the ECIR community venue for this exact subfield. Its co-author Faysse is also the ColPali first author, so the pairing is consistent.\n\nThe task rule is to keep a citation when it is supported, exists, or when in doubt. Keep it. Moving it to, or also citing it in, the storage-cost sentence is an optional improvement, not a reason to drop it here."
+    ]
+   }
+  },
+  {
+   "key": "lloyd1982quantization",
+   "exists": true,
+   "ids": "DOI:10.1109/TIT.1982.1056489 (Crossref: IEEE Trans. Inf. Theory 28(2):129-137, March 1982, author S. Lloyd); S2 paperId 9241ea3d8cb85633d314ecb74b31567b8e73f6af",
+   "metadata_issues": [
+    "All fields match Crossref (volume 28, issue 2, pages 129-137, 1982). Semantic Scholar lists pages as 129-136; Crossref/IEEE gives 129-137, so keep 137."
+   ],
+   "published_version": "",
+   "supports_context": "yes",
+   "support_note": "The paper's sentence: 'stores b bits per coordinate using a Lloyd--Max grid [lloyd1982quantization, max1960quantizing] for a unit Gaussian'. Lloyd's paper is the standard source for the least-squares (minimum-MSE) scalar quantizer conditions and the iterative algorithm behind the Lloyd-Max grid. The abstract was withheld by the publisher, so this rests on the well-known content of the paper, not on a retrieved quote.",
+   "relevance": "supporting",
+   "relevance_note": "This is the standard attribution for the quantizer grid used in the paper's own EigQ-b operator. It is short and appropriate, and the method description needs it.",
+   "proposed_text_change": "",
+   "challenge": null
+  },
+  {
+   "key": "ma2025lightcolpali",
+   "exists": true,
+   "ids": "DOI:10.18653/v1/2025.findings-acl.1003 (Crossref + ACL Anthology bib: Findings of ACL 2025, pp. 19568-19580); arXiv:2506.04997; CorpusId 279244915",
+   "metadata_issues": [
+    "All 11 authors in order, title, booktitle, pages and DOI match Crossref and ACL Anthology. The anthology also gives month=jul, address=Vienna, Austria, publisher=ACL and editors (Che, Nabende, Shutova, Pilehvar). These are optional, and the style used for mmdocir2025 would include them."
+   ],
+   "published_version": "",
+   "supports_context": "yes",
+   "support_note": "The paper's sentence: 'Post-hoc reduction acts on tokens, by pooling or pruning [...ma2025lightcolpali...]'. The abstract says: 'We evaluate two token-reduction strategies: token pruning and token merging ... develop Light-ColPali/ColQwen2. It maintains 98.2% of retrieval performance with only 11.8% of original memory usage.' One nuance: their best merging setting includes fine-tuning ('resource-efficient fine-tuning (about 72 A100-GPU hours) significantly mitigates the performance gap'), so not every result there is post-hoc. Their pruning and training-free merging arms are post-hoc, which is enough for the sentence.",
+   "relevance": "supporting",
+   "relevance_note": "This is the closest published work on storage-efficient ColPali/ColQwen2 indexes (token-axis reduction), and it frames the token axis against which the paper's bit-axis study is set. It is strong related work.",
+   "proposed_text_change": "",
+   "challenge": null
+  },
+  {
+   "key": "max1960quantizing",
+   "exists": true,
+   "ids": "DOI:10.1109/TIT.1960.1057548 (Crossref: vol. 6, issue 1, pp. 7-12, March 1960, author J. Max); S2 paperId 466d6ecaca726323d0ba2e9a41e9c255ba328e89",
+   "metadata_issues": [
+    "All fields are correct. Crossref gives the container as 'IEEE Transactions on Information Theory' (the retroactive name), but the 1960 journal was the IRE Transactions on Information Theory, as the entry has it and as Semantic Scholar lists it. No change needed."
+   ],
+   "published_version": "",
+   "supports_context": "yes",
+   "support_note": "The paper's sentence: 'a Lloyd--Max grid ... for a unit Gaussian'. Max (1960) derived minimum-MSE non-uniform quantizers and tabulated the optimal levels for a unit-variance Gaussian, which is exactly the grid described. The abstract was withheld by the publisher, so this rests on the paper's well-known content, not on a retrieved quote.",
+   "relevance": "supporting",
+   "relevance_note": "This is the standard co-attribution for the Gaussian Lloyd-Max grid used in EigQ-b, and it is the actual source of the Gaussian tables. Keep it.",
+   "proposed_text_change": "",
+   "challenge": null
+  },
+  {
+   "key": "mmdocir2025",
+   "exists": true,
+   "ids": "DOI:10.18653/v1/2025.emnlp-main.1576 (ACL Anthology bib dong-etal-2025-mmdocir; Crossref); arXiv:2501.08828; CorpusId 275544550",
+   "metadata_issues": [
+    "Authors, title, editors, booktitle, month, address, publisher, DOI and URL match the ACL Anthology bib exactly.",
+    "Pages: ACL Anthology gives 30971--31005 (as in the entry), while Crossref's deposit gives 30959-30993. Keep the Anthology value; it is the publisher's own record. The anthology also lists ISBN 979-8-89176-332-6 (optional).",
+    "The arXiv title uses 'Multi-Modal'; the published version uses 'Multimodal', which is correct in the entry."
+   ],
+   "published_version": "",
+   "supports_context": "yes",
+   "support_note": "Two contexts. (1) The paper lists MMDocIR as one of the 'current benchmarks' that 'evaluate at fixed corpus sizes'. It is a fixed evaluation set: 'MMDocIR evaluation set comprises 313 long documents and 1,658 queries across 10 domains'. (2) The setup gives '20,395 pages, 1,658 queries'. The query count matches exactly: 'we successfully obtain page-level labels for a total of 1,658 questions in MMDocIR'. The page count agrees with '313 long documents with an average length of 65.1 pages' (about 20,376, a rounded average). The abstract's '1,685 questions annotated by experts' conflicts with the body's 1,658; the paper's 1,658 matches the body and the Figure 1 caption. Note that MMDocIR's own page task ranks pages within each document, so pooling all pages into one corpus is the paper's own choice. That is fine, but the setup should state it.",
+   "relevance": "core",
+   "relevance_note": "This is the paper's second evaluation corpus, so the argument needs it.",
+   "proposed_text_change": "",
+   "challenge": null
+  },
+  {
+   "key": "mmmatryoshka2026",
+   "exists": true,
+   "ids": "arXiv:2606.07654; DOI 10.48550/arXiv.2606.07654; CorpusId:289031892",
+   "metadata_issues": [],
+   "published_version": "",
+   "supports_context": "yes",
+   "support_note": "Cited as an example of a compression bottleneck trained into the encoder. Abstract: 'we propose MM-Matryoshka, a 2D Matryoshka training framework for budget-elastic Visual Document Retrieval (VDR), enabling ColPali-style multi-vector retrieval elastic along both dimension and layer.' That is a training-time width bottleneck, which is what the sentence says. The authors, their order (arXiv lists 'Yi Cao'; S2 lists 'Yiqun Cao'), the title and the year all match arXiv. It is still a preprint (arXiv v1, 2026-06-03), with no peer-reviewed version found.",
+   "relevance": "supporting",
+   "relevance_note": "This is the most direct visual-late-interaction example of trained width compression, and it helps draw the line between trained bottlenecks and the post-hoc compression this paper studies. It is fair related work.",
+   "proposed_text_change": "",
+   "challenge": null
+  },
+  {
+   "key": "modernvbert2025",
+   "exists": true,
+   "ids": "arXiv:2510.01149; CorpusId:281706468; ICML 2026 poster https://icml.cc/virtual/2026/poster/63761; OpenReview zifQaLogHV",
+   "metadata_issues": [
+    "Semantic Scholar and DBLP still list only arXiv (2025). The ICML 2026 acceptance was confirmed from the icml.cc virtual poster page and OpenReview, so the booktitle 'ICML' with year 2026 is correct. The PMLR volume and pages were not retrieved. Optionally add the full proceedings name once PMLR publishes."
+   ],
+   "published_version": "ICML 2026 (poster; icml.cc/virtual/2026/poster/63761)",
+   "supports_context": "yes",
+   "support_note": "Cited in the encoder table as the source of ColModernVBERT (250M), with a 128-d head. The paper introduces a 250M-parameter vision-language encoder (an Ettin-150M text encoder plus SigLIP2) that is fine-tuned into a ColBERT-style multi-vector retriever. That matches the table row. All seven authors and their order match arXiv.",
+   "relevance": "core",
+   "relevance_note": "It is one of the eleven evaluated encoders and the primary source for that checkpoint.",
+   "proposed_text_change": "",
+   "challenge": null
+  },
+  {
+   "key": "nardini2024emvb",
+   "exists": true,
+   "ids": "DOI 10.1007/978-3-031-56060-6_1; DBLP conf/ecir/NardiniRV24; CorpusId:269756232",
+   "metadata_issues": [
+    "The DOI 10.1007/978-3-031-56060-6_1 is missing.",
+    "The LNCS series is missing. Crossref's container title is 'Lecture Notes in Computer Science / Advances in Information Retrieval'. The volume number was not retrieved, so it is left out."
+   ],
+   "published_version": "ECIR 2024 (LNCS, Advances in Information Retrieval), pp. 3-17",
+   "supports_context": "yes",
+   "support_note": "Cited with ColBERTv2, PLAID and XTR as text-retrieval approaches to the cost of multi-vector indexes ('residual quantization, pruning and bit-vector indexes'). The title is 'Efficient Multi-vector Dense Retrieval with Bit Vectors' (EMVB), which is exactly the bit-vector index case. The authors, title, pages (3-17) and year match Crossref and DBLP.",
+   "relevance": "supporting",
+   "relevance_note": "It is ECIR's own prior work on bit-level compression of multi-vector indexes, which makes it a natural related-work citation for an ECIR paper about 8x binarization.",
+   "proposed_text_change": "",
+   "challenge": null
+  },
+  {
+   "key": "nemoretriever2025",
+   "exists": true,
+   "ids": "arXiv:2507.05513; DOI 10.48550/arXiv.2507.05513; CorpusId:280145771",
+   "metadata_issues": [
+    "The author list is wrong. The 7th author is Benedikt Schifferer, not Bryan Catanzaro. The correct list per arXiv and S2 is: Mengyao Xu, Gabriel Moreira, Ronay Ak, Radek Osmulski, Yauhen Babakhin, Zhiding Yu, Benedikt Schifferer, Even Oldridge.",
+    "There is a trailing comma after the year field (harmless)."
+   ],
+   "published_version": "",
+   "supports_context": "yes",
+   "support_note": "The quote is verbatim in the full text (section 'Retrieval Architecture Comparison'): 'our experience with bi-encoders indicates that binary quantization performs poorly when the embedding dimensionality is too small, and these techniques require further testing with late-interaction embedding size of 128.' That supports both 'from bi-encoders it finds' and 'still to be tested at 128'. The abstract also names 'the NVIDIA Eagle2 Vision-Language model', so attributing the work to NVIDIA is backed by the source. The encoder-table row (NemoRet 4B on Llama-3.2) also cites it as a model source.",
+   "relevance": "core",
+   "relevance_note": "It is the source of an evaluated checkpoint family and the explicit open question that motivates the 8x binarization study at d=128.",
+   "proposed_text_change": "Per the user's request to name the vendor as NVIDIA: the citing context in cites.json is stale. Before: 'The vendor of all three head-less checkpoints leaves part of this open: from bi-encoders it finds that binary quantization ``performs poorly when the embedding dimensionality is too small'', still to be tested at 128~\\cite{nemoretriever2025,colembed2026}.' -> After: 'NVIDIA, which ships all three head-less checkpoints, leaves part of this open: from bi-encoders it finds that binary quantization ``performs poorly when the embedding dimensionality is too small'', still to be tested at 128~\\cite{nemoretriever2025,colembed2026}.' This is already the wording in the current main.tex (lines 187-189), so no further edit is needed there.",
+   "challenge": null
+  },
+  {
+   "key": "phipson2010permutation",
+   "exists": true,
+   "ids": "DOI 10.2202/1544-6115.1585 (Crossref)",
+   "metadata_issues": [
+    "No errors. Crossref confirms the title, authors (Belinda Phipson, Gordon K Smyth), journal, vol. 9, issue 1, year 2010 and the DOI. Crossref reports an article-number field of '1585', which is just the DOI suffix. The conventional citation is 'Article 39', which is kept. The paper is not in Semantic Scholar/Asta under this DOI."
+   ],
+   "published_version": "",
+   "supports_context": "yes",
+   "support_note": "Cited for replacing a floored permutation p-value with (hits+1)/(B+1). That is the correction the paper argues for, as its title says: 'Permutation P-values Should Never Be Zero ... When Permutations Are Randomly Drawn'. It recommends (b+1)/(m+1) when permutations are sampled at random. The citation is correct and standard.",
+   "relevance": "core",
+   "relevance_note": "It is the only justification for a specific step of the statistical procedure, and that step changed a reported demotion.",
+   "proposed_text_change": "",
+   "challenge": null
+  },
+  {
+   "key": "prunemerge2026",
+   "exists": true,
+   "ids": "DOI 10.18653/v1/2026.findings-acl.1247 (Crossref + ACL Anthology); arXiv:2602.19549; CorpusId:285973392",
+   "metadata_issues": [
+    "The address field reads 'San Diego, California, USA'. The ACL Anthology and Crossref give 'San Diego, California, United States'. This is cosmetic.",
+    "Everything else matches the ACL Anthology bib and Crossref: all eight authors in order, the title, the booktitle, pages 24883--24925 and the DOI. The Anthology also lists editors (Liakata, Moreira, Zhang, Jurgens) and ISBN 979-8-89176-395-1. These are optional."
+   ],
+   "published_version": "Findings of the Association for Computational Linguistics: ACL 2026, pp. 24883-24925",
+   "supports_context": "yes",
+   "support_note": "The sentence says the closest studies report little or no loss at high compression ratios but do not sweep corpus size or test non-inferiority. The abstract says: 'Extensive experiments on 29 VDR datasets demonstrate that our framework consistently outperforms existing methods, significantly extending the near-lossless compression range and providing robust performance at high compression ratios.' The compression is token-count (pruning then merging) on fixed benchmark corpora. None of the retrieved text mentions a corpus-size sweep or equivalence/non-inferiority testing, which is consistent with the 'do not' clause.",
+   "relevance": "core",
+   "relevance_note": "It is the closest peer-reviewed prior study of post-hoc multi-vector VDR compression, and it anchors the novelty gap the paper claims.",
+   "proposed_text_change": "",
+   "challenge": null
+  },
+  {
+   "key": "qwen25vl",
+   "exists": true,
+   "ids": "arXiv:2502.13923; DOI:10.48550/arXiv.2502.13923; CorpusId:276449796",
+   "metadata_issues": [],
+   "published_version": "",
+   "supports_context": "yes",
+   "support_note": "Cited only as the backbone-family label for ColNomic 7B and 3B in the encoder table. The arXiv author list (27 authors) matches the entry exactly in name and order, and the title matches. The report has no peer-reviewed version.",
+   "relevance": "supporting",
+   "relevance_note": "This is the standard citation for the backbone family in the table that sorts encoders by backbone. Keep it.",
+   "proposed_text_change": "",
+   "challenge": null
+  },
+  {
+   "key": "qwen3vl2025",
+   "exists": true,
+   "ids": "arXiv:2511.21631; DOI:10.48550/arXiv.2511.21631; CorpusId:283262018",
+   "metadata_issues": [
+    "Uses 'others' after 10 authors. That is acceptable because the report has 64 authors. The first 10 match the arXiv order: Bai, Cai, R. Chen, K. Chen, X. Chen, Cheng, Deng, Ding, Gao, C. Ge. Semantic Scholar wrongly puts Rongyao Fang in this list; arXiv does not."
+   ],
+   "published_version": "",
+   "supports_context": "yes",
+   "support_note": "Cited only as the backbone-family label for ColEmbed 8B, 4b-v2 and the Tomoro models in the encoder table. The title and year match arXiv. There is no peer-reviewed version.",
+   "relevance": "supporting",
+   "relevance_note": "This is the standard backbone citation for the table grouped by backbone. Keep it.",
+   "proposed_text_change": "",
+   "challenge": null
+  },
+  {
+   "key": "qwen3vlembed",
+   "exists": true,
+   "ids": "arXiv:2601.04720; DOI:10.48550/arXiv.2601.04720; CorpusId:284544634",
+   "metadata_issues": [],
+   "published_version": "",
+   "supports_context": "yes",
+   "support_note": "Cited to identify the dense single-vector baseline, Qwen3-VL-Embedding-8B, that our paper measures. The abstract says the model is released 'in 2B and 8B parameter sizes' and 'supports Matryoshka Representation Learning'. The training section adds 'Quantization-Aware Training (QAT) ... to support multiple numerical precisions'. The 8-KB index size and the nDCG are our own measurements, not claims from this paper. The 12 authors match in name and order.",
+   "relevance": "core",
+   "relevance_note": "This model is the dense bi-encoder we compare the late-interaction indexes against, so the citation is needed. Optional: because the model is trained with MRL and QAT for compact storage, it is a fair dense comparison to the compressed multi-vector indexes, and the paper could say so.",
+   "proposed_text_change": "",
+   "challenge": null
+  },
+  {
+   "key": "realmmrag2025",
+   "exists": true,
+   "ids": "DOI:10.18653/v1/2025.acl-long.1528; arXiv:2502.12342; CorpusId:276422426",
+   "metadata_issues": [],
+   "published_version": "ACL 2025 (Long Papers), pp. 31660--31683 (already in the entry)",
+   "supports_context": "yes",
+   "support_note": "Crossref confirms the authors, title, pages and DOI. The paper describes its data as 'slides and documents ... (e.g., IBM finance reports, FlashSystem technical materials)'. On queries it says: 'we employed a Pixtral-12B VLM ... Each document page was fed into the VLM, which produced 10 query-answer pairs per page', 'Each retained query-answer pair is labeled with the corresponding page it was generated from', and that Mixtral-8x22B 'evaluates each generated query' as a filter. This supports our wording: financial and technical decks, VLM-generated queries, LLM-filtered, not human-judged. One caveat: the paper also says 'we employ an automated pipeline using VLMs to verify query relevance to each page' so that all answering pages are labeled. If the released qrels contain more than one relevant slide per query, 'one gold slide each' should say 'generated from one slide each'. Please check against the qrels you used.",
+   "relevance": "core",
+   "relevance_note": "It is the source of the third evaluation corpus, the slides.",
+   "proposed_text_change": "Only if the qrels contain more than one relevant slide per query: 'VLM-generated from one gold slide each and LLM-filtered' -> 'each VLM-generated from one slide, LLM-filtered and VLM-verified for relevance'",
+   "challenge": null
+  },
+  {
+   "key": "reimers2021curse",
+   "exists": true,
+   "ids": "DOI:10.18653/v1/2021.acl-short.77; ACL:2021.acl-short.77; arXiv:2012.14210; CorpusId:229680000",
+   "metadata_issues": [
+    "No issues. Semantic Scholar lists the year as 2020 because of the arXiv date. The ACL-IJCNLP 2021 short paper, pp. 605--611, is correct."
+   ],
+   "published_version": "ACL-IJCNLP 2021 (Volume 2: Short Papers), pp. 605--611 (already in the entry)",
+   "supports_context": "partly",
+   "support_note": "The paper's claim is about false positives, index size and dimension. The abstract says 'The lower the dimension, the higher the chance for false positives'. The theory section says 'with more indexed documents, the probability of false positives increases faster for low dimensional representations'. The conclusion says 'Evaluation results with smaller indexes cannot be transferred to larger index sizes'. The paper does not talk about 'smaller score gaps near the top' or about 'approximate representations' (quantized or compressed ones). That mechanism is our own extension. The paper does support the general point that errors grow with collection size and grow faster for less expressive (lower-dimensional) representations.",
+   "relevance": "core",
+   "relevance_note": "It is the classic motivation for our corpus-size sweep, so keep it. The sentence should state the paper's own claim instead of a paraphrase it does not contain.",
+   "proposed_text_change": "'Compression may bite harder as collections grow: smaller score gaps near the top make approximate representations likelier to reorder results~\\cite{reimers2021curse}.' -> 'Compression may bite harder as collections grow: the chance that an irrelevant document outscores the relevant one rises with index size, and rises faster for less expressive (lower-dimensional) representations~\\cite{reimers2021curse}.'",
+   "challenge": null
+  },
+  {
+   "key": "reneuir2022",
+   "exists": true,
+   "ids": "DOI:10.1145/3582900.3582916; CorpusId:256392383; PDF https://sigir.org/wp-content/uploads/2023/01/p12.pdf",
+   "metadata_issues": [
+    "Pages: Crossref gives pages 1-14 and no article number, and the PDF footers read 'ACM SIGIR Forum 1 ... Vol. 56 No. 2 December 2022'. I could not verify '12:1--12:14' (DBLP was blocked). The 12 probably comes from the file name p12, which is not an article number. Use pages = {1--14}. The other fields match (authors, title, volume 56, number 2, year 2022, DOI)."
+   ],
+   "published_version": "",
+   "supports_context": "partly",
+   "support_note": "Our sentence suggests ReNeuIR noted that efficiency comparisons use no statistical test and call small losses near-lossless. The report says nothing about significance, equivalence testing or 'lossless' claims; I checked the full text. What it does say (panel discussion): 'it is difficult to judge the merits of a work that improves certain dimensions of efficiency, but not others, and at the cost of effectiveness. This multidimensional view of efficiency requires a new way of thinking about evaluation and interpreting empirical results.' It also calls for 'efficiency-oriented evaluation metrics and providing clear guidelines to the research community to aid in understanding empirical findings.' So it names a general gap in how efficiency and effectiveness trade-offs are evaluated and interpreted, not the specific missing-test gap.",
+   "relevance": "marginal",
+   "relevance_note": "It is a community-level nod, not needed for the argument. It is the only support for the 'gap' clause. Either reword the sentence to match what the report says, or cut the clause and the citation.",
+   "proposed_text_change": "'...call small point estimates near-lossless~\\cite{hakaribench2026,colbandit2026,bergum2024vespacolpali}, a gap ReNeuIR noted~\\cite{reneuir2022}.' -> '...call small point estimates near-lossless~\\cite{hakaribench2026,colbandit2026,bergum2024vespacolpali}, although ReNeuIR already called for clearer ways to judge efficiency gains bought at a cost in effectiveness~\\cite{reneuir2022}.' (or, to cut it: '...near-lossless~\\cite{hakaribench2026,colbandit2026,bergum2024vespacolpali}.')",
+   "challenge": {
+    "upheld": true,
+    "reasons": [
+     "The finding holds. The report exists: Bruch, Lucchese and Nardini, SIGIR Forum 56(2), DOI 10.1145/3582900.3582916. It is linked from the SIGIR Forum December 2022 issue as /wp-content/uploads/2023/01/p12.pdf. I downloaded that PDF and extracted about 6.3k words of text. Searching it for signific/statistic/lossless/equivalen/hypothes turned up nothing on significance testing, equivalence testing, or calling small losses near-lossless. The 'signific' and 'statistic' hits are unrelated uses such as 'statistical methods' like BM25 and 'significant improvements in accuracy'. The report's only relevant passage (lines 408-410) is the one the auditor quoted: 'it is difficult to judge the merits of a work that improves certain dimensions of efficiency, but not others, and at the cost of effectiveness ... requires a new way of thinking about evaluation and interpreting empirical results ... designing efficiency-oriented evaluation metrics and providing clear guidelines'. Line 125 also mentions the 'interpretation and understanding of the Pareto front'. So ReNeuIR notes a broad gap in how efficiency-effectiveness trade-offs are evaluated and interpreted. It does not note the specific gap our sentence implies (comparisons run without a statistical test and small point estimates called near-lossless). 'Partly supports' is therefore accurate. Relevance is marginal: this is the only citation behind the 'gap' clause, and the argument does not need it. The auditor's rewording, 'ReNeuIR already called for clearer ways to judge efficiency gains bought at a cost in effectiveness', matches the source faithfully and keeps the citation, so it is a safe fix.",
+     "The finding holds on its main point: the report only partly supports the sentence. I checked the full text (SIGIR Forum 56(2), DOI 10.1145/3582900.3582916, S2 CorpusId 256392383, PDF at sigir.org/wp-content/uploads/2023/01/p12.pdf). It exists and the BibTeX metadata matches Crossref. Searching the text for signific*, statistic*, lossless, equivalence, judge, guideline and interpret found no mention of significance testing, equivalence testing or 'near-lossless' claims. 'Statistic' appears only in the phrase 'statistical methods' for BM25-era retrieval. The quote in the finding is verbatim (p. 8): 'it is difficult to judge the merits of a work that improves certain dimensions of efficiency, but not others, and at the cost of effectiveness ... designing efficiency-oriented evaluation metrics and providing clear guidelines'. The Summary adds two closer passages: 'how do we understand and evaluate the novelty of a method that leads to a loss in quality but an improvement in one dimension of efficiency?' and 'the paucity of standard evaluation protocols ... for efficiency-oriented studies'. So ReNeuIR did note a general gap in how quality lost for efficiency is judged, but not the specific gap our sentence implies (comparisons with no test that call small losses near-lossless). 'A gap ReNeuIR noted' therefore stretches the source. Where I disagree with the finding: calling the reference 'marginal' is too harsh. It is on topic and is the right community source for this complaint. So the fix should be the reword, not the cut. Suggested wording: '...near-lossless~\\cite{...}; ReNeuIR already flagged the lack of standard protocols for judging efficiency gains bought with a loss in quality~\\cite{reneuir2022}.'"
+    ]
+   }
+  },
+  {
+   "key": "rht2026",
+   "exists": true,
+   "ids": "arXiv:2605.06014; DOI:10.48550/arXiv.2605.06014; CorpusId:288014687; DBLP journals/corr/abs-2605-06014",
+   "metadata_issues": [],
+   "published_version": "",
+   "supports_context": "yes",
+   "support_note": "Abstract: 'With a URR [uniform random rotation], each coordinate is individually distributed as a shifted beta distribution, which converges to a Gaussian distribution in high dimensions ... after composing two RHTs ... the marginal distribution of every fixed coordinate ... is within O(d^{-1/2}) of a standard Gaussian.' Supports our 'a random rotation makes every coordinate near-Gaussian' (strictly, marginals near-Gaussian in high d).",
+   "relevance": "supporting",
+   "relevance_note": "Backs the explanation of why a random rotation certifies wherever EigQ-b does; paired with TurboQuant. Still arXiv-only (May 2026), no peer-reviewed version found in Semantic Scholar.",
+   "proposed_text_change": "",
+   "challenge": null
+  },
+  {
+   "key": "sakai2016power",
+   "exists": true,
+   "ids": "DOI:10.1145/2911451.2911492; CorpusId:10328589; DBLP conf/sigir/Sakai16",
+   "metadata_issues": [
+    "Title capitalisation: official title is title case 'Statistical Significance, Power, and Sample Sizes: A Systematic Review of SIGIR and TOIS, 2006-2015' (cosmetic only)"
+   ],
+   "published_version": "",
+   "supports_context": "yes",
+   "support_note": "A systematic review of significance testing, statistical power and sample-size practice in SIGIR/TOIS papers; fits the 'IR work on power ... supplies the alternative' group cite. Author, pages 5-14, Pisa, DOI all match Crossref.",
+   "relevance": "supporting",
+   "relevance_note": "The standard IR reference on statistical power, one of four items in a group cite about test methodology. Keep it, since it is the only cite for 'power'.",
+   "proposed_text_change": "",
+   "challenge": null
+  },
+  {
+   "key": "sakai2025equiv",
+   "exists": true,
+   "ids": "DOI:10.1145/3726302.3730345; CorpusId:280048277; DBLP conf/sigir/Sakai25",
+   "metadata_issues": [],
+   "published_version": "",
+   "supports_context": "yes",
+   "support_note": "Abstract: 'traditional significance tests like the t-test are not adequate if one wishes to claim that the reproduced run is as good as the target run ... We also discuss the less ambitious noninferiority test, which can be used ... when an IR researcher wants to claim that their system performs no worse than a state-of-the-art system ... The equivalence and noninferiority tests require researchers to pre-define an indifference zone.' This directly supports all three contexts: a margin fixed in advance, positive evidence rather than failure to find a difference, and the one-sided non-inferiority null.",
+   "relevance": "core",
+   "relevance_note": "The IR reference for the paper's central statistical instrument, the non-inferiority certificate.",
+   "proposed_text_change": "",
+   "challenge": null
+  },
+  {
+   "key": "santhanam2022colbertv2",
+   "exists": true,
+   "ids": "DOI:10.18653/v1/2022.naacl-main.272; ACL:2022.naacl-main.272; arXiv:2112.01488; CorpusId:244799249; DBLP conf/naacl/SanthanamKSPZ22",
+   "metadata_issues": [
+    "Missing DOI 10.18653/v1/2022.naacl-main.272",
+    "Missing publisher (Association for Computational Linguistics) and address (Seattle, United States)"
+   ],
+   "published_version": "NAACL-HLT 2022 (main), pp. 3715-3734",
+   "supports_context": "yes",
+   "support_note": "ColBERTv2 introduced residual compression, where each vector is stored as a centroid ID plus a quantized residual. This supports both 'text retrieval has addressed it by residual quantization' and the ResQ-b codec description (coarse centroid assignment plus a residual).",
+   "relevance": "core",
+   "relevance_note": "The source of the ResQ-b baseline codec used in the experiments.",
+   "proposed_text_change": "",
+   "challenge": null
+  },
+  {
+   "key": "santhanam2022plaid",
+   "exists": true,
+   "ids": "DOI:10.1145/3511808.3557325; arXiv:2205.09707; CorpusId:248887228; DBLP conf/cikm/SanthanamKPZ22",
+   "metadata_issues": [
+    "Missing DOI 10.1145/3511808.3557325",
+    "Missing publisher (ACM) and address (Atlanta, GA, USA)",
+    "booktitle: official proceedings title uses '&' ('Information & Knowledge Management'); 'and' is acceptable"
+   ],
+   "published_version": "CIKM 2022, pp. 1747-1756",
+   "supports_context": "yes",
+   "support_note": "PLAID is the centroid-interaction and pruning engine on top of ColBERTv2's residual-compressed index, and it fits 'residual quantization, pruning and bit-vector indexes' for text late interaction. Authors, pages and venue match Crossref.",
+   "relevance": "supporting",
+   "relevance_note": "Standard related work for efficient text late-interaction indexes, in a single group cite.",
+   "proposed_text_change": "",
+   "challenge": null
+  },
+  {
+   "key": "schlatt2026pruning",
+   "exists": true,
+   "ids": "DOI:10.1145/3805712.3808564; CorpusId:290218575",
+   "metadata_issues": [
+    "Missing address (SIGIR 2026 location not verified here, so it is left out rather than guessed)"
+   ],
+   "published_version": "",
+   "supports_context": "yes",
+   "support_note": "Table 1 caption: 'An * indicates statistically indistinguishable results from the unpruned ColBERT model (paired TOST with [epsilon] = \u00b10.05 nDCG@10 and [alpha] < 0.05 with Holm-Bonferroni correction)'. This exactly matches 'a two-sided \u00b10.05 equivalence test to pruned text ColBERT'. Authors, title, pages 3050-3058 and DOI match Crossref (published 2026-07-19).",
+   "relevance": "supporting",
+   "relevance_note": "The closest prior design: an equivalence test for compressed multi-vector retrieval. It shows why the paper's tighter 0.01 one-sided margin matters.",
+   "proposed_text_change": "",
+   "challenge": null
+  },
+  {
+   "key": "schuirmann1987tost",
+   "exists": true,
+   "ids": "DOI:10.1007/BF01068419 (Crossref)",
+   "metadata_issues": [],
+   "published_version": "",
+   "supports_context": "yes",
+   "support_note": "Crossref confirms the author, title, journal, vol. 15(6), pp. 657-680, Dec 1987. This is the original TOST paper: equivalence or non-inferiority is shown by rejecting a one-sided null that the difference is at least the margin. That matches both sentences: the certificate is positive evidence of a small loss, not a failure to find a difference, and H0: E[d_q] >= delta.",
+   "relevance": "core",
+   "relevance_note": "This is the canonical source for the non-inferiority/TOST logic that the paper's certificate is built on.",
+   "proposed_text_change": "",
+   "challenge": null
+  },
+  {
+   "key": "shakir2024binaryquant",
+   "exists": true,
+   "ids": "URL:https://huggingface.co/blog/embedding-quantization (resolves; Hugging Face blog, 22 March 2024, authors Aamir Shakir, Tom Aarsen, Sean Lee)",
+   "metadata_issues": [],
+   "published_version": "",
+   "supports_context": "yes",
+   "support_note": "The blog says: \"On `e5-base-v2`, we observe the effect of dimension collapse, which causes the model to only use a subspace of the latent space; when performing the quantization, the whole space collapses further, leading to high performance losses.\" In its table, e5-base-v2 keeps only 74.77% under binary quantization, against 96.45% for mxbai-embed-large-v1. The remark covers quantization in general (int8 and binary), and the binary loss is the largest. That supports 'collapse into a subspace hurts binarization'. The blog gives the evidence only as an observation, with no controlled test.",
+   "relevance": "supporting",
+   "relevance_note": "This is the standard practitioner reference for binary quantization of dense embedders. Here it is the main support for the dimension-collapse qualifier.",
+   "proposed_text_change": "",
+   "challenge": null
+  },
+  {
+   "key": "smucker2007significance",
+   "exists": true,
+   "ids": "DOI:10.1145/1321440.1321528 (Crossref)",
+   "metadata_issues": [
+    "Crossref container title: 'Proceedings of the sixteenth ACM conference on Conference on information and knowledge management'. The entry's booktitle is an acceptable normalisation. Authors, order, pages 623-632 and year all match."
+   ],
+   "published_version": "",
+   "supports_context": "yes",
+   "support_note": "Smucker et al. compare the randomization (permutation) test, the paired t-test, the bootstrap, the Wilcoxon test and the sign test for IR evaluation, and recommend the randomization test. They define it as randomly swapping each topic's paired scores, which is the same as flipping the sign of each per-query difference. The paper tests a zero-difference null. Shifting the losses by delta for a non-inferiority null is the paper's own extension, which is fine because the next sentence cites permutation-theory sources for exactness.",
+   "relevance": "core",
+   "relevance_note": "This is the IR-standard reference for the sign-flip randomization test used to compute the p-value.",
+   "proposed_text_change": "",
+   "challenge": null
+  },
+  {
+   "key": "tomoro2026",
+   "exists": true,
+   "ids": "URL:https://huggingface.co/TomoroAI/tomoro-colqwen3-embed-8b and URL:https://huggingface.co/TomoroAI/tomoro-colqwen3-embed-4b (both resolve; HF API createdAt 2025-11-25)",
+   "metadata_issues": [
+    "Year is wrong. The HF API shows both repositories were created on 2025-11-25, and the card's own citation block says 2025, so the year should be 2025, not 2026. The key can stay as tomoro2026.",
+    "The title 'ColQwen3-embed: Multi-Vector Visual Document Retrieval on Qwen3-VL' does not appear on the model card, so it looks invented. The card is titled 'TomoroAI/tomoro-colqwen3-embed-8b'. Use the model names instead.",
+    "Only the 8B URL is given, but the table cites both the 8B and 4B models. Add the 4B URL.",
+    "The card's suggested citation is Huang, Xin and Tan, Kye Min, 'Beyond Text: Unlocking True Multimodal, End-to-end RAG with Tomoro ColQwen3', Tomoro.ai, 2025. Its tomoro.ai URL now 301-redirects to deploy.co/news/..., so the model card is the more stable source. Keeping a corporate author and naming the vendor as 'Tomoro AI' is consistent. The user's instruction to name the vendor as NVIDIA applies to the ColEmbed entry (colembed2026), not to this one: Tomoro is a separate vendor."
+   ],
+   "published_version": "",
+   "supports_context": "yes",
+   "support_note": "The card says the architecture is 'Qwen3-VL 8B encoder with 320-dimensional projection head', with output 'Seq_Len x 320'. The base is Qwen3-VL-8B-Instruct merged with Qwen3-Embedding-8B, and a 4B sibling exists. That matches the table rows: Qwen3-VL backbone, width 320, 8B and 4B.",
+   "relevance": "core",
+   "relevance_note": "This identifies two of the evaluated checkpoints.",
+   "proposed_text_change": "",
+   "challenge": null
+  },
+  {
+   "key": "turboquant2025",
+   "exists": true,
+   "ids": "arXiv:2504.19874; OpenReview tO3ASKZlok (venue 'ICLR 2026 Poster', ICLR.cc/2026/Conference); S2 CorpusId:278165621",
+   "metadata_issues": [
+    "The entry is correct: ICLR 2026, confirmed on OpenReview as a poster. The only fix is to state it more precisely as the Fourteenth ICLR (2026) and add the OpenReview URL. Authors and order match arXiv: Zandieh, Daliri, Hadian, Mirrokni."
+   ],
+   "published_version": "ICLR 2026 (poster), OpenReview id tO3ASKZlok",
+   "supports_context": "yes",
+   "support_note": "The abstract says TurboQuant works 'by randomly rotating input vectors, inducing a concentrated Beta distribution on coordinates, and leveraging the near-independence property of distinct coordinates in high dimensions to simply apply optimal scalar quantizers per each coordinate.' That supports both uses: it is a rotated scalar quantizer, and a random rotation makes the coordinates well behaved. Strictly, the paper says the coordinates follow a Beta distribution, which becomes near-Gaussian in high dimension. 'Near-Gaussian' is a fair gloss.",
+   "relevance": "supporting",
+   "relevance_note": "It is related work on rotated scalar quantization and supports the mechanism behind the random-rotation control.",
+   "proposed_text_change": "",
+   "challenge": null
+  },
+  {
+   "key": "urbano2019significance",
+   "exists": true,
+   "ids": "DOI:10.1145/3331184.3331259 (Crossref)",
+   "metadata_issues": [
+    "Crossref splits the title into 'Statistical Significance Testing in Information Retrieval' with subtitle 'An Empirical Analysis of Type I, Type II and Type III Errors'. The entry has the full title correctly. Authors, pages 505-514, SIGIR 2019 and the DOI all match."
+   ],
+   "published_version": "",
+   "supports_context": "yes",
+   "support_note": "The paper is a large-scale empirical study of Type I, II and III error rates, and therefore of power, for the t-test, the permutation test, the bootstrap, the Wilcoxon test and the sign test in IR. It fits the 'IR work on power' part of the sentence. It does not cover multiplicity or equivalence, but other citations in the same list cover those.",
+   "relevance": "supporting",
+   "relevance_note": "It is fair related work on how rigorous IR significance testing is. It overlaps somewhat with sakai2016power, but it is also the modern empirical basis for preferring permutation tests, which the paper uses.",
+   "proposed_text_change": "",
+   "challenge": null
+  },
+  {
+   "key": "vidore2",
+   "exists": true,
+   "ids": "arXiv:2505.17166; DOI:10.48550/arXiv.2505.17166; CorpusId:278886612; DBLP journals/corr/abs-2505-17166",
+   "metadata_issues": [
+    "Semantic Scholar lists it only as an arXiv preprint, with no peer-reviewed version. The DBLP web API was blocked by an access-denied page, so DBLP was not checked directly.",
+    "Authors (Mac\u00e9, Loison, Faysse), title and year all match the index. The entry could add eprint and DOI fields, but that is optional."
+   ],
+   "published_version": "",
+   "supports_context": "partly",
+   "support_note": "Context 2 ('current benchmarks ... evaluate at fixed corpus sizes') is fully supported: ViDoRe V2 is a fixed-corpus visual retrieval benchmark. Context 1 ('[late interaction] improves single-stage retrieval on visually rich documents') is only partly supported. ViDoRe V2 is a benchmark paper whose leaderboard is led by late-interaction ColPali-family models, but its main claim is that it raises benchmark difficulty, not that late interaction wins. faysse2025colpali, cited alongside it, carries the main weight of that claim.",
+   "relevance": "supporting",
+   "relevance_note": "This is the standard benchmark lineage for visual document retrieval and fair related work. The second citation, with v3 and MMDocIR, is the more natural place for it.",
+   "proposed_text_change": "",
+   "challenge": null
+  },
+  {
+   "key": "vidore3",
+   "exists": true,
+   "ids": "arXiv:2601.08620; DOI:10.18653/v1/2026.acl-long.755 (Crossref); CorpusId:284704654; DBLP conf/acl/LoisonMEXBMLFHV26",
+   "metadata_issues": [
+    "Published at ACL 2026: Proceedings of the 64th Annual Meeting of the ACL (Volume 1: Long Papers), pp. 16570-16600, DOI 10.18653/v1/2026.acl-long.755. The entry still cites the arXiv preprint.",
+    "Crossref gives the 6th author as 'Gabriel de Souza P. Moreira' (the entry has 'Moreira, Gabriel'). Other names match: Loison, Mac\u00e9, Edy, Xing, Balough, Liu, Faysse, Hudelot, Viaud."
+   ],
+   "published_version": "ACL 2026 (Proceedings of the 64th Annual Meeting of the Association for Computational Linguistics, Volume 1: Long Papers), pp. 16570-16600, DOI 10.18653/v1/2026.acl-long.755",
+   "supports_context": "yes",
+   "support_note": "The abstract says: 'It covers 10 datasets ... ~26,000 document pages paired with 3,099 human-verified queries, each available in 6 languages.' So 'human-judged' queries and a fixed corpus are supported. Our figures (2,419 English queries over 19k pages) are smaller than the full benchmark. This fits the public subset, since some datasets are held out privately, but the abstract does not state these numbers. Check them against the released HF datasets or the paper's dataset table.",
+   "relevance": "core",
+   "relevance_note": "This is the main evaluation corpus of the paper.",
+   "proposed_text_change": "",
+   "challenge": null
+  },
+  {
+   "key": "weaviaterq2026",
+   "exists": true,
+   "ids": "URL https://docs.weaviate.io/weaviate/configuration/compression/rq-compression (resolves; page title 'Rotational Quantization (RQ) | Weaviate Documentation')",
+   "metadata_issues": [
+    "The URL resolves and the title matches. The vendor is named correctly as the corporate author {Weaviate}. The page has no date, so year 2026 plus the access note is the right handling."
+   ],
+   "published_version": "",
+   "supports_context": "yes",
+   "support_note": "The page documents RQ with 8-, 4- and 1-bit variants and a `rescoreLimit` parameter: 'The minimum number of candidates to fetch before rescoring', with defaults of 20 for 8/4-bit and 512 for 1-bit. It also says 4-bit RQ 'depends more heavily on rescoring against the uncompressed vectors'. This supports 'serve vector databases for candidate generation before full-precision rescoring'.",
+   "relevance": "supporting",
+   "relevance_note": "This is the only citation showing that rotated quantizers are deployed in production vector databases with rescoring. It sets up the contrast 'here the codes are scored'.",
+   "proposed_text_change": "",
+   "challenge": null
+  },
+  {
+   "key": "wellek2010equivalence",
+   "exists": true,
+   "ids": "DOI:10.1201/EBK1439808184 (Crossref: 'Testing Statistical Hypotheses of Equivalence and Noninferiority', Stefan Wellek, Chapman and Hall/CRC, issued 2010-06-24)",
+   "metadata_issues": [
+    "Crossref lists no edition, but the 2010 Chapman & Hall/CRC printing is the 2nd edition, so the edition field is correct. Title, author, publisher, year and DOI all match."
+   ],
+   "published_version": "",
+   "supports_context": "yes",
+   "support_note": "This is the standard monograph on equivalence and non-inferiority testing: a one-sided test of H0: effect >= margin, rejected when the observed estimate falls far enough below the margin. That matches the sentence describing the non-inferiority null with margin delta.",
+   "relevance": "core",
+   "relevance_note": "The paper's statistical method is non-inferiority testing, and this is its canonical reference. It is paired with Schuirmann's TOST and an IR-specific source.",
+   "proposed_text_change": "",
+   "challenge": null
+  },
+  {
+   "key": "zhang2026smart",
+   "exists": true,
+   "ids": "arXiv:2605.24938; DOI:10.48550/arXiv.2605.24938; CorpusId:288669754",
+   "metadata_issues": [
+    "Authors (6, in order), title and year all match arXiv and Semantic Scholar. It is still only a preprint: Semantic Scholar shows arXiv only, and Crossref finds no published version."
+   ],
+   "published_version": "",
+   "supports_context": "yes",
+   "support_note": "The abstract says: 'By applying direct late-interaction over these frozen hidden states during inference, SMART acts as a plug-and-play upgrade that consistently improves performance across diverse modalities'. This matches our sentence 'late interaction over a frozen embedder's hidden states likewise improves quality'.",
+   "relevance": "supporting",
+   "relevance_note": "This is independent evidence that scoring pre-projection hidden states works. It backs the pre-head analysis and is the only citation for that sentence.",
+   "proposed_text_change": "",
+   "challenge": null
+  }
+ ],
+ "harmonized": [
+  {
+   "key": "akram2026jinav5",
+   "bibtex": "@article{akram2026jinav5,\n  author  = {Akram, Mohammad Kalim and Sturua, Saba and Havriushenko, Nastia and Herreros, Quentin and G{\\\"u}nther, Michael and Werk, Maximilian and Xiao, Han},\n  title   = {{jina-embeddings-v5-text}: Task-Targeted Embedding Distillation},\n  journal = {arXiv preprint arXiv:2602.15547},\n  year    = {2026}\n}"
+  },
+  {
+   "key": "anymodality2026compression",
+   "bibtex": "@inproceedings{anymodality2026compression,\n  author    = {Qin, Hanxiang and Martin, Alexander and Jha, Rohan and Zuo, Chunsheng and Kriz, Reno and Van Durme, Benjamin},\n  title     = {Multi-Vector Index Compression in Any Modality},\n  booktitle = {Proceedings of the 49th International {ACM} {SIGIR} Conference on Research and Development in Information Retrieval ({SIGIR} 2026)},\n  publisher = {ACM},\n  pages     = {1519--1530},\n  year      = {2026},\n  doi       = {10.1145/3805712.3809589},\n  note      = {arXiv:2602.21202}\n}"
+  },
+  {
+   "key": "bergum2024vespacolpali",
+   "bibtex": "@misc{bergum2024vespacolpali,\n  author       = {Bergum, Jo Kristian},\n  title        = {Scaling {ColPali} to Billions of {PDFs} with {Vespa}},\n  howpublished = {\\url{https://blog.vespa.ai/scaling-colpali-to-billions/}},\n  year         = {2024},\n  note         = {{Vespa} blog, 20 September 2024}\n}"
+  },
+  {
+   "key": "beyer2024paligemma",
+   "bibtex": "@article{beyer2024paligemma,\n  author  = {Beyer, Lucas and Steiner, Andreas and Susano Pinto, Andr{\\'e} and Kolesnikov, Alexander and Wang, Xiao and Salz, Daniel and Neumann, Maxim and Alabdulmohsin, Ibrahim and Tschannen, Michael and Bugliarello, Emanuele and others},\n  title   = {{PaliGemma}: A Versatile {3B} {VLM} for Transfer},\n  journal = {arXiv preprint arXiv:2407.07726},\n  year    = {2024}\n}"
+  },
+  {
+   "key": "bordes2023expand",
+   "bibtex": "@article{bordes2023expand,\n  author  = {Bordes, Florian and Lavoie, Samuel and Balestriero, Randall and Ballas, Nicolas and Vincent, Pascal},\n  title   = {A Surprisingly Simple Technique to Control the Pretraining Bias for Better Transfer: Expand or Narrow your Representation},\n  journal = {arXiv preprint arXiv:2304.05369},\n  year    = {2023}\n}"
+  },
+  {
+   "key": "briefcomparison2026",
+   "bibtex": "@article{briefcomparison2026,\n  author  = {Jha, Rohan and Zuo, Chunsheng and Kriz, Reno and Van Durme, Benjamin},\n  title   = {A Brief Comparison of Training-Free Multi-Vector Sequence Compression Methods},\n  journal = {arXiv preprint arXiv:2603.22434},\n  year    = {2026},\n  note    = {First Workshop on Late Interaction and Multi Vector Retrieval ({LIR}) at {ECIR} 2026}\n}"
+  },
+  {
+   "key": "carterette2012multiple",
+   "bibtex": "@article{carterette2012multiple,\n  author  = {Carterette, Benjamin A.},\n  title   = {Multiple testing in statistical analysis of systems-based information retrieval experiments},\n  journal = {{ACM} Transactions on Information Systems},\n  volume  = {30},\n  number  = {1},\n  pages   = {4:1--4:34},\n  year    = {2012},\n  doi     = {10.1145/2094072.2094076}\n}"
+  },
+  {
+   "key": "caspari2026corect",
+   "bibtex": "@inproceedings{caspari2026corect,\n  author    = {Caspari, Laura and Dinzinger, Michael and Ghosh Dastidar, Kanishka and Fellicious, Christofer and Mitrovi{\\'c}, Jelena and Granitzer, Michael},\n  title     = {{CoRECT}: A Framework for Evaluating Embedding Compression Techniques at Scale},\n  booktitle = {Advances in Information Retrieval -- 48th European Conference on Information Retrieval ({ECIR} 2026), Part {IV}},\n  series    = {Lecture Notes in Computer Science},\n  volume    = {16486},\n  publisher = {Springer},\n  pages     = {383--398},\n  year      = {2026},\n  doi       = {10.1007/978-3-032-21321-1_48},\n  note      = {arXiv:2510.19340}\n}"
+  },
+  {
+   "key": "chen2020simclr",
+   "bibtex": "@inproceedings{chen2020simclr,\n  author    = {Chen, Ting and Kornblith, Simon and Norouzi, Mohammad and Hinton, Geoffrey E.},\n  title     = {A Simple Framework for Contrastive Learning of Visual Representations},\n  booktitle = {Proceedings of the 37th International Conference on Machine Learning ({ICML} 2020)},\n  series    = {Proceedings of Machine Learning Research},\n  volume    = {119},\n  pages     = {1597--1607},\n  year      = {2020},\n  note      = {arXiv:2002.05709}\n}"
+  },
+  {
+   "key": "clavie2024tokenpooling",
+   "bibtex": "@article{clavie2024tokenpooling,\n  author  = {Clavi{\\'e}, Benjamin and Chaffin, Antoine and Adams, Griffin},\n  title   = {Reducing the Footprint of Multi-Vector Retrieval with Minimal Performance Impact via Token Pooling},\n  journal = {arXiv preprint arXiv:2409.14683},\n  year    = {2024}\n}"
+  },
+  {
+   "key": "colbandit2026",
+   "bibtex": "@article{colbandit2026,\n  author  = {Pony, Roi and Raz Goldfarb, Adi and Naparstek, Oshri and Friedman, Idan and Barzelay, Udi and Schwartz, Eli},\n  title   = {{Col-Bandit}: Query-Time Top-{$K$} Estimation for Late-Interaction Retrieval},\n  journal = {arXiv preprint arXiv:2602.02827},\n  year    = {2026}\n}"
+  },
+  {
+   "key": "colchunk2026",
+   "bibtex": "@article{colchunk2026,\n  author  = {Yan, Yibo and Ou, Mingdong and Cao, Yi and Huo, Jiahao and Zou, Xin and Liu, Shuliang and Kwok, James and Hu, Xuming},\n  title   = {Visual Late Chunking: An Empirical Study of Contextual Chunking for Efficient Visual Document Retrieval},\n  journal = {arXiv preprint arXiv:2604.10167},\n  year    = {2026}\n}"
+  },
+  {
+   "key": "colembed2026",
+   "bibtex": "@article{colembed2026,\n  author  = {Moreira, Gabriel de Souza P. and Ak, Ronay and Xu, Mengyao and Holworthy, Oliver and Schifferer, Benedikt and Yu, Zhiding and Babakhin, Yauhen and Osmulski, Radek and Cai, Jiarui and Chesler, Ryan and Liu, Bo and Oldridge, Even},\n  title   = {{Nemotron ColEmbed V2}: Top-Performing Late Interaction Embedding Models for Visual Document Retrieval},\n  journal = {arXiv preprint arXiv:2602.03992},\n  year    = {2026},\n  doi     = {10.48550/arXiv.2602.03992},\n  note    = {{NVIDIA}. First Workshop on Late Interaction and Multi Vector Retrieval ({LIR}) at {ECIR} 2026}\n}"
+  },
+  {
+   "key": "colnomic2025",
+   "bibtex": "@misc{colnomic2025,\n  author       = {{Nomic Team}},\n  title        = {{Nomic Embed Multimodal}: Interleaved Text, Image, and Screenshots for Visual Document Retrieval},\n  publisher    = {Nomic AI},\n  howpublished = {\\url{https://www.nomic.ai/news/nomic-embed-multimodal}},\n  year         = {2025},\n  note         = {{Nomic AI} blog, released 2 April 2025. Models: \\url{https://huggingface.co/nomic-ai/colnomic-embed-multimodal-7b}, \\url{https://huggingface.co/nomic-ai/colnomic-embed-multimodal-3b}}\n}"
+  },
+  {
+   "key": "colqwen25modelcard",
+   "bibtex": "@misc{colqwen25modelcard,\n  author       = {{ILLUIN Technology}},\n  title        = {{ColQwen2.5-v0.2}: Visual Retriever Based on {Qwen2.5-VL-3B-Instruct} with {ColBERT} Strategy},\n  howpublished = {\\url{https://huggingface.co/vidore/colqwen2.5-v0.2}},\n  year         = {2025},\n  note         = {{Hugging Face} model card}\n}"
+  },
+  {
+   "key": "colsmol2025",
+   "bibtex": "@misc{colsmol2025,\n  author       = {{ILLUIN Technology}},\n  title        = {{ColSmol-500M}: Visual Retriever Based on {SmolVLM-500M-Instruct} with {ColBERT} Strategy},\n  howpublished = {\\url{https://huggingface.co/vidore/colSmol-500M}},\n  year         = {2025},\n  note         = {{Hugging Face} model card}\n}"
+  },
+  {
+   "key": "crisp2025",
+   "bibtex": "@article{crisp2025,\n  author  = {Veneroso, Jo{\\~a}o and Jayaram, Rajesh and Rao, Jinmeng and Hern{\\'a}ndez {\\'A}brego, Gustavo and Hadian, Majid and Cer, Daniel},\n  title   = {{CRISP}: Clustering Multi-Vector Representations for Denoising and Pruning},\n  journal = {arXiv preprint arXiv:2505.11471},\n  year    = {2025},\n  doi     = {10.48550/arXiv.2505.11471}\n}"
+  },
+  {
+   "key": "dessert2023",
+   "bibtex": "@inproceedings{dessert2023,\n  author    = {Engels, Joshua and Coleman, Benjamin and Lakshman, Vihan and Shrivastava, Anshumali},\n  title     = {{DESSERT}: An Efficient Algorithm for Vector Set Search with Vector Set Queries},\n  booktitle = {Advances in Neural Information Processing Systems 36 ({NeurIPS} 2023)},\n  pages     = {67972--67992},\n  year      = {2023},\n  doi       = {10.52202/075280-2974},\n  note      = {arXiv:2210.15748}\n}"
+  },
+  {
+   "key": "dhulipala2024muvera",
+   "bibtex": "@inproceedings{dhulipala2024muvera,\n  author    = {Dhulipala, Laxman and Hadian, Majid and Jayaram, Rajesh and Lee, Jason and Mirrokni, Vahab},\n  title     = {{MUVERA}: Multi-Vector Retrieval via Fixed Dimensional Encoding},\n  booktitle = {Advances in Neural Information Processing Systems 37 ({NeurIPS} 2024)},\n  pages     = {101042--101073},\n  year      = {2024},\n  doi       = {10.52202/079017-3204},\n  note      = {arXiv:2405.19504}\n}"
+  },
+  {
+   "key": "dimreduction2024",
+   "bibtex": "@inproceedings{dimreduction2024,\n  author    = {Zhang, Gaifan and Zhou, Yi and Bollegala, Danushka},\n  title     = {Evaluating Unsupervised Dimensionality Reduction Methods for Pretrained Sentence Embeddings},\n  booktitle = {Proceedings of the 2024 Joint International Conference on Computational Linguistics, Language Resources and Evaluation ({LREC-COLING} 2024)},\n  publisher = {ELRA and ICCL},\n  pages     = {6530--6543},\n  year      = {2024},\n  url       = {https://aclanthology.org/2024.lrec-main.579/},\n  note      = {arXiv:2403.14001}\n}"
+  },
+  {
+   "key": "docpruner2025",
+   "bibtex": "@article{docpruner2025,\n  author  = {Yan, Yibo and Xu, Guangwei and Zou, Xin and Liu, Shuliang and Kwok, James and Hu, Xuming},\n  title   = {{DocPruner}: A Storage-Efficient Framework for Multi-Vector Visual Document Retrieval via Adaptive Patch-Level Embedding Pruning},\n  journal = {arXiv preprint arXiv:2509.23883},\n  year    = {2025}\n}"
+  },
+  {
+   "key": "ernst2004permutation",
+   "bibtex": "@article{ernst2004permutation,\n  author  = {Ernst, Michael D.},\n  title   = {Permutation Methods: A Basis for Exact Inference},\n  journal = {Statistical Science},\n  volume  = {19},\n  number  = {4},\n  pages   = {676--685},\n  year    = {2004},\n  doi     = {10.1214/088342304000000396}\n}"
+  },
+  {
+   "key": "faysse2025colpali",
+   "bibtex": "@inproceedings{faysse2025colpali,\n  author    = {Faysse, Manuel and Sibille, Hugues and Wu, Tony and Omrani, Bilel and Viaud, Gautier and Hudelot, C{\\'e}line and Colombo, Pierre},\n  title     = {{ColPali}: Efficient Document Retrieval with Vision Language Models},\n  booktitle = {Proceedings of the 13th International Conference on Learning Representations ({ICLR} 2025)},\n  year      = {2025},\n  note      = {arXiv:2407.01449}\n}"
+  },
+  {
+   "key": "gao2024rabitq",
+   "bibtex": "@article{gao2024rabitq,\n  author  = {Gao, Jianyang and Long, Cheng},\n  title   = {{RaBitQ}: Quantizing High-Dimensional Vectors with a Theoretical Error Bound for Approximate Nearest Neighbor Search},\n  journal = {Proceedings of the {ACM} on Management of Data},\n  volume  = {2},\n  number  = {3},\n  pages   = {167:1--167:27},\n  year    = {2024},\n  doi     = {10.1145/3654970},\n  note    = {arXiv:2405.12497}\n}"
+  },
+  {
+   "key": "gao2025extrabitq",
+   "bibtex": "@article{gao2025extrabitq,\n  author  = {Gao, Jianyang and Gou, Yutong and Xu, Yuexuan and Yang, Yongyi and Long, Cheng and Wong, Raymond Chi-Wing},\n  title   = {Practical and Asymptotically Optimal Quantization of High-Dimensional Vectors in {E}uclidean Space for Approximate Nearest Neighbor Search},\n  journal = {Proceedings of the {ACM} on Management of Data},\n  volume  = {3},\n  number  = {3},\n  pages   = {202:1--202:26},\n  year    = {2025},\n  doi     = {10.1145/3725413},\n  note    = {arXiv:2409.09913}\n}"
+  },
+  {
+   "key": "garfinkel2009govdocs",
+   "bibtex": "@article{garfinkel2009govdocs,\n  author  = {Garfinkel, Simson and Farrell, Paul and Roussev, Vassil and Dinolt, George},\n  title   = {Bringing science to digital forensics with standardized forensic corpora},\n  journal = {Digital Investigation},\n  volume  = {6},\n  number  = {Supplement},\n  pages   = {S2--S11},\n  year    = {2009},\n  doi     = {10.1016/j.diin.2009.06.016},\n  note    = {Proceedings of the Ninth Annual {DFRWS} Conference}\n}"
+  },
+  {
+   "key": "ge2014opq",
+   "bibtex": "@article{ge2014opq,\n  author  = {Ge, Tiezheng and He, Kaiming and Ke, Qifa and Sun, Jian},\n  title   = {Optimized Product Quantization},\n  journal = {{IEEE} Transactions on Pattern Analysis and Machine Intelligence},\n  volume  = {36},\n  number  = {4},\n  pages   = {744--755},\n  year    = {2014},\n  doi     = {10.1109/TPAMI.2013.240}\n}"
+  },
+  {
+   "key": "good2005permutation",
+   "bibtex": "@book{good2005permutation,\n  author    = {Good, Phillip I.},\n  title     = {Permutation, Parametric and Bootstrap Tests of Hypotheses},\n  edition   = {3rd},\n  series    = {Springer Series in Statistics},\n  publisher = {Springer},\n  address   = {New York},\n  year      = {2005},\n  doi       = {10.1007/b138696}\n}"
+  },
+  {
+   "key": "hakaribench2026",
+   "bibtex": "@article{hakaribench2026,\n  author  = {Tateno, Yuichi},\n  title   = {{HAKARI-Bench}: A Lightweight Benchmark for Comparing Retrieval Architectures and Efficiency Settings under Unified Conditions},\n  journal = {arXiv preprint arXiv:2606.22778},\n  year    = {2026}\n}"
+  },
+  {
+   "key": "hpccolpali2025",
+   "bibtex": "@inproceedings{hpccolpali2025,\n  author    = {Bach, Duong and Pham, Nhat Minh},\n  title     = {Hierarchical Patch Compression for {ColPali}: Efficient Multi-Vector Document Retrieval with Dynamic Pruning and Quantization},\n  booktitle = {Proceedings of the 17th International Joint Conference on Knowledge Discovery, Knowledge Engineering and Knowledge Management ({IC3K} 2025) -- Volume 1: {KDIR}},\n  publisher = {SCITEPRESS -- Science and Technology Publications},\n  pages     = {98--109},\n  year      = {2025},\n  doi       = {10.5220/0013732500004000},\n  note      = {arXiv:2506.21601}\n}"
+  },
+  {
+   "key": "huang1963transform",
+   "bibtex": "@article{huang1963transform,\n  author  = {Huang, J. J. Y. and Schultheiss, P. M.},\n  title   = {Block Quantization of Correlated {G}aussian Random Variables},\n  journal = {{IEEE} Transactions on Communications Systems},\n  volume  = {11},\n  number  = {3},\n  pages   = {289--296},\n  year    = {1963},\n  doi     = {10.1109/TCOM.1963.1088759}\n}"
+  },
+  {
+   "key": "jayaram2026lowerbound",
+   "bibtex": "@article{jayaram2026lowerbound,\n  author  = {Jayaram, Rajesh and Lin, Honghao and Mirrokni, Vahab and Woodruff, David P.},\n  title   = {Near-Optimal Dimension Lower Bounds for Single-Vector Embeddings of Maximum Inner Product Similarity},\n  journal = {arXiv preprint arXiv:2607.20393},\n  year    = {2026}\n}"
+  },
+  {
+   "key": "jegou2011pq",
+   "bibtex": "@article{jegou2011pq,\n  author  = {J{\\'e}gou, Herv{\\'e} and Douze, Matthijs and Schmid, Cordelia},\n  title   = {Product Quantization for Nearest Neighbor Search},\n  journal = {{IEEE} Transactions on Pattern Analysis and Machine Intelligence},\n  volume  = {33},\n  number  = {1},\n  pages   = {117--128},\n  year    = {2011},\n  doi     = {10.1109/TPAMI.2010.57}\n}"
+  },
+  {
+   "key": "khattab2020colbert",
+   "bibtex": "@inproceedings{khattab2020colbert,\n  author    = {Khattab, Omar and Zaharia, Matei},\n  title     = {{ColBERT}: Efficient and Effective Passage Search via Contextualized Late Interaction over {BERT}},\n  booktitle = {Proceedings of the 43rd International {ACM} {SIGIR} Conference on Research and Development in Information Retrieval ({SIGIR} 2020)},\n  publisher = {ACM},\n  pages     = {39--48},\n  year      = {2020},\n  doi       = {10.1145/3397271.3401075}\n}"
+  },
+  {
+   "key": "kusupati2022matryoshka",
+   "bibtex": "@inproceedings{kusupati2022matryoshka,\n  author    = {Kusupati, Aditya and Bhatt, Gantavya and Rege, Aniket and Wallingford, Matthew and Sinha, Aditya and Ramanujan, Vivek and Howard-Snyder, William and Chen, Kaifeng and Kakade, Sham and Jain, Prateek and Farhadi, Ali},\n  title     = {{Matryoshka} Representation Learning},\n  booktitle = {Advances in Neural Information Processing Systems 35 ({NeurIPS} 2022)},\n  pages     = {30233--30249},\n  year      = {2022},\n  doi       = {10.52202/068431-2192}\n}"
+  },
+  {
+   "key": "lee2023xtr",
+   "bibtex": "@inproceedings{lee2023xtr,\n  author    = {Lee, Jinhyuk and Dai, Zhuyun and Duddu, Sai Meher Karthik and Lei, Tao and Naim, Iftekhar and Chang, Ming-Wei and Zhao, Vincent Y.},\n  title     = {Rethinking the Role of Token Retrieval in Multi-Vector Retrieval},\n  booktitle = {Advances in Neural Information Processing Systems 36 ({NeurIPS} 2023)},\n  pages     = {15384--15405},\n  year      = {2023},\n  doi       = {10.52202/075280-0677}\n}"
+  },
+  {
+   "key": "lemur2026",
+   "bibtex": "@inproceedings{lemur2026,\n  author    = {J{\\\"a}{\\\"a}saari, Elias and Hyv{\\\"o}nen, Ville and Roos, Teemu},\n  title     = {{LEMUR}: Learned Multi-Vector Retrieval},\n  booktitle = {Proceedings of the 43rd International Conference on Machine Learning ({ICML} 2026)},\n  year      = {2026},\n  note      = {arXiv:2601.21853}\n}"
+  },
+  {
+   "key": "lirworkshop2026",
+   "bibtex": "@inproceedings{lirworkshop2026,\n  author    = {Clavi{\\'e}, Benjamin and Li, Xianming and Chaffin, Antoine and Khattab, Omar and Aarsen, Tom and Faysse, Manuel and Li, Jing},\n  title     = {{LIR}: The First Workshop on Late Interaction and Multi Vector Retrieval @ {ECIR} 2026},\n  booktitle = {Advances in Information Retrieval -- 48th European Conference on Information Retrieval ({ECIR} 2026), Part {III}},\n  series    = {Lecture Notes in Computer Science},\n  volume    = {16485},\n  publisher = {Springer},\n  pages     = {158--168},\n  year      = {2026},\n  doi       = {10.1007/978-3-032-21324-2_11},\n  note      = {arXiv:2511.00444}\n}"
+  },
+  {
+   "key": "lloyd1982quantization",
+   "bibtex": "@article{lloyd1982quantization,\n  author  = {Lloyd, Stuart P.},\n  title   = {Least Squares Quantization in {PCM}},\n  journal = {{IEEE} Transactions on Information Theory},\n  volume  = {28},\n  number  = {2},\n  pages   = {129--137},\n  year    = {1982},\n  doi     = {10.1109/TIT.1982.1056489}\n}"
+  },
+  {
+   "key": "ma2025lightcolpali",
+   "bibtex": "@inproceedings{ma2025lightcolpali,\n  author    = {Ma, Yubo and Li, Jinsong and Zang, Yuhang and Wu, Xiaobao and Dong, Xiaoyi and Zhang, Pan and Cao, Yuhang and Duan, Haodong and Wang, Jiaqi and Cao, Yixin and Sun, Aixin},\n  title     = {Towards Storage-Efficient Visual Document Retrieval: An Empirical Study on Reducing Patch-Level Embeddings},\n  booktitle = {Findings of the Association for Computational Linguistics: {ACL} 2025},\n  publisher = {Association for Computational Linguistics},\n  pages     = {19568--19580},\n  year      = {2025},\n  doi       = {10.18653/v1/2025.findings-acl.1003},\n  note      = {arXiv:2506.04997}\n}"
+  },
+  {
+   "key": "max1960quantizing",
+   "bibtex": "@article{max1960quantizing,\n  author  = {Max, Joel},\n  title   = {Quantizing for Minimum Distortion},\n  journal = {{IRE} Transactions on Information Theory},\n  volume  = {6},\n  number  = {1},\n  pages   = {7--12},\n  year    = {1960},\n  doi     = {10.1109/TIT.1960.1057548}\n}"
+  },
+  {
+   "key": "mmdocir2025",
+   "bibtex": "@inproceedings{mmdocir2025,\n  author    = {Dong, Kuicai and Chang, Yujing and Goh Xin Deik, Derrick and Li, Dexun and Tang, Ruiming and Liu, Yong},\n  title     = {{MMDocIR}: Benchmarking Multimodal Retrieval for Long Documents},\n  booktitle = {Proceedings of the 2025 Conference on Empirical Methods in Natural Language Processing ({EMNLP} 2025)},\n  publisher = {Association for Computational Linguistics},\n  pages     = {30971--31005},\n  year      = {2025},\n  doi       = {10.18653/v1/2025.emnlp-main.1576},\n  note      = {arXiv:2501.08828}\n}"
+  },
+  {
+   "key": "mmmatryoshka2026",
+   "bibtex": "@article{mmmatryoshka2026,\n  author  = {Xiang, Haowen and Yan, Yibo and Huo, Jiahao and Huang, Yu and Cao, Yi and Ou, Mingdong and Hu, Xuming},\n  title   = {{MM-Matryoshka}: Towards Budget-Elastic Visual Document Retrieval via a {2D} Multimodal {Matryoshka} Training Framework},\n  journal = {arXiv preprint arXiv:2606.07654},\n  year    = {2026}\n}"
+  },
+  {
+   "key": "modernvbert2025",
+   "bibtex": "@inproceedings{modernvbert2025,\n  author    = {Teiletche, Paul and Mac{\\'e}, Quentin and Conti, Max and Loison, Ant{\\'o}nio and Viaud, Gautier and Colombo, Pierre and Faysse, Manuel},\n  title     = {{ModernVBERT}: Towards Smaller Visual Document Retrievers},\n  booktitle = {Proceedings of the 43rd International Conference on Machine Learning ({ICML} 2026)},\n  year      = {2026},\n  note      = {arXiv:2510.01149}\n}"
+  },
+  {
+   "key": "nardini2024emvb",
+   "bibtex": "@inproceedings{nardini2024emvb,\n  author    = {Nardini, Franco Maria and Rulli, Cosimo and Venturini, Rossano},\n  title     = {Efficient Multi-vector Dense Retrieval with Bit Vectors},\n  booktitle = {Advances in Information Retrieval -- 46th European Conference on Information Retrieval ({ECIR} 2024)},\n  series    = {Lecture Notes in Computer Science},\n  publisher = {Springer},\n  pages     = {3--17},\n  year      = {2024},\n  doi       = {10.1007/978-3-031-56060-6_1}\n}"
+  },
+  {
+   "key": "nemoretriever2025",
+   "bibtex": "@article{nemoretriever2025,\n  author  = {Xu, Mengyao and Moreira, Gabriel and Ak, Ronay and Osmulski, Radek and Babakhin, Yauhen and Yu, Zhiding and Schifferer, Benedikt and Oldridge, Even},\n  title   = {{Llama Nemoretriever Colembed}: Top-Performing Text-Image Retrieval Model},\n  journal = {arXiv preprint arXiv:2507.05513},\n  year    = {2025},\n  note    = {{NVIDIA}}\n}"
+  },
+  {
+   "key": "phipson2010permutation",
+   "bibtex": "@article{phipson2010permutation,\n  author  = {Phipson, Belinda and Smyth, Gordon K.},\n  title   = {Permutation {P}-values Should Never Be Zero: Calculating Exact {P}-values When Permutations Are Randomly Drawn},\n  journal = {Statistical Applications in Genetics and Molecular Biology},\n  volume  = {9},\n  number  = {1},\n  pages   = {Article 39},\n  year    = {2010},\n  doi     = {10.2202/1544-6115.1585}\n}"
+  },
+  {
+   "key": "prunemerge2026",
+   "bibtex": "@inproceedings{prunemerge2026,\n  author    = {Yan, Yibo and Ou, Mingdong and Cao, Yi and Zou, Xin and Huo, Jiahao and Liu, Shuliang and Kwok, James and Hu, Xuming},\n  title     = {Sculpting the Vector Space: Towards Efficient Multi-Vector Visual Document Retrieval via {P}rune-then-{M}erge Framework},\n  booktitle = {Findings of the Association for Computational Linguistics: {ACL} 2026},\n  publisher = {Association for Computational Linguistics},\n  pages     = {24883--24925},\n  year      = {2026},\n  doi       = {10.18653/v1/2026.findings-acl.1247},\n  note      = {arXiv:2602.19549}\n}"
+  },
+  {
+   "key": "qwen25vl",
+   "bibtex": "@article{qwen25vl,\n  author  = {Bai, Shuai and Chen, Keqin and Liu, Xuejing and Wang, Jialin and Ge, Wenbin and Song, Sibo and Dang, Kai and Wang, Peng and Wang, Shijie and Tang, Jun and Zhong, Humen and Zhu, Yuanzhi and Yang, Mingkun and Li, Zhaohai and Wan, Jianqiang and Wang, Pengfei and Ding, Wei and Fu, Zheren and Xu, Yiheng and Ye, Jiabo and Zhang, Xi and Xie, Tianbao and Cheng, Zesen and Zhang, Hang and Yang, Zhibo and Xu, Haiyang and Lin, Junyang},\n  title   = {{Qwen2.5-VL} Technical Report},\n  journal = {arXiv preprint arXiv:2502.13923},\n  year    = {2025}\n}"
+  },
+  {
+   "key": "qwen3vl2025",
+   "bibtex": "@article{qwen3vl2025,\n  author  = {Bai, Shuai and Cai, Yuxuan and Chen, Ruizhe and Chen, Keqin and Chen, Xionghui and Cheng, Zesen and Deng, Lianghao and Ding, Wei and Gao, Chang and Ge, Chunjiang and others},\n  title   = {{Qwen3-VL} Technical Report},\n  journal = {arXiv preprint arXiv:2511.21631},\n  year    = {2025}\n}"
+  },
+  {
+   "key": "qwen3vlembed",
+   "bibtex": "@article{qwen3vlembed,\n  author  = {Li, Mingxin and Zhang, Yanzhao and Long, Dingkun and Chen, Keqin and Song, Sibo and Bai, Shuai and Yang, Zhibo and Xie, Pengjun and Yang, An and Liu, Dayiheng and Zhou, Jingren and Lin, Junyang},\n  title   = {{Qwen3-VL-Embedding} and {Qwen3-VL-Reranker}: A Unified Framework for State-of-the-Art Multimodal Retrieval and Ranking},\n  journal = {arXiv preprint arXiv:2601.04720},\n  year    = {2026}\n}"
+  },
+  {
+   "key": "realmmrag2025",
+   "bibtex": "@inproceedings{realmmrag2025,\n  author    = {Wasserman, Navve and Pony, Roi and Naparstek, Oshri and Goldfarb, Adi Raz and Schwartz, Eli and Barzelay, Udi and Karlinsky, Leonid},\n  title     = {{REAL-MM-RAG}: A Real-World Multi-Modal Retrieval Benchmark},\n  booktitle = {Proceedings of the 63rd Annual Meeting of the Association for Computational Linguistics, Volume 1: Long Papers ({ACL} 2025)},\n  publisher = {Association for Computational Linguistics},\n  pages     = {31660--31683},\n  year      = {2025},\n  doi       = {10.18653/v1/2025.acl-long.1528},\n  note      = {arXiv:2502.12342}\n}"
+  },
+  {
+   "key": "reimers2021curse",
+   "bibtex": "@inproceedings{reimers2021curse,\n  author    = {Reimers, Nils and Gurevych, Iryna},\n  title     = {The Curse of Dense Low-Dimensional Information Retrieval for Large Index Sizes},\n  booktitle = {Proceedings of the 59th Annual Meeting of the Association for Computational Linguistics and the 11th International Joint Conference on Natural Language Processing, Volume 2: Short Papers ({ACL-IJCNLP} 2021)},\n  publisher = {Association for Computational Linguistics},\n  pages     = {605--611},\n  year      = {2021},\n  doi       = {10.18653/v1/2021.acl-short.77},\n  note      = {arXiv:2012.14210}\n}"
+  },
+  {
+   "key": "reneuir2022",
+   "bibtex": "@article{reneuir2022,\n  author  = {Bruch, Sebastian and Lucchese, Claudio and Nardini, Franco Maria},\n  title   = {Report on the 1st Workshop on Reaching Efficiency in Neural Information Retrieval ({ReNeuIR} 2022) at {SIGIR} 2022},\n  journal = {{ACM} {SIGIR} Forum},\n  volume  = {56},\n  number  = {2},\n  pages   = {1--14},\n  year    = {2022},\n  doi     = {10.1145/3582900.3582916}\n}"
+  },
+  {
+   "key": "rht2026",
+   "bibtex": "@article{rht2026,\n  author  = {Ben-Basat, Ran and Kuszmaul, William and Mitzenmacher, Michael and Portnoy, Amit and Vargaftik, Shay},\n  title   = {Quantizing With Randomized {Hadamard} Transforms: Efficient Heuristic Now Proven},\n  journal = {arXiv preprint arXiv:2605.06014},\n  year    = {2026}\n}"
+  },
+  {
+   "key": "sakai2016power",
+   "bibtex": "@inproceedings{sakai2016power,\n  author    = {Sakai, Tetsuya},\n  title     = {Statistical Significance, Power, and Sample Sizes: A Systematic Review of {SIGIR} and {TOIS}, 2006--2015},\n  booktitle = {Proceedings of the 39th International {ACM} {SIGIR} Conference on Research and Development in Information Retrieval ({SIGIR} 2016)},\n  publisher = {ACM},\n  pages     = {5--14},\n  year      = {2016},\n  doi       = {10.1145/2911451.2911492}\n}"
+  },
+  {
+   "key": "sakai2025equiv",
+   "bibtex": "@inproceedings{sakai2025equiv,\n  author    = {Sakai, Tetsuya},\n  title     = {My System Is As Effective As Yours: Reproducibility, Sustainability, and More},\n  booktitle = {Proceedings of the 48th International {ACM} {SIGIR} Conference on Research and Development in Information Retrieval ({SIGIR} 2025)},\n  publisher = {ACM},\n  pages     = {3943--3953},\n  year      = {2025},\n  doi       = {10.1145/3726302.3730345}\n}"
+  },
+  {
+   "key": "santhanam2022colbertv2",
+   "bibtex": "@inproceedings{santhanam2022colbertv2,\n  author    = {Santhanam, Keshav and Khattab, Omar and Saad-Falcon, Jon and Potts, Christopher and Zaharia, Matei},\n  title     = {{ColBERTv2}: Effective and Efficient Retrieval via Lightweight Late Interaction},\n  booktitle = {Proceedings of the 2022 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies ({NAACL} 2022)},\n  publisher = {Association for Computational Linguistics},\n  pages     = {3715--3734},\n  year      = {2022},\n  doi       = {10.18653/v1/2022.naacl-main.272}\n}"
+  },
+  {
+   "key": "santhanam2022plaid",
+   "bibtex": "@inproceedings{santhanam2022plaid,\n  author    = {Santhanam, Keshav and Khattab, Omar and Potts, Christopher and Zaharia, Matei},\n  title     = {{PLAID}: An Efficient Engine for Late Interaction Retrieval},\n  booktitle = {Proceedings of the 31st {ACM} International Conference on Information and Knowledge Management ({CIKM} 2022)},\n  publisher = {ACM},\n  pages     = {1747--1756},\n  year      = {2022},\n  doi       = {10.1145/3511808.3557325}\n}"
+  },
+  {
+   "key": "schlatt2026pruning",
+   "bibtex": "@inproceedings{schlatt2026pruning,\n  author    = {Schlatt, Ferdinand and Barschel, Hanno and Hagen, Matthias},\n  title     = {Comparing Token Pruning Approaches for Multi-Vector Retrieval},\n  booktitle = {Proceedings of the 49th International {ACM} {SIGIR} Conference on Research and Development in Information Retrieval ({SIGIR} 2026)},\n  publisher = {ACM},\n  pages     = {3050--3058},\n  year      = {2026},\n  doi       = {10.1145/3805712.3808564}\n}"
+  },
+  {
+   "key": "schuirmann1987tost",
+   "bibtex": "@article{schuirmann1987tost,\n  author  = {Schuirmann, Donald J.},\n  title   = {A Comparison of the Two One-Sided Tests Procedure and the Power Approach for Assessing the Equivalence of Average Bioavailability},\n  journal = {Journal of Pharmacokinetics and Biopharmaceutics},\n  volume  = {15},\n  number  = {6},\n  pages   = {657--680},\n  year    = {1987},\n  doi     = {10.1007/BF01068419}\n}"
+  },
+  {
+   "key": "shakir2024binaryquant",
+   "bibtex": "@misc{shakir2024binaryquant,\n  author       = {Shakir, Aamir and Aarsen, Tom and Lee, Sean},\n  title        = {Binary and Scalar Embedding Quantization for Significantly Faster \\& Cheaper Retrieval},\n  howpublished = {\\url{https://huggingface.co/blog/embedding-quantization}},\n  year         = {2024},\n  note         = {{Hugging Face} blog, 22 March 2024}\n}"
+  },
+  {
+   "key": "smucker2007significance",
+   "bibtex": "@inproceedings{smucker2007significance,\n  author    = {Smucker, Mark D. and Allan, James and Carterette, Ben},\n  title     = {A comparison of statistical significance tests for information retrieval evaluation},\n  booktitle = {Proceedings of the 16th {ACM} Conference on Information and Knowledge Management ({CIKM} 2007)},\n  publisher = {ACM},\n  pages     = {623--632},\n  year      = {2007},\n  doi       = {10.1145/1321440.1321528}\n}"
+  },
+  {
+   "key": "tomoro2026",
+   "bibtex": "@misc{tomoro2026,\n  author       = {{Tomoro AI}},\n  title        = {{Tomoro ColQwen3 Embed}: {tomoro-colqwen3-embed-8b} and {tomoro-colqwen3-embed-4b}},\n  howpublished = {\\url{https://huggingface.co/TomoroAI/tomoro-colqwen3-embed-8b}, \\url{https://huggingface.co/TomoroAI/tomoro-colqwen3-embed-4b}},\n  year         = {2025},\n  note         = {{Hugging Face} model cards, released November 2025}\n}"
+  },
+  {
+   "key": "turboquant2025",
+   "bibtex": "@inproceedings{turboquant2025,\n  author    = {Zandieh, Amir and Daliri, Majid and Hadian, Majid and Mirrokni, Vahab},\n  title     = {{TurboQuant}: Online Vector Quantization with Near-optimal Distortion Rate},\n  booktitle = {Proceedings of the 14th International Conference on Learning Representations ({ICLR} 2026)},\n  year      = {2026},\n  url       = {https://openreview.net/forum?id=tO3ASKZlok},\n  note      = {arXiv:2504.19874}\n}"
+  },
+  {
+   "key": "urbano2019significance",
+   "bibtex": "@inproceedings{urbano2019significance,\n  author    = {Urbano, Juli{\\'a}n and Lima, Harlley and Hanjalic, Alan},\n  title     = {Statistical significance testing in information retrieval: An empirical analysis of type {I}, type {II} and type {III} errors},\n  booktitle = {Proceedings of the 42nd International {ACM} {SIGIR} Conference on Research and Development in Information Retrieval ({SIGIR} 2019)},\n  publisher = {ACM},\n  pages     = {505--514},\n  year      = {2019},\n  doi       = {10.1145/3331184.3331259}\n}"
+  },
+  {
+   "key": "vidore2",
+   "bibtex": "@article{vidore2,\n  author  = {Mac{\\'e}, Quentin and Loison, Ant{\\'o}nio and Faysse, Manuel},\n  title   = {{ViDoRe} Benchmark {V2}: Raising the Bar for Visual Retrieval},\n  journal = {arXiv preprint arXiv:2505.17166},\n  year    = {2025}\n}"
+  },
+  {
+   "key": "vidore3",
+   "bibtex": "@inproceedings{vidore3,\n  author    = {Loison, Ant{\\'o}nio and Mac{\\'e}, Quentin and Edy, Antoine and Xing, Victor and Balough, Tom and Moreira, Gabriel de Souza P. and Liu, Bo and Faysse, Manuel and Hudelot, C{\\'e}line and Viaud, Gautier},\n  title     = {{ViDoRe} {V3}: A Comprehensive Evaluation of Retrieval Augmented Generation in Complex Real-World Scenarios},\n  booktitle = {Proceedings of the 64th Annual Meeting of the Association for Computational Linguistics, Volume 1: Long Papers ({ACL} 2026)},\n  publisher = {Association for Computational Linguistics},\n  pages     = {16570--16600},\n  year      = {2026},\n  doi       = {10.18653/v1/2026.acl-long.755},\n  note      = {arXiv:2601.08620}\n}"
+  },
+  {
+   "key": "weaviaterq2026",
+   "bibtex": "@misc{weaviaterq2026,\n  author       = {{Weaviate}},\n  title        = {Rotational Quantization ({RQ})},\n  howpublished = {Weaviate documentation, \\url{https://docs.weaviate.io/weaviate/configuration/compression/rq-compression}},\n  year         = {2026},\n  note         = {Accessed 2026-09-11}\n}"
+  },
+  {
+   "key": "wellek2010equivalence",
+   "bibtex": "@book{wellek2010equivalence,\n  author    = {Wellek, Stefan},\n  title     = {Testing Statistical Hypotheses of Equivalence and Noninferiority},\n  edition   = {2nd},\n  publisher = {Chapman \\& Hall/CRC},\n  address   = {Boca Raton, FL},\n  year      = {2010},\n  doi       = {10.1201/EBK1439808184}\n}"
+  },
+  {
+   "key": "zhang2026smart",
+   "bibtex": "@article{zhang2026smart,\n  author  = {Zhang, Jianrui and Lee, Hyun Jung and Ganguly, Sukanta and Kam, Tae-Eui and Kim, Donghyun and Lee, Yong Jae},\n  title   = {Your Embedding Model is {SMARTer} Than You Think},\n  journal = {arXiv preprint arXiv:2605.24938},\n  year    = {2026}\n}"
+  }
+ ],
+ "missing": []
+}
