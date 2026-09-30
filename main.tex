@@ -286,8 +286,11 @@ the codes are scored.
 \end{table}
 
 \textbf{Checkpoints.}
-In \cref{tab:models} the \emph{head} is the trained projection from backbone hidden state to
-stored vector, read off the published weights; \emph{backbone state} means the checkpoint stores
+In \cref{tab:models} the \emph{head} is the linear projection from backbone hidden state to
+stored vector, read off the published weights. Only Tomoro's two heads are trained in full; five
+are a base layer, documented as a random initialization for four of them, plus a trained
+rank-32 update of 3--16\% of its norm, and
+ColSmol's shipped head equals its random initialization (artifact); \emph{backbone state} means the checkpoint stores
 that state directly, and \emph{head reduction} is the head's input width (its fan-in) over the
 stored width $d$. Its deficit column is the ViDoRe column of \cref{tab:probe}. All eleven checkpoints run on ViDoRe and the slide corpus, eight on MMDocIR
 (\cref{tab:probe}), five at more than one size (\cref{tab:scale}).
@@ -365,9 +368,11 @@ the per-query nDCG@10 loss from compression,
 positive when compression hurt; a recipe is \emph{certified} only on evidence that its mean loss
 lies below a margin $\delta = 0.01$: the null $H_0:\ \mathbb{E}[d_q] \ge \delta$ is
 rejected only when the observed mean falls far enough below $\delta$ that a true loss of $\delta$
-would rarely produce it~\cite{schuirmann1987tost,wellek2010equivalence,sakai2025equiv}. The margin is one
-point because that separates neighbouring encoders in \cref{tab:storage}, one rank; a different
-margin changes how many recipes certify, not which group tolerates more (supplement). To test it we subtract the
+would rarely produce it~\cite{schuirmann1987tost,wellek2010equivalence,sakai2025equiv}. The margin, one
+point, is fixed in advance as a loss small beside the spread of the checkpoints' native quality
+(\cref{tab:storage}), though larger than the 0.3--1.2-point gaps between some neighbours, so a
+certified recipe can swap two close checkpoints; a different margin changes how many recipes
+certify, not which group tolerates more (supplement). To test it we subtract the
 margin from every query's loss and flip the signs of the results at
 random, $\battNperm{}$ times; the share of those flipped worlds, where the true mean loss is
 exactly $\delta$, that look at least as good as ours is the $p$-value~\cite{smucker2007significance}. The test is exact when the shifted losses are
@@ -453,7 +458,7 @@ Tomoro-8B refuses it at \tsEightBin{} and stops at $\tsEightHead\times$; 4b-v2, 
 sibling, and Tomoro-4B repeat the contrast, though both 320-dimensional heads are intermediate:
 under correction neither is shown non-inferior or inferior (Tomoro-4B keeps a nominal
 certificate), and ColNomic's 3B sibling lands narrow beside the 7B (binarization \cnbBin{}).
-Each vendor trained its own head, so these pairs are matched backbones, not interventions.
+Each vendor built its own head, so these pairs are matched backbones, not interventions.
 A spectral descriptor, the share of eigendirections holding 90\% of token energy, was filed as a
 predictor of the class and failed on a later checkpoint; no pre-registered spectral threshold
 separates the groups (artifact).
@@ -494,9 +499,10 @@ representation. The head acts through what it leaves: the width, and which direc
 At comparable widths ColEmbed reduced by PCA to 1{,}024 or 512 dimensions loses \pcaBinKilo{}
 and \pcaBinHalfKilo{} against \preCmvbPre{} and \preCsPre{} for the 768- and 960-dimensional
 bypassed states, which bounds the width confound. What a bottleneck keeps matters as much: at
-$d=128$ an untrained PCA that keeps the leading directions loses 0.015, inside the trained
-heads' 0.011--0.038, while a prefix of the same width loses 0.047, so training is not needed for
-a bottleneck to keep what tolerance its width allows. Whether training matters beyond that
+$d=128$ an untrained PCA that keeps the leading directions loses 0.015, inside the 0.011--0.038 of
+the six shipped 128-dimensional heads, among them ColSmol's untrained random projection at
+\preCsPar{}, while a prefix of the same width loses 0.047, so training is not needed for a
+bottleneck to keep what tolerance its width allows. Whether training matters beyond that
 needs a same-backbone, same-substrate comparison at equal width, which is pending.
 % 2026-09-30: the old text said "no trained head was compared with an untrained bottleneck of
 % equal width", while the PCA-128 cell (0.0147, pcacurve rows, pca128 minus bin-pca128) is exactly
