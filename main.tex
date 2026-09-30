@@ -208,7 +208,7 @@ of the head-less checkpoints' bytes (\cref{sec:practical}).
 \begin{figure}[tb]
 \centering
 \includegraphics[width=0.93\linewidth]{figures/fig_claim}
-\caption{The claim in one picture: nDCG@10 lost to $8\times$ binarization against the width of the stored vector (ViDoRe, 19k pages, 2{,}419 queries; every point against its own uncompressed index). Released checkpoints: head-less (filled circles) and projected (hollow squares, six spread around $d=128$). Solid lines, hollow markers: prefix truncation of the three head-less checkpoints and NemoRet's 1B sibling (2{,}048-d, ladder only), in fp16; points above 0.11 are drawn at the frame edge with their value. Cross: ColEmbed's prefix-128 in the int8 battery. Dashed, diamonds: ColEmbed reduced by PCA-$k$. Stars: ColModernVBERT, ColSmol and ColPali with their heads removed. Orange dashed: the margin $\delta$. Ladders from fp16, all other points from int8.}
+\caption{8$\times$ binarization loss (ViDoRe, 19k pages, 2{,}419 queries), each index against its own uncompressed one; above the dashed margin, binarization costs more than one nDCG@10 point. (a) Released checkpoints: the three that store their backbone's hidden state without a head (blue) lose almost nothing, the eight whose head narrows it to 128 or 320 dimensions (orange) lose more. (b) Moving the bottleneck changes this: removing the heads of three checkpoints lowers their loss (purple), cutting ColEmbed to its first 128 dimensions raises it (black). Prefix ladders and PCA-$k$ over all widths: artifact.}
 \label{fig:claim}
 \end{figure}
 % 2026-09-30 (PR structure-cuts): replaces fig_doseresp (x = usable width, whose every
@@ -460,10 +460,10 @@ head-less representation must spend it too; the claim fails if the narrowed repr
 its tolerance. Prefix-truncating ColEmbed's output to its first 128 coordinates and
 re-normalizing imposes one without training it. As predicted, the slice stops certifying the
 $8\times$ binarization its parent certifies at the test's $10^{-5}$ floor: it loses 0.047 in the
-int8 battery (0.078 on the fp16 ladder of \cref{fig:claim}, a substrate difference, both several
+int8 battery (\cref{fig:claim}; 0.078 on an fp16 ladder, a substrate difference, both several
 times the margin) where the parent loses $-0.001$, certifies no more than the narrow ones, and
 repeats the contrast on MMDocIR (0.002 vs 0.060), nothing changed but the coordinates kept. The
-loss is continuous (\cref{fig:claim}): along all four prefix ladders the deficit rises as $d$
+loss is continuous: along all four prefix ladders (artifact) the deficit rises as $d$
 falls, within the filed 0.002 tolerance for monotonicity (two ladders dip up to 0.0014 at one
 rung). The filed prediction of a common crossing band, stated in usable-width units, failed
 (artifact); read after the fact on the fp16 ladders, each stays within the margin down to
@@ -638,7 +638,7 @@ dimensions leaves few to average over, a hidden state of hundreds to thousands m
 embedders qualify this: what counts is the dimensions actually used, since collapse into a
 subspace hurts binarization~\cite{shakir2024binaryquant,akram2026jinav5} and robustness tracks
 training more than nominal dimension~\cite{hakaribench2026}; the PCA--prefix contrast at equal
-width in \cref{fig:claim} points the same way. It is a hypothesis, not a tested mechanism: the
+width (\cref{sec:checkpoint}) points the same way. It is a hypothesis, not a tested mechanism: the
 spectral descriptors we pre-registered measured a share of directions and did not separate the
 classes, and we do not isolate the mechanism, e.g.\ by removing the mean direction before
 binarizing.
