@@ -1,0 +1,86 @@
+{
+ "_meta": {
+  "method": "safetensors headers + head tensors via HTTP range; relative Frobenius norm of the LoRA update (alpha/r) B A against the base layer",
+  "random_base_documented": "base README states untrained / randomly initialized projection (True) or does not say (False)"
+ },
+ "ColPali": {
+  "kind": "base layer + LoRA",
+  "adapter": "vidore/colpali-v1.3",
+  "base": "vidore/colpaligemma-3b-pt-448-base",
+  "rank": 32,
+  "shape": [
+   128,
+   2048
+  ],
+  "rel_update_norm": 0.10957881063222885,
+  "random_base_documented": true
+ },
+ "ColQwen": {
+  "kind": "base layer + LoRA",
+  "adapter": "vidore/colqwen2.5-v0.2",
+  "base": "vidore/colqwen2.5-base",
+  "rank": 32,
+  "shape": [
+   128,
+   2048
+  ],
+  "rel_update_norm": 0.033189523965120316,
+  "random_base_documented": true
+ },
+ "ColNomic-7B": {
+  "kind": "base layer + LoRA",
+  "adapter": "nomic-ai/colnomic-embed-multimodal-7b",
+  "base": "nomic-ai/colqwen2.5-7B-base",
+  "rank": 32,
+  "shape": [
+   128,
+   3584
+  ],
+  "rel_update_norm": 0.028151419013738632,
+  "random_base_documented": true
+ },
+ "ColNomic-3B": {
+  "kind": "base layer + LoRA",
+  "adapter": "nomic-ai/colnomic-embed-multimodal-3b",
+  "base": "vidore/colqwen2.5-base",
+  "rank": 32,
+  "shape": [
+   128,
+   2048
+  ],
+  "rel_update_norm": 0.05743630975484848,
+  "random_base_documented": true
+ },
+ "ColModernVBERT": {
+  "kind": "base layer + LoRA",
+  "adapter": "ModernVBERT/colmodernvbert",
+  "base": "ModernVBERT/colmodernvbert-base",
+  "rank": 32,
+  "shape": [
+   128,
+   768
+  ],
+  "rel_update_norm": 0.16177378594875336,
+  "random_base_documented": false
+ },
+ "ColSmol": {
+  "kind": "shipped head vs base init",
+  "max_abs_diff": 0.0,
+  "untrained": true,
+  "shape": [
+   128,
+   960
+  ],
+  "random_base_documented": true
+ },
+ "Tomoro-8B": {
+  "kind": "full layer in the checkpoint",
+  "repo": "TomoroAI/tomoro-colqwen3-embed-8b",
+  "tensor": "embedding_proj_layer.weight"
+ },
+ "Tomoro-4B": {
+  "kind": "full layer in the checkpoint",
+  "repo": "TomoroAI/tomoro-colqwen3-embed-4b",
+  "tensor": "embedding_proj_layer.weight"
+ }
+}
