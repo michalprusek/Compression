@@ -519,3 +519,12 @@
 % 2,048-d -0.0038 (widening_certificates.json; \preCmvbPre / \preCsPre / \preCpPre above).
 \newcommand{\pcaBinKilo}{0.002}
 \newcommand{\pcaBinHalfKilo}{0.003}
+
+% 2026-09-30 (PR latency): measured, runs/r1_latency/ (L40S, 100 timed runs after 20 warm-up):
+% exhaustive full-precision late-interaction scoring of all 19,000 ViDoRe pages, ColNomic,
+% median 47.6 ms (colnomic-multimodal-7b_vidore_v3_19000_s0_full_gpu.json); query encoding,
+% ColEmbed, median 32.8 ms (qenc_nemotron-colembed-v2-8b_vidore_v3_gpu.json). ColEmbed exhaustive
+% scoring is measured only at 500 pages (5.4 ms, nemotron-colembed-v2-8b_vidore_v3_500_s0_full_gpu.json);
+% the text's "about 0.2 s at 19k" is 5.4 x 19000/500 = 205 ms, labelled as a linear extrapolation.
+\newcommand{\latNineteenK}{48}
+\newcommand{\latQenc}{33}

@@ -255,7 +255,14 @@ scoring remains feasible, so approximate candidate generation and reranking are 
 compression here reduces storage, which already binds at 150k pages, where ColEmbed's int8 index
 takes \gbWide\,GB and its certified binary one 58\,GB. Scoring the codes directly is the stricter
 test: a full-precision rescoring stage must keep the full-precision vectors and so saves none of
-these bytes (timings and a reranking baseline: artifact).
+these bytes.
+Why not a dense retriever with a reranker? On ViDoRe at 19k pages, reranking the top 20 of a
+dense bi-encoder~\cite{qwen3vlembed} with a cross-encoder reaches \rerankWide{} nDCG@10 but costs
+\rerankPerPair\,ms per query--page pair, \rerankPerQuery\,s per query on an L40S. Late interaction
+scores every page instead: ColNomic takes \latNineteenK\,ms for all 19k pages, and ColEmbed
+(\ceFullWide) 5.4\,ms per 500 pages, about 0.2\,s at 19k by linear extrapolation, each after a
+query encoding of about \latQenc\,ms. That is within 1.5 points of the reranker at a thirtieth of
+its latency or less, which is why the index is worth compressing (timings: artifact).
 % 2026-09-30 (PR structure-cuts): the latency and reranking numbers (\rerankPerPair, \latFullGpu,
 % \latCpuFast, \latGpuSlow, \rerankWide) moved to the artifact; they test nothing the claim needs.
 
