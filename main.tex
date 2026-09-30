@@ -195,7 +195,7 @@ files, the \battN{}-test battery with per-query scores, table scripts and a stat
 \ifartifact{} are at \url{\artifacturl}.\else{} will be released
 upon publication.\fi{} Claims resting on them are marked (artifact) and (supplement).}
 A projection head spends a checkpoint's post-hoc compression budget before the index is built
-(\cref{fig:claim}), through the width it leaves and the directions it keeps: the three head-less checkpoints lose at most \probeWideSlHi{} nDCG@10 to $8\times$ binarization on
+(\cref{fig:claim}, ViDoRe at 19k pages), through the width it leaves and the directions it keeps: the three head-less checkpoints lose at most \probeWideSlHi{} nDCG@10 to $8\times$ binarization on
 any corpus, the eight projected ones \probeNarrowVidLo{} to \probeNarrowSlHi{} across
 corpora, and no 128-dimensional one loses less than 0.01.
 % \probeNarrowVidLo..\probeNarrowSlHi is the all-corpus range only because the minimum is on ViDoRe
@@ -208,7 +208,7 @@ of the head-less checkpoints' bytes (\cref{sec:practical}).
 \begin{figure}[tb]
 \centering
 \includegraphics[width=0.93\linewidth]{figures/fig_claim}
-\caption{8$\times$ binarization loss (ViDoRe, 19k pages, 2{,}419 queries), each index against its own uncompressed one; above the dashed margin, binarization costs more than one nDCG@10 point. (a) Released checkpoints: the three that store their backbone's hidden state without a head (blue) lose almost nothing, the eight whose head narrows it to 128 or 320 dimensions (orange) lose more. (b) Moving the bottleneck changes this: removing the heads of three checkpoints lowers their loss (purple), cutting ColEmbed to its first 128 dimensions raises it (black). Prefix ladders and PCA-$k$ over all widths: artifact.}
+\caption{nDCG@10 lost to $8\times$ binarization; dashed: the margin $\delta$. (a) Released checkpoints by stored width $d$, without a projection head (blue) and with one (orange). (b) The same loss for the published checkpoint and after its bottleneck is changed: heads removed (purple), ColEmbed cut to its first 128 dimensions (black).}
 \label{fig:claim}
 \end{figure}
 % 2026-09-30 (PR structure-cuts): replaces fig_doseresp (x = usable width, whose every
@@ -276,7 +276,7 @@ the codes are scored.
 \section{Experimental Design}\label{sec:setup}
 
 \begin{table}[tb]
-\caption{Encoders by backbone family. Deficit: $8\times$ binarization on ViDoRe, paired nDCG@10 at 19k over 2{,}419 queries against the checkpoint's own int8 index, bounds in \cref{tab:probe}. Below the rule: the manipulated representations of \cref{sec:checkpoint}. Patches = mean patch vectors per page. Checkpoints, licenses, fan-ins: \ifsupp\cref{tab:models-full}\else artifact\fi.}
+\caption{Checkpoints by backbone family. $d$: stored width, one byte per dimension in the int8 index; head reduction: the head's fan-in over $d$; $8\times$ bin deficit: nDCG@10 lost to binarization; patches: mean vectors stored per page. Below the rule: the representations manipulated in \cref{sec:checkpoint}. Exact checkpoints and licenses: \ifsupp\cref{tab:models-full}\else artifact\fi.}
 \label{tab:models}
 \centering
 \scriptsize\renewcommand{\arraystretch}{0.92}
@@ -288,7 +288,7 @@ the codes are scored.
 In \cref{tab:models} the \emph{head} is the trained projection from backbone hidden state to
 stored vector, read off the published weights; \emph{backbone state} means the checkpoint stores
 that state directly, and \emph{head reduction} is the head's input width (its fan-in) over the
-stored width $d$. All eleven checkpoints run on ViDoRe and the slide corpus, eight on MMDocIR
+stored width $d$. Its deficit column is the ViDoRe column of \cref{tab:probe}. All eleven checkpoints run on ViDoRe and the slide corpus, eight on MMDocIR
 (\cref{tab:probe}), five at more than one size (\cref{tab:scale}).
 
 \textbf{Corpora and query populations.}
@@ -377,7 +377,9 @@ $\calCorrRate$ (interval $\calCorrCI$) against the corrected threshold of $1.45\
 and a paired $t$-test and a studentized bootstrap, which do not assume symmetry, return the
 same verdicts except at the margin; at 92 queries the far tail is not calibrated, so the sweep
 never carries a corrected certificate (supplement).
-Inverting the test over margins gives \cref{tab:probe}'s upper confidence bounds. The difference from a significance test is largest where power is short: on the 92-query sweep a
+Inverting the test over margins gives \cref{tab:probe}'s upper confidence bounds, a bound below
+$\delta$ being a certificate at its level; testing $H_0:\ \mathbb{E}[d_q]\le\delta$ the same way gives
+lower bounds, and one above $\delta$ shows the loss exceeds the margin. The difference from a significance test is largest where power is short: on the 92-query sweep a
 conventional two-sided test, Holm-corrected at each size, finds no significant difference in
 \biteDeepNS{} of \biteDeepN{} compressed evaluations, where the certificate refuses
 \biteDeepRef{}; the worst configuration it waves through loses \biteWorst{} points (supplement).
@@ -404,7 +406,8 @@ demoted one more (ColPali's MMDocIR EigQ-3, 14 flips), and one registration kept
 certificate that growth would have demoted, and which later growth demoted anyway
 (\cref{sec:corpus}; artifact). Outside the family, and reported as
 such, stand the three head-bypass tests, the 92-query sweep and the wider ledger of \recipeN{}
-recipes; seven cells of an unreleasable corpus were removed, no other verdict affected. The
+recipes, whose aggregates also fill three probe cells never tested (ColNomic on ViDoRe and
+MMDocIR, ColSmol on MMDocIR; each exceeds $\delta$); seven cells of an unreleasable corpus were removed, no other verdict affected. The
 choice of test moves only certificates at the margin: a paired $t$-test, a bootstrap and sign
 flips per slide deck or source document agree elsewhere; clustered flips cost \cluLost{} of the
 \cluCorrN{} corrected certificates with per-query exports, ColModernVBERT's EigQ-3 in
@@ -423,7 +426,7 @@ queries).
 
 \begin{table}[tb]
 \centering
-\caption{The fixed probe: nDCG@10 deficit of $8\times$ binarization per encoder and corpus against the same encoder's uncompressed index, with one-sided upper bounds from inverting the test, ordinary (95\%) and Bonferroni-adjusted (adj.); a bound below $\delta=0.01$ certifies at its level; bounds within 0.0005 of $\delta$ print four decimals. \textbf{Bold} = certified under correction, $^{n}$ = nominal only, $^{>}$ = inferior under correction (the adjusted lower bound exceeds $\delta$), other tested cells inconclusive, $^{\dagger}$ = ledger aggregate, no test (it exceeds $\delta$ regardless), -- = not run. Head = projection width. Reference: the int8 cache, but fp16 for the MMDocIR cells of ColPali and the prefix row.}
+\caption{nDCG@10 lost to $8\times$ binarization, with one-sided upper confidence bounds, ordinary (95\%) and Bonferroni-adjusted (adj.). \textbf{Bold}: certified under correction; $^{n}$: nominal only; $^{>}$: inferior under correction; other tested cells inconclusive; $^{\dagger}$: ledger aggregate, not tested; --: not run. Head: projection width; prefix: ColEmbed cut to its first 128 dimensions.}
 \label{tab:probe}
 \scriptsize\renewcommand{\arraystretch}{0.88}\setlength{\tabcolsep}{2pt}
 % Generated by scripts/r1_gen_probe_table.py (paper-numbers branch) from the battery, the bounds
@@ -525,14 +528,14 @@ the budget, up to $4\times$ at $d=128$, not the dimensions the head removed.
 
 \begin{table}[tb]
 \centering
-\caption{Residual compressibility against storage efficiency, ViDoRe at 19k (2{,}419 queries). Native = its own int8 index. Certified = the largest ratio certified under correction against that index and the recipe reaching it (bin = binarization, bin+$h$ as in \cref{sec:setup}). * = certified outside the family, against the uncompressed bypassed index.}
+\caption{Native and smallest certified index per checkpoint. Ratio: native over certified bytes; recipe abbreviations as in \cref{sec:setup}. *: certified outside the test family, against the bypassed state's own uncompressed index.}
 \label{tab:storage}
 \scriptsize\renewcommand{\arraystretch}{0.88}\setlength{\tabcolsep}{3pt}
 \input{tables/storage}
 \end{table}
 
-\textbf{Final bytes and quality.} \Cref{tab:storage} reads the same indexes as storage
-efficiency; the bytes--quality frontier of certified indexes over every recipe measured at 19k
+\textbf{Final bytes and quality.} \Cref{tab:storage} reads the ViDoRe indexes at 19k pages as
+storage efficiency, each certified under correction against its checkpoint's native int8 index; the bytes--quality frontier of certified indexes over every recipe measured at 19k
 is plotted in the artifact. The narrow checkpoints arrive already compressed
 by training, so post-hoc operators find only
 \storNarrowRatioLo--\storNarrowRatioHi$\times$ more, reaching
@@ -590,14 +593,14 @@ a deficit of at most \bufferB{} stays at least nominally certified on MMDocIR an
 % supplement. sync_overleaf.sh lists scale_deficit.tex.
 \begin{table}[tb]
 \centering
-\caption{Corpus size on ViDoRe (2{,}419 queries): uncompressed nDCG@10 / deficit under $8\times$ binarization against the int8 index at the same size, at 19k, 40k and 150k pages, head-less checkpoints above the rule. Bold = certified under correction; $^{\dagger}$ = ledger aggregate, no test; -- = size not run.}
+\caption{Uncompressed nDCG@10 / nDCG@10 lost to $8\times$ binarization, by collection size; head-less checkpoints above the rule. \textbf{Bold}: certified under correction; $^{\dagger}$: ledger aggregate, not tested; --: not run.}
 \label{tab:scale}
 \scriptsize\renewcommand{\arraystretch}{0.88}\setlength{\tabcolsep}{5pt}
 \input{tables/scale_deficit}
 \end{table}
 
-\textbf{Larger collections.} Three checkpoints reach 150k pages and two more 40k
-(\cref{tab:scale}). From 19k to 150k pages the uncompressed nDCG@10 of the checkpoints run at
+\textbf{Larger collections.} On all 2{,}419 ViDoRe queries, three checkpoints reach 150k pages
+and two more 40k (\cref{tab:scale}), each size scored against its own uncompressed int8 index. From 19k to 150k pages the uncompressed nDCG@10 of the checkpoints run at
 every size falls by 0.007--0.009 on raw means (ColQwen's rounds to 0.010 in
 \cref{tab:scale}), while their deficit under $8\times$ binarization moves by less than 0.003, and no recipe tested at every size its checkpoint reached changes its corrected
 verdict; the one movement, ColNomic's nominal-only EigQ-1 lapsing at 150k, stays inside the
