@@ -178,77 +178,57 @@ BYPASS_PARENT = {"colmodernvbert-pre": ("ColModernVBERT", "cmvb-19k/bin"),
 
 
 def simple():
-    """The paper's Fig. 1, two panels, every mark named where it sits (no shape legend).
+    """The paper's Fig. 1: released checkpoints only, loss against stored width.
 
-    (a) released checkpoints: loss against stored width, blue = no head, orange = with a head;
-    (b) moving the bottleneck: a before/after slope chart -- three heads removed (loss falls)
-        and ColEmbed cut to its first 128 dimensions (loss rises).
-    Requested by the first author (2026-09-30): the detailed version (four ladders, PCA-k,
-    hollow/filled shapes) needed the caption to be read. It is kept for the artifact.
+    One panel (first author, 2026-09-30: the before/after panel was redundant with the text).
+    Emphasis on the one contrast: head-less (blue) vs projected (orange), the harmful zone above
+    the margin shaded, every checkpoint named except the six that share d = 128, which are named
+    as a group. The detailed version (ladders, PCA-k, interventions) stays in the artifact.
     """
     nat = native_points()
-    nv = json.loads((CERT / "noninferiority.json").read_text())
     with plt.rc_context(RC):
-        fig, (ax, bx) = plt.subplots(1, 2, figsize=(4.467, 2.0), sharey=True,
-                                     gridspec_kw={"width_ratios": [1.3, 1], "wspace": 0.55})
-        for a_ in (ax, bx):
-            a_.axhline(MARGIN, color="#777777", lw=0.9, ls="--", zorder=1)
-            a_.grid(axis="y", color="#e5e5e5", lw=0.5)
-            a_.set_axisbelow(True)
-
-        # (a) released checkpoints
+        fig, ax = plt.subplots(figsize=(4.467, 2.15))
         ax.set_xscale("log", base=2)
+        ax.axhspan(MARGIN, 0.05, color="#D55E00", alpha=0.06, lw=0, zorder=0)
+        ax.axhline(MARGIN, color="#777777", lw=0.9, ls="--", zorder=1)
+        ax.text(5600, MARGIN + 0.0012, "margin $\\delta$: above it, binarization costs "
+                "more than 1 nDCG@10 point", ha="right", va="bottom", fontsize=6.8,
+                color="#555555")
         for name, d, v, headless in nat:
-            ax.plot([d], [v], "o", color=HEADLESS_C if headless else PROJ_C, markersize=5,
-                    zorder=5, clip_on=False, markeredgecolor="white", markeredgewidth=0.6)
-        ax.text(3000, 0.016, "no head\n(3 models)", ha="center", va="bottom", fontsize=7.2,
-                color=HEADLESS_C, weight="bold", linespacing=0.95)
-        ax.text(200, 0.030, "with a head\n(8 models)", ha="left", va="bottom", fontsize=7.2,
-                color=PROJ_C, weight="bold", linespacing=0.95)
-        ax.text(5000, MARGIN + 0.001, "margin", ha="right", va="bottom", fontsize=6.5,
-                color="#777777")
-        ax.set_xticks([128, 320, 1024, 4096])
-        ax.set_xticklabels(["128", "320", "1,024", "4,096"])
+            ax.plot([d], [v], "o", color=HEADLESS_C if headless else PROJ_C, markersize=7,
+                    zorder=5, clip_on=False, markeredgecolor="white", markeredgewidth=0.8)
+        # names: the three head-less and the two 320-d heads individually
+        offs = {"ColEmbed": (0, -9, "center", "top"), "NemoRet": (0, 8, "center", "bottom"),
+                "4b-v2": (-7, -1, "right", "center"), "Tomoro-8B": (7, 1, "left", "center"),
+                "Tomoro-4B": (7, -3, "left", "center")}
+        for name, d, v, headless in nat:
+            if name in offs:
+                dx, dy, ha, va = offs[name]
+                ax.annotate(name, xy=(d, v), xytext=(dx, dy), textcoords="offset points",
+                            ha=ha, va=va, fontsize=6.8,
+                            color=HEADLESS_C if headless else PROJ_C)
+        at128 = sorted((v, n) for n, d, v, h in nat if d == 128)
+        ax.annotate("six 128-dim checkpoints\n(ColNomic 7B/3B, ColQwen,\nColPali, ColSmol,\n"
+                    "ColModernVBERT)", xy=(128, at128[-1][0]), xytext=(9, 0),
+                    textcoords="offset points", ha="left", va="top", fontsize=6.6,
+                    color=PROJ_C, linespacing=0.95)
+        ax.text(1250, -0.0055, "no projection head", ha="center", fontsize=8, color=HEADLESS_C,
+                weight="bold")
+        ax.text(420, 0.0185, "with a projection head", ha="left", fontsize=8, color=PROJ_C,
+                weight="bold")
+        ax.set_xticks([128, 320, 1024, 2560, 4096])
+        ax.set_xticklabels(["128", "320", "1,024", "2,560", "4,096"])
         ax.minorticks_off()
-        ax.set_xlim(100, 5200)
-        ax.set_xlabel("stored width $d$ (log scale)")
+        ax.set_xlim(108, 5600)
+        ax.set_ylim(-0.009, 0.042)
+        ax.set_xlabel("stored width $d$ (dimensions per vector, log scale)")
         ax.set_ylabel("nDCG@10 lost to\n8$\\times$ binarization")
-        ax.set_title("(a) released checkpoints", fontsize=7.5, loc="left", pad=3)
-
-        # (b) moving the bottleneck: before -> after
-        pairs = []
-        for stem, _ in BYPASS:
-            name, key = BYPASS_PARENT[stem]
-            pre = json.loads((CERT / f"widening_eval_{stem}.json").read_text())[
-                "binarization"]["pre_deficit"]
-            pairs.append((name, nv[key]["mean_deficit"], pre, MOVE_C))
-        ce = next(v for n, _, v, _ in nat if n == "ColEmbed")
-        pairs.append(("ColEmbed", ce, nv["d128-19k/bin"]["mean_deficit"], "#333333"))
-        for name, before, after, color in pairs:
-            bx.plot([0, 1], [before, after], "-o", color=color, lw=1.2, markersize=4,
-                    zorder=4, clip_on=False)
-            bx.annotate(name, xy=(1, after), xytext=(4, 0), textcoords="offset points",
-                        ha="left", va="center", fontsize=6.6, color=color)
-        bx.text(0.38, 0.041, "cut to 128 dims", ha="center", fontsize=7.2, color="#333333",
-                weight="bold")
-        bx.text(0.5, -0.0125, "head removed", ha="center", fontsize=7.2, color=MOVE_C,
-                weight="bold")
-        bx.set_xticks([0, 1])
-        bx.set_xticklabels(["published\ncheckpoint", "after the\nchange"], linespacing=0.95)
-        bx.set_xlim(-0.15, 1.15)
-        bx.set_title("(b) moving the bottleneck", fontsize=7.5, loc="left", pad=3)
-        # the right panel keeps its own tick labels and axis title: with sharey they are hidden by
-        # default, and the first author read panel (b) as unlabelled
-        bx.tick_params(axis="y", labelleft=True)
-        bx.set_ylabel("nDCG@10 lost to\n8$\\times$ binarization")
-
-        ax.set_ylim(-0.015, 0.05)
+        ax.grid(axis="y", color="#e5e5e5", lw=0.5)
+        ax.set_axisbelow(True)
         OUT_SIMPLE.parent.mkdir(parents=True, exist_ok=True)
         fig.savefig(OUT_SIMPLE, bbox_inches="tight", pad_inches=0.01)
         fig.savefig(OUT_SIMPLE.with_suffix(".png"), bbox_inches="tight", pad_inches=0.01, dpi=220)
     print(f"-> {OUT_SIMPLE}")
-    for name, before, after, _ in pairs:
-        print(f"   {name:15s} {before:+.4f} -> {after:+.4f}")
 
 if __name__ == "__main__":
     main()
