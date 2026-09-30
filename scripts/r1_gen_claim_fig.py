@@ -28,7 +28,8 @@ import matplotlib.pyplot as plt
 
 CERT = Path("runs/r1_cert")
 LEDGER = Path("runs/r1_frontier.csv")
-OUT = Path("paper/figures/fig_claim.pdf")
+OUT = Path("runs/figs/fig_claim_detail.pdf")   # artifact: every ladder and PCA-k
+OUT_SIMPLE = Path("paper/figures/fig_claim.pdf")   # the paper's Fig. 1
 MARGIN = 0.01
 YCAP = 0.11
 
@@ -168,5 +169,84 @@ def main():
         print(f"   bypass {stem:20s} d={d:5d} deficit {v:+.4f}")
 
 
+
+HEADLESS_C, PROJ_C, MOVE_C = "#0072B2", "#D55E00", "#6A3D9A"
+# parents of the head-removed states (battery keys) and the bypassed width
+BYPASS_PARENT = {"colmodernvbert-pre": ("ColModernVBERT", "cmvb-19k/bin"),
+                 "colsmol-500m-pre": ("ColSmol", "cs-19k/bin"),
+                 "colpali-v1.3-pre": ("ColPali", "colpali19k/bin")}
+
+
+def simple():
+    """The paper's Fig. 1, two panels, every mark named where it sits (no shape legend).
+
+    (a) released checkpoints: loss against stored width, blue = no head, orange = with a head;
+    (b) moving the bottleneck: a before/after slope chart -- three heads removed (loss falls)
+        and ColEmbed cut to its first 128 dimensions (loss rises).
+    Requested by the first author (2026-09-30): the detailed version (four ladders, PCA-k,
+    hollow/filled shapes) needed the caption to be read. It is kept for the artifact.
+    """
+    nat = native_points()
+    nv = json.loads((CERT / "noninferiority.json").read_text())
+    with plt.rc_context(RC):
+        fig, (ax, bx) = plt.subplots(1, 2, figsize=(4.467, 2.0), sharey=True,
+                                     gridspec_kw={"width_ratios": [1.35, 1], "wspace": 0.22})
+        for a_ in (ax, bx):
+            a_.axhline(MARGIN, color="#777777", lw=0.9, ls="--", zorder=1)
+            a_.grid(axis="y", color="#e5e5e5", lw=0.5)
+            a_.set_axisbelow(True)
+
+        # (a) released checkpoints
+        ax.set_xscale("log", base=2)
+        for name, d, v, headless in nat:
+            ax.plot([d], [v], "o", color=HEADLESS_C if headless else PROJ_C, markersize=5,
+                    zorder=5, clip_on=False, markeredgecolor="white", markeredgewidth=0.6)
+        ax.text(3000, 0.016, "no head\n(3 models)", ha="center", va="bottom", fontsize=7.2,
+                color=HEADLESS_C, weight="bold", linespacing=0.95)
+        ax.text(200, 0.030, "with a head\n(8 models)", ha="left", va="bottom", fontsize=7.2,
+                color=PROJ_C, weight="bold", linespacing=0.95)
+        ax.text(5000, MARGIN + 0.001, "margin", ha="right", va="bottom", fontsize=6.5,
+                color="#777777")
+        ax.set_xticks([128, 320, 1024, 4096])
+        ax.set_xticklabels(["128", "320", "1,024", "4,096"])
+        ax.minorticks_off()
+        ax.set_xlim(100, 5200)
+        ax.set_xlabel("stored width $d$ (log scale)")
+        ax.set_ylabel("nDCG@10 lost to\n8$\\times$ binarization")
+        ax.set_title("(a) released checkpoints", fontsize=7.5, loc="left", pad=3)
+
+        # (b) moving the bottleneck: before -> after
+        pairs = []
+        for stem, _ in BYPASS:
+            name, key = BYPASS_PARENT[stem]
+            pre = json.loads((CERT / f"widening_eval_{stem}.json").read_text())[
+                "binarization"]["pre_deficit"]
+            pairs.append((name, nv[key]["mean_deficit"], pre, MOVE_C))
+        ce = next(v for n, _, v, _ in nat if n == "ColEmbed")
+        pairs.append(("ColEmbed", ce, nv["d128-19k/bin"]["mean_deficit"], "#333333"))
+        for name, before, after, color in pairs:
+            bx.plot([0, 1], [before, after], "-o", color=color, lw=1.2, markersize=4,
+                    zorder=4, clip_on=False)
+            bx.annotate(name, xy=(1, after), xytext=(4, 0), textcoords="offset points",
+                        ha="left", va="center", fontsize=6.6, color=color)
+        bx.text(0.38, 0.041, "cut to 128 dims", ha="center", fontsize=7.2, color="#333333",
+                weight="bold")
+        bx.text(0.5, -0.0125, "head removed", ha="center", fontsize=7.2, color=MOVE_C,
+                weight="bold")
+        bx.set_xticks([0, 1])
+        bx.set_xticklabels(["as released", "changed"])
+        bx.set_xlim(-0.15, 1.15)
+        bx.set_title("(b) moving the bottleneck", fontsize=7.5, loc="left", pad=3)
+        bx.tick_params(axis="y", left=False)
+
+        ax.set_ylim(-0.015, 0.05)
+        OUT_SIMPLE.parent.mkdir(parents=True, exist_ok=True)
+        fig.savefig(OUT_SIMPLE, bbox_inches="tight", pad_inches=0.01)
+        fig.savefig(OUT_SIMPLE.with_suffix(".png"), bbox_inches="tight", pad_inches=0.01, dpi=220)
+    print(f"-> {OUT_SIMPLE}")
+    for name, before, after, _ in pairs:
+        print(f"   {name:15s} {before:+.4f} -> {after:+.4f}")
+
 if __name__ == "__main__":
     main()
+    simple()
