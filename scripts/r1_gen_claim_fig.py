@@ -30,7 +30,7 @@ CERT = Path("runs/r1_cert")
 LEDGER = Path("runs/r1_frontier.csv")
 OUT = Path("paper/figures/fig_claim.pdf")
 MARGIN = 0.01
-YCAP = 0.10
+YCAP = 0.11
 
 # Released checkpoints, ViDoRe 19k, 2,419 queries: (name, d, battery key or None, head-less).
 # ColNomic's ViDoRe binarization is a ledger aggregate, not a battery cell (Table 1 dagger).
@@ -96,15 +96,24 @@ def main():
             ys = [min(r["deficit"], YCAP) for r in rows]
             ax.plot(xs, ys, "-", marker=marker, color=color, markerfacecolor="white",
                     markeredgewidth=1.0, zorder=3, clip_on=False, label=f"{disp}, prefix")
-            capped = [r for r in rows if r["deficit"] > YCAP]
-            if capped:
-                # Values of the points drawn AT the cap, in the ladder's colour, once per ladder.
-                vals = ", ".join(f"{r['deficit']:.2f}" for r in capped)
-                ax.annotate(vals, xy=(capped[-1]["width"], YCAP), xytext=(7, -1),
-                            textcoords="offset points", fontsize=6.8, color=color, va="top")
+            capped = sorted((r for r in rows if r["deficit"] > YCAP), key=lambda r: r["width"])
+            for i, r in enumerate(capped):
+                # each capped point labelled with its own value: the narrowest to its left, the
+                # next to its right, so two neighbouring labels never run together
+                left = i == 0 and len(capped) > 1
+                ax.annotate(f"{r['deficit']:.2f}", xy=(r["width"], YCAP),
+                            xytext=(-5 if left else 5, 0), textcoords="offset points",
+                            fontsize=6.8, color=color, va="center",
+                            ha="right" if left else "left")
 
-        ax.plot([k for k, _ in pca], [v for _, v in pca], "--D", color="#009E73", markersize=3.6,
-                zorder=3, clip_on=False, label="ColEmbed, PCA-$k$")
+        # PCA on TOP of the released squares: PCA-128 sits inside their range and that
+        # comparison is the point of "Trained or not?" in Sec. 4.
+        ax.plot([k for k, _ in pca], [v for _, v in pca], "--D", color="#009E73", markersize=3.8,
+                zorder=8, clip_on=False, label="ColEmbed, PCA-$k$")
+        # The int8 prefix-128 battery cell (0.047), so the fp16/int8 gap at d=128 is visible.
+        d128 = json.loads((CERT / "noninferiority.json").read_text())["d128-19k/bin"]["mean_deficit"]
+        ax.plot([128], [d128], "X", color="#000000", markersize=5, zorder=7, clip_on=False,
+                label="ColEmbed prefix-128, int8")
 
         bx, by = [], []
         for stem, d in BYPASS:
@@ -120,13 +129,21 @@ def main():
         py = [v for _, _, v, h in nat if not h]
         ax.plot(hx, hy, "o", color="#000000", markersize=5.5, zorder=6, clip_on=False,
                 label="released, head-less")
-        ax.plot(px, py, "s", color="#555555", markersize=5, zorder=6, clip_on=False,
-                label="released, projected")
+        # six projected checkpoints share d=128: spread them by a small multiplicative jitter so
+        # they read as six squares, hollow so the PCA diamond shows through
+        jit = {}
+        pxj = []
+        for x in px:
+            n = jit.get(x, 0)
+            jit[x] = n + 1
+            pxj.append(x * (1 + 0.035 * (n - 2.5)) if x == 128 else x * (1 + 0.04 * (n - 0.5)))
+        ax.plot(pxj, py, "s", color="#555555", markerfacecolor="white", markeredgewidth=1.1,
+                markersize=4.6, zorder=6, clip_on=False, label="released, projected")
 
         ax.set_xticks([128, 256, 512, 1024, 2048, 4096])
         ax.set_xticklabels(["128", "256", "512", "1,024", "2,048", "4,096"])
         ax.minorticks_off()
-        ax.set_xlim(108, 4800)
+        ax.set_xlim(92, 4800)
         ax.set_ylim(-0.012, YCAP)
         ax.set_xlabel("stored width $d$ (dimensions per token, log scale)")
         ax.set_ylabel("nDCG@10 lost to\n8$\\times$ binarization")
