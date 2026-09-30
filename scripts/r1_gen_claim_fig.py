@@ -190,7 +190,7 @@ def simple():
     nv = json.loads((CERT / "noninferiority.json").read_text())
     with plt.rc_context(RC):
         fig, (ax, bx) = plt.subplots(1, 2, figsize=(4.467, 2.0), sharey=True,
-                                     gridspec_kw={"width_ratios": [1.35, 1], "wspace": 0.22})
+                                     gridspec_kw={"width_ratios": [1.3, 1], "wspace": 0.55})
         for a_ in (ax, bx):
             a_.axhline(MARGIN, color="#777777", lw=0.9, ls="--", zorder=1)
             a_.grid(axis="y", color="#e5e5e5", lw=0.5)
@@ -234,10 +234,13 @@ def simple():
         bx.text(0.5, -0.0125, "head removed", ha="center", fontsize=7.2, color=MOVE_C,
                 weight="bold")
         bx.set_xticks([0, 1])
-        bx.set_xticklabels(["as released", "changed"])
+        bx.set_xticklabels(["published\ncheckpoint", "after the\nchange"], linespacing=0.95)
         bx.set_xlim(-0.15, 1.15)
         bx.set_title("(b) moving the bottleneck", fontsize=7.5, loc="left", pad=3)
-        bx.tick_params(axis="y", left=False)
+        # the right panel keeps its own tick labels and axis title: with sharey they are hidden by
+        # default, and the first author read panel (b) as unlabelled
+        bx.tick_params(axis="y", labelleft=True)
+        bx.set_ylabel("nDCG@10 lost to\n8$\\times$ binarization")
 
         ax.set_ylim(-0.015, 0.05)
         OUT_SIMPLE.parent.mkdir(parents=True, exist_ok=True)
