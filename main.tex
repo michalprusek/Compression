@@ -86,7 +86,10 @@
 
 \begin{document}
 
-\title{Already Compressed: How Projection Heads Shape Post-Hoc Compression of Visual Late-Interaction Indexes}
+\title{Already Compressed: Projection Heads Spend the Post-Hoc Compression Budget of Visual Late-Interaction Indexes}
+% 2026-09-30 (single-claim revision, PR single-claim-framing): "How Projection Heads Shape" named
+% no claim; "Spend" is the paper's own sentence (Sec. 1, "The head spends the compression budget
+% in advance") and is what every section tests. \titlerunning below now says the same thing.
 % Retitled 2026-09-14 (review round 5): the old title, "...Belongs to the Encoder Head, Not to the
 % Corpus", claimed a corpus independence the corrected certificates of Sec. 6 do not support.
 % 2026-09-22: Michal set this title on Overleaf, and the abstract below was the one submitted on
@@ -95,7 +98,11 @@
 % ("wide-regime" -> the projected checkpoints whose heads were removed), scopes the 2.7--6.3x to
 % the recipes tested, and drops the "five times larger" clause that Sec. 3 now carries; if the
 % submission system pins the 09-21 abstract, diff against cacc72e before uploading.
-\titlerunning{Projection Heads Shape Compression Tolerance}
+% 2026-09-30 (PR single-claim-framing): abstract rebuilt around the one claim of the title. Drops
+% "residual compressibility" (defined only in Sec. 1), states the ratio's reference (int8) and
+% replaces "one to five points" with the probe's range, 0.007--0.048 nDCG@10 (\probeNarrowVidLo,
+% \probeNarrowSlHi; Tomoro-4B on ViDoRe to ColSmol on slides). UPDATE THE SUBMISSION SYSTEM TOO.
+\titlerunning{Projection Heads Spend the Compression Budget}
 
 % ECIR reviews double-blind. Flip this to \anontrue for the submitted PDF and back for the
 % camera-ready; a toggle rather than a manual edit, so the author block cannot be half-restored.
@@ -157,7 +164,7 @@
 \maketitle
 
 \begin{abstract}
-Visual late-interaction retrievers store every patch vector of a page, so a page costs 127 KB to 5.3 MB against about 8 KB for a dense retriever, and checkpoints differ widely in how much post-hoc compression they tolerate. We show that this tolerance follows the checkpoint's architecture, readable off the published weights: checkpoints storing their backbone's hidden state without a trained projection head keep a large residual compressibility, checkpoints whose representation has already passed through such a head keep little. Every claim of harmlessness is a non-inferiority certificate at a margin of one nDCG@10 point fixed in advance. Across eleven checkpoints from six backbone families and three public corpora, the three head-less checkpoints lose at most 0.004 nDCG@10 under 8× binarization; the eight projected ones lose one to five points under binarization and, among the recipes tested, certify only 2.7–6.3× beyond their shipped index. Interventions confirm the pattern: imposing a bottleneck on a head-less checkpoint removes its headroom, removing the heads of three projected checkpoints restores it, and two of those three then beat their shipped index on both size and quality. The loss under a fixed probe separates the two classes on every corpus and, where tested, up to 150k pages; which recipe passes a strict certificate does not transfer. Architecture tells a practitioner which regime to expect, a certificate on the target corpus how far compression can go.
+Visual late-interaction retrievers store every patch vector of a page, so a page costs 127 KB to 5.3 MB against about 8 KB for a dense retriever, and checkpoints differ widely in how much post-hoc compression they tolerate. We show that a projection head spends this compression budget before the index is built, so whether a checkpoint has headroom can be read off the published weights. Every claim of harmlessness is a non-inferiority certificate at a margin of 0.01 nDCG@10 fixed in advance. Across eleven checkpoints from six backbone families and three public corpora, the three checkpoints that store their backbone's hidden state without a head lose at most 0.004 nDCG@10 under one-bit binarization, an eighth of their int8 index's bytes; the eight whose head has already narrowed that state lose 0.007 to 0.048 and, among the recipes tested, certify only 2.7–6.3× beyond their shipped index. Moving the bottleneck moves the tolerance: imposing one on a head-less checkpoint removes its headroom, and removing the heads of three projected checkpoints restores it, in two cases past the shipped index on both size and quality. The binarization loss separates head-less from projected checkpoints on every corpus and, where tested, up to 150k pages; the head fixes the class, not the recipe, so a certificate on the target corpus still decides how far compression can go.
 
 
 \keywords{Late interaction \and Multi-vector retrieval \and Visual document retrieval \and
@@ -173,35 +180,40 @@ the index is large: a page costs
 \ppLo\,KB on the cheapest of our eleven encoders and \ppHi\,MB on the largest, against about
 8\,KB for a dense bi-encoder. Post-hoc compression recovers part of that gap, but checkpoints differ
 widely in how much they tolerate, and the practical questions are whether that tolerance can be
-known before a collection is measured, and which operator realizes it.
+known before a collection is measured, and which operator realizes it. The vendor of all three
+head-less checkpoints leaves part of this open: from bi-encoders it finds that binary quantization ``performs poorly
+when the embedding dimensionality is too small'', still to be tested at 128~\cite{nemoretriever2025,colembed2026}.
+% Verbatim in both NVIDIA papers (arXiv:2507.05513, Retrieval Architecture Comparison; arXiv:
+% 2602.03992, Ablation on Embedding-size Reduction), checked against the full text 2026-09-30.
 
 \textbf{What we find.}\footnote{Code, the experimental ledger, pre-registration
 files, the \battN{}-test battery with per-query scores, table scripts and a statistical supplement
 \ifartifact{} are at \url{\artifacturl}.\else{} will be released
 upon publication.\fi{} Claims resting on them are marked (artifact) and (supplement).}
-How much post-hoc compression a checkpoint tolerates is set by how it stores its vectors.
-Three of our eleven checkpoints store their backbone's raw hidden state and survive $8\times$
-binarization with at most 0.004 nDCG@10 lost on any corpus; the eight whose trained projection
-head has already narrowed that state lose one to five points under binarization and certify
-little further compression.
-The head spends the compression budget in advance, so \emph{residual compressibility}, how
-much further a checkpoint's own index can be reduced (what a ratio measures), must be kept
-apart from \emph{storage efficiency}, the bytes per page at a given quality: the projected
-checkpoints certify less further compression yet end at a fraction of the head-less
-checkpoints' bytes (\cref{sec:practical}). A split that follows the head could also follow the
-backbone, the width, the vendor or the corpus; matched backbones, two interventions filed as
-predictions before they were run and the same probe on three corpora and up to 150k pages
-separate the backbone, the vendor and the corpus and bound the width (\cref{sec:checkpoint}).
+A projection head spends a checkpoint's post-hoc compression budget before the index is built:
+the three head-less checkpoints lose at most \probeWideSlHi{} nDCG@10 to $8\times$ binarization on
+any corpus, the eight projected ones \probeNarrowVidLo{} to \probeNarrowSlHi{} across
+corpora, and no 128-dimensional one loses less than 0.01.
+% \probeNarrowVidLo..\probeNarrowSlHi is the all-corpus range only because the minimum is on ViDoRe
+% (Tomoro-4B) and the maximum on slides (ColSmol); re-check both if tables/probe.tex is regenerated.
+Hence \emph{residual compressibility}, how much further a checkpoint's own index can be reduced
+(what a ratio measures), must be kept apart from \emph{storage efficiency}, the bytes per page at a
+given quality: the projected checkpoints certify less further compression yet end at a fraction
+of the head-less checkpoints' bytes (\cref{sec:practical}).
 
-\textbf{Contributions.} (i) An architectural pattern of compression tolerance in visual
-late-interaction checkpoints, observed across eleven checkpoints from six backbone families and
-tested by two interventions (\cref{sec:checkpoint}). (ii) Storage--quality comparisons at the
-final bytes per page over six operators and their compositions, including the head-bypass
-trade-off (\cref{sec:practical}). (iii) An assessment of what transfers across corpora and collection
-sizes (\cref{sec:corpus}) under an explicit quality-preservation criterion, a non-inferiority
-certificate at a margin of $\delta=0.01$ nDCG@10 fixed in advance, positive evidence of a small
-mean loss rather than a failure to find a difference~\cite{sakai2025equiv,schuirmann1987tost}
-(\cref{sec:setup}).
+\textbf{One claim, tested where it could fail.} A split that follows the head could also follow
+the backbone, the width, the vendor or the corpus. Matched backbones and two interventions filed
+as predictions before they were run, imposing a bottleneck and removing a head, separate the
+backbone and the vendor and bound the width (\cref{sec:checkpoint}); stronger codecs test
+whether the limit is only the operators' (\cref{sec:practical}); the same probe on three corpora
+and up to 150k pages tests the corpus (\cref{sec:corpus}). Every test uses a
+non-inferiority certificate at a margin of $\delta=0.01$ nDCG@10 fixed in advance, positive
+evidence of a small mean loss rather than a failure to find a
+difference~\cite{sakai2025equiv,schuirmann1987tost} (\cref{sec:setup}): the certificate is the
+instrument, not a finding.
+% 2026-09-30 (PR single-claim-framing): replaces "Contributions (i)-(iii)", which declared three
+% claims (pattern, storage comparisons, transfer). Storage and transfer are now tests of, or
+% consequences of, the one claim; nothing was removed from the body.
 
 \section{Background and Related Work}\label{sec:background}
 
@@ -611,7 +623,8 @@ the ledger's normal approximation); its binarization deficit grows with size, \c
 
 \textbf{For the practitioner.}
 Read the head off the weights (\cref{tab:models}). A head-less checkpoint can be binarized at
-$8\times$, certified under correction on ViDoRe and slides and nominally on MMDocIR. A projected
+$8\times$, certified under correction on ViDoRe, on slides except 4b-v2 (nominal) and nominally on
+MMDocIR. A projected
 one certified \storNarrowRatioLo--\storNarrowRatioHi$\times$ at most, under EigQ, residual
 quantization or bin+$h$, not pooling, PCA or PQ; re-embedding it without the head and
 binarizing is worth a trial (\cref{sec:practical}). Then compare candidates on quality
@@ -648,10 +661,9 @@ retrain, so we cannot say post-hoc compression beats learned projections, only s
 heads.
 
 \textbf{Conclusion.}
-Heads and post-hoc compression reduce the same index; changing the
-bottleneck moves a checkpoint between regimes. Loss under a fixed probe varies less across
-corpora and sizes than across checkpoints; certificates stay corpus- and recipe-specific,
-each evidence of a small mean loss, not a null result.
+A projection head uses up headroom that post-hoc codes could otherwise exploit, and moving the
+bottleneck moves a checkpoint between regimes; the probe's loss varies less across corpora and
+sizes than across checkpoints. The head predicts the class, a certificate the recipe.
 
 \bibliographystyle{splncs04}
 \bibliography{refs}
