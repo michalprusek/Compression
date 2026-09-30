@@ -208,7 +208,7 @@ of the head-less checkpoints' bytes (\cref{sec:practical}).
 \begin{figure}[tb]
 \centering
 \includegraphics[width=0.93\linewidth]{figures/fig_claim}
-\caption{nDCG@10 lost to $8\times$ binarization; dashed: the margin $\delta$. (a) Released checkpoints by stored width $d$, without a projection head (blue) and with one (orange). (b) The same loss for the published checkpoint and after its bottleneck is changed: heads removed (purple), ColEmbed cut to its first 128 dimensions (black).}
+\caption{nDCG@10 lost to $8\times$ binarization for each released checkpoint, by stored width $d$. Blue: no projection head; orange: with one; dashed: the margin $\delta$.}
 \label{fig:claim}
 \end{figure}
 % 2026-09-30 (PR structure-cuts): replaces fig_doseresp (x = usable width, whose every
@@ -463,7 +463,7 @@ head-less representation must spend it too; the claim fails if the narrowed repr
 its tolerance. Prefix-truncating ColEmbed's output to its first 128 coordinates and
 re-normalizing imposes one without training it. As predicted, the slice stops certifying the
 $8\times$ binarization its parent certifies at the test's $10^{-5}$ floor: it loses 0.047 in the
-int8 battery (\cref{fig:claim}; 0.078 on an fp16 ladder, a substrate difference, both several
+int8 battery (0.078 on an fp16 ladder, a substrate difference, both several
 times the margin) where the parent loses $-0.001$, certifies no more than the narrow ones, and
 repeats the contrast on MMDocIR (0.002 vs 0.060), nothing changed but the coordinates kept. The
 loss is continuous: along all four prefix ladders (artifact) the deficit rises as $d$
