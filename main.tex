@@ -184,8 +184,8 @@ the index is large: a page costs
 \ppLo\,KB on the cheapest of our eleven encoders and \ppHi\,MB on the largest, against about
 8\,KB for a dense bi-encoder. Post-hoc compression recovers part of that gap, but checkpoints differ
 widely in how much they tolerate, and the practical questions are whether that tolerance can be
-known before a collection is measured, and which operator realizes it. The vendor of all three
-head-less checkpoints leaves part of this open: from bi-encoders it finds that binary quantization ``performs poorly
+known before a collection is measured, and which operator realizes it. NVIDIA, which ships all three
+head-less checkpoints, leaves part of this open: from bi-encoders it finds that binary quantization ``performs poorly
 when the embedding dimensionality is too small'', still to be tested at 128~\cite{nemoretriever2025,colembed2026}.
 % Verbatim in both NVIDIA papers (arXiv:2507.05513, Retrieval Architecture Comparison; arXiv:
 % 2602.03992, Ablation on Embedding-size Reduction), checked against the full text 2026-09-30.
@@ -253,7 +253,8 @@ compression here reduces storage, not latency (timings and a reranking baseline:
 \textbf{Visual late interaction and its indexes.}
 The problem originates with ColBERT~\cite{khattab2020colbert}, and text retrieval has
 addressed it by residual quantization, pruning and bit-vector
-indexes~\cite{santhanam2022colbertv2,santhanam2022plaid,nardini2024emvb,lee2023xtr}.
+indexes~\cite{santhanam2022colbertv2,santhanam2022plaid,nardini2024emvb}, or by training for
+retrieval on token matches alone~\cite{lee2023xtr}.
 ColPali brought late interaction to document images~\cite{faysse2025colpali,lirworkshop2026};
 later models span a 32-fold range of token widths~\cite{colnomic2025,colqwen25modelcard,colembed2026} that
 current benchmarks~\cite{vidore2,vidore3,mmdocir2025} evaluate at fixed corpus sizes.
@@ -271,7 +272,7 @@ quantizers~\cite{gao2024rabitq,gao2025extrabitq,turboquant2025} serve vector
 databases~\cite{weaviaterq2026} for candidate generation before full-precision rescoring; here
 the codes are scored.
 
-\textbf{Scale and statistical evidence.} Compression may bite harder as collections grow: smaller score gaps near the top make approximate representations likelier to reorder results~\cite{reimers2021curse}. CoRECT studies this for single-vector text bi-encoders from 10\,K to 100\,M passages~\cite{caspari2026corect} but compares methods rather than certifying how far a checkpoint can be compressed, and its safety criterion is failure to reject a difference; other efficiency comparisons use no test and call small point estimates near-lossless~\cite{hakaribench2026,colbandit2026,bergum2024vespacolpali}, a gap ReNeuIR noted~\cite{reneuir2022}. IR work on power, multiplicity and equivalence testing~\cite{sakai2016power,urbano2019significance,carterette2012multiple,sakai2025equiv} supplies the alternative; the closest design applies a two-sided $\pm0.05$ equivalence test to pruned text ColBERT~\cite{schlatt2026pruning}.
+\textbf{Scale and statistical evidence.} Compression may bite harder as collections grow: false positives rise with collection size, and faster for lower-dimensional representations~\cite{reimers2021curse}. CoRECT studies this for single-vector text bi-encoders from 10\,K to 100\,M passages~\cite{caspari2026corect} but compares methods rather than certifying how far a checkpoint can be compressed, and its safety criterion is failure to reject a difference; other efficiency comparisons use no test and call small point estimates near-lossless~\cite{hakaribench2026,colbandit2026,bergum2024vespacolpali}. IR work on power, multiplicity and equivalence testing~\cite{sakai2016power,urbano2019significance,carterette2012multiple,sakai2025equiv} supplies the alternative; the closest design applies a two-sided $\pm0.05$ equivalence test to pruned text ColBERT~\cite{schlatt2026pruning}.
 
 \section{Experimental Design}\label{sec:setup}
 
@@ -656,7 +657,7 @@ queries and changes distractor domain as it grows, though ColNomic's EigQ-3 defi
 NVIDIA's, the only vendor we know shipping head-less ones; the bypass interventions supply
 other lineages. We stop at 150{,}000 pages and exhaustive scoring, claiming nothing
 for million-document collections or approximate
-retrieval~\cite{dhulipala2024muvera,dessert2023,lemur2026,jayaram2026lowerbound}.
+retrieval~\cite{dhulipala2024muvera,dessert2023,lemur2026}.
 All results are conditional on the judgments available (\cref{sec:setup}). We never
 retrain, so we cannot say post-hoc compression beats learned projections, only shipped
 heads.

@@ -1,40 +1,91 @@
-% Bibliography — every entry verified against primary sources (arXiv API / DBLP / ACL Anthology)
-% by the deep-research + bib-verification workflows, 2026-07-16.
-% Amended 2026-09-11 (reference audit): five uncited/redundant entries removed, five added
-% (kwiatkowski2019nq, lloyd1982quantization, max1960quantizing, beyer2024paligemma,
-% qwen3vl2025), venue upgrades where the accepted version was verifiable (REAL-MM-RAG ->
-% ACL 2025 Long; Prune-then-Merge -> Findings of ACL 2026; TurboQuant -> ICLR 2026;
-% ModernVBERT -> ICML 2026; RaBitQ x2 -> PACMMOD vol/no/pages/DOI; RankMe -> PMLR 202).
+% refs.bib -- rebuilt 2026-09-30 from a citation audit (every cited entry checked against
+% Semantic Scholar / Crossref / DBLP / arXiv by independent agents, style harmonized; audit record
+% in the code repo, docs/research/citation_audit_2026-09-30.json). Only cited entries are kept.
+% Removed as not relevant (both adversarial reviewers agreed): jayaram2026lowerbound, reneuir2022.
+% Removed as uncited: thakur2021beir, roy2007effectiverank, garrido2023rankme,
+% ethayarajh2019anisotropy, timkey2021rogue, kwiatkowski2019nq.
+
+@article{akram2026jinav5,
+  author  = {Akram, Mohammad Kalim and Sturua, Saba and Havriushenko, Nastia and Herreros, Quentin and G{\"u}nther, Michael and Werk, Maximilian and Xiao, Han},
+  title   = {{jina-embeddings-v5-text}: Task-Targeted Embedding Distillation},
+  journal = {arXiv preprint arXiv:2602.15547},
+  year    = {2026}
+}
 
 @inproceedings{anymodality2026compression,
   author    = {Qin, Hanxiang and Martin, Alexander and Jha, Rohan and Zuo, Chunsheng and Kriz, Reno and Van Durme, Benjamin},
   title     = {Multi-Vector Index Compression in Any Modality},
-  booktitle = {Proceedings of the 49th International {ACM} {SIGIR} Conference on Research and Development in Information Retrieval ({SIGIR})},
-  year      = {2026},
+  booktitle = {Proceedings of the 49th International {ACM} {SIGIR} Conference on Research and Development in Information Retrieval ({SIGIR} 2026)},
+  publisher = {ACM},
   pages     = {1519--1530},
+  year      = {2026},
   doi       = {10.1145/3805712.3809589},
   note      = {arXiv:2602.21202}
 }
 
+@misc{bergum2024vespacolpali,
+  author       = {Bergum, Jo Kristian},
+  title        = {Scaling {ColPali} to Billions of {PDFs} with {Vespa}},
+  howpublished = {\url{https://blog.vespa.ai/scaling-colpali-to-billions/}},
+  year         = {2024},
+  note         = {{Vespa} blog, 20 September 2024}
+}
+
+@article{beyer2024paligemma,
+  author  = {Beyer, Lucas and Steiner, Andreas and Susano Pinto, Andr{\'e} and Kolesnikov, Alexander and Wang, Xiao and Salz, Daniel and Neumann, Maxim and Alabdulmohsin, Ibrahim and Tschannen, Michael and Bugliarello, Emanuele and others},
+  title   = {{PaliGemma}: A Versatile {3B} {VLM} for Transfer},
+  journal = {arXiv preprint arXiv:2407.07726},
+  year    = {2024}
+}
+
+@article{bordes2023expand,
+  author  = {Bordes, Florian and Lavoie, Samuel and Balestriero, Randall and Ballas, Nicolas and Vincent, Pascal},
+  title   = {A Surprisingly Simple Technique to Control the Pretraining Bias for Better Transfer: Expand or Narrow your Representation},
+  journal = {arXiv preprint arXiv:2304.05369},
+  year    = {2023}
+}
+
 @article{briefcomparison2026,
   author  = {Jha, Rohan and Zuo, Chunsheng and Kriz, Reno and Van Durme, Benjamin},
-  title   = {A Brief Comparison of {Training-Free} {Multi-Vector} Sequence Compression Methods},
+  title   = {A Brief Comparison of Training-Free Multi-Vector Sequence Compression Methods},
   journal = {arXiv preprint arXiv:2603.22434},
   year    = {2026},
-  note    = {1st Late Interaction Workshop (LIR) at ECIR 2026}
+  note    = {First Workshop on Late Interaction and Multi Vector Retrieval ({LIR}) at {ECIR} 2026}
+}
+
+@article{carterette2012multiple,
+  author  = {Carterette, Benjamin A.},
+  title   = {Multiple testing in statistical analysis of systems-based information retrieval experiments},
+  journal = {{ACM} Transactions on Information Systems},
+  volume  = {30},
+  number  = {1},
+  pages   = {4:1--4:34},
+  year    = {2012},
+  doi     = {10.1145/2094072.2094076}
 }
 
 @inproceedings{caspari2026corect,
   author    = {Caspari, Laura and Dinzinger, Michael and Ghosh Dastidar, Kanishka and Fellicious, Christofer and Mitrovi{\'c}, Jelena and Granitzer, Michael},
   title     = {{CoRECT}: A Framework for Evaluating Embedding Compression Techniques at Scale},
-  booktitle = {Advances in Information Retrieval -- 48th European Conference on IR Research (ECIR 2026), Part IV},
+  booktitle = {Advances in Information Retrieval -- 48th European Conference on Information Retrieval ({ECIR} 2026), Part {IV}},
   series    = {Lecture Notes in Computer Science},
   volume    = {16486},
   publisher = {Springer},
-  year      = {2026},
   pages     = {383--398},
+  year      = {2026},
   doi       = {10.1007/978-3-032-21321-1_48},
   note      = {arXiv:2510.19340}
+}
+
+@inproceedings{chen2020simclr,
+  author    = {Chen, Ting and Kornblith, Simon and Norouzi, Mohammad and Hinton, Geoffrey E.},
+  title     = {A Simple Framework for Contrastive Learning of Visual Representations},
+  booktitle = {Proceedings of the 37th International Conference on Machine Learning ({ICML} 2020)},
+  series    = {Proceedings of Machine Learning Research},
+  volume    = {119},
+  pages     = {1597--1607},
+  year      = {2020},
+  note      = {arXiv:2002.05709}
 }
 
 @article{clavie2024tokenpooling,
@@ -45,9 +96,16 @@
 }
 
 @article{colbandit2026,
-  title   = {{Col-Bandit}: Query-Time Top-{$K$} Estimation for Late-Interaction Retrieval},
   author  = {Pony, Roi and Raz Goldfarb, Adi and Naparstek, Oshri and Friedman, Idan and Barzelay, Udi and Schwartz, Eli},
+  title   = {{Col-Bandit}: Query-Time Top-{$K$} Estimation for Late-Interaction Retrieval},
   journal = {arXiv preprint arXiv:2602.02827},
+  year    = {2026}
+}
+
+@article{colchunk2026,
+  author  = {Yan, Yibo and Ou, Mingdong and Cao, Yi and Huo, Jiahao and Zou, Xin and Liu, Shuliang and Kwok, James and Hu, Xuming},
+  title   = {Visual Late Chunking: An Empirical Study of Contextual Chunking for Efficient Visual Document Retrieval},
+  journal = {arXiv preprint arXiv:2604.10167},
   year    = {2026}
 }
 
@@ -56,302 +114,98 @@
   title   = {{Nemotron ColEmbed V2}: Top-Performing Late Interaction Embedding Models for Visual Document Retrieval},
   journal = {arXiv preprint arXiv:2602.03992},
   year    = {2026},
-  note    = {1st Late Interaction Workshop (LIR) at ECIR 2026}
+  doi     = {10.48550/arXiv.2602.03992},
+  note    = {{NVIDIA}. First Workshop on Late Interaction and Multi Vector Retrieval ({LIR}) at {ECIR} 2026}
 }
 
 @misc{colnomic2025,
-  title        = {{Nomic Embed Multimodal}: Interleaved Text, Image, and Screenshots for Visual Document Retrieval},
   author       = {{Nomic Team}},
-  year         = {2025},
+  title        = {{Nomic Embed Multimodal}: Interleaved Text, Image, and Screenshots for Visual Document Retrieval},
   publisher    = {Nomic AI},
   howpublished = {\url{https://www.nomic.ai/news/nomic-embed-multimodal}},
-  note         = {Model: \url{https://huggingface.co/nomic-ai/colnomic-embed-multimodal-7b}}
+  year         = {2025},
+  note         = {{Nomic AI} blog, released 2 April 2025. Models: \url{https://huggingface.co/nomic-ai/colnomic-embed-multimodal-7b}, \url{https://huggingface.co/nomic-ai/colnomic-embed-multimodal-3b}}
+}
+
+@misc{colqwen25modelcard,
+  author       = {{ILLUIN Technology}},
+  title        = {{ColQwen2.5-v0.2}: Visual Retriever Based on {Qwen2.5-VL-3B-Instruct} with {ColBERT} Strategy},
+  howpublished = {\url{https://huggingface.co/vidore/colqwen2.5-v0.2}},
+  year         = {2025},
+  note         = {{Hugging Face} model card}
+}
+
+@misc{colsmol2025,
+  author       = {{ILLUIN Technology}},
+  title        = {{ColSmol-500M}: Visual Retriever Based on {SmolVLM-500M-Instruct} with {ColBERT} Strategy},
+  howpublished = {\url{https://huggingface.co/vidore/colSmol-500M}},
+  year         = {2025},
+  note         = {{Hugging Face} model card}
 }
 
 @article{crisp2025,
-  title   = {{CRISP}: Clustering Multi-Vector Representations for Denoising and Pruning},
   author  = {Veneroso, Jo{\~a}o and Jayaram, Rajesh and Rao, Jinmeng and Hern{\'a}ndez {\'A}brego, Gustavo and Hadian, Majid and Cer, Daniel},
+  title   = {{CRISP}: Clustering Multi-Vector Representations for Denoising and Pruning},
   journal = {arXiv preprint arXiv:2505.11471},
-  year    = {2025}
+  year    = {2025},
+  doi     = {10.48550/arXiv.2505.11471}
 }
 
 @inproceedings{dessert2023,
-  author    = {Joshua Engels and Benjamin Coleman and Vihan Lakshman and Anshumali Shrivastava},
+  author    = {Engels, Joshua and Coleman, Benjamin and Lakshman, Vihan and Shrivastava, Anshumali},
   title     = {{DESSERT}: An Efficient Algorithm for Vector Set Search with Vector Set Queries},
-  booktitle = {Advances in Neural Information Processing Systems 36 (NeurIPS 2023)},
+  booktitle = {Advances in Neural Information Processing Systems 36 ({NeurIPS} 2023)},
+  pages     = {67972--67992},
   year      = {2023},
+  doi       = {10.52202/075280-2974},
   note      = {arXiv:2210.15748}
 }
 
 @inproceedings{dhulipala2024muvera,
   author    = {Dhulipala, Laxman and Hadian, Majid and Jayaram, Rajesh and Lee, Jason and Mirrokni, Vahab},
-  title     = {{MUVERA}: Multi-Vector Retrieval via Fixed Dimensional Encodings},
-  booktitle = {Advances in Neural Information Processing Systems 37 (NeurIPS)},
+  title     = {{MUVERA}: Multi-Vector Retrieval via Fixed Dimensional Encoding},
+  booktitle = {Advances in Neural Information Processing Systems 37 ({NeurIPS} 2024)},
+  pages     = {101042--101073},
   year      = {2024},
+  doi       = {10.52202/079017-3204},
   note      = {arXiv:2405.19504}
 }
 
 @inproceedings{dimreduction2024,
-  title     = {Evaluating Unsupervised Dimensionality Reduction Methods for Pretrained Sentence Embeddings},
   author    = {Zhang, Gaifan and Zhou, Yi and Bollegala, Danushka},
-  editor    = {Calzolari, Nicoletta and Kan, Min-Yen and Hoste, Veronique and Lenci, Alessandro and Sakti, Sakriani and Xue, Nianwen},
-  booktitle = {Proceedings of the 2024 Joint International Conference on Computational Linguistics, Language Resources and Evaluation (LREC-COLING 2024)},
-  month     = may,
-  year      = {2024},
-  address   = {Torino, Italia},
+  title     = {Evaluating Unsupervised Dimensionality Reduction Methods for Pretrained Sentence Embeddings},
+  booktitle = {Proceedings of the 2024 Joint International Conference on Computational Linguistics, Language Resources and Evaluation ({LREC-COLING} 2024)},
   publisher = {ELRA and ICCL},
   pages     = {6530--6543},
+  year      = {2024},
+  url       = {https://aclanthology.org/2024.lrec-main.579/},
   note      = {arXiv:2403.14001}
 }
 
 @article{docpruner2025,
-  author  = {Yibo Yan and Guangwei Xu and Xin Zou and Shuliang Liu and James Kwok and Xuming Hu},
+  author  = {Yan, Yibo and Xu, Guangwei and Zou, Xin and Liu, Shuliang and Kwok, James and Hu, Xuming},
   title   = {{DocPruner}: A Storage-Efficient Framework for Multi-Vector Visual Document Retrieval via Adaptive Patch-Level Embedding Pruning},
   journal = {arXiv preprint arXiv:2509.23883},
   year    = {2025}
 }
 
+@article{ernst2004permutation,
+  author  = {Ernst, Michael D.},
+  title   = {Permutation Methods: A Basis for Exact Inference},
+  journal = {Statistical Science},
+  volume  = {19},
+  number  = {4},
+  pages   = {676--685},
+  year    = {2004},
+  doi     = {10.1214/088342304000000396}
+}
+
 @inproceedings{faysse2025colpali,
   author    = {Faysse, Manuel and Sibille, Hugues and Wu, Tony and Omrani, Bilel and Viaud, Gautier and Hudelot, C{\'e}line and Colombo, Pierre},
   title     = {{ColPali}: Efficient Document Retrieval with Vision Language Models},
-  booktitle = {Proceedings of the Thirteenth International Conference on Learning Representations (ICLR)},
+  booktitle = {Proceedings of the 13th International Conference on Learning Representations ({ICLR} 2025)},
   year      = {2025},
   note      = {arXiv:2407.01449}
-}
-
-@article{garfinkel2009govdocs,
-  author  = {Garfinkel, Simson and Farrell, Paul and Roussev, Vassil and Dinolt, George},
-  title   = {Bringing science to digital forensics with standardized forensic corpora},
-  journal = {Digital Investigation},
-  volume  = {6},
-  number  = {Supplement},
-  pages   = {S2--S11},
-  year    = {2009},
-  doi     = {10.1016/j.diin.2009.06.016},
-  note    = {Proceedings of the Ninth Annual {DFRWS} Conference}
-}
-
-@article{hakaribench2026,
-  title   = {{HAKARI-Bench}: A Lightweight Benchmark for Comparing Retrieval Architectures and Efficiency Settings under Unified Conditions},
-  author  = {Tateno, Yuichi},
-  journal = {arXiv preprint arXiv:2606.22778},
-  year    = {2026}
-}
-
-@inproceedings{hpccolpali2025,
-  author    = {Bach, Duong and Pham, Nhat Minh},
-  title     = {Hierarchical Patch Compression for {ColPali}: Efficient Multi-Vector Document Retrieval with Dynamic Pruning and Quantization},
-  booktitle = {Proceedings of the 17th International Joint Conference on Knowledge Discovery, Knowledge Engineering and Knowledge Management ({IC3K} 2025) -- Volume 1: {KDIR}},
-  year      = {2025},
-  pages     = {98--109},
-  address   = {Marbella, Spain},
-  publisher = {SCITEPRESS -- Science and Technology Publications},
-  doi       = {10.5220/0013732500004000},
-  isbn      = {978-989-758-769-6},
-  note      = {arXiv:2506.21601}
-}
-
-@article{jegou2011pq,
-  author  = {J{\'e}gou, Herv{\'e} and Douze, Matthijs and Schmid, Cordelia},
-  title   = {Product Quantization for Nearest Neighbor Search},
-  journal = {IEEE Transactions on Pattern Analysis and Machine Intelligence},
-  volume  = {33},
-  number  = {1},
-  pages   = {117--128},
-  year    = {2011},
-  doi     = {10.1109/TPAMI.2010.57}
-}
-
-@inproceedings{khattab2020colbert,
-  author    = {Khattab, Omar and Zaharia, Matei},
-  title     = {{ColBERT}: Efficient and Effective Passage Search via Contextualized Late Interaction over {BERT}},
-  booktitle = {Proceedings of the 43rd International ACM SIGIR Conference on Research and Development in Information Retrieval},
-  pages     = {39--48},
-  year      = {2020}
-}
-
-@inproceedings{kusupati2022matryoshka,
-  author    = {Aditya Kusupati and Gantavya Bhatt and Aniket Rege and Matthew Wallingford and Aditya Sinha and Vivek Ramanujan and William Howard-Snyder and Kaifeng Chen and Sham Kakade and Prateek Jain and Ali Farhadi},
-  title     = {{Matryoshka} Representation Learning},
-  booktitle = {Advances in Neural Information Processing Systems 35 (NeurIPS 2022)},
-  year      = {2022},
-  note      = {arXiv:2205.13147}
-}
-
-@article{lemur2026,
-  author  = {J{\"a}{\"a}saari, Elias and Hyv{\"o}nen, Ville and Roos, Teemu},
-  title   = {{LEMUR}: Learned Multi-Vector Retrieval},
-  journal = {arXiv preprint arXiv:2601.21853},
-  year    = {2026},
-  note    = {Accepted to {ICML} 2026}
-}
-
-@inproceedings{lirworkshop2026,
-  author    = {Benjamin Clavi\'{e} and Xianming Li and Antoine Chaffin and Omar Khattab and Tom Aarsen and Manuel Faysse and Jing Li},
-  title     = {{LIR}: The First Workshop on Late Interaction and Multi Vector Retrieval @ {ECIR} 2026},
-  booktitle = {Advances in Information Retrieval -- 48th European Conference on Information Retrieval, {ECIR} 2026, Delft, The Netherlands, March 29 -- April 2, 2026, Proceedings, Part {III}},
-  editor    = {Ricardo Campos and Adam Jatowt and Yanyan Lan and Mohammad Aliannejadi and Christine Bauer and Sean MacAvaney and Avishek Anand and Zhaochun Ren and Suzan Verberne and Nan Bai and Masoud Mansoury},
-  series    = {Lecture Notes in Computer Science},
-  volume    = {16485},
-  pages     = {158--168},
-  publisher = {Springer},
-  year      = {2026},
-  doi       = {10.1007/978-3-032-21324-2_11},
-  note      = {arXiv:2511.00444}
-}
-
-@inproceedings{ma2025lightcolpali,
-  author    = {Ma, Yubo and Li, Jinsong and Zang, Yuhang and Wu, Xiaobao and Dong, Xiaoyi and Zhang, Pan and Cao, Yuhang and Duan, Haodong and Wang, Jiaqi and Cao, Yixin and Sun, Aixin},
-  title     = {Towards Storage-Efficient Visual Document Retrieval: An Empirical Study on Reducing Patch-Level Embeddings},
-  booktitle = {Findings of the Association for Computational Linguistics: {ACL} 2025},
-  year      = {2025},
-  pages     = {19568--19580},
-  doi       = {10.18653/v1/2025.findings-acl.1003},
-  note      = {arXiv:2506.04997}
-}
-
-@inproceedings{mmdocir2025,
-  title     = {{MMDocIR}: Benchmarking Multimodal Retrieval for Long Documents},
-  author    = {Dong, Kuicai and Chang, Yujing and Goh Xin Deik, Derrick and Li, Dexun and Tang, Ruiming and Liu, Yong},
-  editor    = {Christodoulopoulos, Christos and Chakraborty, Tanmoy and Rose, Carolyn and Peng, Violet},
-  booktitle = {Proceedings of the 2025 Conference on Empirical Methods in Natural Language Processing},
-  month     = nov,
-  year      = {2025},
-  address   = {Suzhou, China},
-  publisher = {Association for Computational Linguistics},
-  pages     = {30971--31005},
-  doi       = {10.18653/v1/2025.emnlp-main.1576},
-  url       = {https://aclanthology.org/2025.emnlp-main.1576/},
-  note      = {arXiv:2501.08828}
-}
-
-@article{mmmatryoshka2026,
-  title   = {{MM-Matryoshka}: Towards Budget-Elastic Visual Document Retrieval via a {2D} Multimodal {Matryoshka} Training Framework},
-  author  = {Xiang, Haowen and Yan, Yibo and Huo, Jiahao and Huang, Yu and Cao, Yi and Ou, Mingdong and Hu, Xuming},
-  journal = {arXiv preprint arXiv:2606.07654},
-  year    = {2026}
-}
-
-@inproceedings{prunemerge2026,
-  title     = {Sculpting the Vector Space: Towards Efficient Multi-Vector Visual Document Retrieval via {P}rune-then-{M}erge Framework},
-  author    = {Yan, Yibo and Ou, Mingdong and Cao, Yi and Zou, Xin and Huo, Jiahao and Liu, Shuliang and Kwok, James and Hu, Xuming},
-  booktitle = {Findings of the Association for Computational Linguistics: {ACL} 2026},
-  year      = {2026},
-  address   = {San Diego, California, USA},
-  publisher = {Association for Computational Linguistics},
-  pages     = {24883--24925},
-  doi       = {10.18653/v1/2026.findings-acl.1247},
-  note      = {arXiv:2602.19549}
-}
-
-@article{qwen25vl,
-  title   = {{Qwen2.5-VL} Technical Report},
-  author  = {Shuai Bai and Keqin Chen and Xuejing Liu and Jialin Wang and Wenbin Ge and Sibo Song and Kai Dang and Peng Wang and Shijie Wang and Jun Tang and Humen Zhong and Yuanzhi Zhu and Mingkun Yang and Zhaohai Li and Jianqiang Wan and Pengfei Wang and Wei Ding and Zheren Fu and Yiheng Xu and Jiabo Ye and Xi Zhang and Tianbao Xie and Zesen Cheng and Hang Zhang and Zhibo Yang and Haiyang Xu and Junyang Lin},
-  journal = {arXiv preprint arXiv:2502.13923},
-  year    = {2025}
-}
-
-@article{qwen3vlembed,
-  title   = {{Qwen3-VL-Embedding} and {Qwen3-VL-Reranker}: A Unified Framework for State-of-the-Art Multimodal Retrieval and Ranking},
-  author  = {Mingxin Li and Yanzhao Zhang and Dingkun Long and Keqin Chen and Sibo Song and Shuai Bai and Zhibo Yang and Pengjun Xie and An Yang and Dayiheng Liu and Jingren Zhou and Junyang Lin},
-  journal = {arXiv preprint arXiv:2601.04720},
-  year    = {2026}
-}
-
-@article{reneuir2022,
-  author  = {Sebastian Bruch and Claudio Lucchese and Franco Maria Nardini},
-  title   = {Report on the 1st Workshop on Reaching Efficiency in Neural Information Retrieval ({ReNeuIR} 2022) at {SIGIR} 2022},
-  journal = {{ACM} {SIGIR} Forum},
-  volume  = {56},
-  number  = {2},
-  pages   = {12:1--12:14},
-  year    = {2022},
-  doi     = {10.1145/3582900.3582916}
-}
-
-@inproceedings{santhanam2022colbertv2,
-  author    = {Santhanam, Keshav and Khattab, Omar and Saad-Falcon, Jon and Potts, Christopher and Zaharia, Matei},
-  title     = {{ColBERTv2}: Effective and Efficient Retrieval via Lightweight Late Interaction},
-  booktitle = {Proceedings of the 2022 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies},
-  pages     = {3715--3734},
-  year      = {2022}
-}
-
-@inproceedings{santhanam2022plaid,
-  author    = {Santhanam, Keshav and Khattab, Omar and Potts, Christopher and Zaharia, Matei},
-  title     = {{PLAID}: An Efficient Engine for Late Interaction Retrieval},
-  booktitle = {Proceedings of the 31st ACM International Conference on Information and Knowledge Management},
-  pages     = {1747--1756},
-  year      = {2022}
-}
-
-@article{schuirmann1987tost,
-  author  = {Schuirmann, Donald J.},
-  title   = {A Comparison of the {Two One-Sided Tests} Procedure and the {Power Approach} for Assessing the Equivalence of Average Bioavailability},
-  journal = {Journal of Pharmacokinetics and Biopharmaceutics},
-  year    = {1987},
-  volume  = {15},
-  number  = {6},
-  pages   = {657--680},
-  doi     = {10.1007/BF01068419},
-}
-
-@inproceedings{smucker2007significance,
-  author    = {Smucker, Mark D. and Allan, James and Carterette, Ben},
-  title     = {A comparison of statistical significance tests for information retrieval evaluation},
-  booktitle = {Proceedings of the Sixteenth {ACM} Conference on Information and Knowledge Management ({CIKM} 2007)},
-  year      = {2007},
-  pages     = {623--632},
-  address   = {Lisbon, Portugal},
-  publisher = {ACM},
-  doi       = {10.1145/1321440.1321528}
-}
-
-@article{vidore2,
-  author  = {Quentin Mac\'{e} and Ant\'{o}nio Loison and Manuel Faysse},
-  title   = {{ViDoRe} Benchmark {V2}: Raising the Bar for Visual Retrieval},
-  journal = {arXiv preprint arXiv:2505.17166},
-  year    = {2025}
-}
-
-@article{vidore3,
-  title   = {{ViDoRe} {V3}: A Comprehensive Evaluation of Retrieval Augmented Generation in Complex Real-World Scenarios},
-  author  = {Loison, Ant\'{o}nio and Mac\'{e}, Quentin and Edy, Antoine and Xing, Victor and Balough, Tom and Moreira, Gabriel and Liu, Bo and Faysse, Manuel and Hudelot, C\'{e}line and Viaud, Gautier},
-  journal = {arXiv preprint arXiv:2601.08620},
-  year    = {2026}
-}
-
-@article{ge2014opq,
-  author  = {Ge, Tiezheng and He, Kaiming and Ke, Qifa and Sun, Jian},
-  title   = {Optimized Product Quantization},
-  journal = {IEEE Transactions on Pattern Analysis and Machine Intelligence},
-  volume  = {36},
-  number  = {4},
-  pages   = {744--755},
-  year    = {2014}
-}
-
-@inproceedings{nardini2024emvb,
-  author    = {Nardini, Franco Maria and Rulli, Cosimo and Venturini, Rossano},
-  title     = {Efficient Multi-vector Dense Retrieval with Bit Vectors},
-  booktitle = {Advances in Information Retrieval -- 46th European Conference on IR Research (ECIR)},
-  pages     = {3--17},
-  year      = {2024}
-}
-
-@inproceedings{lee2023xtr,
-  author    = {Lee, Jinhyuk and Dai, Zhuyun and Duddu, Sai Meher Karthik and Lei, Tao and Naim, Iftekhar and Chang, Ming-Wei and Zhao, Vincent Y.},
-  title     = {Rethinking the Role of Token Retrieval in Multi-Vector Retrieval},
-  booktitle = {Advances in Neural Information Processing Systems 36 (NeurIPS)},
-  year      = {2023}
-}
-
-@misc{colqwen25modelcard,
-  title        = {{ColQwen2.5-v0.2}: Visual Retriever Based on {Qwen2.5-VL-3B-Instruct} with {ColBERT} Strategy},
-  author       = {{ILLUIN Technology}},
-  year         = {2025},
-  howpublished = {\url{https://huggingface.co/vidore/colqwen2.5-v0.2}},
-  note         = {Model card}
 }
 
 @article{gao2024rabitq,
@@ -378,226 +232,133 @@
   note    = {arXiv:2409.09913}
 }
 
+@article{garfinkel2009govdocs,
+  author  = {Garfinkel, Simson and Farrell, Paul and Roussev, Vassil and Dinolt, George},
+  title   = {Bringing science to digital forensics with standardized forensic corpora},
+  journal = {Digital Investigation},
+  volume  = {6},
+  number  = {Supplement},
+  pages   = {S2--S11},
+  year    = {2009},
+  doi     = {10.1016/j.diin.2009.06.016},
+  note    = {Proceedings of the Ninth Annual {DFRWS} Conference}
+}
+
+@article{ge2014opq,
+  author  = {Ge, Tiezheng and He, Kaiming and Ke, Qifa and Sun, Jian},
+  title   = {Optimized Product Quantization},
+  journal = {{IEEE} Transactions on Pattern Analysis and Machine Intelligence},
+  volume  = {36},
+  number  = {4},
+  pages   = {744--755},
+  year    = {2014},
+  doi     = {10.1109/TPAMI.2013.240}
+}
+
+@book{good2005permutation,
+  author    = {Good, Phillip I.},
+  title     = {Permutation, Parametric and Bootstrap Tests of Hypotheses},
+  edition   = {3rd},
+  series    = {Springer Series in Statistics},
+  publisher = {Springer},
+  address   = {New York},
+  year      = {2005},
+  doi       = {10.1007/b138696}
+}
+
+@article{hakaribench2026,
+  author  = {Tateno, Yuichi},
+  title   = {{HAKARI-Bench}: A Lightweight Benchmark for Comparing Retrieval Architectures and Efficiency Settings under Unified Conditions},
+  journal = {arXiv preprint arXiv:2606.22778},
+  year    = {2026}
+}
+
+@inproceedings{hpccolpali2025,
+  author    = {Bach, Duong and Pham, Nhat Minh},
+  title     = {Hierarchical Patch Compression for {ColPali}: Efficient Multi-Vector Document Retrieval with Dynamic Pruning and Quantization},
+  booktitle = {Proceedings of the 17th International Joint Conference on Knowledge Discovery, Knowledge Engineering and Knowledge Management ({IC3K} 2025) -- Volume 1: {KDIR}},
+  publisher = {SCITEPRESS -- Science and Technology Publications},
+  pages     = {98--109},
+  year      = {2025},
+  doi       = {10.5220/0013732500004000},
+  note      = {arXiv:2506.21601}
+}
+
 @article{huang1963transform,
   author  = {Huang, J. J. Y. and Schultheiss, P. M.},
   title   = {Block Quantization of Correlated {G}aussian Random Variables},
-  journal = {IEEE Transactions on Communications Systems},
+  journal = {{IEEE} Transactions on Communications Systems},
   volume  = {11},
   number  = {3},
   pages   = {289--296},
-  year    = {1963}
+  year    = {1963},
+  doi     = {10.1109/TCOM.1963.1088759}
 }
 
-@inproceedings{modernvbert2025,
-  title     = {{ModernVBERT}: Towards Smaller Visual Document Retrievers},
-  author    = {Teiletche, Paul and Mac{\'e}, Quentin and Conti, Max and Loison, Ant{\'o}nio and
-               Viaud, Gautier and Colombo, Pierre and Faysse, Manuel},
-  booktitle = {International Conference on Machine Learning ({ICML})},
-  year      = {2026},
-  note      = {arXiv:2510.01149}
-}
-
-@article{jayaram2026lowerbound,
-  title   = {Near-Optimal Dimension Lower Bounds for Single-Vector Embeddings of
-             Maximum Inner Product Similarity},
-  author  = {Jayaram, Rajesh and Lin, Honghao and Mirrokni, Vahab and Woodruff, David P.},
-  journal = {arXiv preprint arXiv:2607.20393},
-  year    = {2026}
-}
-
-@inproceedings{turboquant2025,
-  title     = {{TurboQuant}: Online Vector Quantization with Near-optimal Distortion Rate},
-  author    = {Zandieh, Amir and Daliri, Majid and Hadian, Majid and Mirrokni, Vahab},
-  booktitle = {International Conference on Learning Representations ({ICLR})},
-  year      = {2026},
-  note      = {arXiv:2504.19874}
-}
-
-@article{rht2026,
-  title   = {Quantizing With Randomized {Hadamard} Transforms: Efficient Heuristic Now Proven},
-  author  = {Ben-Basat, Ran and Kuszmaul, William and Mitzenmacher, Michael and
-             Portnoy, Amit and Vargaftik, Shay},
-  journal = {arXiv preprint arXiv:2605.06014},
-  year    = {2026}
-}
-
-@misc{weaviaterq2026,
-  title        = {Rotational Quantization ({RQ})},
-  author       = {{Weaviate}},
-  howpublished = {Weaviate documentation, \url{https://docs.weaviate.io/weaviate/configuration/compression/rq-compression}},
-  note         = {Accessed 2026-09-11},
-  year         = {2026}
-}
-
-@inproceedings{thakur2021beir,
-  author    = {Thakur, Nandan and Reimers, Nils and R{\"u}ckl{\'e}, Andreas and Srivastava, Abhishek and Gurevych, Iryna},
-  title     = {{BEIR}: A Heterogeneous Benchmark for Zero-shot Evaluation of Information Retrieval Models},
-  booktitle = {Advances in Neural Information Processing Systems 34 (NeurIPS), Datasets and Benchmarks Track},
-  year      = {2021},
-  note      = {arXiv:2104.08663}
-}
-
-@inproceedings{roy2007effectiverank,
-  author    = {Roy, Olivier and Vetterli, Martin},
-  title     = {The Effective Rank: A Measure of Effective Dimensionality},
-  booktitle = {15th European Signal Processing Conference (EUSIPCO)},
-  pages     = {606--610},
-  year      = {2007}
-}
-
-@inproceedings{garrido2023rankme,
-  author    = {Garrido, Quentin and Balestriero, Randall and Najman, Laurent and LeCun, Yann},
-  title     = {{RankMe}: Assessing the Downstream Performance of Pretrained Self-Supervised Representations by Their Rank},
-  booktitle = {Proceedings of the 40th International Conference on Machine Learning ({ICML})},
-  series    = {Proceedings of Machine Learning Research},
-  volume    = {202},
-  pages     = {10929--10974},
-  publisher = {PMLR},
-  year      = {2023},
-  note      = {arXiv:2210.02885}
-}
-
-@article{carterette2012multiple,
-  author  = {Carterette, Benjamin A.},
-  title   = {Multiple testing in statistical analysis of systems-based information retrieval experiments},
-  journal = {ACM Transactions on Information Systems},
-  volume  = {30},
+@article{jegou2011pq,
+  author  = {J{\'e}gou, Herv{\'e} and Douze, Matthijs and Schmid, Cordelia},
+  title   = {Product Quantization for Nearest Neighbor Search},
+  journal = {{IEEE} Transactions on Pattern Analysis and Machine Intelligence},
+  volume  = {33},
   number  = {1},
-  pages   = {4:1--4:34},
-  year    = {2012},
-  doi     = {10.1145/2094072.2094076}
+  pages   = {117--128},
+  year    = {2011},
+  doi     = {10.1109/TPAMI.2010.57}
 }
 
-@inproceedings{sakai2016power,
-  author    = {Sakai, Tetsuya},
-  title     = {Statistical significance, power, and sample sizes: A systematic review of {SIGIR} and {TOIS}, 2006--2015},
-  booktitle = {Proceedings of the 39th International {ACM} {SIGIR} Conference on Research and Development in Information Retrieval ({SIGIR} 2016)},
-  year      = {2016},
-  pages     = {5--14},
-  address   = {Pisa, Italy},
+@inproceedings{khattab2020colbert,
+  author    = {Khattab, Omar and Zaharia, Matei},
+  title     = {{ColBERT}: Efficient and Effective Passage Search via Contextualized Late Interaction over {BERT}},
+  booktitle = {Proceedings of the 43rd International {ACM} {SIGIR} Conference on Research and Development in Information Retrieval ({SIGIR} 2020)},
   publisher = {ACM},
-  doi       = {10.1145/2911451.2911492}
+  pages     = {39--48},
+  year      = {2020},
+  doi       = {10.1145/3397271.3401075}
 }
 
-@inproceedings{urbano2019significance,
-  author    = {Urbano, Juli{\'a}n and Lima, Harlley and Hanjalic, Alan},
-  title     = {Statistical significance testing in information retrieval: An empirical analysis of type {I}, type {II} and type {III} errors},
-  booktitle = {Proceedings of the 42nd International {ACM} {SIGIR} Conference on Research and Development in Information Retrieval ({SIGIR} 2019)},
-  year      = {2019},
-  pages     = {505--514},
-  address   = {Paris, France},
-  publisher = {ACM},
-  doi       = {10.1145/3331184.3331259}
+@inproceedings{kusupati2022matryoshka,
+  author    = {Kusupati, Aditya and Bhatt, Gantavya and Rege, Aniket and Wallingford, Matthew and Sinha, Aditya and Ramanujan, Vivek and Howard-Snyder, William and Chen, Kaifeng and Kakade, Sham and Jain, Prateek and Farhadi, Ali},
+  title     = {{Matryoshka} Representation Learning},
+  booktitle = {Advances in Neural Information Processing Systems 35 ({NeurIPS} 2022)},
+  pages     = {30233--30249},
+  year      = {2022},
+  doi       = {10.52202/068431-2192}
 }
 
-@inproceedings{sakai2025equiv,
-  author    = {Sakai, Tetsuya},
-  title     = {My System Is As Effective As Yours: Reproducibility, Sustainability, and More},
-  booktitle = {Proceedings of the 48th International {ACM} {SIGIR} Conference on Research and Development in Information Retrieval ({SIGIR} 2025)},
-  year      = {2025},
-  pages     = {3943--3953},
-  address   = {Padua, Italy},
-  publisher = {ACM},
-  doi       = {10.1145/3726302.3730345}
+@inproceedings{lee2023xtr,
+  author    = {Lee, Jinhyuk and Dai, Zhuyun and Duddu, Sai Meher Karthik and Lei, Tao and Naim, Iftekhar and Chang, Ming-Wei and Zhao, Vincent Y.},
+  title     = {Rethinking the Role of Token Retrieval in Multi-Vector Retrieval},
+  booktitle = {Advances in Neural Information Processing Systems 36 ({NeurIPS} 2023)},
+  pages     = {15384--15405},
+  year      = {2023},
+  doi       = {10.52202/075280-0677}
 }
 
-@inproceedings{schlatt2026pruning,
-  author    = {Schlatt, Ferdinand and Barschel, Hanno and Hagen, Matthias},
-  title     = {Comparing Token Pruning Approaches for Multi-Vector Retrieval},
-  booktitle = {Proceedings of the 49th International {ACM} {SIGIR} Conference on Research and Development in Information Retrieval ({SIGIR} 2026)},
+@inproceedings{lemur2026,
+  author    = {J{\"a}{\"a}saari, Elias and Hyv{\"o}nen, Ville and Roos, Teemu},
+  title     = {{LEMUR}: Learned Multi-Vector Retrieval},
+  booktitle = {Proceedings of the 43rd International Conference on Machine Learning ({ICML} 2026)},
   year      = {2026},
-  pages     = {3050--3058},
-  publisher = {ACM},
-  doi       = {10.1145/3805712.3808564}
+  note      = {arXiv:2601.21853}
 }
 
-@article{nemoretriever2025,
-  title   = {Llama Nemoretriever Colembed: Top-Performing Text-Image Retrieval Model},
-  author  = {Xu, Mengyao and Moreira, Gabriel and Ak, Ronay and Osmulski, Radek and
-             Babakhin, Yauhen and Yu, Zhiding and Catanzaro, Bryan and Oldridge, Even},
-  journal = {arXiv preprint arXiv:2507.05513},
-  year    = {2025},
-}
-
-@inproceedings{reimers2021curse,
-  author    = {Reimers, Nils and Gurevych, Iryna},
-  title     = {The Curse of Dense Low-Dimensional Information Retrieval for Large Index Sizes},
-  booktitle = {Proceedings of the 59th Annual Meeting of the Association for Computational
-               Linguistics and the 11th International Joint Conference on Natural Language
-               Processing (Volume 2: Short Papers)},
-  pages     = {605--611},
-  year      = {2021},
-  publisher = {Association for Computational Linguistics},
-  doi       = {10.18653/v1/2021.acl-short.77},
-  note      = {arXiv:2012.14210}
-}
-
-@inproceedings{realmmrag2025,
-  author    = {Wasserman, Navve and Pony, Roi and Naparstek, Oshri and Goldfarb, Adi Raz and
-               Schwartz, Eli and Barzelay, Udi and Karlinsky, Leonid},
-  title     = {{REAL-MM-RAG}: A Real-World Multi-Modal Retrieval Benchmark},
-  booktitle = {Proceedings of the 63rd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)},
-  year      = {2025},
-  address   = {Vienna, Austria},
-  publisher = {Association for Computational Linguistics},
-  pages     = {31660--31683},
-  doi       = {10.18653/v1/2025.acl-long.1528},
-  note      = {arXiv:2502.12342}
-}
-
-@misc{colsmol2025,
-  title        = {{ColSmol-500M}: Visual Retriever Based on {SmolVLM-500M-Instruct} with {ColBERT} Strategy},
-  author       = {{ILLUIN Technology}},
-  year         = {2025},
-  howpublished = {\url{https://huggingface.co/vidore/colSmol-500M}},
-  note         = {Model card}
-}
-
-@misc{tomoro2026,
-  title        = {{ColQwen3-embed}: Multi-Vector Visual Document Retrieval on {Qwen3-VL}},
-  author       = {{Tomoro AI}},
-  year         = {2026},
-  howpublished = {\url{https://huggingface.co/TomoroAI/tomoro-colqwen3-embed-8b}},
-  note         = {Model cards, 8B and 4B}
-}
-
-@inproceedings{ethayarajh2019anisotropy,
-  author    = {Ethayarajh, Kawin},
-  title     = {How Contextual are Contextualized Word Representations? Comparing the Geometry of {BERT}, {ELMo}, and {GPT}-2 Embeddings},
-  booktitle = {EMNLP-IJCNLP},
-  pages     = {55--65},
-  year      = {2019}
-}
-
-@inproceedings{timkey2021rogue,
-  author    = {Timkey, William and van Schijndel, Marten},
-  title     = {All Bark and No Bite: Rogue Dimensions in Transformer Language Models Obscure Representational Quality},
-  booktitle = {EMNLP},
-  pages     = {4527--4546},
-  year      = {2021}
-}
-
-@article{colchunk2026,
-  author  = {Yan, Yibo and Ou, Mingdong and Cao, Yi and Huo, Jiahao and Zou, Xin and Liu, Shuliang and Kwok, James and Hu, Xuming},
-  title   = {Visual Late Chunking: An Empirical Study of Contextual Chunking for Efficient Visual Document Retrieval},
-  journal = {arXiv preprint arXiv:2604.10167},
-  year    = {2026}
-}
-
-@article{kwiatkowski2019nq,
-  author  = {Kwiatkowski, Tom and Palomaki, Jennimaria and Redfield, Olivia and Collins, Michael and Parikh, Ankur and Alberti, Chris and Epstein, Danielle and Polosukhin, Illia and Devlin, Jacob and Lee, Kenton and Toutanova, Kristina and Jones, Llion and Kelcey, Matthew and Chang, Ming-Wei and Dai, Andrew M. and Uszkoreit, Jakob and Le, Quoc and Petrov, Slav},
-  title   = {Natural Questions: A Benchmark for Question Answering Research},
-  journal = {Transactions of the Association for Computational Linguistics},
-  volume  = {7},
-  pages   = {452--466},
-  year    = {2019},
-  doi     = {10.1162/tacl_a_00276}
+@inproceedings{lirworkshop2026,
+  author    = {Clavi{\'e}, Benjamin and Li, Xianming and Chaffin, Antoine and Khattab, Omar and Aarsen, Tom and Faysse, Manuel and Li, Jing},
+  title     = {{LIR}: The First Workshop on Late Interaction and Multi Vector Retrieval @ {ECIR} 2026},
+  booktitle = {Advances in Information Retrieval -- 48th European Conference on Information Retrieval ({ECIR} 2026), Part {III}},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {16485},
+  publisher = {Springer},
+  pages     = {158--168},
+  year      = {2026},
+  doi       = {10.1007/978-3-032-21324-2_11},
+  note      = {arXiv:2511.00444}
 }
 
 @article{lloyd1982quantization,
   author  = {Lloyd, Stuart P.},
   title   = {Least Squares Quantization in {PCM}},
-  journal = {IEEE Transactions on Information Theory},
+  journal = {{IEEE} Transactions on Information Theory},
   volume  = {28},
   number  = {2},
   pages   = {129--137},
@@ -605,10 +366,21 @@
   doi     = {10.1109/TIT.1982.1056489}
 }
 
+@inproceedings{ma2025lightcolpali,
+  author    = {Ma, Yubo and Li, Jinsong and Zang, Yuhang and Wu, Xiaobao and Dong, Xiaoyi and Zhang, Pan and Cao, Yuhang and Duan, Haodong and Wang, Jiaqi and Cao, Yixin and Sun, Aixin},
+  title     = {Towards Storage-Efficient Visual Document Retrieval: An Empirical Study on Reducing Patch-Level Embeddings},
+  booktitle = {Findings of the Association for Computational Linguistics: {ACL} 2025},
+  publisher = {Association for Computational Linguistics},
+  pages     = {19568--19580},
+  year      = {2025},
+  doi       = {10.18653/v1/2025.findings-acl.1003},
+  note      = {arXiv:2506.04997}
+}
+
 @article{max1960quantizing,
   author  = {Max, Joel},
   title   = {Quantizing for Minimum Distortion},
-  journal = {IRE Transactions on Information Theory},
+  journal = {{IRE} Transactions on Information Theory},
   volume  = {6},
   number  = {1},
   pages   = {7--12},
@@ -616,11 +388,78 @@
   doi     = {10.1109/TIT.1960.1057548}
 }
 
-@article{beyer2024paligemma,
-  author  = {Beyer, Lucas and Steiner, Andreas and Susano Pinto, Andr{\'e} and Kolesnikov, Alexander and Wang, Xiao and Salz, Daniel and Neumann, Maxim and Alabdulmohsin, Ibrahim and Tschannen, Michael and Bugliarello, Emanuele and others},
-  title   = {{PaliGemma}: A Versatile {3B} {VLM} for Transfer},
-  journal = {arXiv preprint arXiv:2407.07726},
-  year    = {2024}
+@inproceedings{mmdocir2025,
+  author    = {Dong, Kuicai and Chang, Yujing and Goh Xin Deik, Derrick and Li, Dexun and Tang, Ruiming and Liu, Yong},
+  title     = {{MMDocIR}: Benchmarking Multimodal Retrieval for Long Documents},
+  booktitle = {Proceedings of the 2025 Conference on Empirical Methods in Natural Language Processing ({EMNLP} 2025)},
+  publisher = {Association for Computational Linguistics},
+  pages     = {30971--31005},
+  year      = {2025},
+  doi       = {10.18653/v1/2025.emnlp-main.1576},
+  note      = {arXiv:2501.08828}
+}
+
+@article{mmmatryoshka2026,
+  author  = {Xiang, Haowen and Yan, Yibo and Huo, Jiahao and Huang, Yu and Cao, Yi and Ou, Mingdong and Hu, Xuming},
+  title   = {{MM-Matryoshka}: Towards Budget-Elastic Visual Document Retrieval via a {2D} Multimodal {Matryoshka} Training Framework},
+  journal = {arXiv preprint arXiv:2606.07654},
+  year    = {2026}
+}
+
+@inproceedings{modernvbert2025,
+  author    = {Teiletche, Paul and Mac{\'e}, Quentin and Conti, Max and Loison, Ant{\'o}nio and Viaud, Gautier and Colombo, Pierre and Faysse, Manuel},
+  title     = {{ModernVBERT}: Towards Smaller Visual Document Retrievers},
+  booktitle = {Proceedings of the 43rd International Conference on Machine Learning ({ICML} 2026)},
+  year      = {2026},
+  note      = {arXiv:2510.01149}
+}
+
+@inproceedings{nardini2024emvb,
+  author    = {Nardini, Franco Maria and Rulli, Cosimo and Venturini, Rossano},
+  title     = {Efficient Multi-vector Dense Retrieval with Bit Vectors},
+  booktitle = {Advances in Information Retrieval -- 46th European Conference on Information Retrieval ({ECIR} 2024)},
+  series    = {Lecture Notes in Computer Science},
+  publisher = {Springer},
+  pages     = {3--17},
+  year      = {2024},
+  doi       = {10.1007/978-3-031-56060-6_1}
+}
+
+@article{nemoretriever2025,
+  author  = {Xu, Mengyao and Moreira, Gabriel and Ak, Ronay and Osmulski, Radek and Babakhin, Yauhen and Yu, Zhiding and Schifferer, Benedikt and Oldridge, Even},
+  title   = {{Llama Nemoretriever Colembed}: Top-Performing Text-Image Retrieval Model},
+  journal = {arXiv preprint arXiv:2507.05513},
+  year    = {2025},
+  note    = {{NVIDIA}}
+}
+
+@article{phipson2010permutation,
+  author  = {Phipson, Belinda and Smyth, Gordon K.},
+  title   = {Permutation {P}-values Should Never Be Zero: Calculating Exact {P}-values When Permutations Are Randomly Drawn},
+  journal = {Statistical Applications in Genetics and Molecular Biology},
+  volume  = {9},
+  number  = {1},
+  pages   = {Article 39},
+  year    = {2010},
+  doi     = {10.2202/1544-6115.1585}
+}
+
+@inproceedings{prunemerge2026,
+  author    = {Yan, Yibo and Ou, Mingdong and Cao, Yi and Zou, Xin and Huo, Jiahao and Liu, Shuliang and Kwok, James and Hu, Xuming},
+  title     = {Sculpting the Vector Space: Towards Efficient Multi-Vector Visual Document Retrieval via {P}rune-then-{M}erge Framework},
+  booktitle = {Findings of the Association for Computational Linguistics: {ACL} 2026},
+  publisher = {Association for Computational Linguistics},
+  pages     = {24883--24925},
+  year      = {2026},
+  doi       = {10.18653/v1/2026.findings-acl.1247},
+  note      = {arXiv:2602.19549}
+}
+
+@article{qwen25vl,
+  author  = {Bai, Shuai and Chen, Keqin and Liu, Xuejing and Wang, Jialin and Ge, Wenbin and Song, Sibo and Dang, Kai and Wang, Peng and Wang, Shijie and Tang, Jun and Zhong, Humen and Zhu, Yuanzhi and Yang, Mingkun and Li, Zhaohai and Wan, Jianqiang and Wang, Pengfei and Ding, Wei and Fu, Zheren and Xu, Yiheng and Ye, Jiabo and Zhang, Xi and Xie, Tianbao and Cheng, Zesen and Zhang, Hang and Yang, Zhibo and Xu, Haiyang and Lin, Junyang},
+  title   = {{Qwen2.5-VL} Technical Report},
+  journal = {arXiv preprint arXiv:2502.13923},
+  year    = {2025}
 }
 
 @article{qwen3vl2025,
@@ -630,28 +469,172 @@
   year    = {2025}
 }
 
-% Added 2026-09-30 (revision): the sign-flip test's exactness under symmetry and the
-% non-inferiority framework, cited in Sec. 3. Bibliographic data checked against Crossref.
-@book{good2005permutation,
-  author    = {Good, Phillip I.},
-  title     = {Permutation, Parametric, and Bootstrap Tests of Hypotheses},
-  edition   = {3rd},
-  series    = {Springer Series in Statistics},
-  publisher = {Springer},
-  address   = {New York},
-  year      = {2005},
-  doi       = {10.1007/b138696}
+@article{qwen3vlembed,
+  author  = {Li, Mingxin and Zhang, Yanzhao and Long, Dingkun and Chen, Keqin and Song, Sibo and Bai, Shuai and Yang, Zhibo and Xie, Pengjun and Yang, An and Liu, Dayiheng and Zhou, Jingren and Lin, Junyang},
+  title   = {{Qwen3-VL-Embedding} and {Qwen3-VL-Reranker}: A Unified Framework for State-of-the-Art Multimodal Retrieval and Ranking},
+  journal = {arXiv preprint arXiv:2601.04720},
+  year    = {2026}
 }
 
-@article{ernst2004permutation,
-  author  = {Ernst, Michael D.},
-  title   = {Permutation Methods: A Basis for Exact Inference},
-  journal = {Statistical Science},
-  volume  = {19},
-  number  = {4},
-  pages   = {676--685},
-  year    = {2004},
-  doi     = {10.1214/088342304000000396}
+@inproceedings{realmmrag2025,
+  author    = {Wasserman, Navve and Pony, Roi and Naparstek, Oshri and Goldfarb, Adi Raz and Schwartz, Eli and Barzelay, Udi and Karlinsky, Leonid},
+  title     = {{REAL-MM-RAG}: A Real-World Multi-Modal Retrieval Benchmark},
+  booktitle = {Proceedings of the 63rd Annual Meeting of the Association for Computational Linguistics, Volume 1: Long Papers ({ACL} 2025)},
+  publisher = {Association for Computational Linguistics},
+  pages     = {31660--31683},
+  year      = {2025},
+  doi       = {10.18653/v1/2025.acl-long.1528},
+  note      = {arXiv:2502.12342}
+}
+
+@inproceedings{reimers2021curse,
+  author    = {Reimers, Nils and Gurevych, Iryna},
+  title     = {The Curse of Dense Low-Dimensional Information Retrieval for Large Index Sizes},
+  booktitle = {Proceedings of the 59th Annual Meeting of the Association for Computational Linguistics and the 11th International Joint Conference on Natural Language Processing, Volume 2: Short Papers ({ACL-IJCNLP} 2021)},
+  publisher = {Association for Computational Linguistics},
+  pages     = {605--611},
+  year      = {2021},
+  doi       = {10.18653/v1/2021.acl-short.77},
+  note      = {arXiv:2012.14210}
+}
+
+@article{rht2026,
+  author  = {Ben-Basat, Ran and Kuszmaul, William and Mitzenmacher, Michael and Portnoy, Amit and Vargaftik, Shay},
+  title   = {Quantizing With Randomized {Hadamard} Transforms: Efficient Heuristic Now Proven},
+  journal = {arXiv preprint arXiv:2605.06014},
+  year    = {2026}
+}
+
+@inproceedings{sakai2016power,
+  author    = {Sakai, Tetsuya},
+  title     = {Statistical Significance, Power, and Sample Sizes: A Systematic Review of {SIGIR} and {TOIS}, 2006--2015},
+  booktitle = {Proceedings of the 39th International {ACM} {SIGIR} Conference on Research and Development in Information Retrieval ({SIGIR} 2016)},
+  publisher = {ACM},
+  pages     = {5--14},
+  year      = {2016},
+  doi       = {10.1145/2911451.2911492}
+}
+
+@inproceedings{sakai2025equiv,
+  author    = {Sakai, Tetsuya},
+  title     = {My System Is As Effective As Yours: Reproducibility, Sustainability, and More},
+  booktitle = {Proceedings of the 48th International {ACM} {SIGIR} Conference on Research and Development in Information Retrieval ({SIGIR} 2025)},
+  publisher = {ACM},
+  pages     = {3943--3953},
+  year      = {2025},
+  doi       = {10.1145/3726302.3730345}
+}
+
+@inproceedings{santhanam2022colbertv2,
+  author    = {Santhanam, Keshav and Khattab, Omar and Saad-Falcon, Jon and Potts, Christopher and Zaharia, Matei},
+  title     = {{ColBERTv2}: Effective and Efficient Retrieval via Lightweight Late Interaction},
+  booktitle = {Proceedings of the 2022 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies ({NAACL} 2022)},
+  publisher = {Association for Computational Linguistics},
+  pages     = {3715--3734},
+  year      = {2022},
+  doi       = {10.18653/v1/2022.naacl-main.272}
+}
+
+@inproceedings{santhanam2022plaid,
+  author    = {Santhanam, Keshav and Khattab, Omar and Potts, Christopher and Zaharia, Matei},
+  title     = {{PLAID}: An Efficient Engine for Late Interaction Retrieval},
+  booktitle = {Proceedings of the 31st {ACM} International Conference on Information and Knowledge Management ({CIKM} 2022)},
+  publisher = {ACM},
+  pages     = {1747--1756},
+  year      = {2022},
+  doi       = {10.1145/3511808.3557325}
+}
+
+@inproceedings{schlatt2026pruning,
+  author    = {Schlatt, Ferdinand and Barschel, Hanno and Hagen, Matthias},
+  title     = {Comparing Token Pruning Approaches for Multi-Vector Retrieval},
+  booktitle = {Proceedings of the 49th International {ACM} {SIGIR} Conference on Research and Development in Information Retrieval ({SIGIR} 2026)},
+  publisher = {ACM},
+  pages     = {3050--3058},
+  year      = {2026},
+  doi       = {10.1145/3805712.3808564}
+}
+
+@article{schuirmann1987tost,
+  author  = {Schuirmann, Donald J.},
+  title   = {A Comparison of the Two One-Sided Tests Procedure and the Power Approach for Assessing the Equivalence of Average Bioavailability},
+  journal = {Journal of Pharmacokinetics and Biopharmaceutics},
+  volume  = {15},
+  number  = {6},
+  pages   = {657--680},
+  year    = {1987},
+  doi     = {10.1007/BF01068419}
+}
+
+@misc{shakir2024binaryquant,
+  author       = {Shakir, Aamir and Aarsen, Tom and Lee, Sean},
+  title        = {Binary and Scalar Embedding Quantization for Significantly Faster \& Cheaper Retrieval},
+  howpublished = {\url{https://huggingface.co/blog/embedding-quantization}},
+  year         = {2024},
+  note         = {{Hugging Face} blog, 22 March 2024}
+}
+
+@inproceedings{smucker2007significance,
+  author    = {Smucker, Mark D. and Allan, James and Carterette, Ben},
+  title     = {A comparison of statistical significance tests for information retrieval evaluation},
+  booktitle = {Proceedings of the 16th {ACM} Conference on Information and Knowledge Management ({CIKM} 2007)},
+  publisher = {ACM},
+  pages     = {623--632},
+  year      = {2007},
+  doi       = {10.1145/1321440.1321528}
+}
+
+@misc{tomoro2026,
+  author       = {{Tomoro AI}},
+  title        = {{Tomoro ColQwen3 Embed}: {tomoro-colqwen3-embed-8b} and {tomoro-colqwen3-embed-4b}},
+  howpublished = {\url{https://huggingface.co/TomoroAI/tomoro-colqwen3-embed-8b}, \url{https://huggingface.co/TomoroAI/tomoro-colqwen3-embed-4b}},
+  year         = {2025},
+  note         = {{Hugging Face} model cards, released November 2025}
+}
+
+@inproceedings{turboquant2025,
+  author    = {Zandieh, Amir and Daliri, Majid and Hadian, Majid and Mirrokni, Vahab},
+  title     = {{TurboQuant}: Online Vector Quantization with Near-optimal Distortion Rate},
+  booktitle = {Proceedings of the 14th International Conference on Learning Representations ({ICLR} 2026)},
+  year      = {2026},
+  url       = {https://openreview.net/forum?id=tO3ASKZlok},
+  note      = {arXiv:2504.19874}
+}
+
+@inproceedings{urbano2019significance,
+  author    = {Urbano, Juli{\'a}n and Lima, Harlley and Hanjalic, Alan},
+  title     = {Statistical significance testing in information retrieval: An empirical analysis of type {I}, type {II} and type {III} errors},
+  booktitle = {Proceedings of the 42nd International {ACM} {SIGIR} Conference on Research and Development in Information Retrieval ({SIGIR} 2019)},
+  publisher = {ACM},
+  pages     = {505--514},
+  year      = {2019},
+  doi       = {10.1145/3331184.3331259}
+}
+
+@article{vidore2,
+  author  = {Mac{\'e}, Quentin and Loison, Ant{\'o}nio and Faysse, Manuel},
+  title   = {{ViDoRe} Benchmark {V2}: Raising the Bar for Visual Retrieval},
+  journal = {arXiv preprint arXiv:2505.17166},
+  year    = {2025}
+}
+
+@inproceedings{vidore3,
+  author    = {Loison, Ant{\'o}nio and Mac{\'e}, Quentin and Edy, Antoine and Xing, Victor and Balough, Tom and Moreira, Gabriel de Souza P. and Liu, Bo and Faysse, Manuel and Hudelot, C{\'e}line and Viaud, Gautier},
+  title     = {{ViDoRe} {V3}: A Comprehensive Evaluation of Retrieval Augmented Generation in Complex Real-World Scenarios},
+  booktitle = {Proceedings of the 64th Annual Meeting of the Association for Computational Linguistics, Volume 1: Long Papers ({ACL} 2026)},
+  publisher = {Association for Computational Linguistics},
+  pages     = {16570--16600},
+  year      = {2026},
+  doi       = {10.18653/v1/2026.acl-long.755},
+  note      = {arXiv:2601.08620}
+}
+
+@misc{weaviaterq2026,
+  author       = {{Weaviate}},
+  title        = {Rotational Quantization ({RQ})},
+  howpublished = {Weaviate documentation, \url{https://docs.weaviate.io/weaviate/configuration/compression/rq-compression}},
+  year         = {2026},
+  note         = {Accessed 2026-09-11}
 }
 
 @book{wellek2010equivalence,
@@ -664,63 +647,9 @@
   doi       = {10.1201/EBK1439808184}
 }
 
-% Added 2026-09-30 (PR structure-cuts, item I): each verified against full text or the live
-% page; quotes and locations in the code repo, paper-proposals/literature_I.md.
-@article{bordes2023expand,
-  author  = {Bordes, Florian and Lavoie, Samuel and Balestriero, Randall and Ballas, Nicolas and Vincent, Pascal},
-  title   = {A Surprisingly Simple Technique to Control the Pretraining Bias for Better Transfer: Expand or Narrow your Representation},
-  journal = {arXiv preprint arXiv:2304.05369},
-  year    = {2023}
-}
-
-@inproceedings{chen2020simclr,
-  author    = {Chen, Ting and Kornblith, Simon and Norouzi, Mohammad and Hinton, Geoffrey},
-  title     = {A Simple Framework for Contrastive Learning of Visual Representations},
-  booktitle = {Proceedings of the 37th International Conference on Machine Learning (ICML)},
-  series    = {Proceedings of Machine Learning Research},
-  volume    = {119},
-  pages     = {1597--1607},
-  year      = {2020},
-  note      = {arXiv:2002.05709}
-}
-
-@misc{shakir2024binaryquant,
-  title        = {Binary and Scalar Embedding Quantization for Significantly Faster \& Cheaper Retrieval},
-  author       = {Shakir, Aamir and Aarsen, Tom and Lee, Sean},
-  year         = {2024},
-  howpublished = {\url{https://huggingface.co/blog/embedding-quantization}},
-  note         = {{Hugging Face} blog, 22 March 2024}
-}
-
-@article{akram2026jinav5,
-  author  = {Akram, Mohammad Kalim and Sturua, Saba and Havriushenko, Nastia and Herreros, Quentin and G{\"u}nther, Michael and Werk, Maximilian and Xiao, Han},
-  title   = {jina-embeddings-v5-text: Task-Targeted Embedding Distillation},
-  journal = {arXiv preprint arXiv:2602.15547},
-  year    = {2026}
-}
-
-@misc{bergum2024vespacolpali,
-  title        = {Scaling {ColPali} to Billions of {PDFs} with {Vespa}},
-  author       = {Bergum, Jo Kristian},
-  year         = {2024},
-  howpublished = {\url{https://blog.vespa.ai/scaling-colpali-to-billions/}},
-  note         = {{Vespa} blog, 20 September 2024}
-}
-
 @article{zhang2026smart,
   author  = {Zhang, Jianrui and Lee, Hyun Jung and Ganguly, Sukanta and Kam, Tae-Eui and Kim, Donghyun and Lee, Yong Jae},
   title   = {Your Embedding Model is {SMARTer} Than You Think},
   journal = {arXiv preprint arXiv:2605.24938},
   year    = {2026}
-}
-
-@article{phipson2010permutation,
-  author  = {Phipson, Belinda and Smyth, Gordon K.},
-  title   = {Permutation {P}-values Should Never Be Zero: Calculating Exact {P}-values When Permutations Are Randomly Drawn},
-  journal = {Statistical Applications in Genetics and Molecular Biology},
-  volume  = {9},
-  number  = {1},
-  pages   = {Article 39},
-  year    = {2010},
-  doi     = {10.2202/1544-6115.1585}
 }
