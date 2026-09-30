@@ -246,8 +246,9 @@ $\mathbf{d}_j$, MaxSim adds the similarity of each term's best-matching patch,
 $S(Q,D)=\sum_{i}\max_{j}\langle \mathbf{q}_i,\mathbf{d}_j\rangle$, so the whole token set is
 stored, at $n_d\cdot d\cdot b$ bytes per page for $n_d$ patches, embedding width $d$ and $b$ bytes
 per coordinate. Width alone does not set size: the six 128-dimensional checkpoints
-below differ more than twofold in patches per page (\cref{tab:models}). Tokenizer and page
-resolution stay as shipped; we reduce the output only post hoc.
+below differ more than twofold in patches per page (\cref{tab:models}). Tokenizers and
+resolution stay as shipped, except that the three Qwen2.5-VL checkpoints run at about 1.8\,Mpx
+per page, as the ColQwen2.5 card recommends, tripling their patches.
 
 \textbf{The deployment setting.}
 We study collections of $10^2$ to $10^5$ pages where exhaustive single-stage late-interaction
@@ -340,10 +341,11 @@ directions, reducing $d$; product quantization
 as a one-byte codebook index; and one-bit binarization keeps only each coordinate's sign, scored
 asymmetrically against a full-precision query; bin+$h$ keeps the $h$ largest eigen-coordinates
 at int8 and binarizes the rest.
-Every operator is fitted on 200 pages: 0.15 to 0.45 million token vectors, at least 37 per
-dimension even at $d=4{,}096$.
+PCA and PQ are fitted on 150{,}000 token vectors from the scored corpus, the eigenbasis and
+ResQ codebooks on 200 of its pages, all without queries or judgments; a fit on another corpus
+scores no worse (artifact).
 Residual quantization (ResQ-$b$)~\cite{santhanam2022colbertv2} is a fifth, standalone codec:
-each vector is assigned to one of $K$ coarse centroids fitted on the same 200 pages, and what is
+each vector is assigned to one of $K$ coarse centroids fitted on those 200 pages, and what is
 stored is the centroid's index plus the vector's residual from it, $b$ bits per coordinate. The
 centroid serves decoding only, not candidate generation. At $K=1024$ a vector costs
 ${\lceil\log_2 K\rceil/8 + bd/8}$ bytes, so at $d=128$ ResQ-2 is a $\resqRatio\times$ recipe
@@ -364,7 +366,7 @@ PCA is fitted \emph{uncentered}, on the eigenvectors of $\sum_j \mathbf{d}_j\mat
 because patch vectors share a large mean component carrying scoring signal; centering removes it
 and costs up to ten points. Product-quantized tokens are decoded and re-normalized before
 scoring, or MaxSim rewards inflated norms. Operators compose in the order
-pool, project, quantize. A \emph{recipe} is one operator or
+project, pool, quantize. A \emph{recipe} is one operator or
 composition applied to one encoder, and its \emph{compression ratio} divides the size of the
 checkpoint's \emph{native index} by the compressed size.
 Embeddings are cached in int8, not the fp16 an encoder emits, because the sweep holds up to
@@ -408,7 +410,10 @@ A certificate bounds the mean, not the tail: the headline cell, ColEmbed's ViDoR
 costs \tailCeHurt\% of its 2{,}419 queries an average \tailCeMean{} while as many gain
 \tailCeGain{}, so a certified recipe can still be worse for a quarter of queries (supplement); a
 refused certificate is not evidence of harm, only of a mean loss the data cannot bound below
-the margin.
+the margin. Nor is a negative deficit a gain: the 20
+such cells (at most 0.0035) all have 95\% intervals containing zero, as noise predicts near zero
+loss, and for the head-less Qwen3-VL checkpoints the int8 reference, unlike the compressed
+indexes, is not re-normalized, favouring compression by up to 0.002 (artifact).
 
 \textbf{Family, registration, robustness.}
 The family holds \battN{} tests, corrected jointly by Bonferroni at $\alpha = 0.05/\battN{}$
@@ -481,23 +486,25 @@ re-normalizing imposes one without training it. As predicted, the slice stops ce
 $8\times$ binarization its parent certifies at the test's $10^{-5}$ floor: it loses 0.047 where the
 parent loses $-0.001$, certifies no more than the projected ones, and repeats the contrast on
 MMDocIR (0.002 vs 0.062), nothing changed but the coordinates kept. The
-loss is continuous: along all four prefix ladders (fp16, artifact) the deficit rises as $d$
+loss is continuous: along all four prefix ladders (artifact) the deficit rises as $d$
 falls, within the filed 0.002 tolerance for monotonicity (two ladders dip up to 0.0014 at one
-rung). The filed prediction of a common crossing band, stated in usable-width units, failed
-(artifact); read after the fact, each ladder stays within the margin down to 640--1{,}024
-dimensions and exceeds it by 320--512.
+rung). The ladders are sliced from the int8 cache, whose zero codes lose their sign under
+binarization, so they overstate the loss at narrow widths (0.078 at 128 against the native
+0.047); the filed prediction of a common crossing band failed (artifact).
 
 \textbf{Removing the head.} The converse: we re-embedded three projected
 checkpoints from three backbone families storing, for queries and pages alike, the hidden states their heads read, nothing else
 changed, the filed prediction being that each bypassed index loses less to binarization than
 its parent; the claim fails if it does not. All three do, by more than required:
 under $8\times$ binarization ColModernVBERT's deficit falls from \preCmvbPar{} to \preCmvbPre{}
-and ColPali's from \preCpPar{} to \preCpPre{}, below every native head-less checkpoint's, and
+and ColPali's from \preCpPar{} to \preCpPre{}, comparable to the native head-less checkpoints', and
 ColSmol's from \preCsPar{} to \preCsPre{}, just above them. All three pass the $\delta=0.01$
 test on 2{,}419 queries with $p$-values below the family's Bonferroni cutoff, as filed
 predictions certified outside the family (\cref{sec:setup}). Quality rises to
 \preQualLo--\preQualHi\% of the projected parent's; late interaction over a frozen embedder's
-hidden states likewise improves quality~\cite{zhang2026smart}.
+hidden states likewise improves quality~\cite{zhang2026smart}. Their negative deficits are
+nominal and in a direction not filed; we hypothesize, untested, that a sign code neutralises a
+few very large dimensions of these states.
 
 \textbf{Trained or not?} Across released checkpoints the head is confounded with width, backbone
 and vendor; matched backbones remove the backbone, the interventions the vendor, and within one
@@ -587,13 +594,14 @@ classes in every column: the head-less checkpoints lose at most \probeWideSlHi{}
 projected ones at least \probeNarrowVidLo{} (\probeNarrowMMLo--\probeNarrowMMHi{} and
 \probeNarrowSlLo--\probeNarrowSlHi). The slide column was predicted per encoder before a
 slide was embedded, head-less checkpoints to certify $8\times$ under correction and projected
-ones to fail it. Every slide binarization verdict came out as filed; 4b-v2's has since become
-nominal-only as the family grew (\cref{tab:probe}). The prediction's second half, that each projected
+ones to fail it. Every slide binarization verdict came out as filed; 4b-v2's now sits at the corrected threshold
+($1.9\times10^{-4}$ at $10^5$ flips, about $1.2\times10^{-4}$ at higher Monte-Carlo resolution,
+\cref{tab:probe}). The prediction's second half, that each projected
 checkpoint would certify EigQ-3 at $2.7\times$, held only in part (supplement). Certificates at
 the margin turn on query count and Monte-Carlo
 resolution, not on loss: on MMDocIR, with 1{,}658 queries, no head-less checkpoint keeps a
-corrected certificate for the binarization it certifies on ViDoRe, the adjusted bounds
-reaching the margin (\cref{tab:probe}). Between ViDoRe and MMDocIR ten recipes on released
+corrected certificate at $10^5$ flips for the binarization it certifies on ViDoRe, NemoRet's
+sitting on the threshold, the adjusted bounds reaching the margin (\cref{tab:probe}). Between ViDoRe and MMDocIR ten recipes on released
 checkpoints lose even a nominal certificate; pooling aside, every recipe certified at 19k with
 a deficit of at most \bufferB{} stays at least nominally certified on MMDocIR and at 150k.
 
