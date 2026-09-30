@@ -175,7 +175,7 @@ First, how much post-hoc compression a checkpoint tolerates is set by how it sto
 Three of our eleven checkpoints store their backbone's raw hidden state,
 2{,}560--4{,}096 dimensions wide, and survive one-bit binarization, an $8\times$ reduction, losing at most 0.004
 nDCG@10 on any corpus; the eight whose trained projection head has already reduced
-that state to 128 or 320 dimensions lose about one to five nDCG points under the same code and
+that state to 128 or 320 dimensions lose about one to five nDCG points under binarization and
 certify only \storNarrowRatioLo--\storNarrowRatioHi$\times$ further. The head spends the
 compression budget in advance, so how much \emph{remains} (residual compressibility,
 what a ratio measures) is not how small the final index \emph{is} (storage efficiency, the bytes
