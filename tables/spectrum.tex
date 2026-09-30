@@ -124,7 +124,7 @@ SmolLM2 & ColSmol (500M)~\cite{colsmol2025} & 128 & $7.5\times$ & 0.025 & 1{,}01
 % count and only narrows the token, so at int8 it is exactly ColEmbed's 3,050 scaled by 128/4096.
 % Head reduction is "--" on purpose -- the 32x here is a prefix, not a head, and this table's
 % column is about heads. It spans Backbone and Encoder: its backbone is ColEmbed's, named in the cell.
-\multicolumn{2}{@{}l}{\emph{ColEmbed, prefix-truncated to 128}} & 128 & -- & 0.047 & 763 \\
+\multicolumn{2}{@{}l}{\emph{ColEmbed-d128 (first 128 coordinates)}} & 128 & -- & 0.047 & 763 \\
 % The three head-bypassed representations of Sec. 5 (configs/models/*-pre.yaml): the same
 % checkpoint re-embedded storing the backbone state its head reads, query and page side
 % alike, L2-normalized and masked as the head's output is. d = the head's fan-in (Head
