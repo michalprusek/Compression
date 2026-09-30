@@ -57,7 +57,10 @@ def num(x):
 # *-f2048.yaml apart from its name, so they are one construction. Matching only -f left four
 # -t rungs counted as configurations on released encoders, which is precisely what the
 # exclusion exists to prevent, and it inflated the high-power population by four.
-_NOT_A_RECIPE_MODEL = re.compile(r"-([ft]\d+|fp16|pre)$")
+# -int8 joins them 2026-09-30: the int8 re-encodings of the two fp16 MMDocIR caches (ColPali,
+# prefix-128) are substrate twins of rows already counted; counting both would add their MMDocIR
+# configurations twice. The battery itself carries the int8 result (noninferiority.json).
+_NOT_A_RECIPE_MODEL = re.compile(r"-([ft]\d+|fp16|pre|int8)$")
 
 
 def select(rows, keep):
