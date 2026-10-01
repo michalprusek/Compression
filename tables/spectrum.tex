@@ -77,8 +77,8 @@
 % 2026-09-14: CITATIONS live here now. Sec. 3's four-contrast sentence named every checkpoint and
 % backbone with its citation; with the rows grouped by backbone it shrank to a pointer at this
 % table, and the eleven keys moved into the cells. ModernVBERT's backbone cell is uncited because
-% modernvbert2025 (on the encoder) introduces both; Llama-3.2 and SmolLM2 are uncited because
-% refs.bib has no entry for either. ColPali's "v1.3" moved here from the same sentence.
+% modernvbert2025 (on the encoder) introduces both. Llama-3.2 and SmolLM2 cite grattafiori2024llama3 and
+% allal2025smollm2 (added 2026-10-01; until then refs.bib had no entry for either). ColPali's "v1.3" moved here from the same sentence.
 \begin{tabular}{@{}llrrrr@{}}
 \toprule
 % Two-row header on purpose. Set on one row, these labels are wider than every data cell under
@@ -87,7 +87,7 @@
  & & B/token & Head & $8\times$ bin & Patches \\
 Backbone & Encoder & ($d$) & reduction & deficit & per page \\
 \midrule
-Llama-3.2 & NemoRet (4B)~\cite{nemoretriever2025} & 3{,}072 & $1\times$ & 0.002 & 1{,}802 \\
+Llama-3.2~\cite{grattafiori2024llama3} & NemoRet (4B)~\cite{nemoretriever2025} & 3{,}072 & $1\times$ & 0.002 & 1{,}802 \\
 \cmidrule{1-6}
 \multirow{4}{*}{Qwen3-VL~\cite{qwen3vl2025}} & ColEmbed (8B)~\cite{colembed2026} & 4{,}096 & $1\times$ & $-0.001$ & 763 \\
 % 2026-09-04: the mid-width release, Qwen3-VL-4B backbone; usable width from
@@ -115,7 +115,7 @@ ModernVBERT & ColModernVBERT (250M)~\cite{modernvbert2025} & 128 & $6\times$ & 0
 % width from runs/r1_cert/usable_width.json (int8, 200 ViDoRe pages, seed 0): 60.6%, the first
 % native checkpoint INSIDE the 59-67% crossing band; its mean-direction share is 0.119 (narrow).
 % Both descriptors were filed mechanically before scoring (PREREGISTRATION_colsmol.md).
-SmolLM2 & ColSmol (500M)~\cite{colsmol2025} & 128 & $7.5\times$ & 0.025 & 1{,}013 \\
+SmolLM2~\cite{allal2025smollm2} & ColSmol (500M)~\cite{colsmol2025} & 128 & $7.5\times$ & 0.025 & 1{,}013 \\
 \midrule
 % The 1024 (59.1%) and 512 (66.7%) truncation rungs were dropped for space; the dose-response
 % sweep (fig_doseresp) runs on fp16 caches but labels all six rungs with these int8-derived
