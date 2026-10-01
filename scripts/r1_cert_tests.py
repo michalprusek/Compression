@@ -287,9 +287,8 @@ def wide_slopes(model, method, points=WIDE_GRID, seed="s0"):
             "points": labels, "sizes": sizes}
 
 
-def main():
-    out = Path("runs/r1_cert")
-    out.mkdir(parents=True, exist_ok=True)
+def battery_corpora():
+    """The 344-test family: {cell prefix: (full glob, method glob template[, methods])}."""
     cn = "colnomic-multimodal-7b"
     ce, cq, cp = "nemotron-colembed-v2-8b", "colqwen25-3b", "colpali-v1.3"
     d128 = "nemotron-colembed-v2-8b-d128"
@@ -387,10 +386,12 @@ def main():
         # carries no p, so no reader could tell which survived Bonferroni.
         "cq-mmdocir": (f"*_{cq}_mmdocir_image_r1_all_s0_full",
                        f"*_{cq}_mmdocir_image_r1_all_s0_{{m}}", NEW_METHODS),
-        "cp-mmdocir": (f"*_{cp}_mmdocir_image_r1_all_s0_full",
-                       f"*_{cp}_mmdocir_image_r1_all_s0_{{m}}", NEW_METHODS),
-        "d128-mmdocir": (f"*_{d128}_mmdocir_image_r1_all_s0_full",
-                         f"*_{d128}_mmdocir_image_r1_all_s0_{{m}}", NEW_METHODS),
+        # cp-/d128-mmdocir read the int8 caches converted from fp16 on 2026-09-30 (#17), so
+        # every cell of the family is on the int8 substrate.
+        "cp-mmdocir": (f"*_{cp}-int8_mmdocir_image_r1_all_s0_full",
+                       f"*_{cp}-int8_mmdocir_image_r1_all_s0_{{m}}", NEW_METHODS),
+        "d128-mmdocir": (f"*_{d128}-int8_mmdocir_image_r1_all_s0_full",
+                         f"*_{d128}-int8_mmdocir_image_r1_all_s0_{{m}}", NEW_METHODS),
         "ce-19k": (f"*_{ce}_vidore_v3_image_r1_all_s0_full",
                    f"*_{ce}_vidore_v3_image_r1_all_s0_{{m}}", WIDE_CE_METHODS + RESQ),
         "ce-wide40k": (f"*_{ce}_vidore_v3_image_r1_wide40k_s0_full",
@@ -461,6 +462,13 @@ def main():
         "slides-cn3b": (f"*_{cn3b}_realmmrag_slides_image_r1_all_s0_full",
                         f"*_{cn3b}_realmmrag_slides_image_r1_all_s0_{{m}}", SLIDES_CS),
     }
+    return corpora
+
+
+def main():
+    out = Path("runs/r1_cert")
+    out.mkdir(parents=True, exist_ok=True)
+    corpora = battery_corpora()
     cert = {}
     skipped = []
     export_dir = os.environ.get("BENCH_CERT_EXPORT")
