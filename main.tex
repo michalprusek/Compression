@@ -257,18 +257,27 @@ about 1.8\,Mpx per page, as the ColQwen2.5 card recommends, raising their patche
 only \emph{post hoc}: after encoding, without retraining.
 
 \textbf{The deployment setting.}
-We study collections of $10^2$ to $10^5$ pages, small enough to score every page exactly with
-MaxSim, so approximate search and reranking are out of scope. Compression here saves storage,
-which already matters at 150k pages, where ColEmbed's int8 index takes \gbWide\,GB and its
-binarized one 58\,GB. We score the compressed vectors directly: rescoring with full-precision
-vectors would mean keeping them, which saves none of these bytes.
-Why not a dense retriever with a reranker? On ViDoRe at 19k pages, reranking the top 20 of a
-dense bi-encoder~\cite{qwen3vlembed} with a cross-encoder reaches \rerankWide{} nDCG@10 but costs
-\rerankPerPair\,ms per query--page pair, \rerankPerQuery\,s per query on an L40S. Late interaction
-scores every page instead: ColNomic takes \latNineteenK\,ms for all 19k pages, and ColEmbed
-(\ceFullWide) 5.4\,ms per 500 pages, about 0.2\,s at 19k by linear extrapolation, each after a
-query encoding of about \latQenc\,ms. That is within 1.5 points of the reranker at a thirtieth of
-its latency or less, which is why the index is worth compressing (timings: artifact).
+We study collections of $10^2$ to $10^5$ pages using exhaustive MaxSim scoring;
+approximate search and reranking are outside our scope. Our objective is to
+reduce index storage while scoring compressed representations directly.
+The savings are substantial even at this scale: at 150k pages, ColEmbed's
+int8 index occupies \gbWide\,GB, compared with 58\,GB after binarization.
+Retaining full-precision vectors for rescoring would forfeit these storage
+savings.
+
+A dense retriever followed by a cross-encoder offers an alternative
+storage--quality--latency trade-off. On ViDoRe at 19k pages, reranking the
+top 20 results of a dense bi-encoder~\cite{qwen3vlembed} achieves
+\rerankWide{} nDCG@10, with reranking alone taking \rerankPerPair\,ms
+per query--page pair, or \rerankPerQuery\,s per query on an L40S card.
+Exhaustive late-interaction scoring takes \latNineteenK\,ms for ColNomic
+on the same collection. ColEmbed achieves \ceFullWide{} nDCG@10 and
+takes 5.4\,ms per 500 pages, corresponding to approximately 0.2\,s
+at 19k pages by linear extrapolation. Both additionally require about
+\latQenc\,ms for query encoding. In this comparison, late interaction
+comes within 1.5 nDCG@10 points of the reranker at substantially lower
+scoring latency, motivating compression of its larger index
+(timing details: artifact).
 % 2026-09-30 (PR structure-cuts): the latency and reranking numbers (\rerankPerPair, \latFullGpu,
 % \latCpuFast, \latGpuSlow, \rerankWide) moved to the artifact; they test nothing the claim needs.
 
@@ -454,28 +463,55 @@ nDCG@10, averaged over queries, where a negative value means the compressed inde
 \input{tables/probe}
 \end{table}
 
-\textbf{One test for every checkpoint.} The eight projected checkpoints of \cref{tab:models} have a
-head mapping 768--4{,}096 hidden dimensions to 128 or 320; the three head-less ones store the
-$\ell_2$-normalized hidden state itself. The \emph{probe} is $8\times$ binarization: each stored
-coordinate keeps only its sign. The claim fails if a projected checkpoint loses as little as a
-head-less one, or if two checkpoints sharing a backbone but not a head lose alike. The three
-head-less checkpoints lose $-0.001$ to $+0.002$ and are certified even after correction. The eight
-projected ones lose 0.007 to 0.038, and none is certified after correction
-(\cref{tab:models,tab:probe}). The evidence counts checkpoints, not queries: if the head-less label
-fell on three of eleven checkpoints at random, it would land on the three smallest losses with
-probability $1/\tbinom{11}{3}=1/165$ on ViDoRe and slides ($1/\tbinom{8}{3}=1/56$ on MMDocIR). Being
-NVIDIA's alone, the released head-less checkpoints make this ranking non-causal; the two
-interventions below supply the cause and widen the head-less side to six representations, three
-vendors and five backbones.
+\textbf{Comparing checkpoints under the same compression.}
+We first ask whether checkpoints with projection heads tolerate binarization
+differently from those without them. The eight projected checkpoints in
+\cref{tab:models} map hidden states of 768--4{,}096 dimensions to vectors
+of 128 or 320 dimensions. The three head-less checkpoints instead store
+the $\ell_2$-normalized hidden states directly. We apply the same
+compression to each stored representation: replace every coordinate
+by its sign, reducing storage by $8\times$ relative to int8.
 
-Backbone does not explain the gap. ColEmbed and Tomoro-8B share the Qwen3-VL backbone; only
-Tomoro-8B adds a 320-dimensional head. ColEmbed is certified for $8\times$ binarization at $-0.001$.
-Tomoro-8B loses \tsEightBin{}, is not certified, and its largest certified reduction is
-$\tsEightHead\times$ (\cref{tab:storage}). The 4B pair, head-less 4b-v2 against Tomoro-4B, repeats
-the contrast. Both 320-dimensional heads land in between: after correction neither is shown below
-the margin nor above it (Tomoro-4B passes only nominally). Size does not explain it either:
-ColNomic-3B loses \cnbBin{}, in the projected range with its 7B sibling. The checkpoints of each
-pair come from different vendors, so these are matched comparisons, not interventions.
+On ViDoRe, the two groups separate clearly. The three head-less
+checkpoints have mean nDCG@10 losses between $-0.001$ and $+0.002$;
+all three satisfy the non-inferiority criterion after correction.
+The eight projected checkpoints lose 0.007--0.038, and none satisfies
+the corrected criterion (\cref{tab:models,tab:probe}).
+Negative loss denotes an improvement. Failure to certify does not
+establish that the loss exceeds the margin: for both Tomoro
+checkpoints, the corrected tests establish neither a loss below
+the margin nor a loss above it. Tomoro-4B passes the non-inferiority
+test only without correction.
+
+\textbf{Comparisons within backbone families.}
+The separation also appears among checkpoints sharing a backbone.
+ColEmbed and Tomoro-8B both use Qwen3-VL, but only Tomoro-8B adds
+a 320-dimensional projection head. Binarization gives ColEmbed
+a loss of $-0.001$, which is certified after correction, whereas
+Tomoro-8B loses \tsEightBin{} and is not certified. Its largest
+certified reduction among the tested recipes is
+$\tsEightHead\times$ (\cref{tab:storage}).
+The 4B comparison between head-less 4b-v2 and projected Tomoro-4B
+shows the same direction of difference.
+Model size alone does not account for the pattern either:
+ColNomic-3B loses \cnbBin{}, placing it in the projected group
+alongside its 7B sibling.
+These comparisons suggest that backbone family and parameter count
+alone do not explain the observed gap. However, the paired checkpoints
+come from different vendors and are not otherwise controlled.
+
+\textbf{Association and its limitations.}
+On each corpus, the three head-less checkpoints have lower
+binarization losses than every projected checkpoint evaluated.
+This consistent ordering concerns relative compression tolerance;
+the non-inferiority tests separately assess whether each checkpoint's
+mean loss is below $\delta$.
+The ordering alone does not isolate the effect of a projection head,
+because all three head-less checkpoints are from NVIDIA and also
+differ from the projected checkpoints in training and representation
+width. The interventions below therefore examine how tolerance changes
+when we modify the representation within a checkpoint.
+
 
 \textbf{Imposing a bottleneck.} If the head spends the budget, a bottleneck imposed on a head-less
 representation must spend it too; the claim fails if the narrowed representation keeps its
