@@ -1,0 +1,258 @@
+{
+ "_meta": {
+  "prereg": "runs/r1_cert/PREREGISTRATION_paired_and_pcabin.md",
+  "family": "P, 9 tests, two-sided, Holm alpha 0.05, outside the 344 battery",
+  "statistic": "mean over shared queries of d_A - d_B, d = full - bin (8x), A = projected/narrow, B = wide/head-less",
+  "n_perm": 100000,
+  "seed": 0,
+  "ci": "normal approx, mean +- 1.96 SE",
+  "tie_break": "score desc, doc_id asc (bench.eval.ties)",
+  "per_query_exports": "runs/r1_cert/per_query_paired_pcabin/"
+ },
+ "P1": {
+  "n": 2419,
+  "mean_diff": 0.009287102935097147,
+  "ci95": [
+   0.004626557436208882,
+   0.013947648433985414
+  ],
+  "frac_A_worse": 0.3493178999586606,
+  "frac_B_worse": 0.2939231087226126,
+  "frac_tied": 0.35675899131872674,
+  "hits": 7,
+  "n_perm": 100000,
+  "p_two_sided": 7.999920000799993e-05,
+  "A": "Tomoro-8B",
+  "B": "ColEmbed-8B",
+  "corpus": "vidore19k",
+  "deficit_A": 0.008485163290615957,
+  "deficit_B": -0.0008019396444811905,
+  "sources": {
+   "A": "ts8-19k__bin",
+   "B": "ce-19k__bin"
+  },
+  "p_holm": 0.00023999760002399976,
+  "differs": true,
+  "verdict": "A loses more"
+ },
+ "P2": {
+  "n": 2406,
+  "mean_diff": 0.013289376558603492,
+  "ci95": [
+   0.007871044036365338,
+   0.018707709080841645
+  ],
+  "frac_A_worse": 0.09559434746467166,
+  "frac_B_worse": 0.05943474646716542,
+  "frac_tied": 0.8449709060681629,
+  "hits": 0,
+  "n_perm": 100000,
+  "p_two_sided": 9.99990000099999e-06,
+  "A": "Tomoro-8B",
+  "B": "ColEmbed-8B",
+  "corpus": "slides",
+  "deficit_A": 0.013522064422277639,
+  "deficit_B": 0.00023268786367414804,
+  "sources": {
+   "A": "slides-ts8__bin",
+   "B": "slides-ce__bin"
+  },
+  "p_holm": 8.999910000899992e-05,
+  "differs": true,
+  "verdict": "A loses more"
+ },
+ "P3": {
+  "n": 2419,
+  "mean_diff": 0.004790198842496899,
+  "ci95": [
+   0.0003595201754504323,
+   0.009220877509543366
+  ],
+  "frac_A_worse": 0.33939644481190573,
+  "frac_B_worse": 0.29185613890037204,
+  "frac_tied": 0.3687474162877222,
+  "hits": 3408,
+  "n_perm": 100000,
+  "p_two_sided": 0.03408965910340896,
+  "A": "Tomoro-4B",
+  "B": "ColEmbed-4b-v2",
+  "corpus": "vidore19k",
+  "deficit_A": 0.006978867300537413,
+  "deficit_B": 0.0021886684580405135,
+  "sources": {
+   "A": "ts4-19k__bin",
+   "B": "c4b-19k__bin"
+  },
+  "p_holm": 0.03408965910340896,
+  "differs": true,
+  "verdict": "A loses more"
+ },
+ "P4": {
+  "n": 2406,
+  "mean_diff": 0.008075416874480466,
+  "ci95": [
+   0.0022628741934301562,
+   0.013887959555530776
+  ],
+  "frac_A_worse": 0.10224438902743142,
+  "frac_B_worse": 0.07855361596009976,
+  "frac_tied": 0.8192019950124688,
+  "hits": 657,
+  "n_perm": 100000,
+  "p_two_sided": 0.006579934200657994,
+  "A": "Tomoro-4B",
+  "B": "ColEmbed-4b-v2",
+  "corpus": "slides",
+  "deficit_A": 0.012342675394846217,
+  "deficit_B": 0.0042672585203657526,
+  "sources": {
+   "A": "slides-ts4__bin",
+   "B": "slides-4b__bin"
+  },
+  "p_holm": 0.013159868401315987,
+  "differs": true,
+  "verdict": "A loses more"
+ },
+ "P5": {
+  "n": 2419,
+  "mean_diff": 0.047665837949565935,
+  "ci95": [
+   0.04088888492217775,
+   0.05444279097695412
+  ],
+  "frac_A_worse": 0.45928069450186026,
+  "frac_B_worse": 0.2451426209177346,
+  "frac_tied": 0.29557668458040515,
+  "hits": 0,
+  "n_perm": 100000,
+  "p_two_sided": 9.99990000099999e-06,
+  "A": "ColEmbed-d128",
+  "B": "ColEmbed-8B",
+  "corpus": "vidore19k",
+  "deficit_A": 0.04686389830508474,
+  "deficit_B": -0.0008019396444811905,
+  "sources": {
+   "A": "d128-19k__bin",
+   "B": "ce-19k__bin"
+  },
+  "p_holm": 8.999910000899992e-05,
+  "differs": true,
+  "verdict": "A loses more"
+ },
+ "P6": {
+  "n": 1658,
+  "mean_diff": 0.06034434378769603,
+  "ci95": [
+   0.04955368571875973,
+   0.07113500185663232
+  ],
+  "frac_A_worse": 0.25271411338962607,
+  "frac_B_worse": 0.10554885404101327,
+  "frac_tied": 0.6417370325693607,
+  "hits": 0,
+  "n_perm": 100000,
+  "p_two_sided": 9.99990000099999e-06,
+  "A": "ColEmbed-d128",
+  "B": "ColEmbed-8B",
+  "corpus": "mmdocir",
+  "deficit_A": 0.06252301869722558,
+  "deficit_B": 0.0021786749095295535,
+  "sources": {
+   "A": "d128-mmdocir__bin",
+   "B": "ce-mmdocir__bin"
+  },
+  "p_holm": 8.999910000899992e-05,
+  "differs": true,
+  "verdict": "A loses more"
+ },
+ "P7": {
+  "n": 2419,
+  "mean_diff": 0.0452199657188962,
+  "ci95": [
+   0.03730346227574805,
+   0.05313646916204435
+  ],
+  "frac_A_worse": 0.4348904505994213,
+  "frac_B_worse": 0.27242662257131045,
+  "frac_tied": 0.2926829268292683,
+  "hits": 0,
+  "n_perm": 100000,
+  "p_two_sided": 9.99990000099999e-06,
+  "A": "ColModernVBERT",
+  "B": "ColModernVBERT-bypassed",
+  "corpus": "vidore19k",
+  "deficit_A": 0.037675208350558084,
+  "deficit_B": -0.007544757368338126,
+  "sources": {
+   "A": "cmvb-19k__bin",
+   "B": "colmodernvbert-pre-19k__bin",
+   "B_runs": [
+    "20260907-125355_colmodernvbert-pre_vidore_v3_image_r1_all_s0_full",
+    "20260907-125355_colmodernvbert-pre_vidore_v3_image_r1_all_s0_bin"
+   ]
+  },
+  "p_holm": 8.999910000899992e-05,
+  "differs": true,
+  "verdict": "A loses more"
+ },
+ "P8": {
+  "n": 2419,
+  "mean_diff": 0.021752151627987347,
+  "ci95": [
+   0.015973221734447426,
+   0.027531081521527268
+  ],
+  "frac_A_worse": 0.39437784208350557,
+  "frac_B_worse": 0.26374534931789995,
+  "frac_tied": 0.3418768085985945,
+  "hits": 0,
+  "n_perm": 100000,
+  "p_two_sided": 9.99990000099999e-06,
+  "A": "ColPali-v1.3",
+  "B": "ColPali-v1.3-bypassed",
+  "corpus": "vidore19k",
+  "deficit_A": 0.017819569656883007,
+  "deficit_B": -0.003932581971104337,
+  "sources": {
+   "A": "colpali19k__bin",
+   "B": "colpali-v1.3-pre-19k__bin",
+   "B_runs": [
+    "20260907-183735_colpali-v1.3-pre_vidore_v3_image_r1_all_s0_full",
+    "20260907-183735_colpali-v1.3-pre_vidore_v3_image_r1_all_s0_bin"
+   ]
+  },
+  "p_holm": 8.999910000899992e-05,
+  "differs": true,
+  "verdict": "A loses more"
+ },
+ "P9": {
+  "n": 2419,
+  "mean_diff": 0.021512562296120263,
+  "ci95": [
+   0.015299641708339601,
+   0.027725482883900924
+  ],
+  "frac_A_worse": 0.3869367507234394,
+  "frac_B_worse": 0.26994625878462175,
+  "frac_tied": 0.34311699049193883,
+  "hits": 0,
+  "n_perm": 100000,
+  "p_two_sided": 9.99990000099999e-06,
+  "A": "ColSmol-500M",
+  "B": "ColSmol-500M-bypassed",
+  "corpus": "vidore19k",
+  "deficit_A": 0.025210780901198843,
+  "deficit_B": 0.0036982186050785798,
+  "sources": {
+   "A": "cs-19k__bin",
+   "B": "colsmol-500m-pre-19k__bin",
+   "B_runs": [
+    "20260907-164422_colsmol-500m-pre_vidore_v3_image_r1_all_s0_full",
+    "20260907-164422_colsmol-500m-pre_vidore_v3_image_r1_all_s0_bin"
+   ]
+  },
+  "p_holm": 8.999910000899992e-05,
+  "differs": true,
+  "verdict": "A loses more"
+ }
+}

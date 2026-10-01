@@ -1,0 +1,60 @@
+{
+ "_meta": {
+  "prereg": "runs/r1_cert/PREREGISTRATION_paired_and_pcabin.md",
+  "family": "C, 3 tests, one-sided non-inferiority delta 0.01, Bonferroni 0.05/3, outside the 344 battery",
+  "reference": "20260715-081114_nemotron-colembed-v2-8b_vidore_v3_image_r1_all_s0_full",
+  "reference_bytes_page": 3123672,
+  "reference_ndcg10": 0.6349181736614687,
+  "export_check_max_abs_gap": 4.992194829744889e-07,
+  "n_perm": 100000,
+  "seed": 0,
+  "pca_fit": "vidore19000s0-colembed-k1641",
+  "caveat": "int8 reference not re-normalized; favours compression by up to ~0.002 on ColEmbed (audit 2026-09-30 B)",
+  "per_query_exports": "runs/r1_cert/per_query_paired_pcabin/"
+ },
+ "bin-pca1641": {
+  "n": 2419,
+  "mean_deficit": -0.0017176677502707418,
+  "margin": 0.01,
+  "hits": 0,
+  "n_perm": 100000,
+  "p": 9.99990000099999e-06,
+  "certified": true,
+  "run_dir": "20260903-122459_nemotron-colembed-v2-8b_vidore_v3_image_r1_all_s0_bin-pca1641_pcacurve",
+  "ndcg10": 0.6366358414117396,
+  "bytes_page": 156431.4553617806,
+  "kb_page": 152.76509312673886,
+  "ratio": 19.96831131421652,
+  "certified_corrected": true
+ },
+ "bin-pca1024": {
+  "n": 2419,
+  "mean_deficit": 0.00041222975801846935,
+  "margin": 0.01,
+  "hits": 0,
+  "n_perm": 100000,
+  "p": 9.99990000099999e-06,
+  "certified": true,
+  "run_dir": "20260903-122459_nemotron-colembed-v2-8b_vidore_v3_image_r1_all_s0_bin-pca1024_pcacurve",
+  "ndcg10": 0.6345059439034502,
+  "bytes_page": 97614.7533762726,
+  "kb_page": 95.3269075940162,
+  "ratio": 31.999998893192686,
+  "certified_corrected": true
+ },
+ "bin-pca512": {
+  "n": 2419,
+  "mean_deficit": 0.005376563587377212,
+  "margin": 0.01,
+  "hits": 1147,
+  "n_perm": 100000,
+  "p": 0.01147988520114799,
+  "certified": true,
+  "run_dir": "20260903-122459_nemotron-colembed-v2-8b_vidore_v3_image_r1_all_s0_bin-pca512_pcacurve",
+  "ndcg10": 0.6295416100740916,
+  "bytes_page": 48807.3766881363,
+  "kb_page": 47.6634537970081,
+  "ratio": 63.99999778638537,
+  "certified_corrected": true
+ }
+}
