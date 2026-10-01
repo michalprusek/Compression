@@ -195,9 +195,7 @@ visual late-interaction checkpoints cause, and whether removing a head undoes it
 % Verbatim in both NVIDIA papers (arXiv:2507.05513, Retrieval Architecture Comparison; arXiv:
 % 2602.03992, Ablation on Embedding-size Reduction), checked against the full text 2026-09-30.
 
-\textbf{What we find.}\footnote{Code, a log of every run, pre-registration
-files, the \battN{}-test family with per-query scores, table scripts and a statistical supplement\ifartifact{} are at \url{\artifacturl}.\else{} will be released
-upon publication.\fi{} Claims resting on them are marked (artifact) and (supplement).}
+\textbf{What we find.}\footnote{Code, run logs, pre-registration files, per-query scores for the \battN{} tests, table scripts and a statistical supplement\ifartifact{} are at \url{\artifacturl}\else{} will be released upon publication\fi; claims resting on them are marked (artifact) and (supplement).}
 Every test here is a non-inferiority certificate~\cite{sakai2025equiv,schuirmann1987tost}
 (\cref{sec:setup}): a \emph{recipe}, one compression method applied to one checkpoint, counts as
 \emph{certified} only when a one-sided test shows its mean nDCG@10 loss is below a margin
@@ -211,8 +209,7 @@ ViDoRe~\cite{vidore3} at 19k pages.
 % \probeNarrowVidLo..\probeNarrowSlHi is the all-corpus range only because the minimum is on ViDoRe
 % (Tomoro-4B) and the maximum on slides (ColSmol); re-check both if tables/probe.tex is regenerated.
 
-We keep apart \emph{residual compressibility}, how much further a checkpoint's own
-index can shrink (what a compression ratio measures), and \emph{storage efficiency}, the bytes per
+We keep apart \emph{residual compressibility}, how much further a checkpoint's own index can shrink, and \emph{storage efficiency}, the bytes per
 page at a given quality. The projected checkpoints certify less further compression, yet end at a
 fraction of the head-less checkpoints' bytes (\cref{sec:practical}). The first matters when the
 checkpoint is fixed (by quality, licence, or a collection already encoded with it) and to a
@@ -232,8 +229,7 @@ provider deciding whether to ship a head; the second matters when choosing a che
 
 \textbf{One claim, tested where it could fail.} The gap between head-less and projected checkpoints
 could instead come from the backbone, the vendor, the width, the compression methods or the
-corpus. Pairs sharing a backbone rule out the backbone. Two interventions whose outcomes we
-pre-registered, cutting a head-less checkpoint to 128 dimensions and removing the heads of
+corpus. Pairs sharing a backbone rule out the backbone. Two pre-registered interventions, cutting a head-less checkpoint to 128 dimensions and removing the heads of
 projected ones, rule out the vendor. Width cannot be separated from the head, because in released
 checkpoints the head is what narrows the vector (\cref{sec:checkpoint}). Stronger methods test
 whether the limit lies only in the standard ones (\cref{sec:practical}), and the same binarization
@@ -299,8 +295,7 @@ ratios~\cite{prunemerge2026,anymodality2026compression,hpccolpali2025} but neith
 nor test \emph{non-inferiority}, that is, show that the loss stays below a margin fixed in advance.
 Rotated scalar quantizers~\cite{gao2024rabitq,gao2025extrabitq,turboquant2025} serve vector
 databases~\cite{weaviaterq2026} to pick candidates that full-precision vectors then rescore; here
-the compressed codes are scored directly. Two findings from self-supervised vision point our way,
-though neither was tested on a retrieval index: the representation before a projection head
+the compressed codes are scored directly. Two findings from self-supervised vision point our way, neither tested on a retrieval index: the representation before a projection head
 classifies better than the one after it~\cite{chen2020simclr}, and wider representations binarize
 nearly losslessly~\cite{bordes2023expand}.
 
@@ -397,12 +392,7 @@ test~\cite{schuirmann1987tost,wellek2010equivalence,sakai2025equiv}. Let $d_q$ b
 nDCG@10 loss from compression, positive when compression hurts. A recipe is \emph{certified} only
 if the data show its mean loss is below a margin $\delta=0.01$ (one nDCG point): we reject
 $H_0:\ \mathbb{E}[d_q]\ge\delta$ only when the observed mean is so far below $\delta$ that a true
-loss of $\delta$ would rarely produce it. We fixed the margin in advance. One point is small beside
-the spread of native quality across checkpoints (\cref{tab:storage}), but larger than the
-0.3--1.2-point gaps between some of them, so a certified recipe can flip the order of two close
-checkpoints. Another margin would change how many recipes certify, not the head-less/projected
-split, which needs no margin: head-less checkpoints lose at most 0.004, projected ones at least
-0.007 (\cref{tab:probe}). To compute $p$ we subtract $\delta$ from every query's loss, flip the
+loss of $\delta$ would rarely produce it. To compute $p$ we subtract $\delta$ from every query's loss, flip the
 signs at random $\battNperm{}$ times, and take the share of flipped means at least as low as
 ours~\cite{smucker2007significance}. The test is exact only for losses symmetric about
 zero~\cite{ernst2004permutation,good2005permutation}, which per-query nDCG differences are not.
@@ -480,16 +470,14 @@ the corrected criterion (\cref{tab:models,tab:probe}).
 Negative loss denotes an improvement. Failure to certify does not
 establish that the loss exceeds the margin: for both Tomoro
 checkpoints, the corrected tests establish neither a loss below
-the margin nor a loss above it. Tomoro-4B passes the non-inferiority
-test only without correction.
+the margin nor a loss above it. Tomoro-4B passes only without correction.
 
 \textbf{Comparisons within backbone families.}
 The separation also appears among checkpoints sharing a backbone.
 ColEmbed and Tomoro-8B both use Qwen3-VL, but only Tomoro-8B adds
 a 320-dimensional projection head. Binarization gives ColEmbed
 a loss of $-0.001$, which is certified after correction, whereas
-Tomoro-8B loses \tsEightBin{} and is not certified. Its largest
-certified reduction among the tested recipes is
+Tomoro-8B loses \tsEightBin{} and is not certified. Its largest certified reduction is
 $\tsEightHead\times$ (\cref{tab:storage}).
 The 4B comparison between head-less 4b-v2 and projected Tomoro-4B
 shows the same direction of difference.
@@ -502,8 +490,7 @@ come from different vendors and are not otherwise controlled.
 
 \textbf{Association and its limitations.}
 On each corpus, the three head-less checkpoints have lower
-binarization losses than every projected checkpoint evaluated.
-This consistent ordering concerns relative compression tolerance;
+binarization losses than every projected checkpoint. This ordering concerns relative compression tolerance;
 the non-inferiority tests separately assess whether each checkpoint's
 mean loss is below $\delta$.
 The ordering alone does not isolate the effect of a projection head,
@@ -534,8 +521,7 @@ vectors, whose zero-valued coordinates no longer retain their
 original sign. This overstates binarization loss at narrow widths:
 the cached 128-dimensional ColEmbed prefix loses 0.078, compared
 with 0.047 for the separately constructed ColEmbed-d128.
-The series therefore support the overall trend, but their numerical
-losses should be distinguished from those of ColEmbed-d128.
+The series therefore support the overall trend, but their losses are not comparable with ColEmbed-d128's.
 
 \textbf{Removing the head.} The converse test removes a head. For ColModernVBERT, ColPali and
 ColSmol, three backbone families, we re-embedded queries and pages while storing the hidden state
@@ -572,8 +558,7 @@ controls pre-registered, artifact). At fixed width, which directions survive dec
 \section{Storage–Quality Trade-offs}\label{sec:practical}
 
 \Cref{sec:checkpoint} found that a head spends much of the budget before any codec runs. This
-section asks whether a stronger codec wins it back, and how many bytes per page each final index
-takes.
+section asks whether a stronger codec wins it back, and what each final index costs per page.
 
 \textbf{Do stronger codecs close the gap?}
 To check whether the observed separation depends on the compression
@@ -612,7 +597,7 @@ pick a checkpoint. Of the head-less three, only ColEmbed's binarized index (\sto
 the frontier. NemoRet's and 4b-v2's are larger and worse than Tomoro-8B's bin+8 index
 (\storTsEightKB\,KB, \parTsHeadNdcg{}), which even beats ColNomic's \emph{uncompressed} index
 (\parCnFullNdcg{} at \parCnFullKB\,KB). A dense bi-encoder,
-Qwen3-VL-Embedding-8B~\cite{qwen3vlembed}, scores \denseWide{} with one 8-KB vector per page. That
+Qwen3-VL-Embedding-8B~\cite{qwen3vlembed}, scores \denseWide{} at 8 KB per page. That
 matches or beats the certified indexes of four projected checkpoints (ColQwen, ColPali,
 ColModernVBERT, ColSmol) with 6--13$\times$ fewer bytes.
 
@@ -621,7 +606,7 @@ fewer than the 128 of a 128-dimensional int8 vector whenever $d<1{,}024$. Agains
 index, the bypassed binary index takes 75\% of the bytes and scores \headlessCmvbGain{} higher for
 ColModernVBERT, and \headlessCsPct\% of the bytes and \headlessCsGain{} higher for ColSmol.
 ColPali's scores \headlessCpGain{} higher at twice the bytes. Each gain is significant in a
-one-sided superiority test ($p\le2\times10^{-5}$, outside the family). Two limits apply. This beats
+one-sided superiority test ($p\le2\times10^{-5}$, outside the family). This beats
 the shipped heads, not learned compression in general. And the bypass is not strictly better: the
 certified projected index is smaller still, 40--50\% of the bypassed bytes on ColModernVBERT and
 ColSmol (19\% on ColPali), at lower quality.
@@ -682,7 +667,7 @@ ViDoRe; 4b-v2 certifies only nominally on MMDocIR and slides. A projected checkp
 \storNarrowRatioLo--\storNarrowRatioHi$\times$ further, and only with EigQ, ResQ or bin+$h$, not
 with pooling, PCA or PQ. Re-embedding it without the head and binarizing is worth a trial
 (\cref{sec:practical}). Then compare candidates by quality at their final bytes per page
-(\cref{tab:storage}), with the 8-KB dense index as the baseline to beat. Always certify the choice
+(\cref{tab:storage}), against the 8-KB dense index. Always certify the choice
 on the target corpus, because our predictions of where tolerance ends failed. The rest are
 heuristics from our settings: re-certify after moving to a new corpus or growing tenfold, first
 for pooling and for any recipe that lost more than \bufferB{}. \textbf{For the provider}, a head
@@ -711,7 +696,7 @@ the other three we made by bypassing the head, on ViDoRe at 19k and up to 3B par
 at 150{,}000 pages and exhaustive scoring, and claim nothing for million-document collections or
 approximate retrieval~\cite{dhulipala2024muvera,dessert2023,lemur2026}. Distractors are presumed
 irrelevant without judgment, and slide queries are machine-generated. We never retrain, so our
-comparison is with the shipped heads, not with learned projections in general.
+comparison is with the shipped heads, not with learned projections.
 
 \textbf{Conclusion.}
 A projection head narrows the stored vector and so spends compression headroom before the index is
