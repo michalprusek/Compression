@@ -9,7 +9,8 @@
   "n_perm": 100000,
   "seed": 0,
   "pca_fit": "vidore19000s0-colembed-k1641",
-  "caveat": "int8 reference not re-normalized; favours compression by up to ~0.002 on ColEmbed (audit 2026-09-30 B)"
+  "caveat": "int8 reference not re-normalized; favours compression by up to ~0.002 on ColEmbed (audit 2026-09-30 B)",
+  "per_query_exports": "runs/r1_cert/per_query_paired_pcabin/"
  },
  "bin-pca1641": {
   "n": 2419,

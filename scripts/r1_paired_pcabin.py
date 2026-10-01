@@ -7,7 +7,7 @@ NATIVE int8 full index, non-inferiority at delta = 0.01, Bonferroni over the thr
 
 Both are outside the 344-test battery. Per-query values for cells that already have an export
 are read from it; the head-bypassed states and the pcacurve cells are scored from run.parquet
-with the battery's tie-broken evaluator and exported next to the battery's files.
+with the battery's tie-broken evaluator and exported to runs/r1_cert/per_query_paired_pcabin/.
 
     PYTHONPATH=src:scripts python scripts/r1_paired_pcabin.py --exports runs/r1_cert/per_query \
         --out runs/r1_cert
@@ -117,7 +117,10 @@ def main():
     ap.add_argument("--exports", type=Path, default=Path("runs/r1_cert/per_query"))
     ap.add_argument("--out", type=Path, default=Path("runs/r1_cert"))
     a = ap.parse_args()
-    (a.out / "per_query").mkdir(parents=True, exist_ok=True)
+    # Not per_query/: r1_recert_from_export and r1_cert_robustness glob that directory as the
+    # 344-test battery, and these cells are outside it.
+    new = a.out / "per_query_paired_pcabin"
+    new.mkdir(parents=True, exist_ok=True)
 
     # ---- Family P
     rows, sources = [], {}
@@ -128,7 +131,7 @@ def main():
             dfull, fb = per_query(f"*_{model}{PRE}full")
             dbin, cb = per_query(f"*_{model}{PRE}bin")
             name = f"{model}-19k__bin"
-            write_export(a.out / "per_query" / f"{name}.csv.gz", fb, cb)
+            write_export(new / f"{name}.csv.gz", fb, cb)
             sources[key] = {"A": sa, "B": name, "B_runs": [Path(dfull).name, Path(dbin).name]}
         else:
             fb, cb = read_export(a.exports / f"{sb}.csv.gz")
@@ -178,7 +181,7 @@ def main():
         rec.update({"run_dir": Path(d).name, "ndcg10": float(np.mean(list(comp.values()))),
                     "bytes_page": bpp, "kb_page": bpp / 1024, "ratio": NATIVE_BYTES / bpp,
                     "certified_corrected": bool(rec["p"] < 0.05 / len(PCA_KS))})
-        write_export(a.out / "per_query" / f"ce-19k__bin-pca{k}-native.csv.gz", native, comp)
+        write_export(new / f"ce-19k__bin-pca{k}-native.csv.gz", native, comp)
         out_c[f"bin-pca{k}"] = rec
         print(f"bin-pca{k}: {rec['kb_page']:.1f} KB/page {rec['ratio']:.1f}x nDCG {rec['ndcg10']:.4f} "
               f"deficit {rec['mean_deficit']:+.4f} p={rec['p']:.2e} cert={rec['certified_corrected']}")

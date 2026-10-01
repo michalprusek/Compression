@@ -6,7 +6,8 @@
   "n_perm": 100000,
   "seed": 0,
   "ci": "normal approx, mean +- 1.96 SE",
-  "tie_break": "score desc, doc_id asc (bench.eval.ties)"
+  "tie_break": "score desc, doc_id asc (bench.eval.ties)",
+  "per_query_exports": "runs/r1_cert/per_query_paired_pcabin/"
  },
  "P1": {
   "n": 2419,
