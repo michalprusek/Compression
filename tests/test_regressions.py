@@ -77,6 +77,22 @@ def test_exact_tag_match_wins_over_the_fallback():
     assert ref.iloc[0]["tag_suffix"] == "lgerman"
 
 
+def test_language_x_fitsize_variant_uses_its_language_full():
+    """Audit F2: 'lfrenchfs1r0' fell back to the ENGLISH untagged full, zero-filled the
+    non-overlapping uids and recorded mean_diff = the English mean (25 ledger rows)."""
+    df = _ledger([("m", "vidore_v3", "wide19k", "s0", "lfrenchfs1r0", "eq3"),
+                  ("m", "vidore_v3", "wide19k", "s0", "lfrench", "full"),
+                  ("m", "vidore_v3", "all", "s0", "", "full")])
+    ref = find_reference_run(df, "m", "vidore_v3", "wide19k", "s0", "lfrenchfs1r0")
+    assert len(ref) == 1 and ref.iloc[0]["tag_suffix"] == "lfrench"
+
+
+def test_language_variant_without_its_full_is_refused_not_given_english():
+    df = _ledger([("m", "vidore_v3", "wide19k", "s0", "lspanishfs1r2", "eq3"),
+                  ("m", "vidore_v3", "all", "s0", "", "full")])
+    assert find_reference_run(df, "m", "vidore_v3", "wide19k", "s0", "lspanishfs1r2").empty
+
+
 def test_none_tag_suffix_still_forms_a_family():
     """pandas groupby drops NaN keys by default, which deleted 24 dense-baseline rows AND
     suppressed the warning written to make that visible -- the family never formed."""

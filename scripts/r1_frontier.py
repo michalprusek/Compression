@@ -153,7 +153,9 @@ def _run_dict_from_parquet(path: Path) -> dict[str, dict[str, float]]:
     run: dict[str, dict[str, float]] = {}
     for row in df.itertuples(index=False):
         run.setdefault(row.query_uid, {})[row.doc_id] = float(row.score)
-    return run
+    # Deterministic tie-break among duplicate pages (bench.eval.ties; audit F1).
+    from bench.eval.ties import deterministic_run
+    return deterministic_run(run)
 
 
 # The corpora this study releases results on. Everything else that may sit in a run tree --
@@ -346,12 +348,29 @@ def find_reference_run(df, model, dataset, point, seed, tag):
             cand = cand[cand["tag_suffix"] == tag]
         if not cand.empty:
             return cand
-    if has_tag and tag:                      # fit-dependent ablation -> untagged reference
+    if has_tag and tag:                      # fit-dependent ablation -> fit-free reference
+        # A language tag changes the QUERY SET, so its reference is the `full` run of that
+        # language, never the untagged English one. "lfrenchfs1r0" (a fit-size draw on the
+        # French queries) used to fall through to the English full run, zero-fill the
+        # non-overlapping uids and record mean_diff = the English mean (audit F2, 25 rows).
+        lang = _language_prefix(tag)
+        ref_tag = lang if lang else ""
         for pt in points:
-            cand = base[(base["point"] == pt) & (base["tag_suffix"] == "")]
+            cand = base[(base["point"] == pt) & (base["tag_suffix"] == ref_tag)]
             if not cand.empty:
                 return cand
     return base.iloc[0:0]
+
+
+_LANGS = ("english", "french", "german", "italian", "portuguese", "spanish")
+
+
+def _language_prefix(tag: str) -> str:
+    """'lfrenchfs1r0' -> 'lfrench'; '' for tags that do not vary the query language."""
+    for lang in _LANGS:
+        if tag.startswith(f"l{lang}"):
+            return f"l{lang}"
+    return ""
 
 
 def mark_significance(

@@ -56,19 +56,26 @@ ROWS = [  # (encoder, head, {corpus: battery cell}) in the table's order
 ]
 
 
-def max_hits(alpha, exact):
+def max_hits(alpha, exact, n_perm=N_PERM):
     """Largest flip count that still rejects at level alpha (strict p < alpha, as the battery)."""
-    k = int(np.floor(alpha * (N_PERM + 1) - 1)) if exact else int(np.floor(alpha * N_PERM))
-    while (((k + 1) / (N_PERM + 1)) if exact else max(k / N_PERM, 1 / N_PERM)) >= alpha:
+    k = int(np.floor(alpha * (n_perm + 1) - 1)) if exact else int(np.floor(alpha * n_perm))
+    while (((k + 1) / (n_perm + 1)) if exact else max(k / n_perm, 1 / n_perm)) >= alpha:
         k -= 1
     return k
 
 
+# Cells the pre-registered Monte-Carlo rule re-ran at 1e7 (runs/r1_cert/
+# PREREGISTRATION_mc_resolution.md) get their printed bounds from 1e6 flips of the same
+# independent stream, so a bound and the verdict beside it rest on comparable resolution.
+HIRES_N, HIRES_SEED = 1_000_000, 20261001
+
+
 class Flips:
-    def __init__(self, n, seed=0, chunk=10_000):
+    def __init__(self, n, seed=0, chunk=10_000, n_perm=N_PERM):
         rng = np.random.default_rng(seed)
-        self.F = np.vstack([rng.choice(np.array([-1, 1], dtype=np.int8), size=(min(chunk, N_PERM - s), n))
-                            for s in range(0, N_PERM, chunk)]).astype(np.float64)
+        dtype = np.float64 if n_perm <= N_PERM else np.float32
+        self.F = np.vstack([rng.choice(np.array([-1, 1], dtype=np.int8), size=(min(chunk, n_perm - s), n))
+                            for s in range(0, n_perm, chunk)]).astype(dtype)
 
     def hits_upper(self, dd, m):
         """Count of flips as far into the NON-inferior tail as observed, for H0: E[d] >= m."""
@@ -101,18 +108,22 @@ def main():
                        "seed": 0, "tolerance": TOL,
                        "max_hits": {f"{lv}_{'exact' if ex else 'floored'}": max_hits(a, ex)
                                     for lv, a in LEVELS.items() for ex in (True, False)}}}
+    bat_meta = json.loads(Path("runs/r1_cert/noninferiority.json").read_text()).get("_meta", {})
+    hires = set(bat_meta.get("mc_resolution", {}).get("cells", []))
     for enc, head, cells in ROWS:
         for corpus, cell in cells.items():
             dd = load_dd(f"runs/r1_cert/per_query/{cell.replace('/', '__')}.csv.gz")
-            fl = Flips(len(dd))
+            n_perm = HIRES_N if cell in hires else N_PERM
+            fl = (Flips(len(dd), seed=HIRES_SEED, chunk=50_000, n_perm=HIRES_N) if cell in hires
+                  else Flips(len(dd)))
             mean = float(dd.mean())
             lo, hi = mean - 0.06, mean + 0.06
             rec = {"encoder": enc, "head": head, "corpus": corpus, "n": len(dd),
-                   "mean_deficit": mean}
+                   "mean_deficit": mean, "bound_n_perm": n_perm}
             for lv, a in LEVELS.items():
                 for exact in (True, False):
                     tag = f"{lv}_{'exact' if exact else 'floored'}"
-                    k = max_hits(a, exact)
+                    k = max_hits(a, exact, n_perm)
                     rec[f"ub_{tag}"] = invert(lambda m: fl.hits_upper(dd, m), k, lo, hi, True)
                     rec[f"lb_{tag}"] = invert(lambda m: fl.hits_lower(dd, m), k, lo, hi, False)
             for lv in LEVELS:
