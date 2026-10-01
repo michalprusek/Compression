@@ -537,3 +537,18 @@
 \newcommand{\rpBinThreeTwenty}{0.08}
 \newcommand{\pcaBinOneTwoEight}{0.015}
 \newcommand{\pcaBinThreeTwenty}{0.006}
+
+% 2026-10-01: E1/E2, pre-registered (code repo #21; runs/r1_cert/matched_width_heads.json,
+% e2_head_vs_pca_vs_haar.json). E2 binarization-only deficits on each checkpoint's cached pre-head
+% states: head W 0.0185 / 0.0379 / 0.0253, PCA-128 0.0042 / 0.0225 / 0.0223 (ColPali /
+% ColModernVBERT / ColSmol); PCA-minus-head CIs (98.3%) below zero for ColPali and ColModernVBERT,
+% ColSmol inconclusive. E1: PCA-320 ColEmbed 0.0058, 4b-v2 0.0046; Tomoro-8B 0.0085, -4B 0.0070;
+% primary paired test inconclusive for both pairs.
+\newcommand{\eTwoCpPca}{0.004}
+\newcommand{\eTwoCpHead}{0.019}
+\newcommand{\eTwoCmvbPca}{0.023}
+\newcommand{\eTwoCmvbHead}{0.038}
+\newcommand{\eOneLo}{0.005}
+\newcommand{\eOneHi}{0.006}
+\newcommand{\eOneTomLo}{0.007}
+\newcommand{\eOneTomHi}{0.008}

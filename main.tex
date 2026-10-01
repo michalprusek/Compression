@@ -461,9 +461,10 @@ head-less checkpoints lose $-0.001$ to $+0.002$ and are certified even after cor
 projected ones lose 0.007 to 0.038, and none is certified after correction
 (\cref{tab:models,tab:probe}). The evidence counts checkpoints, not queries: if the head-less label
 fell on three of eleven checkpoints at random, it would land on the three smallest losses with
-probability $1/\tbinom{11}{3}=1/165$ on ViDoRe and slides ($1/\tbinom{8}{3}=1/56$ on MMDocIR). This
-ranking alone is not causal, because all three head-less checkpoints are NVIDIA's and the corpora
-re-test the same models. The causal evidence is the two interventions below.
+probability $1/\tbinom{11}{3}=1/165$ on ViDoRe and slides ($1/\tbinom{8}{3}=1/56$ on MMDocIR). Being
+NVIDIA's alone, the released head-less checkpoints make this ranking non-causal; the two
+interventions below supply the cause and widen the head-less side to six representations, three
+vendors and five backbones.
 
 Backbone does not explain the gap. ColEmbed and Tomoro-8B share the Qwen3-VL backbone; only
 Tomoro-8B adds a 320-dimensional head. ColEmbed is certified for $8\times$ binarization at $-0.001$.
@@ -505,16 +506,16 @@ large dimensions of these hidden states.
 often with its own backbone and vendor. Matched backbones rule out the backbone, and the
 interventions rule out the vendor, since each changes only what one checkpoint stores. That leaves
 width. At similar widths, head-less and bypassed vectors lose alike: ColEmbed reduced by PCA to
-1{,}024 or 512 dimensions loses \pcaBinKilo{} and \pcaBinHalfKilo{}, and the 768- and
-960-dimensional bypassed states lose \preCmvbPre{} and \preCsPre{}. What acts directly is width;
-the head matters because it is where released checkpoints lose width. Width is not the whole
-story. At $d=128$, ColEmbed-d128 loses 0.047, three times ColEmbed's top 128 PCA directions
-(0.015), which are fitted but not trained for retrieval. The six shipped 128-dimensional heads
-lose 0.011--0.038, ColSmol's random-initialization head among them at \preCsPar{}. A random
-orthonormal bottleneck is no stand-in for a head: on the frozen ColEmbed state it loses
-\rpBinOneTwoEight{} at $d=128$ and \rpBinThreeTwenty{} at 320, against \pcaBinOneTwoEight{} and
-\pcaBinThreeTwenty{} for PCA (pre-registered, artifact). At fixed width, which directions survive
-decides; a backbone fine-tuned through its head plausibly puts its signal where the head keeps it.
+1{,}024 or 512 dimensions loses \pcaBinKilo{} and \pcaBinHalfKilo{}, the 768- and 960-dimensional
+bypassed states \preCmvbPre{} and \preCsPre{}. The head matters because it is where released
+checkpoints lose width, but width is not the whole story. At $d=128$, ColEmbed-d128 loses 0.047,
+three times ColEmbed's top 128 PCA directions (0.015), and a random orthonormal bottleneck loses
+\rpBinOneTwoEight{} (\rpBinThreeTwenty{} at 320, against \pcaBinThreeTwenty{} for PCA). Nor is
+training what spends the budget: on the very states each head reads, PCA-128 binarizes better than
+the shipped head on ColPali (\eTwoCpPca{} vs \eTwoCpHead{}) and ColModernVBERT (\eTwoCmvbPca{} vs
+\eTwoCmvbHead{}), and alike on ColSmol, whose head is its random initialization; on the Qwen3-VL
+backbones PCA-320 loses \eOneLo--\eOneHi{}, Tomoro's trained heads \eOneTomLo--\eOneTomHi{} (n.s.;
+controls pre-registered, artifact). At fixed width, which directions survive decides, trained or not.
 % 2026-09-30: the old text said "no trained head was compared with an untrained bottleneck of
 % equal width", while the PCA-128 cell (0.0147, pcacurve rows, pca128 minus bin-pca128) is exactly
 % an untrained 128-d bottleneck -- on another backbone than the 128-d heads, hence "same-backbone"
@@ -653,9 +654,9 @@ the mean direction before binarizing.
 \textbf{Limitations.}
 Past 40k pages the 92-query sweep covers only ColNomic. It uses English queries, and its
 distractors switch to MMDocIR and government documents as it grows; ColNomic's EigQ-3 deficit stays
-below \langWorst{} on ViDoRe's translated queries (artifact). All three native head-less
-checkpoints are NVIDIA's, the only vendor we know that ships head-less ones; the bypasses add other
-backbone families, but ran on ViDoRe at 19k only, on checkpoints of at most 3B parameters. We stop
+below \langWorst{} on ViDoRe's translated queries (artifact). Our head-less
+representations span six checkpoints, three vendors and five backbones; only NVIDIA ships them,
+the other three we made by bypassing the head, on ViDoRe at 19k and up to 3B parameters. We stop
 at 150{,}000 pages and exhaustive scoring, and claim nothing for million-document collections or
 approximate retrieval~\cite{dhulipala2024muvera,dessert2023,lemur2026}. Distractors are presumed
 irrelevant without judgment, and slide queries are machine-generated. We never retrain, so our
