@@ -1,0 +1,230 @@
+{
+ "_meta": {
+  "prereg": "runs/r1_cert/PREREGISTRATION_defres.md",
+  "delta": 0.01,
+  "B": 100000,
+  "p_estimator": "(hits+1)/(B+1)",
+  "outside_battery": true
+ },
+ "ColNomic 7B": {
+  "raised": {
+   "model": "colnomic-multimodal-7b",
+   "pages": 19252,
+   "patches_per_page": 2269.7291709952215,
+   "kb_per_page": 283.7161463744027,
+   "native_ndcg10": 0.6106891112306773,
+   "bin": {
+    "n": 2419,
+    "deficit": 0.011279350981133281,
+    "p_noninferior": 0.7322426775732243,
+    "p_inferior": 0.26776732232677675,
+    "certified_nominal": false,
+    "inferior_nominal": false,
+    "run_full": "20260715-100828_colnomic-multimodal-7b_vidore_v3_image_r1_all_s0_full",
+    "run": "20260715-100828_colnomic-multimodal-7b_vidore_v3_image_r1_all_s0_bin"
+   },
+   "pool50": {
+    "n": 2419,
+    "deficit": 0.0041741474157591186,
+    "p_noninferior": 4.999950000499995e-05,
+    "p_inferior": 0.999960000399996,
+    "certified_nominal": true,
+    "inferior_nominal": false,
+    "run_full": "20260715-100828_colnomic-multimodal-7b_vidore_v3_image_r1_all_s0_full",
+    "run": "20260715-100828_colnomic-multimodal-7b_vidore_v3_image_r1_all_s0_pool50"
+   },
+   "eq3": {
+    "n": 2419,
+    "deficit": 0.0009443907798563782,
+    "p_noninferior": 9.99990000099999e-06,
+    "p_inferior": 1.0,
+    "certified_nominal": true,
+    "inferior_nominal": false,
+    "run_full": "20260715-100828_colnomic-multimodal-7b_vidore_v3_image_r1_all_s0_full",
+    "run": "20260718-003124_colnomic-multimodal-7b_vidore_v3_image_r1_wide19k_s0_eq3"
+   }
+  },
+  "default": {
+   "model": "colnomic-multimodal-7b-defres",
+   "pages": 19252,
+   "patches_per_page": 751.7135881986287,
+   "kb_per_page": 93.96419852482859,
+   "native_ndcg10": 0.5959732339482626,
+   "bin": {
+    "n": 2419,
+    "deficit": 0.022132730995333433,
+    "p_noninferior": 1.0,
+    "p_inferior": 9.99990000099999e-06,
+    "certified_nominal": false,
+    "inferior_nominal": true,
+    "run_full": "20261001-133929_colnomic-multimodal-7b-defres_vidore_v3_image_r1_all_s0_full",
+    "run": "20261001-133929_colnomic-multimodal-7b-defres_vidore_v3_image_r1_all_s0_bin"
+   },
+   "pool50": {
+    "n": 2419,
+    "deficit": 0.00641426557648591,
+    "p_noninferior": 0.02101978980210198,
+    "p_inferior": 0.978990210097899,
+    "certified_nominal": true,
+    "inferior_nominal": false,
+    "run_full": "20261001-133929_colnomic-multimodal-7b-defres_vidore_v3_image_r1_all_s0_full",
+    "run": "20261001-133929_colnomic-multimodal-7b-defres_vidore_v3_image_r1_all_s0_pool50"
+   },
+   "eq3": {
+    "n": 2419,
+    "deficit": 0.0011933546960424739,
+    "p_noninferior": 9.99990000099999e-06,
+    "p_inferior": 1.0,
+    "certified_nominal": true,
+    "inferior_nominal": false,
+    "run_full": "20261001-133929_colnomic-multimodal-7b-defres_vidore_v3_image_r1_all_s0_full",
+    "run": "20261001-135151_colnomic-multimodal-7b-defres_vidore_v3_image_r1_all_s0_eq3"
+   }
+  },
+  "prediction_holds": true
+ },
+ "ColNomic 3B": {
+  "raised": {
+   "model": "colnomic-multimodal-3b",
+   "pages": 19252,
+   "patches_per_page": 2270.180760440474,
+   "kb_per_page": 283.77259505505924,
+   "native_ndcg10": 0.5992047010178339,
+   "bin": {
+    "n": 2419,
+    "deficit": 0.01602966086769464,
+    "p_noninferior": 0.993330066699333,
+    "p_inferior": 0.006679933200667993,
+    "certified_nominal": false,
+    "inferior_nominal": true,
+    "run_full": "20260906-131743_colnomic-multimodal-3b_vidore_v3_image_r1_all_s0_full",
+    "run": "20260906-131743_colnomic-multimodal-3b_vidore_v3_image_r1_all_s0_bin"
+   },
+   "pool50": {
+    "n": 2419,
+    "deficit": 0.00440984487177453,
+    "p_noninferior": 0.00021999780002199978,
+    "p_inferior": 0.999790002099979,
+    "certified_nominal": true,
+    "inferior_nominal": false,
+    "run_full": "20260906-131743_colnomic-multimodal-3b_vidore_v3_image_r1_all_s0_full",
+    "run": "20260906-131743_colnomic-multimodal-3b_vidore_v3_image_r1_all_s0_pool50"
+   },
+   "eq3": {
+    "n": 2419,
+    "deficit": -0.0002997161035154339,
+    "p_noninferior": 9.99990000099999e-06,
+    "p_inferior": 1.0,
+    "certified_nominal": true,
+    "inferior_nominal": false,
+    "run_full": "20260906-131743_colnomic-multimodal-3b_vidore_v3_image_r1_all_s0_full",
+    "run": "20260906-135154_colnomic-multimodal-3b_vidore_v3_image_r1_all_s0_eq3"
+   }
+  },
+  "default": {
+   "model": "colnomic-multimodal-3b-defres",
+   "pages": 19252,
+   "patches_per_page": 1253.7658425098691,
+   "kb_per_page": 156.72073031373364,
+   "native_ndcg10": 0.5957396823374101,
+   "bin": {
+    "n": 2419,
+    "deficit": 0.015053711570916733,
+    "p_noninferior": 0.982960170398296,
+    "p_inferior": 0.017049829501704982,
+    "certified_nominal": false,
+    "inferior_nominal": true,
+    "run_full": "20261001-091505_colnomic-multimodal-3b-defres_vidore_v3_image_r1_all_s0_full",
+    "run": "20261001-091505_colnomic-multimodal-3b-defres_vidore_v3_image_r1_all_s0_bin"
+   },
+   "pool50": {
+    "n": 2419,
+    "deficit": 0.006577505554025004,
+    "p_noninferior": 0.016689833101668983,
+    "p_inferior": 0.983320166798332,
+    "certified_nominal": true,
+    "inferior_nominal": false,
+    "run_full": "20261001-091505_colnomic-multimodal-3b-defres_vidore_v3_image_r1_all_s0_full",
+    "run": "20261001-091505_colnomic-multimodal-3b-defres_vidore_v3_image_r1_all_s0_pool50"
+   },
+   "eq3": {
+    "n": 2419,
+    "deficit": 0.0022854678563424178,
+    "p_noninferior": 9.99990000099999e-06,
+    "p_inferior": 1.0,
+    "certified_nominal": true,
+    "inferior_nominal": false,
+    "run_full": "20261001-091505_colnomic-multimodal-3b-defres_vidore_v3_image_r1_all_s0_full",
+    "run": "20261001-092840_colnomic-multimodal-3b-defres_vidore_v3_image_r1_all_s0_eq3"
+   }
+  },
+  "prediction_holds": true
+ },
+ "ColQwen": {
+  "raised": {
+   "model": "colqwen25-3b",
+   "pages": 19252,
+   "patches_per_page": 2270.180760440474,
+   "kb_per_page": 283.77259505505924,
+   "native_ndcg10": 0.5905955212783245,
+   "bin": {
+    "n": 2419,
+    "deficit": 0.01938599548234217,
+    "p_noninferior": 0.999970000299997,
+    "p_inferior": 3.999960000399996e-05,
+    "certified_nominal": false,
+    "inferior_nominal": true,
+    "run_full": "20260726-050535_colqwen25-3b_vidore_v3_image_r1_wide19k_s0_full",
+    "run": "20260726-050535_colqwen25-3b_vidore_v3_image_r1_wide19k_s0_bin"
+   },
+   "eq3": {
+    "n": 2419,
+    "deficit": 0.0010383111364167558,
+    "p_noninferior": 9.99990000099999e-06,
+    "p_inferior": 1.0,
+    "certified_nominal": true,
+    "inferior_nominal": false,
+    "run_full": "20260726-050535_colqwen25-3b_vidore_v3_image_r1_wide19k_s0_full",
+    "run": "20260726-050535_colqwen25-3b_vidore_v3_image_r1_wide19k_s0_eq3"
+   }
+  },
+  "default": {
+   "model": "colqwen25-3b-defres",
+   "pages": 19252,
+   "patches_per_page": 751.8404321628922,
+   "kb_per_page": 93.98005402036152,
+   "native_ndcg10": 0.5651806553420125,
+   "bin": {
+    "n": 2419,
+    "deficit": 0.024190353905683314,
+    "p_noninferior": 1.0,
+    "p_inferior": 9.99990000099999e-06,
+    "certified_nominal": false,
+    "inferior_nominal": true,
+    "run_full": "20261001-110528_colqwen25-3b-defres_vidore_v3_image_r1_all_s0_full",
+    "run": "20261001-110528_colqwen25-3b-defres_vidore_v3_image_r1_all_s0_bin"
+   },
+   "pool50": {
+    "n": 2419,
+    "deficit": 0.010686577845017555,
+    "p_noninferior": 0.6475535244647553,
+    "p_inferior": 0.35245647543524566,
+    "certified_nominal": false,
+    "inferior_nominal": false,
+    "run_full": "20261001-110528_colqwen25-3b-defres_vidore_v3_image_r1_all_s0_full",
+    "run": "20261001-110528_colqwen25-3b-defres_vidore_v3_image_r1_all_s0_pool50"
+   },
+   "eq3": {
+    "n": 2419,
+    "deficit": 0.003135024932523382,
+    "p_noninferior": 9.99990000099999e-06,
+    "p_inferior": 1.0,
+    "certified_nominal": true,
+    "inferior_nominal": false,
+    "run_full": "20261001-110528_colqwen25-3b-defres_vidore_v3_image_r1_all_s0_full",
+    "run": "20261001-111648_colqwen25-3b-defres_vidore_v3_image_r1_all_s0_eq3"
+   }
+  },
+  "prediction_holds": true
+ }
+}
