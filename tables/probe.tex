@@ -9,25 +9,27 @@
 % 2026-09-30 (PR structure-cuts, item H): regenerated from runs/r1_cert/probe_three_outcome.json
 % (branch stats-phipson-smyth, scripts/r1_gen_probe_three_outcome.py): p = (hits+1)/(B+1), bounds by
 % test inversion (scripts/r1_probe_bounds.py), superscript > = inferior under correction.
+% 2026-10-01: regenerated after the deterministic tie-break and the pre-registered Monte-Carlo
+% rule (code repo #20, runs/r1_cert/PREREGISTRATION_mc_resolution.md).
 \begin{tabular}{@{}ll@{\hspace{5pt}}rrr@{\hspace{5pt}}rrr@{\hspace{5pt}}rrr@{}}
 \toprule
  & & \multicolumn{3}{c}{ViDoRe 19k, 2{,}419 q} & \multicolumn{3}{c}{MMDocIR, 1{,}658 q} & \multicolumn{3}{c@{}}{Slides, 2{,}406 q} \\
 \cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(l){9-11}
 Encoder & Head & Deficit & 95\% & adj. & Deficit & 95\% & adj. & Deficit & 95\% & adj. \\
 \midrule
-ColEmbed & none & \textbf{$-$0.001} & 0.002 & 0.005 & 0.002\textsuperscript{n} & 0.006 & 0.0100 & \textbf{0.000} & 0.003 & 0.006 \\
-NemoRet & none & \textbf{0.002} & 0.004 & 0.007 & 0.004\textsuperscript{n} & 0.007 & 0.0101 & \textbf{0.001} & 0.003 & 0.006 \\
-4b-v2 & none & \textbf{0.002} & 0.005 & 0.008 & 0.002\textsuperscript{n} & 0.006 & 0.0102 & 0.004\textsuperscript{n} & 0.007 & 0.0102 \\
+ColEmbed & none & \textbf{$-$0.001} & 0.002 & 0.005 & \textbf{0.002} & 0.006 & 0.0099 & \textbf{0.000} & 0.003 & 0.006 \\
+NemoRet & none & \textbf{0.002} & 0.004 & 0.007 & \textbf{0.003} & 0.006 & 0.009 & \textbf{0.001} & 0.003 & 0.006 \\
+4b-v2 & none & \textbf{0.002} & 0.004 & 0.007 & 0.002\textsuperscript{n} & 0.006 & 0.0102 & 0.004\textsuperscript{n} & 0.007 & 0.0101 \\
 \midrule
-Tomoro-8B & 320 & 0.008 & 0.012 & 0.015 & -- &  &  & 0.014 & 0.017 & 0.022 \\
-Tomoro-4B & 320 & 0.007\textsuperscript{n} & 0.0098 & 0.014 & -- &  &  & 0.012 & 0.016 & 0.021 \\
+Tomoro-8B & 320 & 0.008 & 0.011 & 0.015 & -- &  &  & 0.014 & 0.017 & 0.022 \\
+Tomoro-4B & 320 & 0.007\textsuperscript{n} & 0.0099 & 0.014 & -- &  &  & 0.012 & 0.016 & 0.021 \\
 ColNomic & 128 & 0.011\textsuperscript{$\dagger$} &  &  & 0.021\textsuperscript{$\dagger$} &  &  & 0.019 & 0.023 & 0.028 \\
 ColNomic-3B & 128 & 0.016 & 0.020 & 0.025 & -- &  &  & 0.036\textsuperscript{$>$} & 0.041 & 0.048 \\
 ColQwen & 128 & 0.019\textsuperscript{$>$} & 0.023 & 0.028 & 0.020 & 0.025 & 0.031 & 0.033\textsuperscript{$>$} & 0.039 & 0.046 \\
-ColPali & 128 & 0.018 & 0.022 & 0.026 & 0.025\textsuperscript{$>$} & 0.031 & 0.038 & 0.038\textsuperscript{$>$} & 0.044 & 0.051 \\
-ColModernVBERT & 128 & 0.038\textsuperscript{$>$} & 0.043 & 0.049 & 0.036\textsuperscript{$>$} & 0.043 & 0.052 & 0.047\textsuperscript{$>$} & 0.054 & 0.062 \\
+ColPali & 128 & 0.018 & 0.022 & 0.026 & 0.025\textsuperscript{$>$} & 0.030 & 0.037 & 0.038\textsuperscript{$>$} & 0.044 & 0.051 \\
+ColModernVBERT & 128 & 0.038\textsuperscript{$>$} & 0.043 & 0.049 & 0.035\textsuperscript{$>$} & 0.042 & 0.051 & 0.047\textsuperscript{$>$} & 0.054 & 0.062 \\
 ColSmol & 128 & 0.025\textsuperscript{$>$} & 0.030 & 0.035 & 0.034\textsuperscript{$\dagger$} &  &  & 0.048\textsuperscript{$>$} & 0.055 & 0.063 \\
 \midrule
-ColEmbed-d128 & prefix & 0.047\textsuperscript{$>$} & 0.052 & 0.059 & 0.062\textsuperscript{$>$} & 0.071 & 0.081 & -- &  &  \\
+ColEmbed-d128 & prefix & 0.047\textsuperscript{$>$} & 0.052 & 0.059 & 0.063\textsuperscript{$>$} & 0.071 & 0.081 & -- &  &  \\
 \bottomrule
 \end{tabular}

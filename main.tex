@@ -39,7 +39,7 @@
 % scripts/r1_cert_calibration.py). Hand-maintained here rather than in tables/numbers.tex so
 % a ledger rebuild cannot silently drop them.
 \newcommand{\robExpN}{322}     % battery cells with a shipped per-query export (344 - 22 ResQ)
-\newcommand{\robCorrDis}{three} % corrected-verdict disagreements among them; nominal has none
+\newcommand{\robCorrDis}{none} % corrected-verdict disagreements among them; nominal has none
 \newcommand{\calNatLo}{0.049}  % native-n false-certification range at alpha = 0.05
 \newcommand{\calNatHi}{0.053}
 \newcommand{\calTailX}{12}     % worst n=92 deviation factor at the corrected threshold
@@ -67,7 +67,7 @@
 % sentence uses them any more (the registration paragraph was cut to the facts, review-fixes).
 % \cluKept and the clustered bounds are approximated; the original clustered script is Matyas's.
 \newcommand{\cluKept}{73}
-\newcommand{\cluCorrN}{79}
+\newcommand{\cluCorrN}{86}
 \newcommand{\cluLost}{six}
 \newcommand{\regBefore}{192}
 \newcommand{\regAfter}{152}
@@ -251,7 +251,7 @@ therefore be stored: a page of $n_d$ patches of width $d$ at $b$ bytes per coord
 int8, $1/8$ for one bit) costs $n_d\cdot d\cdot b$ bytes. Width alone does not set size: the six
 128-dimensional checkpoints differ more than twofold in patches per page (\cref{tab:models}). We
 keep tokenizers and resolution as shipped, except that the three Qwen2.5-VL checkpoints run at
-about 1.8\,Mpx per page, as the ColQwen2.5 card recommends, tripling their patches. We compress
+about 1.8\,Mpx per page, as the ColQwen2.5 card recommends, raising their patches per page 1.8- to 3-fold. We compress
 only \emph{post hoc}: after encoding, without retraining.
 
 \textbf{The deployment setting.}
@@ -406,9 +406,9 @@ of those; the worst one the conventional test passes loses \biteWorst{} points (
 certificate bounds the mean loss, not every query's. Binarized ColEmbed on ViDoRe is certified,
 yet \tailCeHurt\% of its 2{,}419 queries lose \tailCeMean{} on average while about as many gain
 \tailCeGain{} (supplement). Conversely, a refused certificate is not evidence of harm, only that
-the data cannot bound the mean loss below the margin. Nor is a negative deficit a gain: the 20
-such cells (at most 0.0035) all have 95\% intervals containing zero, as noise predicts near zero
-loss, and for ColEmbed and 4b-v2 the int8 reference, unlike the compressed indexes, is not
+the data cannot bound the mean loss below the margin. Nor is a negative deficit a gain: of the 19
+such cells (at most 0.0035), two have a 95\% interval excluding zero, about what chance gives
+near zero loss, and none survives correction; for ColEmbed and 4b-v2 the int8 reference, unlike the compressed indexes, is not
 re-normalized, favouring compression by up to 0.002 (artifact).
 
 \textbf{Family, registration, robustness.}
@@ -416,7 +416,8 @@ Running many tests lets some certify by luck, so we correct all \battN{} tests o
 \emph{family} jointly by Bonferroni. A recipe passing $\alpha=0.05/\battN{}\approx1.45\times10^{-4}$
 is \emph{certified under correction}; one passing only $\alpha=0.05$ is \emph{nominally}
 certified. Each $p=(\text{hits}+1)/(B+1)$ over $B=\battNperm{}$ sign
-flips~\cite{phipson2010permutation}, so no $p$ falls below about $10^{-5}$. Margin and test were
+flips~\cite{phipson2010permutation}, so no $p$ falls below about $10^{-5}$; cells near the threshold are re-run with $10^7$ flips by a
+rule fixed in advance, and ties between duplicate pages are broken by document id (artifact). Margin and test were
 fixed after the sweep was first scored but before any family run. \regBefore{} tests were
 pre-registered before scoring (50 certify under correction) and \regAfter{} added after, among
 them EigQ, chosen from seventeen candidates on three checkpoints and held out on the other eight.
@@ -585,11 +586,9 @@ binarization the two never overlap (\cref{tab:probe}): no head-less checkpoint l
 checkpoints lose \probeWideMMLo--\probeWideMMHi{} and projected ones
 \probeNarrowMMLo--\probeNarrowMMHi{}; on slides, \probeWideSlLo--\probeWideSlHi{} and
 \probeNarrowSlLo--\probeNarrowSlHi. Every slide verdict was pre-registered before any slide was
-embedded (head-less certify $8\times$ under correction, projected do not), and every one came out
-as predicted. 4b-v2's now sits at the corrected threshold ($1.9\times10^{-4}$ at $10^5$ flips,
-about $1.2\times10^{-4}$ with more flips). On MMDocIR, with 1{,}658 queries, the head-less checkpoints stay nominally
-certified, but their adjusted bounds reach the margin, so at $10^5$ flips none keeps its corrected
-certificate (NemoRet's sits on the threshold). Ten recipes on released checkpoints lose even a
+embedded (head-less certify $8\times$ under correction, projected do not), and all came out
+as predicted except 4b-v2's, nominal only ($p=1.9\times10^{-4}$ at $10^7$ flips). On MMDocIR,
+ColEmbed and NemoRet certify under correction and 4b-v2 only nominally ($p=2.3\times10^{-4}$). Ten recipes on released checkpoints lose even a
 nominal certificate between ViDoRe and MMDocIR. Apart from pooling, though, every recipe certified
 at 19k with a deficit of at most \bufferB{} stays at least nominally certified on MMDocIR and at
 150k.
@@ -626,8 +625,8 @@ one-sided 95\% upper bound on the slope, times the ${\approx}3$ doublings, caps 
 
 \textbf{For the practitioner.} First check the published weights for a projection head
 (\cref{tab:models}). A head-less checkpoint's index can be binarized to an eighth of its int8
-bytes. This is certified under correction on ViDoRe and slides (4b-v2 only at the threshold), and
-nominally on MMDocIR. A projected checkpoint certified at most
+bytes. This is certified under correction on every corpus for ColEmbed and NemoRet, and for 4b-v2 on
+ViDoRe; 4b-v2 certifies only nominally on MMDocIR and slides. A projected checkpoint certified at most
 \storNarrowRatioLo--\storNarrowRatioHi$\times$ further, and only with EigQ, ResQ or bin+$h$, not
 with pooling, PCA or PQ. Re-embedding it without the head and binarizing is worth a trial
 (\cref{sec:practical}). Then compare candidates by quality at their final bytes per page
