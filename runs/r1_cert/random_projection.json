@@ -1,0 +1,182 @@
+{
+ "_meta": {
+  "prereg": "runs/r1_cert/PREREGISTRATION_random_projection.md",
+  "n_perm": 100000,
+  "family": "random-vs-PCA, k in {128,320,512}, Bonferroni 0.05/3",
+  "deficit": "binarization-only: rp minus bin-rp, per query, seed mean"
+ },
+ "reference": {
+  "prefix128": 0.047,
+  "tomoro4b_320": 0.0069,
+  "tomoro8b_320": 0.0085,
+  "shipped_128d_heads_range": [
+   0.011,
+   0.038
+  ]
+ },
+ "k128": {
+  "random_seed_mean_deficit": 0.25944523301278166,
+  "random_seed_min": 0.2307402677142327,
+  "random_seed_max": 0.2859426994689362,
+  "per_seed": {
+   "s0": {
+    "mean_deficit": 0.2859426994689362,
+    "full_ndcg": 0.5926373550778622,
+    "noninferiority": {
+     "n": 2419,
+     "mean_deficit": 0.2859426994689362,
+     "margin": 0.01,
+     "hits": 100000,
+     "n_perm": 100000,
+     "p": 1.0,
+     "certified": false
+    }
+   },
+   "s1": {
+    "mean_deficit": 0.2307402677142327,
+    "full_ndcg": 0.5885555778999909,
+    "noninferiority": {
+     "n": 2419,
+     "mean_deficit": 0.2307402677142327,
+     "margin": 0.01,
+     "hits": 100000,
+     "n_perm": 100000,
+     "p": 1.0,
+     "certified": false
+    }
+   },
+   "s2": {
+    "mean_deficit": 0.261652731855176,
+    "full_ndcg": 0.5843249307639277,
+    "noninferiority": {
+     "n": 2419,
+     "mean_deficit": 0.261652731855176,
+     "margin": 0.01,
+     "hits": 100000,
+     "n_perm": 100000,
+     "p": 1.0,
+     "certified": false
+    }
+   }
+  },
+  "pca_deficit": 0.014684866212568587,
+  "pca_source": "pcacurve",
+  "random_minus_pca": 0.2447603668002131,
+  "n": 2419,
+  "hits": 0,
+  "p": 9.99990000099999e-06,
+  "random_worse_than_pca_corrected": true,
+  "inside_shipped_head_range": false,
+  "position_vs_head_range": "above"
+ },
+ "k320": {
+  "random_seed_mean_deficit": 0.08224316929489309,
+  "random_seed_min": 0.07385809559864778,
+  "random_seed_max": 0.09339610123065221,
+  "per_seed": {
+   "s0": {
+    "mean_deficit": 0.09339610123065221,
+    "full_ndcg": 0.6192760161165445,
+    "noninferiority": {
+     "n": 2419,
+     "mean_deficit": 0.09339610123065221,
+     "margin": 0.01,
+     "hits": 100000,
+     "n_perm": 100000,
+     "p": 1.0,
+     "certified": false
+    }
+   },
+   "s1": {
+    "mean_deficit": 0.07947531105537928,
+    "full_ndcg": 0.6191198702383004,
+    "noninferiority": {
+     "n": 2419,
+     "mean_deficit": 0.07947531105537928,
+     "margin": 0.01,
+     "hits": 100000,
+     "n_perm": 100000,
+     "p": 1.0,
+     "certified": false
+    }
+   },
+   "s2": {
+    "mean_deficit": 0.07385809559864778,
+    "full_ndcg": 0.6232222962780626,
+    "noninferiority": {
+     "n": 2419,
+     "mean_deficit": 0.07385809559864778,
+     "margin": 0.01,
+     "hits": 100000,
+     "n_perm": 100000,
+     "p": 1.0,
+     "certified": false
+    }
+   }
+  },
+  "pca_deficit": 0.005844716014371054,
+  "pca_source": "rproj",
+  "random_minus_pca": 0.07639845328052204,
+  "n": 2419,
+  "hits": 0,
+  "p": 9.99990000099999e-06,
+  "random_worse_than_pca_corrected": true,
+  "inside_shipped_head_range": false,
+  "position_vs_head_range": "above"
+ },
+ "k512": {
+  "random_seed_mean_deficit": 0.049053035227720615,
+  "random_seed_min": 0.04532237844454167,
+  "random_seed_max": 0.05629124446505633,
+  "per_seed": {
+   "s0": {
+    "mean_deficit": 0.05629124446505633,
+    "full_ndcg": 0.6274901619952321,
+    "noninferiority": {
+     "n": 2419,
+     "mean_deficit": 0.05629124446505633,
+     "margin": 0.01,
+     "hits": 100000,
+     "n_perm": 100000,
+     "p": 1.0,
+     "certified": false
+    }
+   },
+   "s1": {
+    "mean_deficit": 0.04554548277356386,
+    "full_ndcg": 0.624994055770068,
+    "noninferiority": {
+     "n": 2419,
+     "mean_deficit": 0.04554548277356386,
+     "margin": 0.01,
+     "hits": 100000,
+     "n_perm": 100000,
+     "p": 1.0,
+     "certified": false
+    }
+   },
+   "s2": {
+    "mean_deficit": 0.04532237844454167,
+    "full_ndcg": 0.6269451847614964,
+    "noninferiority": {
+     "n": 2419,
+     "mean_deficit": 0.04532237844454167,
+     "margin": 0.01,
+     "hits": 100000,
+     "n_perm": 100000,
+     "p": 1.0,
+     "certified": false
+    }
+   }
+  },
+  "pca_deficit": 0.0031463759461391543,
+  "pca_source": "pcacurve",
+  "random_minus_pca": 0.04590665928158146,
+  "n": 2419,
+  "hits": 0,
+  "p": 9.99990000099999e-06,
+  "random_worse_than_pca_corrected": true,
+  "inside_shipped_head_range": false,
+  "position_vs_head_range": "above"
+ }
+}
