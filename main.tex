@@ -496,8 +496,7 @@ from \preCmvbPar{} to \preCmvbPre{} (ColModernVBERT), \preCpPar{} to \preCpPre{}
 \preCsPar{} to \preCsPre{} (ColSmol), comparable to the released head-less checkpoints. All three
 are certified at $\delta=0.01$ on 2{,}419 queries: they were tested outside the family, yet each
 $p$ clears its Bonferroni cutoff. Even uncompressed, the bypassed index scores
-\preQualLo--\preQualHi\% of the shipped index's nDCG@10, as late interaction over a frozen
-embedder's hidden states does~\cite{zhang2026smart}. The two negative deficits are nominal and in
+\preQualLo--\preQualHi\% of the shipped index's nDCG@10. The two negative deficits are nominal and in
 a direction not pre-registered; we hypothesize, untested, that a sign code neutralises a few very
 large dimensions of these hidden states.
 
@@ -510,9 +509,11 @@ width. At similar widths, head-less and bypassed vectors lose alike: ColEmbed re
 the head matters because it is where released checkpoints lose width. Width is not the whole
 story. At $d=128$, ColEmbed-d128 loses 0.047, three times ColEmbed's top 128 PCA directions
 (0.015), which are fitted but not trained for retrieval. The six shipped 128-dimensional heads
-lose 0.011--0.038, ColSmol's random-initialization head among them at \preCsPar{}. Whether a
-trained head spends more than an untrained bottleneck of equal width on the same backbone remains
-open.
+lose 0.011--0.038, ColSmol's random-initialization head among them at \preCsPar{}. A random
+orthonormal bottleneck is no stand-in for a head: on the frozen ColEmbed state it loses
+\rpBinOneTwoEight{} at $d=128$ and \rpBinThreeTwenty{} at 320, against \pcaBinOneTwoEight{} and
+\pcaBinThreeTwenty{} for PCA (pre-registered, artifact). At fixed width, which directions survive
+decides; a backbone fine-tuned through its head plausibly puts its signal where the head keeps it.
 % 2026-09-30: the old text said "no trained head was compared with an untrained bottleneck of
 % equal width", while the PCA-128 cell (0.0147, pcacurve rows, pca128 minus bin-pca128) is exactly
 % an untrained 128-d bottleneck -- on another backbone than the 128-d heads, hence "same-backbone"
