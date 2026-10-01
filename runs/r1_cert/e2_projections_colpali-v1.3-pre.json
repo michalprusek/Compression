@@ -1,0 +1,15 @@
+{
+ "model": "colpali-v1.3-pre",
+ "pre_dim": 2048,
+ "k": 128,
+ "haar_path": "/data/prusek/SUJBOT_benchmarks/data/index/_r1_fits/vidore19000s0-colpali-v1.3-pre-haar/pca.npz",
+ "head_module": "custom_text_proj",
+ "head_dtype": "torch.bfloat16",
+ "linearity_max_abs_err": 0.008722782135009766,
+ "bias_norm": 0.0,
+ "bias_abs_max": 0.0,
+ "W_frob": 10.20936393737793,
+ "W_unit_input_norm_rms": 0.2255972022412914,
+ "W_row_norm_mean": 0.22515282034873962,
+ "headW_path": "/data/prusek/SUJBOT_benchmarks/data/index/_r1_fits/vidore19000s0-colpali-v1.3-pre-headW/pca.npz"
+}

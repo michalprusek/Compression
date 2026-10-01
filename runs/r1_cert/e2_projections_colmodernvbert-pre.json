@@ -1,0 +1,15 @@
+{
+ "model": "colmodernvbert-pre",
+ "pre_dim": 768,
+ "k": 128,
+ "haar_path": "/data/prusek/SUJBOT_benchmarks/data/index/_r1_fits/vidore19000s0-colmodernvbert-pre-haar/pca.npz",
+ "head_module": "custom_text_proj",
+ "head_dtype": "torch.bfloat16",
+ "linearity_max_abs_err": 0.006979107856750488,
+ "bias_norm": 0.0,
+ "bias_abs_max": 0.0,
+ "W_frob": 6.301415920257568,
+ "W_unit_input_norm_rms": 0.22738276111478128,
+ "W_row_norm_mean": 0.226967915892601,
+ "headW_path": "/data/prusek/SUJBOT_benchmarks/data/index/_r1_fits/vidore19000s0-colmodernvbert-pre-headW/pca.npz"
+}

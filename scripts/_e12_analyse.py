@@ -1,11 +1,12 @@
 """Analyse E1 and E2 exactly as pre-registered.
 
   E1: runs/r1_cert/PREREGISTRATION_matched_width_heads.md   -> runs/r1_cert/matched_width_heads.json
-  E2: runs/r1_cert/PREREGISTRATION_head_vs_untrained_128.md -> runs/r1_cert/head_vs_untrained_128.json
+  E2: runs/r1_cert/PREREGISTRATION_head_vs_untrained_128.md -> runs/r1_cert/e2_head_vs_pca_vs_haar.json
 
 Binarization-only deficit per query, each arm against ITS OWN full-precision projected index
-(never the ledger's mean_diff, which is against the native index). Trained comparators come
-from the battery's shipped per-query exports (runs/r1_cert/per_query/<cell>__bin.csv.gz).
+(never the ledger's mean_diff, which is against the native index). Every cell, the trained
+comparators included, is re-scored here from its run dir with deterministic tie-breaking
+(score desc, doc_id asc) and Phipson-Smyth p = (hits+1)/(n_perm+1).
 
     PYTHONPATH=src:scripts .venv/bin/python scripts/_e12_analyse.py [--e1] [--e2]
 """
@@ -17,12 +18,59 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from r1_cert_tests import noninferiority, per_query
+import glob
+import os
+
+from ranx import Qrels, Run, evaluate
 
 B_BOOT = 100_000
 N_PERM = 100_000
 EQ_BAND = 0.005
 PQ_DIR = Path("runs/r1_cert/per_query")
+
+
+def tie_break(run: dict) -> dict:
+    """Deterministic order among tied scores: score descending, then doc_id ascending; scores
+    replaced by strictly decreasing ranks so no downstream (unstable) sort can reorder ties.
+    Byte-identical duplicate pages get bit-identical scores, and an arbitrary order among them
+    is paired noise between a full and a compressed run. Rank metrics depend only on order."""
+    out = {}
+    for q, docs in run.items():
+        items = sorted(docs.items(), key=lambda kv: (-float(kv[1]), str(kv[0])))
+        out[q] = {str(d): float(len(items) - i) for i, (d, _) in enumerate(items)}
+    return out
+
+
+def per_query(pattern: str):
+    """(run_dir, {query_uid: nDCG@10}) for exactly one configuration, tie-aware."""
+    hits = sorted(glob.glob(f"runs/{pattern}"))
+    assert hits, pattern
+    configs = {os.path.basename(h).split("_", 1)[1] for h in hits}
+    assert len(configs) == 1, f"{pattern!r} matched {sorted(configs)}"
+    d = hits[-1]
+    df = pd.read_parquet(f"{d}/run.parquet")
+    qrels = json.load(open(f"{d}/qrels.json"))
+    rd = {str(q): dict(zip(g.doc_id.astype(str), g.score)) for q, g in df.groupby("query_uid")}
+    rd = tie_break(rd)
+    q = Qrels({k: {dk: int(dv) for dk, dv in v.items()} for k, v in qrels.items()})
+    return d, dict(zip(list(rd.keys()), evaluate(q, Run(rd), "ndcg@10", return_mean=False)))
+
+
+def noninferiority(full: dict, comp: dict, margin: float = 0.01, n_perm: int = 100_000,
+                   seed: int = 0) -> dict:
+    """The paper's test (shift by the margin, sign-flip), p = (hits+1)/(n_perm+1)."""
+    uids = sorted(set(full) & set(comp))
+    assert len(uids) >= 30
+    dd = np.array([full[u] - comp[u] for u in uids])
+    sh = dd - margin
+    rng = np.random.default_rng(seed)
+    hits = 0
+    for i in range(0, n_perm, 10_000):
+        flips = rng.choice([-1, 1], size=(min(10_000, n_perm - i), len(dd)))
+        hits += int(((flips * np.abs(sh)).mean(axis=1) <= sh.mean()).sum())
+    p = (hits + 1) / (n_perm + 1)
+    return {"n": len(uids), "mean_deficit": float(dd.mean()), "margin": margin, "hits": hits,
+            "p": p, "p_estimator": "(hits+1)/(n_perm+1)"}
 
 
 def export(cell: str, method: str, full: dict, comp: dict) -> str:
@@ -35,10 +83,11 @@ def export(cell: str, method: str, full: dict, comp: dict) -> str:
     return str(p)
 
 
-def shipped_deficit(cell: str) -> dict:
-    d = pd.read_csv(PQ_DIR / f"{cell}__bin.csv.gz")
-    return dict(zip(d.query_uid.astype(str), d.ndcg10_full - d.ndcg10_compressed)), \
-        float(d.ndcg10_full.mean())
+def shipped_deficit(model: str) -> tuple:
+    """Trained comparator, recomputed tie-aware from the shipped checkpoint's own run dirs."""
+    _, f = per_query(f"*_{model}_vidore_v3_image_r1_all_s0_full")
+    _, b = per_query(f"*_{model}_vidore_v3_image_r1_all_s0_bin")
+    return {u: f[u] - b[u] for u in set(f) & set(b)}, float(np.mean(list(f.values())))
 
 
 def paired_ci(a: dict, b: dict, alpha: float, seed: int = 0) -> dict:
@@ -65,10 +114,7 @@ def paired_ci(a: dict, b: dict, alpha: float, seed: int = 0) -> dict:
 
 
 def ni(full: dict, comp: dict) -> dict:
-    r = noninferiority(full, comp, margin=0.01, n_perm=N_PERM, seed=0)
-    c = round(r["p"] * N_PERM) if r["p"] > 1.0 / N_PERM else 0
-    r["p_plus1"] = (c + 1) / (N_PERM + 1)
-    return r
+    return noninferiority(full, comp, margin=0.01, n_perm=N_PERM, seed=0)
 
 
 def cell_pair(model: str, method: str, suffix: str):
@@ -78,8 +124,8 @@ def cell_pair(model: str, method: str, suffix: str):
 
 
 def e1():
-    pairs = [("nemotron-colembed-v2-8b", "ce", "ts8-19k", "Tomoro-8B"),
-             ("nemotron-colembed-v2-4b", "c4b", "ts4-19k", "Tomoro-4B")]
+    pairs = [("nemotron-colembed-v2-8b", "ce", "tomoro-colqwen3-8b", "Tomoro-8B"),
+             ("nemotron-colembed-v2-4b", "c4b", "tomoro-colqwen3-4b", "Tomoro-4B")]
     out = {"prereg": "runs/r1_cert/PREREGISTRATION_matched_width_heads.md", "cells": {},
            "primary": {}, "secondary": {}}
     for model, short, tcell, tname in pairs:
@@ -96,20 +142,20 @@ def e1():
             out["secondary"][key] = ni(f, b)
             if k == 320:
                 r = paired_ci(d, head_d, alpha=0.05 / 2)
-                r.update({"untrained": key, "trained": f"{tcell}/bin ({tname})",
+                r.update({"untrained": key, "trained": f"{tcell} full vs bin ({tname})",
                           "trained_deficit": float(np.mean(list(head_d.values())))})
                 out["primary"][f"{short}-pca320_vs_{tname}"] = r
     thr = 0.05 / len(out["secondary"])
     for r in out["secondary"].values():
-        r["certified_family"] = bool(r["p_plus1"] <= thr)
+        r["certified_family"] = bool(r["p"] <= thr)
     out["secondary_threshold"] = thr
     Path("runs/r1_cert/matched_width_heads.json").write_text(json.dumps(out, indent=1))
     return out
 
 
 def e2():
-    models = [("colmodernvbert-pre", "cmvb-19k"), ("colsmol-500m-pre", "cs-19k"),
-              ("colpali-v1.3-pre", "colpali19k")]
+    models = [("colmodernvbert-pre", "colmodernvbert"), ("colsmol-500m-pre", "colsmol-500m"),
+              ("colpali-v1.3-pre", "colpali-v1.3")]
     out = {"prereg": "runs/r1_cert/PREREGISTRATION_head_vs_untrained_128.md", "cells": {},
            "hook_validation": {}, "primary": {}, "secondary_delta": {}, "secondary_ni": {}}
     for model, hcell in models:
@@ -141,9 +187,9 @@ def e2():
                 arms[arm], head_d, alpha=0.05 / 6)
     thr = 0.05 / len(out["secondary_ni"])
     for r in out["secondary_ni"].values():
-        r["certified_family"] = bool(r["p_plus1"] <= thr)
+        r["certified_family"] = bool(r["p"] <= thr)
     out["secondary_ni_threshold"] = thr
-    Path("runs/r1_cert/head_vs_untrained_128.json").write_text(json.dumps(out, indent=1))
+    Path("runs/r1_cert/e2_head_vs_pca_vs_haar.json").write_text(json.dumps(out, indent=1))
     return out
 
 
