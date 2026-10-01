@@ -1,0 +1,18 @@
+# colqwen25-3b-defres (2026-10-01): identical to colqwen25-3b.yaml except processor_max_pixels is REMOVED, so the
+# processor runs at its shipped default (longest_edge 602,112 px, ~740 visual tokens) instead of
+# 1,806,336 px. Closes audit C's resolution confound (PREREGISTRATION_defres.md).
+# vidore/colqwen2.5-v0.2 — 3B, native 128-d multi-vectors (non-commercial adapter license;
+# research benchmark arm only). Canonical colpali load via the colnomic adapter.
+name: colqwen25-3b-defres
+adapter: colnomic
+hf_id: vidore/colqwen2.5-v0.2
+scoring: maxsim
+dtype: bfloat16
+attn_implementation: sdpa
+batch_size_text: 16
+batch_size_image: 4
+max_pixels: null
+extra:
+  chunk_size: 64
+  score_query_batch: 8
+  cache_multivector: true
