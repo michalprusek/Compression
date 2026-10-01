@@ -112,6 +112,35 @@ families:
       - 0.5
       pca: 256
       m: 64
+  # E1 (2026-09-30, runs/r1_cert/PREREGISTRATION_matched_width_heads.md): an UNTRAINED 320-d
+  # bottleneck (uncentered PCA) on the head-less ColEmbed and 4b-v2, to compare with the TRAINED
+  # 320-d heads of Tomoro-8B/4B on the same backbone families. Selected only via --family mw320
+  # with --tag-suffix mwidth, so no normal grid run or ledger count changes.
+  'mw320':
+    fde: []
+    fde_rescore: []
+    pca_dims: [320, 256, 128]
+    pq: []
+    binary:
+    - pca: 320
+    - pca: 256
+    - pca: 128
+    binary_query_also: []
+    pools: []
+    stacks: []
+  # E2 (2026-09-30, runs/r1_cert/PREREGISTRATION_head_vs_untrained_128.md): 128-d projections
+  # of the cached PRE-HEAD states (768/960/2,048-d) -- the published head W, PCA-128, Haar-128 --
+  # each via its own --fit-tag and --tag-suffix. Selected only via --family pre128.
+  'pre128':
+    fde: []
+    fde_rescore: []
+    pca_dims: [128]
+    pq: []
+    binary:
+    - pca: 128
+    binary_query_also: []
+    pools: []
+    stacks: []
   # PCA-CURVE ONLY (item F). Not reachable by native-dim dispatch: r1_grid picks a family from
   # the cached width, which for ColEmbed is '4096'. This one is selected explicitly with
   # --family 4096f, so adding dims here cannot change what a normal ColEmbed grid run expands

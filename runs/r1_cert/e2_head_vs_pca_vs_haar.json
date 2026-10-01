@@ -1,0 +1,323 @@
+{
+ "prereg": "runs/r1_cert/PREREGISTRATION_head_vs_untrained_128.md",
+ "cells": {
+  "colmodernvbert-pre/headW": {
+   "run_full": "runs/20260930-134637_colmodernvbert-pre_vidore_v3_image_r1_all_s0_pca128_e2headW",
+   "run_bin": "runs/20260930-134637_colmodernvbert-pre_vidore_v3_image_r1_all_s0_bin-pca128_e2headW",
+   "ndcg_proj": 0.42641366798209496,
+   "ndcg_bin_proj": 0.3884961985365236,
+   "bin_only_deficit": 0.03791746944557136,
+   "export": "runs/r1_cert/per_query/e2-colmodernvbert-pre-headW__bin-pca128.csv.gz"
+  },
+  "colmodernvbert-pre/pca": {
+   "run_full": "runs/20260930-141050_colmodernvbert-pre_vidore_v3_image_r1_all_s0_pca128_e2pca",
+   "run_bin": "runs/20260930-141050_colmodernvbert-pre_vidore_v3_image_r1_all_s0_bin-pca128_e2pca",
+   "ndcg_proj": 0.4399471459026632,
+   "ndcg_bin_proj": 0.41745235635078376,
+   "bin_only_deficit": 0.02249478955187954,
+   "export": "runs/r1_cert/per_query/e2-colmodernvbert-pre-pca__bin-pca128.csv.gz"
+  },
+  "colmodernvbert-pre/haar": {
+   "run_full": "runs/20260930-143602_colmodernvbert-pre_vidore_v3_image_r1_all_s0_pca128_e2haar",
+   "run_bin": "runs/20260930-143602_colmodernvbert-pre_vidore_v3_image_r1_all_s0_bin-pca128_e2haar",
+   "ndcg_proj": 0.40947285267120825,
+   "ndcg_bin_proj": 0.3280278009574904,
+   "bin_only_deficit": 0.08144505171371787,
+   "export": "runs/r1_cert/per_query/e2-colmodernvbert-pre-haar__bin-pca128.csv.gz"
+  },
+  "colsmol-500m-pre/headW": {
+   "run_full": "runs/20260930-150359_colsmol-500m-pre_vidore_v3_image_r1_all_s0_pca128_e2headW",
+   "run_bin": "runs/20260930-150359_colsmol-500m-pre_vidore_v3_image_r1_all_s0_bin-pca128_e2headW",
+   "ndcg_proj": 0.4642228388445231,
+   "ndcg_bin_proj": 0.4388779257910171,
+   "bin_only_deficit": 0.025344913053506137,
+   "export": "runs/r1_cert/per_query/e2-colsmol-500m-pre-headW__bin-pca128.csv.gz"
+  },
+  "colsmol-500m-pre/pca": {
+   "run_full": "runs/20260930-152756_colsmol-500m-pre_vidore_v3_image_r1_all_s0_pca128_e2pca",
+   "run_bin": "runs/20260930-152756_colsmol-500m-pre_vidore_v3_image_r1_all_s0_bin-pca128_e2pca",
+   "ndcg_proj": 0.4760670005265689,
+   "ndcg_bin_proj": 0.45375833839272417,
+   "bin_only_deficit": 0.022308662133844723,
+   "export": "runs/r1_cert/per_query/e2-colsmol-500m-pre-pca__bin-pca128.csv.gz"
+  },
+  "colsmol-500m-pre/haar": {
+   "run_full": "runs/20260930-155322_colsmol-500m-pre_vidore_v3_image_r1_all_s0_pca128_e2haar",
+   "run_bin": "runs/20260930-155322_colsmol-500m-pre_vidore_v3_image_r1_all_s0_bin-pca128_e2haar",
+   "ndcg_proj": 0.45895588046512387,
+   "ndcg_bin_proj": 0.42838739720113983,
+   "bin_only_deficit": 0.03056848326398408,
+   "export": "runs/r1_cert/per_query/e2-colsmol-500m-pre-haar__bin-pca128.csv.gz"
+  },
+  "colpali-v1.3-pre/headW": {
+   "run_full": "runs/20260930-170132_colpali-v1.3-pre_vidore_v3_image_r1_all_s0_pca128_e2headW",
+   "run_bin": "runs/20260930-170132_colpali-v1.3-pre_vidore_v3_image_r1_all_s0_bin-pca128_e2headW",
+   "ndcg_proj": 0.47332770895927895,
+   "ndcg_bin_proj": 0.45479829321982185,
+   "bin_only_deficit": 0.018529415739457034,
+   "export": "runs/r1_cert/per_query/e2-colpali-v1.3-pre-headW__bin-pca128.csv.gz"
+  },
+  "colpali-v1.3-pre/pca": {
+   "run_full": "runs/20260930-174829_colpali-v1.3-pre_vidore_v3_image_r1_all_s0_pca128_e2pca",
+   "run_bin": "runs/20260930-174829_colpali-v1.3-pre_vidore_v3_image_r1_all_s0_bin-pca128_e2pca",
+   "ndcg_proj": 0.47048264090772934,
+   "ndcg_bin_proj": 0.4662580425080082,
+   "bin_only_deficit": 0.004224598399721194,
+   "export": "runs/r1_cert/per_query/e2-colpali-v1.3-pre-pca__bin-pca128.csv.gz"
+  },
+  "colpali-v1.3-pre/haar": {
+   "run_full": "runs/20260930-182008_colpali-v1.3-pre_vidore_v3_image_r1_all_s0_pca128_e2haar",
+   "run_bin": "runs/20260930-182008_colpali-v1.3-pre_vidore_v3_image_r1_all_s0_bin-pca128_e2haar",
+   "ndcg_proj": 0.4649051798299926,
+   "ndcg_bin_proj": 0.44010336258976956,
+   "bin_only_deficit": 0.024801817240223033,
+   "export": "runs/r1_cert/per_query/e2-colpali-v1.3-pre-haar__bin-pca128.csv.gz"
+  }
+ },
+ "hook_validation": {
+  "colmodernvbert-pre": {
+   "shipped_full_ndcg": 0.42637414100161425,
+   "headW_full_ndcg": 0.42641366798209496,
+   "gap": 3.9526980480708573e-05,
+   "reproduces_within_0.002": true,
+   "projection_info": {
+    "model": "colmodernvbert-pre",
+    "pre_dim": 768,
+    "k": 128,
+    "haar_path": "/data/prusek/SUJBOT_benchmarks/data/index/_r1_fits/vidore19000s0-colmodernvbert-pre-haar/pca.npz",
+    "head_module": "custom_text_proj",
+    "head_dtype": "torch.bfloat16",
+    "linearity_max_abs_err": 0.006979107856750488,
+    "bias_norm": 0.0,
+    "bias_abs_max": 0.0,
+    "W_frob": 6.301415920257568,
+    "W_unit_input_norm_rms": 0.22738276111478128,
+    "W_row_norm_mean": 0.226967915892601,
+    "headW_path": "/data/prusek/SUJBOT_benchmarks/data/index/_r1_fits/vidore19000s0-colmodernvbert-pre-headW/pca.npz"
+   }
+  },
+  "colsmol-500m-pre": {
+   "shipped_full_ndcg": 0.46437032311598475,
+   "headW_full_ndcg": 0.4642228388445231,
+   "gap": -0.000147484271461662,
+   "reproduces_within_0.002": true,
+   "projection_info": {
+    "model": "colsmol-500m-pre",
+    "pre_dim": 960,
+    "k": 128,
+    "haar_path": "/data/prusek/SUJBOT_benchmarks/data/index/_r1_fits/vidore19000s0-colsmol-500m-pre-haar/pca.npz",
+    "head_module": "linear",
+    "head_dtype": "torch.bfloat16",
+    "linearity_max_abs_err": 0.0039026737213134766,
+    "bias_norm": 0.0,
+    "bias_abs_max": 0.0,
+    "W_frob": 7.0156569480896,
+    "W_unit_input_norm_rms": 0.2264293543554614,
+    "W_row_norm_mean": 0.22598236799240112,
+    "headW_path": "/data/prusek/SUJBOT_benchmarks/data/index/_r1_fits/vidore19000s0-colsmol-500m-pre-headW/pca.npz"
+   }
+  },
+  "colpali-v1.3-pre": {
+   "shipped_full_ndcg": 0.47312260393419064,
+   "headW_full_ndcg": 0.47332770895927895,
+   "gap": 0.00020510502508830353,
+   "reproduces_within_0.002": true,
+   "projection_info": {
+    "model": "colpali-v1.3-pre",
+    "pre_dim": 2048,
+    "k": 128,
+    "haar_path": "/data/prusek/SUJBOT_benchmarks/data/index/_r1_fits/vidore19000s0-colpali-v1.3-pre-haar/pca.npz",
+    "head_module": "custom_text_proj",
+    "head_dtype": "torch.bfloat16",
+    "linearity_max_abs_err": 0.008722782135009766,
+    "bias_norm": 0.0,
+    "bias_abs_max": 0.0,
+    "W_frob": 10.20936393737793,
+    "W_unit_input_norm_rms": 0.2255972022412914,
+    "W_row_norm_mean": 0.22515282034873962,
+    "headW_path": "/data/prusek/SUJBOT_benchmarks/data/index/_r1_fits/vidore19000s0-colpali-v1.3-pre-headW/pca.npz"
+   }
+  }
+ },
+ "primary": {
+  "colmodernvbert-pre: PCA-128 vs shipped head": {
+   "n": 2419,
+   "delta": -0.015180421426477188,
+   "ci_level": 0.9833333333333333,
+   "ci": [
+    -0.025603384700795397,
+    -0.004715344573834243
+   ],
+   "verdict": "trained head binarizes worse",
+   "trained_deficit": 0.03767521097835673
+  },
+  "colsmol-500m-pre: PCA-128 vs shipped head": {
+   "n": 2419,
+   "delta": -0.0029021208975246863,
+   "ci_level": 0.9833333333333333,
+   "ci": [
+    -0.011735023281829574,
+    0.00600116204615503
+   ],
+   "verdict": "inconclusive",
+   "trained_deficit": 0.025210783031369408
+  },
+  "colpali-v1.3-pre: PCA-128 vs shipped head": {
+   "n": 2419,
+   "delta": -0.013594964472473119,
+   "ci_level": 0.9833333333333333,
+   "ci": [
+    -0.021737148655987512,
+    -0.005429728951665056
+   ],
+   "verdict": "trained head binarizes worse",
+   "trained_deficit": 0.01781956287219431
+  }
+ },
+ "secondary_delta": {
+  "colmodernvbert-pre: Haar-128 vs shipped head": {
+   "n": 2419,
+   "delta": 0.04376984073536114,
+   "ci_level": 0.9916666666666667,
+   "ci": [
+    0.03149712132606245,
+    0.0561037592373559
+   ],
+   "verdict": "head-specific: trained head binarizes better"
+  },
+  "colmodernvbert-pre: head W offline vs shipped head": {
+   "n": 2419,
+   "delta": 0.00024225846721462977,
+   "ci_level": 0.9916666666666667,
+   "ci": [
+    -0.004011459347472237,
+    0.004484840311330028
+   ],
+   "verdict": "equivalent (untrained ~ trained)"
+  },
+  "colsmol-500m-pre: Haar-128 vs shipped head": {
+   "n": 2419,
+   "delta": 0.005357700232614677,
+   "ci_level": 0.9916666666666667,
+   "ci": [
+    -0.004252179439555832,
+    0.0150802011529591
+   ],
+   "verdict": "inconclusive"
+  },
+  "colsmol-500m-pre: head W offline vs shipped head": {
+   "n": 2419,
+   "delta": 0.0001341300221367289,
+   "ci_level": 0.9916666666666667,
+   "ci": [
+    -0.0033219074627778063,
+    0.0035763791571947227
+   ],
+   "verdict": "equivalent (untrained ~ trained)"
+  },
+  "colpali-v1.3-pre: Haar-128 vs shipped head": {
+   "n": 2419,
+   "delta": 0.006982254368028722,
+   "ci_level": 0.9916666666666667,
+   "ci": [
+    -0.0022367021023715376,
+    0.016077947118058114
+   ],
+   "verdict": "inconclusive"
+  },
+  "colpali-v1.3-pre: head W offline vs shipped head": {
+   "n": 2419,
+   "delta": 0.0007098528672627199,
+   "ci_level": 0.9916666666666667,
+   "ci": [
+    -0.003028773959974669,
+    0.004405863286284145
+   ],
+   "verdict": "equivalent (untrained ~ trained)"
+  }
+ },
+ "secondary_ni": {
+  "colmodernvbert-pre/headW": {
+   "n": 2419,
+   "mean_deficit": 0.03791746944557135,
+   "margin": 0.01,
+   "hits": 100000,
+   "p": 1.0,
+   "p_estimator": "(hits+1)/(n_perm+1)",
+   "certified_family": false
+  },
+  "colmodernvbert-pre/pca": {
+   "n": 2419,
+   "mean_deficit": 0.02249478955187954,
+   "margin": 0.01,
+   "hits": 99990,
+   "p": 0.99990000099999,
+   "p_estimator": "(hits+1)/(n_perm+1)",
+   "certified_family": false
+  },
+  "colmodernvbert-pre/haar": {
+   "n": 2419,
+   "mean_deficit": 0.08144505171371787,
+   "margin": 0.01,
+   "hits": 100000,
+   "p": 1.0,
+   "p_estimator": "(hits+1)/(n_perm+1)",
+   "certified_family": false
+  },
+  "colsmol-500m-pre/headW": {
+   "n": 2419,
+   "mean_deficit": 0.02534491305350614,
+   "margin": 0.01,
+   "hits": 100000,
+   "p": 1.0,
+   "p_estimator": "(hits+1)/(n_perm+1)",
+   "certified_family": false
+  },
+  "colsmol-500m-pre/pca": {
+   "n": 2419,
+   "mean_deficit": 0.022308662133844723,
+   "margin": 0.01,
+   "hits": 100000,
+   "p": 1.0,
+   "p_estimator": "(hits+1)/(n_perm+1)",
+   "certified_family": false
+  },
+  "colsmol-500m-pre/haar": {
+   "n": 2419,
+   "mean_deficit": 0.03056848326398408,
+   "margin": 0.01,
+   "hits": 100000,
+   "p": 1.0,
+   "p_estimator": "(hits+1)/(n_perm+1)",
+   "certified_family": false
+  },
+  "colpali-v1.3-pre/headW": {
+   "n": 2419,
+   "mean_deficit": 0.018529415739457034,
+   "margin": 0.01,
+   "hits": 99965,
+   "p": 0.999650003499965,
+   "p_estimator": "(hits+1)/(n_perm+1)",
+   "certified_family": false
+  },
+  "colpali-v1.3-pre/pca": {
+   "n": 2419,
+   "mean_deficit": 0.004224598399721194,
+   "margin": 0.01,
+   "hits": 1045,
+   "p": 0.01045989540104599,
+   "p_estimator": "(hits+1)/(n_perm+1)",
+   "certified_family": false
+  },
+  "colpali-v1.3-pre/haar": {
+   "n": 2419,
+   "mean_deficit": 0.024801817240223033,
+   "margin": 0.01,
+   "hits": 100000,
+   "p": 1.0,
+   "p_estimator": "(hits+1)/(n_perm+1)",
+   "certified_family": false
+  }
+ },
+ "secondary_ni_threshold": 0.005555555555555556
+}

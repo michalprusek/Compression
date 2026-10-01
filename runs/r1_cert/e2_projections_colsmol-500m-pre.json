@@ -1,0 +1,15 @@
+{
+ "model": "colsmol-500m-pre",
+ "pre_dim": 960,
+ "k": 128,
+ "haar_path": "/data/prusek/SUJBOT_benchmarks/data/index/_r1_fits/vidore19000s0-colsmol-500m-pre-haar/pca.npz",
+ "head_module": "linear",
+ "head_dtype": "torch.bfloat16",
+ "linearity_max_abs_err": 0.0039026737213134766,
+ "bias_norm": 0.0,
+ "bias_abs_max": 0.0,
+ "W_frob": 7.0156569480896,
+ "W_unit_input_norm_rms": 0.2264293543554614,
+ "W_row_norm_mean": 0.22598236799240112,
+ "headW_path": "/data/prusek/SUJBOT_benchmarks/data/index/_r1_fits/vidore19000s0-colsmol-500m-pre-headW/pca.npz"
+}
