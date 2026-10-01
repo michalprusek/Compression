@@ -127,7 +127,8 @@ def _ndcg10(uids, doc_ids, scores, idx, qrels_dict) -> float:
     q = {k: v for k, v in qrels_dict.items() if k in run}
     if not q:
         return 0.0
-    r = {k: run[k] for k in q}
+    from bench.eval.ties import deterministic_run
+    r = deterministic_run({k: run[k] for k in q})
     return float(evaluate(Qrels(q), Run(r), "ndcg@10", make_comparable=True))
 
 

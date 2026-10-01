@@ -150,7 +150,8 @@ def per_query_ndcg(qrels_dict: dict, run_dict: dict, k: int = 10) -> dict:
     from ranx import Qrels, Run, evaluate
 
     metric = f"ndcg@{k}"
-    run = Run(run_dict)
+    from bench.eval.ties import deterministic_run
+    run = Run(deterministic_run(run_dict))
     evaluate(Qrels(qrels_dict), run, metric, return_mean=False, make_comparable=True)
     return {q: float(v) for q, v in dict(run.scores[metric]).items()}
 

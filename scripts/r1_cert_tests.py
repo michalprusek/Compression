@@ -52,8 +52,16 @@ def per_query(pattern):
     rd = {}
     for q, g in df.groupby("query_uid"):
         rd[str(q)] = dict(zip(g.doc_id.astype(str), g.score))
+    # Ties among byte-identical duplicate pages are broken by doc_id (bench.eval.ties), not by
+    # whatever order torch.topk and ranx's unstable sort happened to leave them in (audit F1).
+    from bench.eval.ties import deterministic_run
+    rd = deterministic_run(rd)
     q = Qrels({k: {dk: int(dv) for dk, dv in v.items()} for k, v in qrels.items()})
-    return d, dict(zip(list(rd.keys()), evaluate(q, Run(rd), "ndcg@10", return_mean=False)))
+    run = Run(rd)
+    evaluate(q, run, "ndcg@10", return_mean=False)
+    # Keyed by query id from ranx itself, not by zipping rd.keys() with a flat array: the zip
+    # relied on ranx and the groupby sorting query ids identically (audit F5).
+    return d, {str(k): float(v) for k, v in dict(run.scores["ndcg@10"]).items()}
 
 
 def perm_p(hits, n_perm):

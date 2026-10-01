@@ -11,7 +11,8 @@ def _slice_eval(qrels_dict: dict, run_dict: dict, query_uids: list[str]) -> dict
     r = {k: v for k, v in run_dict.items() if k in q}
     if not q or not r:
         return None
-    scores = evaluate(Qrels(q), Run(r), METRICS, make_comparable=True)
+    from bench.eval.ties import deterministic_run
+    scores = evaluate(Qrels(q), Run(deterministic_run(r)), METRICS, make_comparable=True)
     return {m: round(float(s), 4) for m, s in scores.items()} | {"n_queries": len(q)}
 
 
