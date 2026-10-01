@@ -513,19 +513,29 @@ width. The interventions below therefore examine how tolerance changes
 when we modify the representation within a checkpoint.
 
 
-\textbf{Imposing a bottleneck.} If the head spends the budget, a bottleneck imposed on a head-less
-representation must spend it too; the claim fails if the narrowed representation keeps its
-tolerance. We keep ColEmbed's first 128 coordinates and re-normalize, a bottleneck with no
-training (ColEmbed-d128). As predicted, the tolerance disappears. ColEmbed-d128 loses 0.047 under
-binarization, and the loss is shown to exceed the margin. Full ColEmbed loses $-0.001$, certified
-at $p\approx10^{-5}$, the smallest value $10^5$ flips can return. On MMDocIR the gap reappears
-(0.062 against 0.002). Only the kept coordinates changed. The loss grows gradually: on four
-truncation series (ColEmbed, NemoRet, 4b-v2 and NemoRet's 1B sibling, each cut ever shorter;
-artifact), each shorter prefix loses more, apart from two dips of at most 0.0014 inside a 0.002
-tolerance set in advance. The series are sliced from the int8 cache, whose zero codes lose their
-sign under binarization, so they overstate the loss at narrow widths (0.078 at 128 against the
-0.047 of ColEmbed-d128). A pre-registered prediction of where the series would cross the margin
-failed (artifact).
+\textbf{Imposing a bottleneck.}
+Does reducing representation width make a head-less checkpoint less
+tolerant of binarization? We retain ColEmbed's first 128 coordinates
+and re-normalize, producing ColEmbed-d128 without additional training.
+Binarization then causes a mean nDCG@10 loss of 0.047, statistically
+exceeding our margin of 0.01. Full-width ColEmbed, by comparison,
+has a loss of $-0.001$ and passes the corrected non-inferiority test.
+The same contrast appears on MMDocIR: approximately 0.063 versus
+0.002. Thus, narrowing the representation can reduce binarization
+tolerance even without training a projection head.
+
+We also test progressively shorter prefixes of four checkpoints:
+ColEmbed, NemoRet, 4b-v2, and NemoRet's 1B sibling (artifact).
+Binarization loss generally increases as fewer coordinates are
+retained. The only exceptions are two decreases of at most 0.0014,
+within our prespecified tolerance of 0.002 for departures from
+monotonicity. These series are computed directly from cached int8
+vectors, whose zero-valued coordinates no longer retain their
+original sign. This overstates binarization loss at narrow widths:
+the cached 128-dimensional ColEmbed prefix loses 0.078, compared
+with 0.047 for the separately constructed ColEmbed-d128.
+The series therefore support the overall trend, but their numerical
+losses should be distinguished from those of ColEmbed-d128.
 
 \textbf{Removing the head.} The converse test removes a head. For ColModernVBERT, ColPali and
 ColSmol, three backbone families, we re-embedded queries and pages while storing the hidden state
@@ -559,28 +569,29 @@ controls pre-registered, artifact). At fixed width, which directions survive dec
 % an untrained 128-d bottleneck -- on another backbone than the 128-d heads, hence "same-backbone"
 % above. Experiment E1 (bin-pca320 vs Tomoro 320-d heads) is the pending comparison.
 
-\section{Stronger Codecs and Bytes per Page}\label{sec:practical}
+\section{Storage–Quality Trade-offs}\label{sec:practical}
 
 \Cref{sec:checkpoint} found that a head spends much of the budget before any codec runs. This
 section asks whether a stronger codec wins it back, and how many bytes per page each final index
 takes.
 
-\textbf{Stronger codecs.} Projected vectors might only look hard to compress because the standard
-operators are weak. EigQ and residual quantization (ResQ) test this; the claim fails if either
-certifies $8\times$ under correction on a projected checkpoint. Neither does: extra bits per
-remaining dimension buy back part of the budget, not the dimensions the head removed. EigQ-3
-($2.7\times$), chosen on three of the eleven checkpoints and held out on the other eight,
-certifies under correction on all eight projected checkpoints, beyond the $2\times$ that pooling
-reaches. ColModernVBERT's EigQ-3 certificate holds on the pre-registered test but lapses under
-clustered flips. ResQ beats EigQ at equal bytes on \resqNarrowN{} of the eight, so part of the
-limit lay in the operators. But ResQ-1, its setting closest to $8\times$ ($\resqOneRatio\times$),
-certifies on none. Across all recipes the largest certified reduction is $4\times$ at width 128 on
-any corpus, and $\tsEightHead\times$ at width 320 (Tomoro-8B's bin+8). The controls (artifact)
-trace EigQ's gain to its magnitude bits, the bits beyond the sign that record each coordinate's
-size, and not to the eigenbasis. A random rotation certifies wherever EigQ-$b$ does, as expected
-once rotation makes every coordinate near-Gaussian~\cite{turboquant2025,rht2026}. On head-less
-checkpoints magnitude bits do not help: ResQ-1 loses \resqWideLo--\resqWideHi{} \emph{more} than
-plain binarization at nearly the same bytes.
+\textbf{Do stronger codecs close the gap?}
+To check whether the observed separation depends on the compression
+methods, we also evaluate EigQ and residual quantization (ResQ).
+EigQ-3 achieves $2.7\times$ compression and passes the corrected
+non-inferiority test on all eight projected checkpoints, although
+ColModernVBERT does not retain certification under clustered inference.
+ResQ improves on EigQ at equal storage on five of the eight checkpoints.
+Nevertheless, neither method establishes an approximately $8\times$
+reduction for projected checkpoints: ResQ-1, which achieves $7.4\times$,
+certifies on none. Across the evaluated recipes and corpora, the largest
+certified reductions for projected checkpoints are $4\times$ at
+128 dimensions and $6.3\times$ at 320 dimensions.
+Stronger codecs therefore improve the available trade-offs without
+closing the observed gap in compression tolerance.
+Codec selection details and additional controls are reported
+in the supplement.
+
 
 \begin{table}[tb]
 \centering
