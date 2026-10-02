@@ -189,3 +189,25 @@ file and the number of substituted tokens. Every other proof verifies against it
 
 Three registration files cite an internal audit or review document by path (`defres`,
 `matched_width_heads`, `mc_resolution`). Those documents are not shipped.
+
+## Third-party records of the order "filed, then scored"
+
+Two records exist that the authors cannot back-date: the push log of the repository's hosting
+service (`runs/r1_cert/host_push_log.csv`, exported from its activity API) and the Bitcoin block
+of each prediction file's OpenTimestamps proof. `scripts/r1_registration_evidence.py` joins both
+with the decision ledger and writes `runs/r1_cert/registration_evidence.json`.
+
+| | tests |
+|---|---|
+| prediction filed before scoring (decision ledger) | 192 |
+| of those, host push or Bitcoin block precedes the first run | 165 (41 certified under correction) |
+| - host push precedes the run | 143 |
+| - Bitcoin block precedes the run | 73 |
+| of those, our own commit record only (NemoRet: committed 2026-08-21, scored from 2026-08-23, pushed 2026-09-03) | 27 |
+
+The margin (0.01 nDCG@10) and the one-sided non-inferiority test were committed on
+2026-07-12 13:31 UTC, after the pilot was first scored (09:17 UTC the same day) and before the
+first test of the family was scored (2026-07-15 07:47 UTC). The hosting service received a tree
+containing both on 2026-07-16 12:19 UTC; 332 of the 344 tests were scored after that push, and
+the other 12 on 2026-07-15. Commit hashes in the push log refer to the private history, which is
+released on de-anonymisation.

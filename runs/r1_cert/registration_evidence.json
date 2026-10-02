@@ -1,0 +1,68 @@
+{
+ "filed_before_run": 192,
+ "third_party_record_before_run": 165,
+ "third_party_and_corrected": 41,
+ "own_commit_record_only": 27,
+ "host_push_before_run": 143,
+ "ots_block_before_run": 73,
+ "per_file": {
+  "PREREGISTRATION_resq.md": {
+   "tests": 22,
+   "host_push_utc": "2026-09-08T14:18:19Z",
+   "host_push_before_run": 0,
+   "ots_block_before_run": 22,
+   "either_before_run": 22
+  },
+  "PREREGISTRATION_colnomic3b_RULE.md": {
+   "tests": 14,
+   "host_push_utc": "2026-09-06T09:42:23Z",
+   "host_push_before_run": 14,
+   "ots_block_before_run": 14,
+   "either_before_run": 14
+  },
+  "PREREGISTRATION_colsmol_RULE.md": {
+   "tests": 14,
+   "host_push_utc": "2026-09-04T16:47:45Z",
+   "host_push_before_run": 14,
+   "ots_block_before_run": 5,
+   "either_before_run": 14
+  },
+  "PREREGISTRATION_unrotated_control.md": {
+   "tests": 4,
+   "host_push_utc": "2026-09-05T11:13:20Z",
+   "host_push_before_run": 4,
+   "ots_block_before_run": 4,
+   "either_before_run": 4
+  },
+  "PREREGISTRATION_nemoret.md": {
+   "tests": 27,
+   "host_push_utc": "2026-09-03T07:36:54Z",
+   "host_push_before_run": 0,
+   "ots_block_before_run": 0,
+   "either_before_run": 0
+  },
+  "PREREGISTRATION_slides_corpus.md": {
+   "tests": 83,
+   "host_push_utc": "2026-09-03T18:28:11Z",
+   "host_push_before_run": 83,
+   "ots_block_before_run": 0,
+   "either_before_run": 83
+  },
+  "PREREGISTRATION_tomoro_RULE.md": {
+   "tests": 28,
+   "host_push_utc": "2026-09-05T11:13:20Z",
+   "host_push_before_run": 28,
+   "ots_block_before_run": 28,
+   "either_before_run": 28
+  }
+ },
+ "margin": {
+  "pilot_first_scored_utc": "2026-07-12T09:17:05Z",
+  "margin_and_test_commit_utc": "2026-07-12T13:31:18Z",
+  "margin_and_test_first_push_utc": "2026-07-16T12:19:44Z",
+  "first_family_run_utc": "2026-07-15T07:47:29Z",
+  "tests_scored_after_commit": 344,
+  "tests_scored_after_push": 332,
+  "tests": 344
+ }
+}
