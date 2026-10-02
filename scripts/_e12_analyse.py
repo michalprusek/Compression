@@ -193,10 +193,47 @@ def e2():
     return out
 
 
+def e3():
+    """Widening evaluation for colnomic-multimodal-7b-pre (PREREGISTRATION_widening_RULE.md and
+    the filed PREREGISTRATION_widening_colnomic-multimodal-7b-pre.md: primary R2 = NARROW)."""
+    M, P = "colnomic-multimodal-7b-pre", "colnomic-multimodal-7b"
+    fd, f = per_query(f"*_{M}_vidore_v3_image_r1_all_s0_full")
+    out = {"prereg": f"runs/r1_cert/PREREGISTRATION_widening_{M}.md",
+           "rule": "runs/r1_cert/PREREGISTRATION_widening_RULE.md", "run_full": fd,
+           "full_ndcg": float(np.mean(list(f.values()))), "cells": {}}
+    for m in ("bin", "eq1", "eq2", "eq3"):
+        md, c = per_query(f"*_{M}_vidore_v3_image_r1_all_s0_{m}")
+        r = noninferiority(f, c, margin=0.01, n_perm=N_PERM, seed=0)
+        r.update({"run": md, "ndcg": float(np.mean(list(c.values()))),
+                  "export": export(f"e3-{M}", m, f, c)})
+        out["cells"][m] = r
+    # parent: its own full and bin runs, re-scored tie-aware (the battery carries only a ledger
+    # aggregate, no test, for this cell)
+    pd_, pf = per_query(f"*_{P}_vidore_v3_image_r1_all_s0_full")
+    _, pb = per_query(f"*_{P}_vidore_v3_image_r1_all_s0_bin")
+    par = {u: pf[u] - pb[u] for u in set(pf) & set(pb)}
+    _, b = per_query(f"*_{M}_vidore_v3_image_r1_all_s0_bin")
+    pre = {u: f[u] - b[u] for u in set(f) & set(b)}
+    out["parent"] = {"run_full": pd_, "full_ndcg": float(np.mean(list(pf.values()))),
+                     "bin_deficit": float(np.mean(list(par.values())))}
+    out["quality_ratio_pre_over_parent"] = out["full_ndcg"] / out["parent"]["full_ndcg"]
+    out["P2_deficit_falls"] = paired_ci(pre, par, alpha=0.05)
+    out["P2_held"] = bool(out["cells"]["bin"]["mean_deficit"] < out["parent"]["bin_deficit"])
+    certified = out["cells"]["bin"]["p"] <= 0.05
+    out["primary_R2_NARROW"] = {"bin_certifies_nominal": certified,
+                                "prediction_held": not certified,
+                                "falsifier": "R2 NARROW but 8x binarization certifies"}
+    d = {m: out["cells"][m]["mean_deficit"] for m in ("eq3", "eq2", "eq1")}
+    out["side_eigq_order_held"] = bool(d["eq3"] < d["eq2"] < d["eq1"])
+    Path(f"runs/r1_cert/widening_eval_{M}.json").write_text(json.dumps(out, indent=1))
+    return out
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--e1", action="store_true")
     ap.add_argument("--e2", action="store_true")
+    ap.add_argument("--e3", action="store_true")
     a = ap.parse_args()
     if a.e1:
         r = e1()
@@ -205,3 +242,7 @@ if __name__ == "__main__":
         r = e2()
         print(json.dumps({"primary": r["primary"], "hook": r["hook_validation"],
                           "cells": {k: v["bin_only_deficit"] for k, v in r["cells"].items()}}, indent=1, default=str))
+    if a.e3:
+        r = e3()
+        print(json.dumps({k: v for k, v in r.items() if k != "cells"}, indent=1, default=str))
+        print({m: (round(c["ndcg"], 4), round(c["mean_deficit"], 4), c["p"]) for m, c in r["cells"].items()})
