@@ -180,7 +180,7 @@ PROJ_MARK_C = "#F28E2B"   # projected checkpoints: orange squares (markers only;
 # are never moved.
 LABEL_OFFSET = {"ColEmbed": (0, -8, "center", "top"), "NemoRet": (7, 4, "left", "bottom"),
                 "4b-v2": (0, -8, "center", "top"), "Tomoro-8B": (7, -2, "left", "center"),
-                "Tomoro-4B": (0, -13, "center", "top")}
+                "Tomoro-4B": (4, -5, "left", "top")}
 X_JITTER = {"ColNomic-3B": 0.90, "ColQwen": 1.12, "Tomoro-4B": 0.955, "Tomoro-8B": 1.04}
 # y positions of the six 128-d names, top to bottom, spread so they do not overlap
 NAME_Y_128 = [0.0380, 0.0300, 0.0246, 0.0192, 0.0138, 0.0068]
