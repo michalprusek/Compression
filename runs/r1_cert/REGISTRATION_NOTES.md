@@ -170,7 +170,12 @@ and compared with the family's corrected threshold. The file was stamped on 2026
 11:06:51, before any of the three checkpoints was embedded on MMDocIR; the stamp was pending
 when the bundle was built. It is run by `scripts/_c52_mmdocir_fill.sh`.
 
-results: not yet available
+results (runs/r1_cert/mmdocir_fill.json, scripts/r1_mmdocir_fill_eval.py; 1,658 queries, tie-aware,
+B = 1e5): 8x binarization loses 0.0125 (Tomoro-8B, adjusted bound 0.0232, verdict "?"), 0.0143
+(Tomoro-4B, 0.0241, "?") and 0.0241 (ColNomic-3B, 0.0372, "Fail"). P1 (loss at least 0.0068) and
+P2 (not certified under correction) hold for all three; nothing is falsified. EigQ-3 is certified
+at the family's corrected level on all three (losses -0.0013, 0.0006, -0.0018), reported as
+measured, with no prediction filed.
 
 ## 9. Files whose proof does not verify in this bundle
 
