@@ -498,11 +498,7 @@ def tab_production():
             v = deep(model, meth)
             v19 = v[v.point == 19000].ndcg.iloc[0] if not v.empty else float("nan")
             # Bytes AND timings both come from the public 500-page ViDoRe index, which is what
-            # the caption claims. This used to read an in-domain proprietary index instead; that
-            # index is gone, and its rows never carried latency anyway, so the path could only
-            # have produced "--". Bytes/page depends on tokens/page and so is corpus-specific:
-            # the one cell it actually changed is ColEmbed full, 3,050 on the old index against
-            # 3,045 here.
+            # the caption claims. Bytes/page depends on tokens/page and so is corpus-specific.
             v500 = rows_at(model, meth, "vidore_v3", "500")
             if v500.empty:
                 raise SystemExit(f"no public 500-page row for {model}/{meth}; refusing to fall "
@@ -662,41 +658,8 @@ def tab_crossfit():
 
 
 def tab_numbers():
-    """Per-number macros for load-bearing prose numbers. CSV-derived where possible;
-    constants carry provenance comments. Rendered digits are identical to the prior
-    hand-typed values, so substituting the macros does not change layout."""
-    raise SystemExit(
-        "tab_numbers is superseded by (the macros are hand-curated in paper/tables/numbers.tex) and must not run: it overwrites numbers.tex, deleting the macros the paper uses and reintroducing the proprietary-corpus *Cz names that file forbids.\n"
-        "Run `python (the macros are hand-curated in paper/tables/numbers.tex)` instead."
-    )
-    def g(model, method, ds='vidore_v3', pt='all'):
-        sub = df[(df.dataset == ds) & (df.point == pt) & (df.model == model)
-                 & (df.method == method)]
-        return float(sub.ndcg10.mean())
-
-    cn_full = g("colnomic-multimodal-7b", "full")
-    ce_full = g("nemotron-colembed-v2-8b", "full")
-    ce_stack = g("nemotron-colembed-v2-8b", "stack-pool50-pca256-m64")
-    cn150_full = deep("colnomic-multimodal-7b", "full")
-    cn150_rs = deep("colnomic-multimodal-7b", "fde-r8k4p0-rs100")
-    macros = {
-        "cnFullCz": f"{cn_full:.3f}",
-        "ceFullCz": f"{ce_full:.3f}",
-        "cnPoolCz": f"{g('colnomic-multimodal-7b', 'pool50'):.3f}",
-        "cnBinCz": f"{g('colnomic-multimodal-7b', 'bin'):.3f}",
-        "cePqCz": f"{g('nemotron-colembed-v2-8b', 'pcapq256m64'):.3f}",
-        "ceStackCz": f"{ce_stack:.3f}",
-        "stackRet": f"{100*ce_stack/ce_full:.1f}",  # 98.8 (in-domain)
-        "stackRetVid": (lambda d_s, d_f: f"{100*d_s[d_s.point==19000].ndcg.iloc[0]/d_f[d_f.point==19000].ndcg.iloc[0]:.1f}")(
-            deep("nemotron-colembed-v2-8b", "stack-pool50-pca256-m64"), deep("nemotron-colembed-v2-8b", "full")),
-        "rerankVidK": f"{g('colnomic-multimodal-7b', 'dense_rerank', 'vidore_v3', '19000'):.4f}",
-        "denseVidK": f"{g('colnomic-multimodal-7b', 'dense', 'vidore_v3', '19000'):.3f}",
-        "ceFullVidKf": f"{g('nemotron-colembed-v2-8b', 'full', 'vidore_v3', '19000'):.4f}",
-        "cnRsRet": f"{100*cn150_rs[cn150_rs.point==150000].ndcg.iloc[0]/cn150_full[cn150_full.point==150000].ndcg.iloc[0]:.1f}",  # 99.6
-    }
-    out = "".join(f"\\newcommand{{\\{k}}}{{{v}}}\n" for k, v in macros.items())
-    (TABS / "numbers.tex").write_text(out)
-    print("\n== numbers.tex ==\n" + out)
+    """Superseded: the macros are hand-curated in paper/tables/numbers.tex."""
+    raise SystemExit("tab_numbers is superseded; the macros are hand-curated in paper/tables/numbers.tex")
 
 
 if __name__ == "__main__":

@@ -213,27 +213,25 @@ def test_only_the_fit_transfer_suffix_makes_a_corpus_claim():
     """fs/l/xfit suffixes vary a different axis. Reading a corpus name out of them is what
     turned "fs1r0" into the corpus "fs"."""
     from r1_frontier import RELEASED_DATASETS, _release_reason
-    # a withdrawn corpus named through the fit-transfer form must still be caught
+    # an unreleased corpus named through the fit-transfer form must still be caught
     assert _release_reason({"dataset": "vidore_v3", "fit_tag": "vidore19000s0-colnomic",
-                            "tag_suffix": "ft-withdrawn"}, RELEASED_DATASETS) is not None
+                            "tag_suffix": "ft-unreleased"}, RELEASED_DATASETS) is not None
     # the same string on a non-corpus axis must not be
     assert _release_reason({"dataset": "vidore_v3", "fit_tag": "vidore19000s0-colnomic",
-                            "tag_suffix": "fswithdrawn"}, RELEASED_DATASETS) is None
+                            "tag_suffix": "fsunreleased"}, RELEASED_DATASETS) is None
 
 
-def test_withdrawn_corpus_cannot_reenter_the_ledger():
-    """The run tree on the compute host still holds the withdrawn corpus's runs. Regenerating
-    the ledger there without this filter puts them back into every count the paper makes --
-    including the 38 PUBLIC runs whose basis was fitted on it, which a dataset-only filter
-    would wave through."""
+def test_unreleased_corpus_cannot_reenter_the_ledger():
+    """A run scored on an unreleased corpus, or a released-corpus run whose basis was fitted on
+    one, must not enter the ledger; a dataset-only filter would wave the second kind through."""
     from r1_frontier import RELEASED_DATASETS, _release_reason
-    scored_on_it = {"dataset": "sujb", "fit_tag": "sujb-colnomic", "tag_suffix": ""}
-    fitted_on_it = {"dataset": "vidore_v3", "fit_tag": "sujb-colnomic", "tag_suffix": "ft-sujb"}
+    scored_on_it = {"dataset": "unreleased", "fit_tag": "unreleased-colnomic", "tag_suffix": ""}
+    fitted_on_it = {"dataset": "vidore_v3", "fit_tag": "unreleased-colnomic", "tag_suffix": "ft-unreleased"}
     # The two fields must be checked independently. With both set, either check alone catches
     # the row, so a test that only ever sets both certifies nothing about either one.
-    fit_tag_only = {"dataset": "vidore_v3", "fit_tag": "sujb-colnomic", "tag_suffix": ""}
+    fit_tag_only = {"dataset": "vidore_v3", "fit_tag": "unreleased-colnomic", "tag_suffix": ""}
     suffix_only = {"dataset": "vidore_v3", "fit_tag": "vidore19000s0-colnomic",
-                   "tag_suffix": "ft-sujb"}
+                   "tag_suffix": "ft-unreleased"}
     for meta in (scored_on_it, fitted_on_it, fit_tag_only, suffix_only):
         assert _release_reason(meta, RELEASED_DATASETS) is not None, meta
 
@@ -249,7 +247,7 @@ def test_an_unknown_corpus_is_excluded_not_admitted():
 
 def test_collect_runs_actually_applies_the_allowlist(tmp_path):
     """The policy being right is not the same as the policy being CALLED. Three run dirs on
-    disk -- one released, one scored on a withdrawn corpus, one PUBLIC but carrying a basis
+    disk -- one released, one scored on an unreleased corpus, one PUBLIC but carrying a basis
     fitted on it -- and only the first may reach the ledger."""
     from r1_frontier import collect_runs
     qrels, full_run = synthetic_qrels_and_full_run()
@@ -257,10 +255,10 @@ def test_collect_runs_actually_applies_the_allowlist(tmp_path):
     common = dict(runs_dir=tmp_path, ts=ts, model="modelA", point="500", seed="s0",
                   run_dict=full_run, qrels_dict=qrels, bytes_page=1000.0, method="full")
     _write_family_run(**{**common, "dataset": "vidore_v3", "fit_tag": "vidore500s0-modelA"})
-    _write_family_run(**{**common, "dataset": "withdrawn", "fit_tag": "withdrawn-modelA",
+    _write_family_run(**{**common, "dataset": "unreleased", "fit_tag": "unreleased-modelA",
                          "method": "bin"})
-    _write_family_run(**{**common, "dataset": "vidore_v3", "fit_tag": "withdrawn-modelA",
-                         "tag_suffix": "ft-withdrawn", "method": "pool50"})
+    _write_family_run(**{**common, "dataset": "vidore_v3", "fit_tag": "unreleased-modelA",
+                         "tag_suffix": "ft-unreleased", "method": "pool50"})
     df = collect_runs(tmp_path)
     assert set(df["method"]) == {"full"}, f"allowlist not applied: {sorted(set(df['method']))}"
     assert set(df["dataset"]) == {"vidore_v3"}
@@ -268,20 +266,19 @@ def test_collect_runs_actually_applies_the_allowlist(tmp_path):
 
 def test_exclusions_are_reported_not_silent(tmp_path, capsys):
     """A filter that drops runs without saying so is indistinguishable from runs that were
-    never made -- which is how the ledger came to be filtered by hand with no record in the
-    script that produced it. The count and the reason must reach stdout."""
+    never made. The count and the reason must reach stdout."""
     from r1_frontier import collect_runs
     qrels, full_run = synthetic_qrels_and_full_run()
     common = dict(runs_dir=tmp_path, ts="20260710-000000", model="modelA", point="500",
                   seed="s0", run_dict=full_run, qrels_dict=qrels, bytes_page=1000.0)
     _write_family_run(**{**common, "dataset": "vidore_v3", "fit_tag": "vidore500s0-modelA",
                          "method": "full"})
-    _write_family_run(**{**common, "dataset": "withdrawn", "fit_tag": "withdrawn-modelA",
+    _write_family_run(**{**common, "dataset": "unreleased", "fit_tag": "unreleased-modelA",
                          "method": "bin"})
     collect_runs(tmp_path)
     out = capsys.readouterr().out
     assert "excluded 1 run dir" in out, out
-    assert "withdrawn" in out, out
+    assert "unreleased" in out, out
 
 
 def test_side_probes_stay_out_of_the_counted_grid(tmp_path, capsys):

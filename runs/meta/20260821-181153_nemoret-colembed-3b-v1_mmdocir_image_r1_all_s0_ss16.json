@@ -1,0 +1,31 @@
+{
+  "method": "ss16",
+  "point": "all",
+  "seed": "s0",
+  "fit_tag": "mmdocir-spectail",
+  "tag_suffix": "",
+  "bytes_per_page": 703291.7760235352,
+  "avg_tokens": 1749.4820299092914,
+  "model": "nemoret-colembed-3b-v1",
+  "dataset": "mmdocir",
+  "d_native": 3072,
+  "n_pages": 20395,
+  "n_queries": 1658,
+  "top_k": 100,
+  "timestamp": "20260821-181153",
+  "spec": {
+    "name": "ss16",
+    "pca_path": null,
+    "pca_dim": 0,
+    "pool_ratios": [],
+    "pq_path": null,
+    "binary": false,
+    "binary_query": false,
+    "fde": null,
+    "fde_rescore": 0,
+    "ss_path": "/data/prusek/SUJBOT_benchmarks/data/index/mmdocir/nemoret-colembed-3b-v1/_r1_fits/ss_basis.npz",
+    "ss_head": 16,
+    "xb_path": null,
+    "eq_bits": 0
+  }
+}

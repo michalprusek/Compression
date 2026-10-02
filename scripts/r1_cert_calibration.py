@@ -25,9 +25,9 @@ This script IS that check, fully specified so a reader can rerun it:
     population's native n. False-certification rates carry exact
     Clopper--Pearson 95% intervals.
 
-B = 50,000 flips per replicate (p-floor 2e-5) against the shipped battery's
-100,000; both floors sit below the corrected threshold, so the certification
-event differs only in Monte-Carlo granularity. Flip patterns are regenerated
+B = 100,000 flips per replicate (p-floor 1e-5), the battery's own first-pass
+resolution (an earlier version of this file used 50,000). Sources are the
+current per-query exports, i.e. after the deterministic tie-break. Flip patterns are regenerated
 per chunk of replicates; the flip GEMM runs in float32 (documented, its
 rounding is orders of magnitude below the Monte-Carlo noise).
 
@@ -47,7 +47,7 @@ from scipy import stats
 MARGIN = 0.01
 N_TESTS = 344
 LEVELS = {"nominal_05": 0.05, "nominal_01": 0.01, "corrected": 0.05 / N_TESTS}
-B_FLIPS = 50_000
+B_FLIPS = 100_000
 REPS_92 = 200_000
 REPS_NATIVE = 30_000
 SOURCES = ["ce-19k/bin", "wide19k/eq3", "mmdocir/eq1", "colpali19k/eq3"]
@@ -115,8 +115,8 @@ def main():
         "levels": LEVELS, "reps": {"n=92": REPS_92, "native": REPS_NATIVE},
         "sources": SOURCES, "seed": 0,
         "note": ("n=92 draws from the high-power populations; the 92-query sweep's "
-                 "own per-query exports are not part of the battery. Shipped battery "
-                 "uses 100,000 flips; both p-floors lie below the corrected threshold."),
+                 "own per-query exports are not part of the battery. Same number of "
+                 "flips as the battery's first pass (100,000)."),
     }}
     for cell in SOURCES:
         d = load_cell(artifact, cell)

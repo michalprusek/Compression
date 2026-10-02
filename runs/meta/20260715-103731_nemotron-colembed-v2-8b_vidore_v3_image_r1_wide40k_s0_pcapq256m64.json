@@ -1,0 +1,27 @@
+{
+  "method": "pcapq256m64",
+  "point": "wide40k",
+  "seed": "s0",
+  "fit_tag": "vidore19000s0-colembed",
+  "tag_suffix": "",
+  "bytes_per_page": 40785.73269099806,
+  "avg_tokens": 617.9656468333039,
+  "model": "nemotron-colembed-v2-8b",
+  "dataset": "vidore_v3",
+  "d_native": 4096,
+  "n_pages": 39647,
+  "n_queries": 2419,
+  "top_k": 100,
+  "timestamp": "20260715-103731",
+  "spec": {
+    "name": "pcapq256m64",
+    "pca_path": "/data/prusek/SUJBOT_benchmarks/data/index/_r1_fits/vidore19000s0-colembed/pca.npz",
+    "pca_dim": 256,
+    "pool_ratios": [],
+    "pq_path": "/data/prusek/SUJBOT_benchmarks/data/index/_r1_fits/vidore19000s0-colembed/pqpca256_m64.npz",
+    "binary": false,
+    "binary_query": false,
+    "fde": null,
+    "fde_rescore": 0
+  }
+}

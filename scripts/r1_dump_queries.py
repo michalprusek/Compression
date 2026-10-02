@@ -2,7 +2,7 @@
 offline engine (bench.mvcomp.offline) never needs a GPU forward pass per method config.
 
     .venv/bin/python scripts/r1_dump_queries.py --model nemotron-colembed-v2-8b \
-        --dataset vidore_v3 --languages czech,czech_paraphrase
+        --dataset vidore_v3 --languages english
 """
 
 import argparse

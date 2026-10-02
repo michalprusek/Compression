@@ -46,8 +46,16 @@ def ledger_rows(path: str):
     return out
 
 
-def from_logs(paths):
-    """nDCG per method straight from campaign logs, for cells not yet in the ledger."""
+def from_logs(paths, label):
+    """nDCG per method straight from campaign logs, for cells not yet in the ledger.
+
+    Only lines whose run_name belongs to `label` are read. The first version took the last
+    json line per METHOD, whatever checkpoint it came from. On 2026-10-02 the ColNomic-7B run
+    logged to its own file while this script was handed the default launcher log, whose last
+    lines were ColPali's from 2026-09-07; it printed ColPali-pre's five cells (full 0.4871,
+    bin deficit -0.0038) under ColNomic's label. See the note in
+    runs/r1_cert/logs/e3_colnomic-7b-pre.log.
+    """
     out = {}
     for p in paths:
         if not Path(p).exists():
@@ -56,6 +64,8 @@ def from_logs(paths):
             line = line.strip()
             if line.startswith("{") and '"method"' in line:
                 d = json.loads(line)
+                if f"_{label}_" not in d.get("run_name", ""):
+                    continue
                 out[d["method"]] = d["ndcg@10"]
     return out
 
@@ -73,7 +83,9 @@ def main() -> int:
     a = ap.parse_args()
 
     led = ledger_rows(a.ledger)
-    pre = from_logs(a.log)
+    pre = from_logs(a.log, a.label)
+    if a.log and not pre:
+        print(f"note: no scored cell of {a.label} in {a.log}; reading the ledger only")
     for m in ("full", "bin", "eq3", "eq2", "eq1"):
         if m not in pre and (a.label, m) in led:
             pre[m] = led[(a.label, m)]

@@ -2,12 +2,9 @@
 # C3: on the first genuinely idle GPU, measure (a) per-query ENCODING latency for all three
 # encoders and (b) the production LATENCY GRID on the PUBLIC ViDoRe index.
 #
-# (b) exists because the paper's latency numbers were measured on a proprietary 517-page
-# in-domain corpus which is being removed from the paper entirely. eq-1/eq-3 and every
-# ColEmbed timing existed ONLY on that substrate, so without re-measuring, dropping the corpus
-# would silently delete the paper's query-time evidence. The public fits are already on disk
-# (data/index/_r1_fits/vidore19000s0-*, including ss.npz for ColNomic, which is what eq needs),
-# so this is a re-measurement, not a re-fit.
+# (b) measures scoring latency for every recipe, eq-1/eq-3 included, on the ViDoRe index. The
+# fits are already on disk (data/index/_r1_fits/vidore19000s0-*, including ss.npz for ColNomic,
+# which is what eq needs), so nothing is re-fitted.
 #
 # Why it waits for an idle GPU: r1_query_latency.py refuses to measure on a contended one, and
 # that refusal is deliberate — an inflated encode time makes compression overhead look like a
@@ -103,7 +100,7 @@ qenc $VENV   nemotron-colembed-v2-8b
 qenc $VENV   colnomic-multimodal-7b
 qenc $CQVENV colqwen25-3b
 
-# ---- (b) public scoring-latency grid, replacing the proprietary substrate ----
+# ---- (b) scoring-latency grid on ViDoRe ----
 # ColEmbed's ViDoRe cache is per-subset (mv_subset_*) with no mv_pooled_all, which is why an
 # earlier attempt at public ColEmbed timing failed. r1_latency.py's --cache-dir is
 # action="append" and CorpusCache takes a list of sources, so pass every subset dir instead.

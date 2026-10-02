@@ -7,7 +7,7 @@
    "ndcg_proj": 0.42641366798209496,
    "ndcg_bin_proj": 0.3884961985365236,
    "bin_only_deficit": 0.03791746944557136,
-   "export": "runs/r1_cert/per_query/e2-colmodernvbert-pre-headW__bin-pca128.csv.gz"
+   "export": "runs/r1_cert/per_query_e123/e2-colmodernvbert-pre-headW__bin-pca128.csv.gz"
   },
   "colmodernvbert-pre/pca": {
    "run_full": "runs/20260930-141050_colmodernvbert-pre_vidore_v3_image_r1_all_s0_pca128_e2pca",
@@ -15,7 +15,7 @@
    "ndcg_proj": 0.4399471459026632,
    "ndcg_bin_proj": 0.41745235635078376,
    "bin_only_deficit": 0.02249478955187954,
-   "export": "runs/r1_cert/per_query/e2-colmodernvbert-pre-pca__bin-pca128.csv.gz"
+   "export": "runs/r1_cert/per_query_e123/e2-colmodernvbert-pre-pca__bin-pca128.csv.gz"
   },
   "colmodernvbert-pre/haar": {
    "run_full": "runs/20260930-143602_colmodernvbert-pre_vidore_v3_image_r1_all_s0_pca128_e2haar",
@@ -23,7 +23,7 @@
    "ndcg_proj": 0.40947285267120825,
    "ndcg_bin_proj": 0.3280278009574904,
    "bin_only_deficit": 0.08144505171371787,
-   "export": "runs/r1_cert/per_query/e2-colmodernvbert-pre-haar__bin-pca128.csv.gz"
+   "export": "runs/r1_cert/per_query_e123/e2-colmodernvbert-pre-haar__bin-pca128.csv.gz"
   },
   "colsmol-500m-pre/headW": {
    "run_full": "runs/20260930-150359_colsmol-500m-pre_vidore_v3_image_r1_all_s0_pca128_e2headW",
@@ -31,7 +31,7 @@
    "ndcg_proj": 0.4642228388445231,
    "ndcg_bin_proj": 0.4388779257910171,
    "bin_only_deficit": 0.025344913053506137,
-   "export": "runs/r1_cert/per_query/e2-colsmol-500m-pre-headW__bin-pca128.csv.gz"
+   "export": "runs/r1_cert/per_query_e123/e2-colsmol-500m-pre-headW__bin-pca128.csv.gz"
   },
   "colsmol-500m-pre/pca": {
    "run_full": "runs/20260930-152756_colsmol-500m-pre_vidore_v3_image_r1_all_s0_pca128_e2pca",
@@ -39,7 +39,7 @@
    "ndcg_proj": 0.4760670005265689,
    "ndcg_bin_proj": 0.45375833839272417,
    "bin_only_deficit": 0.022308662133844723,
-   "export": "runs/r1_cert/per_query/e2-colsmol-500m-pre-pca__bin-pca128.csv.gz"
+   "export": "runs/r1_cert/per_query_e123/e2-colsmol-500m-pre-pca__bin-pca128.csv.gz"
   },
   "colsmol-500m-pre/haar": {
    "run_full": "runs/20260930-155322_colsmol-500m-pre_vidore_v3_image_r1_all_s0_pca128_e2haar",
@@ -47,7 +47,7 @@
    "ndcg_proj": 0.45895588046512387,
    "ndcg_bin_proj": 0.42838739720113983,
    "bin_only_deficit": 0.03056848326398408,
-   "export": "runs/r1_cert/per_query/e2-colsmol-500m-pre-haar__bin-pca128.csv.gz"
+   "export": "runs/r1_cert/per_query_e123/e2-colsmol-500m-pre-haar__bin-pca128.csv.gz"
   },
   "colpali-v1.3-pre/headW": {
    "run_full": "runs/20260930-170132_colpali-v1.3-pre_vidore_v3_image_r1_all_s0_pca128_e2headW",
@@ -55,7 +55,7 @@
    "ndcg_proj": 0.47332770895927895,
    "ndcg_bin_proj": 0.45479829321982185,
    "bin_only_deficit": 0.018529415739457034,
-   "export": "runs/r1_cert/per_query/e2-colpali-v1.3-pre-headW__bin-pca128.csv.gz"
+   "export": "runs/r1_cert/per_query_e123/e2-colpali-v1.3-pre-headW__bin-pca128.csv.gz"
   },
   "colpali-v1.3-pre/pca": {
    "run_full": "runs/20260930-174829_colpali-v1.3-pre_vidore_v3_image_r1_all_s0_pca128_e2pca",
@@ -63,7 +63,7 @@
    "ndcg_proj": 0.47048264090772934,
    "ndcg_bin_proj": 0.4662580425080082,
    "bin_only_deficit": 0.004224598399721194,
-   "export": "runs/r1_cert/per_query/e2-colpali-v1.3-pre-pca__bin-pca128.csv.gz"
+   "export": "runs/r1_cert/per_query_e123/e2-colpali-v1.3-pre-pca__bin-pca128.csv.gz"
   },
   "colpali-v1.3-pre/haar": {
    "run_full": "runs/20260930-182008_colpali-v1.3-pre_vidore_v3_image_r1_all_s0_pca128_e2haar",
@@ -71,7 +71,7 @@
    "ndcg_proj": 0.4649051798299926,
    "ndcg_bin_proj": 0.44010336258976956,
    "bin_only_deficit": 0.024801817240223033,
-   "export": "runs/r1_cert/per_query/e2-colpali-v1.3-pre-haar__bin-pca128.csv.gz"
+   "export": "runs/r1_cert/per_query_e123/e2-colpali-v1.3-pre-haar__bin-pca128.csv.gz"
   }
  },
  "hook_validation": {

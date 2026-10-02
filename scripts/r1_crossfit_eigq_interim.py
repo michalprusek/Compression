@@ -3,7 +3,7 @@
 
 The ledger is rebuilt by a full scan of every run dir, which takes long enough that a campaign
 in progress cannot be read from it. This reads only the cross-fit runs and pairs each against
-the in-domain deficit already in the ledger, so a partial matrix can be inspected while the rest
+the same-corpus deficit already in the ledger, so a partial matrix can be inspected while the rest
 is still scoring. It is a READING tool: nothing it prints enters the paper, which takes its
 numbers from `r1_crossfit_slides.py` over the rebuilt ledger.
 

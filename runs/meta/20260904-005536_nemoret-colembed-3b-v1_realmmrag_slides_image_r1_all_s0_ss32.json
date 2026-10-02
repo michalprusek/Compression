@@ -1,0 +1,31 @@
+{
+  "method": "ss32",
+  "point": "all",
+  "seed": "s0",
+  "fit_tag": "realmmrag_slides-spectail",
+  "tag_suffix": "",
+  "bytes_per_page": 749632.0,
+  "avg_tokens": 1802.0,
+  "model": "nemoret-colembed-3b-v1",
+  "dataset": "realmmrag_slides",
+  "d_native": 3072,
+  "n_pages": 4243,
+  "n_queries": 2406,
+  "top_k": 100,
+  "timestamp": "20260904-005536",
+  "spec": {
+    "name": "ss32",
+    "pca_path": null,
+    "pca_dim": 0,
+    "pool_ratios": [],
+    "pq_path": null,
+    "binary": false,
+    "binary_query": false,
+    "fde": null,
+    "fde_rescore": 0,
+    "ss_path": "/data/prusek/SUJBOT_benchmarks/data/index/realmmrag_slides/nemoret-colembed-3b-v1/_r1_fits/ss_basis.npz",
+    "ss_head": 32,
+    "xb_path": null,
+    "eq_bits": 0
+  }
+}

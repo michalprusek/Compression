@@ -23,7 +23,7 @@ Artifact layout — MUST match r1_grid.py's `_fit()` path convention exactly:
                                          consumer expects exactly this space)
 
 Fit-tag naming discipline: one fit_tag per (corpus-point, model) pair, e.g.
-"vidore19000s0-colembed" (full SÚJB corpus, ColEmbed's 4096-d patches) or
+"vidore19000s0-colembed" (the 19k ViDoRe corpus, ColEmbed's 4096-d patches) or
 "vidore2000s0-colnomic" (the 2000-page/seed-s0 ViDoRe ladder point, ColNomic's 128-d
 patches). The tag is an arbitrary string but MUST encode the model family: a PCA basis
 fit on 4096-d patches applied to a 128-d model (or vice versa) will fail with a shape

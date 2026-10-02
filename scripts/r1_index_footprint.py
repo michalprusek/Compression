@@ -21,15 +21,19 @@ import sys
 
 DENSE_BYTES_PAGE = 8192.0  # 4,096-d fp16 single vector; the `dense` rows carry this exactly.
 
-# Display names, in the order Table 1 lists them.
+# Display names of the eleven released checkpoints, in the order the storage table lists them.
 LABELS = {
     "nemotron-colembed-v2-8b": "ColEmbed (4096-d)",
     "nemoret-colembed-3b-v1": "NemoRet (3072-d)",
     "nemotron-colembed-v2-4b": "4b-v2 (2560-d)",
+    "tomoro-colqwen3-8b": "Tomoro-8B (320-d)",
+    "tomoro-colqwen3-4b": "Tomoro-4B (320-d)",
     "colnomic-multimodal-7b": "ColNomic (128-d)",
+    "colnomic-multimodal-3b": "ColNomic-3B (128-d)",
     "colqwen25-3b": "ColQwen (128-d)",
     "colpali-v1.3": "ColPali (128-d)",
     "colmodernvbert": "ColModernVBERT (128-d)",
+    "colsmol-500m": "ColSmol (128-d)",
 }
 
 
@@ -48,7 +52,7 @@ def main() -> int:
         for row in csv.DictReader(fh):
             if row["method"] != "full" or row["dataset"] != "vidore_v3" or not row["bytes_page"]:
                 continue
-            if row["model"] not in LABELS:
+            if row["model"] not in LABELS or row["tag_suffix"].strip():
                 continue
             b = float(row["bytes_page"])  # the ledger stores bytes/page
             per_page[row["model"]] = max(per_page.get(row["model"], 0.0), b)
@@ -58,8 +62,7 @@ def main() -> int:
     print(f"{'encoder':20s} {'KB/page':>9s} {'MB/page':>8s} {'x dense':>8s} {'GB @ pages':>11s}")
     ratios = {}
     for model, label in LABELS.items():
-        if model not in per_page:
-            continue
+        assert model in per_page, f"no uncompressed ViDoRe row for {model}"
         b = per_page[model]
         ratios[model] = b / DENSE_BYTES_PAGE
         print(f"{label:20s} {b / 1024:9.1f} {b / 1024 ** 2:8.2f} {ratios[model]:8.1f} "
@@ -67,7 +70,7 @@ def main() -> int:
 
     lo_model = min(ratios, key=ratios.get)
     hi_model = max(ratios, key=ratios.get)
-    print(f"\nrange over the seven encoders: {ratios[lo_model]:.0f}x ({LABELS[lo_model]}) "
+    print(f"\nrange over the {len(ratios)} encoders: {ratios[lo_model]:.0f}x ({LABELS[lo_model]}) "
           f"to {ratios[hi_model]:.0f}x ({LABELS[hi_model]})")
     print("\nLaTeX macros:")
     print(f"\\newcommand{{\\ratioLo}}{{{ratios[lo_model]:.0f}}}")

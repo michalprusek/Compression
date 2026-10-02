@@ -1,0 +1,33 @@
+{
+  "method": "ss8",
+  "point": "all",
+  "seed": "s0",
+  "fit_tag": "mmdocir-spectail",
+  "tag_suffix": "",
+  "bytes_per_page": 12998.411620495219,
+  "avg_tokens": 481.42265261093405,
+  "model": "nemotron-colembed-v2-8b-d128-int8",
+  "dataset": "mmdocir",
+  "d_native": 128,
+  "n_pages": 20395,
+  "n_queries": 1658,
+  "top_k": 100,
+  "timestamp": "20260930-185630",
+  "spec": {
+    "name": "ss8",
+    "pca_path": null,
+    "pca_dim": 0,
+    "pool_ratios": [],
+    "pq_path": null,
+    "binary": false,
+    "binary_query": false,
+    "fde": null,
+    "fde_rescore": 0,
+    "ss_path": "/data/prusek/SUJBOT_benchmarks/data/index/mmdocir/nemotron-colembed-v2-8b-d128-int8/_r1_fits/ss_basis.npz",
+    "ss_head": 8,
+    "xb_path": null,
+    "eq_bits": 0,
+    "resq_path": null,
+    "resq_bits": 0
+  }
+}

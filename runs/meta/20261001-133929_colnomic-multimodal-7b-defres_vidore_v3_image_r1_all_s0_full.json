@@ -1,0 +1,33 @@
+{
+  "method": "full",
+  "point": "all",
+  "seed": "s0",
+  "fit_tag": "vidore19000s0-cn7d",
+  "tag_suffix": "",
+  "bytes_per_page": 96206.89299813006,
+  "avg_tokens": 751.6163515478911,
+  "model": "colnomic-multimodal-7b-defres",
+  "dataset": "vidore_v3",
+  "d_native": 128,
+  "n_pages": 19252,
+  "n_queries": 2419,
+  "top_k": 100,
+  "timestamp": "20261001-133929",
+  "spec": {
+    "name": "full",
+    "pca_path": null,
+    "pca_dim": 0,
+    "pool_ratios": [],
+    "pq_path": null,
+    "binary": false,
+    "binary_query": false,
+    "fde": null,
+    "fde_rescore": 0,
+    "ss_path": null,
+    "ss_head": 0,
+    "xb_path": null,
+    "eq_bits": 0,
+    "resq_path": null,
+    "resq_bits": 0
+  }
+}

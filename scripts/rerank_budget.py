@@ -36,6 +36,9 @@ RR = {
     "image": "20260616-142251_rerank_qwen3-vl-reranker-8b_vidore_v3_see-image_d20",
     "text": "20260616-141555_rerank_qwen3-vl-reranker-8b_vidore_v3_see-text-provided_d20",
 }
+# Measured, not assumed: meta.rerank_ms_per_pair of the two reranker runs named in RR, whose
+# results.json are shipped as runs/r1_latency/rerank_timing_<run>.json (200 English queries,
+# depth 20, one L40S: 1,426.5 s for the image arm = 7,132.5 ms per query = 356.62 ms per pair).
 MS_PER_PAIR = {"image": 356.62, "text": 252.42}
 DEPTHS = [5, 8, 10, 15, 20]
 DATASET = "vidore_v3"

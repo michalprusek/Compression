@@ -29,7 +29,7 @@ import matplotlib.pyplot as plt
 CERT = Path("runs/r1_cert")
 LEDGER = Path("runs/r1_frontier.csv")
 OUT = Path("runs/figs/fig_claim_detail.pdf")   # artifact: every ladder and PCA-k
-OUT_SIMPLE = Path("paper/figures/fig_claim.pdf")   # the paper's Fig. 1
+OUT_SIMPLE = Path("runs/figs/fig_claim.pdf")   # the paper's Fig. 1 (figures/fig_claim.pdf there)
 MARGIN = 0.01
 YCAP = 0.11
 
@@ -170,65 +170,75 @@ def main():
 
 
 
-HEADLESS_C, PROJ_C, MOVE_C = "#0072B2", "#D55E00", "#6A3D9A"
-# parents of the head-removed states (battery keys) and the bypassed width
-BYPASS_PARENT = {"colmodernvbert-pre": ("ColModernVBERT", "cmvb-19k/bin"),
-                 "colsmol-500m-pre": ("ColSmol", "cs-19k/bin"),
-                 "colpali-v1.3-pre": ("ColPali", "colpali19k/bin")}
+# Print-safe pair: the two groups differ in shape AND in lightness (grey levels ~54 vs ~160 of 255),
+# so the figure survives a black-and-white print.
+HEADLESS_C, PROJ_C, INK_C = "#0B3C8C", "#111827", "#4B5563"
+PROJ_MARK_C = "#F28E2B"   # projected checkpoints: orange squares (markers only; labels stay ink)
+# Fig. 1 layout only: where each name is written relative to its marker (points), and a small
+# multiplicative x offset for checkpoints that share a width and lose nearly the same amount
+# (three at d = 128, the two at d = 320), so every marker stays countable. The plotted y values
+# are never moved.
+LABEL_OFFSET = {"ColEmbed": (0, -8, "center", "top"), "NemoRet": (7, 4, "left", "bottom"),
+                "4b-v2": (0, -8, "center", "top"), "Tomoro-8B": (7, -2, "left", "center"),
+                "Tomoro-4B": (0, -13, "center", "top")}
+X_JITTER = {"ColNomic-3B": 0.90, "ColQwen": 1.12, "Tomoro-4B": 0.955, "Tomoro-8B": 1.04}
+# y positions of the six 128-d names, top to bottom, spread so they do not overlap
+NAME_Y_128 = [0.0380, 0.0300, 0.0246, 0.0192, 0.0138, 0.0068]
 
 
 def simple():
     """The paper's Fig. 1: released checkpoints only, loss against stored width.
 
-    One panel (first author, 2026-09-30: the before/after panel was redundant with the text).
-    Emphasis on the one contrast: head-less (blue) vs projected (orange), the harmful zone above
-    the margin shaded, every checkpoint named except the six that share d = 128, which are named
-    as a group. The detailed version (ladders, PCA-k, interventions) stays in the artifact.
+    One panel. Blue circles: no projection head; orange squares: with one; dashed line: the
+    margin, with the region above it shaded. Every checkpoint is named. The detailed version
+    (ladders, PCA-k, interventions) is written by main() to runs/figs/.
+    Canvas = the included width (llncs \textwidth = 4.803 in), so the fonts print 1:1.
     """
     nat = native_points()
     with plt.rc_context(RC):
-        fig, ax = plt.subplots(figsize=(4.467, 2.15))
+        fig, ax = plt.subplots(figsize=(4.803, 2.0))
         ax.set_xscale("log", base=2)
-        ax.axhspan(MARGIN, 0.05, color="#D55E00", alpha=0.06, lw=0, zorder=0)
-        ax.axhline(MARGIN, color="#777777", lw=0.9, ls="--", zorder=1)
-        ax.text(5600, MARGIN + 0.0012, "margin $\\delta$: above it, binarization costs "
-                "more than 1 nDCG@10 point", ha="right", va="bottom", fontsize=6.8,
-                color="#555555")
+        ymin, ymax = -0.0095, 0.0415
+        ax.axhspan(MARGIN, ymax, color="#E5E9F0", alpha=0.75, lw=0, zorder=0)
+        for y in (0.02, 0.03, 0.04):
+            ax.axhline(y, color="#C3CBD9", lw=0.5, zorder=1)
+        ax.axhline(0, color="#94A3B8", lw=0.8, zorder=1)
+        ax.axhline(MARGIN, color=PROJ_C, lw=0.9, ls="--", zorder=2)
+        ax.text(6700, MARGIN + 0.0015, f"margin $\\delta$ = {MARGIN:g}", ha="right", va="bottom",
+                fontsize=7, color=INK_C)
         for name, d, v, headless in nat:
-            ax.plot([d], [v], "o", color=HEADLESS_C if headless else PROJ_C, markersize=7,
-                    zorder=5, clip_on=False, markeredgecolor="white", markeredgewidth=0.8)
-        # names: the three head-less and the two 320-d heads individually
-        offs = {"ColEmbed": (0, -9, "center", "top"), "NemoRet": (0, 8, "center", "bottom"),
-                "4b-v2": (-7, -1, "right", "center"), "Tomoro-8B": (7, 1, "left", "center"),
-                "Tomoro-4B": (7, -3, "left", "center")}
-        for name, d, v, headless in nat:
-            if name in offs:
-                dx, dy, ha, va = offs[name]
-                ax.annotate(name, xy=(d, v), xytext=(dx, dy), textcoords="offset points",
-                            ha=ha, va=va, fontsize=6.8,
+            ax.plot([d * X_JITTER.get(name, 1.0)], [v], "o" if headless else "s",
+                    color=HEADLESS_C if headless else PROJ_MARK_C, markersize=4.6 if headless else 4.4,
+                    markeredgecolor=HEADLESS_C if headless else PROJ_C, markeredgewidth=0.6,
+                    zorder=5, clip_on=False)
+            if name in LABEL_OFFSET:
+                dx, dy, ha, va = LABEL_OFFSET[name]
+                ax.annotate(name, xy=(d * X_JITTER.get(name, 1.0), v), xytext=(dx, dy),
+                            textcoords="offset points", ha=ha, va=va, fontsize=7,
                             color=HEADLESS_C if headless else PROJ_C)
-        at128 = sorted((v, n) for n, d, v, h in nat if d == 128)
-        ax.annotate("six 128-dim checkpoints\n(ColNomic 7B/3B, ColQwen,\nColPali, ColSmol,\n"
-                    "ColModernVBERT)", xy=(128, at128[-1][0]), xytext=(9, 0),
-                    textcoords="offset points", ha="left", va="top", fontsize=6.6,
-                    color=PROJ_C, linespacing=0.95)
-        ax.text(1250, -0.0055, "no projection head", ha="center", fontsize=8, color=HEADLESS_C,
-                weight="bold")
-        ax.text(420, 0.0185, "with a projection head", ha="left", fontsize=8, color=PROJ_C,
-                weight="bold")
+        at128 = sorted(((v, n) for n, d, v, h in nat if d == 128), reverse=True)
+        assert len(at128) == len(NAME_Y_128), at128
+        for (v, name), ytxt in zip(at128, NAME_Y_128):
+            ax.annotate(name, xy=(128 * X_JITTER.get(name, 1.0), v), xytext=(172, ytxt),
+                        textcoords="data", ha="left", va="center", fontsize=7, color=PROJ_C,
+                        arrowprops={"arrowstyle": "-", "color": "#374151", "lw": 0.6,
+                                    "shrinkA": 1.5, "shrinkB": 2.4, "relpos": (0, 0.5)})
         ax.set_xticks([128, 320, 1024, 2560, 4096])
         ax.set_xticklabels(["128", "320", "1,024", "2,560", "4,096"])
         ax.minorticks_off()
-        ax.set_xlim(108, 5600)
-        ax.set_ylim(-0.009, 0.042)
+        ax.set_xlim(112, 6800)
+        ax.set_ylim(ymin, ymax)
+        ax.set_yticks([0, 0.01, 0.02, 0.03, 0.04])
+        ax.set_yticklabels(["0", "0.01", "0.02", "0.03", "0.04"])
         ax.set_xlabel("stored width $d$ (dimensions per vector, log scale)")
         ax.set_ylabel("nDCG@10 lost to\n8$\\times$ binarization")
-        ax.grid(axis="y", color="#e5e5e5", lw=0.5)
-        ax.set_axisbelow(True)
         OUT_SIMPLE.parent.mkdir(parents=True, exist_ok=True)
-        fig.savefig(OUT_SIMPLE, bbox_inches="tight", pad_inches=0.01)
-        fig.savefig(OUT_SIMPLE.with_suffix(".png"), bbox_inches="tight", pad_inches=0.01, dpi=220)
+        # fixed canvas (no tight bounding box): the PDF is exactly the included width
+        fig.subplots_adjust(left=0.15, right=0.995, top=0.965, bottom=0.235)
+        fig.savefig(OUT_SIMPLE)
+        fig.savefig(OUT_SIMPLE.with_suffix(".png"), dpi=220)
     print(f"-> {OUT_SIMPLE}")
+
 
 if __name__ == "__main__":
     main()

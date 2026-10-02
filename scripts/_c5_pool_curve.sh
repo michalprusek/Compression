@@ -3,11 +3,7 @@
 #
 # Why. Storage is n_d * d * b. The paper demonstrates the checkpoint effect on d (PCA) and b (PQ,
 # binarization) but only samples the n_d axis at pool50, so it never shows where pooling breaks or
-# whether the encoder split holds there too. Extrapolating the removed corpus's pool12/25/33/50
-# curve predicts the split DOES hold on this axis: at ~pool12 the 4096-d encoder pays 0.011 while
-# the 128-d encoders pay 0.044, four times worse, and a log-linear fit to one vector per page puts
-# the 4096-d encoder near 0.05 against ~0.19-0.20 for the 128-d ones. That prediction is from data
-# the paper can no longer cite, so this measures it publicly.
+# whether the encoder split holds there too. This measures it.
 #
 # The one-vector endpoint doubles as the null model for the fixed-dimensional-encoding section:
 # MUVERA is an elaborate way to turn a token set into a single vector, mean pooling is the naive

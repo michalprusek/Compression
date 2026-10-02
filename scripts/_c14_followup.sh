@@ -1,11 +1,8 @@
 #!/bin/bash
 # C14: three loose ends, after C13 frees the GPU.
 #
-# (1) THE LAST PROPRIETARY NUMBER IN THE PROSE. Section 6 says swapping ColNomic's and ColQwen's
-#     PCA bases costs "at most 1.1 points", but all four rows behind that were measured on the
-#     removed in-domain corpus, contradicting the paper's own "every reported score is measured
-#     on public data". Both encoders have ViDoRe caches and fitted bases, so the swap re-runs
-#     publicly: score each encoder with the OTHER's fit tag and compare against its own.
+# (1) THE BASIS SWAP. Score ColNomic and ColQwen each with the OTHER's PCA basis on ViDoRe
+#     and compare against its own.
 #
 # (2) The width-2048 retrieval C13 skipped, because the sliced-cache model configs did not exist
 #     yet when it reached that width.
@@ -48,9 +45,9 @@ if [ -d "data/index/vidore_v3/$CE-t2048/image" ]; then
     "${CACHE[@]}" 2>&1 | grep -E "^\[ok\]|Error" || log "!! FAILED 2048 grid"
 fi
 
-# ------------------------------------------------------ (1) the basis swap, on public data
+# ------------------------------------------------------ (1) the basis swap
 # --tag-suffix keeps the foreign-fit rows in their own frontier facet, so they never overwrite
-# or get averaged with the in-domain ones.
+# or get averaged with the own-basis ones.
 log "=== basis swap on ViDoRe: each encoder scored with the other's PCA basis"
 env $E $VENV -u scripts/r1_grid.py --transform-workers 12 \
   --model $CQ --dataset vidore_v3 --point all --seed s0 \
@@ -67,7 +64,7 @@ env $E $VENV -u scripts/r1_grid.py --transform-workers 12 \
   --cache-dir "data/index/vidore_v3/$CN/image/mv_pooled_all" 2>&1 | grep -E "^\[ok\]|Error" \
   || log "!! FAILED swap cn<-cq"
 
-# and the in-domain baselines those must be compared against, if not already present
+# and the own-basis baselines those must be compared against, if not already present
 for M in $CQ $CN; do
   env $E $VENV -u scripts/r1_grid.py --transform-workers 12 \
     --model $M --dataset vidore_v3 --point all --seed s0 \
@@ -75,7 +72,7 @@ for M in $CQ $CN; do
     --device cuda --only pca64,pcapq64m32,pcapq64m16 \
     --queries-npz "data/index/vidore_v3/$M/_queries_english.npz" \
     --cache-dir "data/index/vidore_v3/$M/image/mv_pooled_all" 2>&1 | grep -E "^\[ok\]|Error" \
-    || log "!! FAILED in-domain $M"
+    || log "!! FAILED own-basis $M"
 done
 
 # --------------------------------------------------------- (3) battery at higher resolution

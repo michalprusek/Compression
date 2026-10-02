@@ -1,0 +1,33 @@
+{
+  "method": "pool50",
+  "point": "all",
+  "seed": "s0",
+  "fit_tag": "slides-colembed4b",
+  "tag_suffix": "",
+  "bytes_per_page": 974773.2453452747,
+  "avg_tokens": 761.5415979259958,
+  "model": "nemotron-colembed-v2-4b",
+  "dataset": "realmmrag_slides",
+  "d_native": 2560,
+  "n_pages": 4243,
+  "n_queries": 2406,
+  "top_k": 100,
+  "timestamp": "20260903-211533",
+  "spec": {
+    "name": "pool50",
+    "pca_path": null,
+    "pca_dim": 0,
+    "pool_ratios": [
+      0.5
+    ],
+    "pq_path": null,
+    "binary": false,
+    "binary_query": false,
+    "fde": null,
+    "fde_rescore": 0,
+    "ss_path": null,
+    "ss_head": 0,
+    "xb_path": null,
+    "eq_bits": 0
+  }
+}

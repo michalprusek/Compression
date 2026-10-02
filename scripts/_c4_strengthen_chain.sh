@@ -146,7 +146,7 @@ CUDA_VISIBLE_DEVICES=$GPU $VENV -u scripts/r1_ext_point.py --transform-workers 1
   || log "!! FAILED ColEmbed wide150k"
 
 # ---------------------------------- stage 1b: the d128 truncation control (isolates the mechanism)
-# runs/r1_cert/PREREGISTRATION_d128.md predicts that ColEmbed truncated to 128-d loses its
+# The d128 control tests whether ColEmbed truncated to 128-d loses its
 # compressibility and behaves like a NATIVE 128-d encoder, because prefix truncation gives it a
 # 128-d spectral fingerprint (usable width 40.1% -> 78.7%, measured publicly in
 # runs/r1_cert/spectrum_trunc.json). The spectral half of that prediction is confirmed; this is

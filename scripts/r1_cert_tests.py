@@ -287,6 +287,10 @@ def wide_slopes(model, method, points=WIDE_GRID, seed="s0"):
             "points": labels, "sizes": sizes}
 
 
+# Recipes of a battery entry that names none. Module level: main() reads it as well.
+DEFAULT_METHODS = ["eq1", "eq2", "eq3", "xb2", "pool50", "rq2", "rq3", "uq2", "uq3"]
+
+
 def battery_corpora():
     """The 344-test family: {cell prefix: (full glob, method glob template[, methods])}."""
     cn = "colnomic-multimodal-7b"
@@ -302,7 +306,6 @@ def battery_corpora():
     # the only comparison the deficits in this study are ever asked to support.
     # uq2/uq3 (2026-09-05): the unrotated scalar-quantization control, ColNomic only, priced in
     # PREREGISTRATION_tomoro_RULE.md together with the Tomoro cells.
-    DEFAULT_METHODS = ["eq1", "eq2", "eq3", "xb2", "pool50", "rq2", "rq3", "uq2", "uq3"]
     # The 2026-07 checkpoints (ColPali = 3rd model family, d128 = truncation control) and the
     # ladder extensions run a different operator set than ColNomic's, so they carry their own
     # method lists; the classic grid names would silently no-op through the AssertionError skip.
@@ -356,12 +359,6 @@ def battery_corpora():
     POOL_METHODS = ["pool50", "pool33", "pool25", "pool12",
                     "pool50-50-50-50-50-50-50-50-50-50-50-50"]
     corpora = {
-        # NOTE: the proprietary in-domain corpus (not part of this release)
-        # is deliberately absent. The paper reports no result from it, but its 7 tests were
-        # still entering this battery and therefore the Bonferroni denominator -- so the family
-        # size a reader could reconstruct from the paper did not match the one applied. Its
-        # run dirs still exist on disk; do not re-add them. Dropping them makes the correction
-        # slightly LESS conservative, so every verdict that moves must be reported as changed.
         "mmdocir": (f"*_{cn}_mmdocir_image_r1_all_s0_full", f"*_{cn}_mmdocir_image_r1_all_s0_{{m}}"),
         "wide19k": (f"*_{cn}_vidore_v3_image_r1_all_s0_full", f"*_{cn}_vidore_v3_image_r1_wide19k_s0_{{m}}", DEFAULT_METHODS + RESQ),
         "wide40k": (f"*_{cn}_vidore_v3_image_r1_wide40k_s0_full", f"*_{cn}_vidore_v3_image_r1_wide40k_s0_{{m}}"),
@@ -386,7 +383,7 @@ def battery_corpora():
         # carries no p, so no reader could tell which survived Bonferroni.
         "cq-mmdocir": (f"*_{cq}_mmdocir_image_r1_all_s0_full",
                        f"*_{cq}_mmdocir_image_r1_all_s0_{{m}}", NEW_METHODS),
-        # cp-/d128-mmdocir read the int8 caches converted from fp16 on 2026-09-30 (#17), so
+        # cp-/d128-mmdocir read the int8 caches converted from fp16 on 2026-09-30, so
         # every cell of the family is on the int8 substrate.
         "cp-mmdocir": (f"*_{cp}-int8_mmdocir_image_r1_all_s0_full",
                        f"*_{cp}-int8_mmdocir_image_r1_all_s0_{{m}}", NEW_METHODS),
@@ -466,6 +463,11 @@ def battery_corpora():
 
 
 def main():
+    # This entry point scores run directories and REWRITES runs/r1_cert/noninferiority.json and
+    # the interaction files. Without run directories it would replace them with empty results.
+    if not glob.glob("runs/*_r1_*_full"):
+        raise SystemExit("no run directories under runs/: nothing to score. The shipped battery is rebuilt "
+                         "from the per-query files by scripts/r1_recert_from_export.py.")
     out = Path("runs/r1_cert")
     out.mkdir(parents=True, exist_ok=True)
     corpora = battery_corpora()

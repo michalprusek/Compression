@@ -1,6 +1,6 @@
 {
- "family_size": 322,
- "bonferroni_threshold": 0.00015527950310559007,
+ "family_size": 344,
+ "bonferroni_threshold": 0.00014534883720930232,
  "vidore_regime_corrected_standard": "NARROW",
  "primary_prediction_holds_corrected_standard": false,
  "filed": {
@@ -10,56 +10,56 @@
  },
  "vidore_19k": {
   "bin": {
-   "deficit": 0.01602966086769464,
-   "p": 0.99333,
+   "deficit": 0.01592457066838418,
+   "p": 0.992450075499245,
    "certified": false,
    "corrected": false
   },
   "eq3": {
-   "deficit": -0.0002997161035154339,
-   "p": 1e-05,
+   "deficit": -0.00027914331177911124,
+   "p": 9.99990000099999e-06,
    "certified": true,
    "corrected": true
   },
   "eq2": {
    "deficit": 0.0031332733674749496,
-   "p": 1e-05,
+   "p": 1.999980000199998e-05,
    "certified": true,
    "corrected": true
   },
   "eq1": {
    "deficit": 0.01889456392732011,
-   "p": 0.99994,
+   "p": 0.999940000599994,
    "certified": false,
    "corrected": false
   },
   "pool50": {
-   "deficit": 0.00440984487177453,
-   "p": 0.00021,
+   "deficit": 0.0044678363145805675,
+   "p": 0.00023269997673000233,
    "certified": true,
    "corrected": false
   },
   "pcapq64m16": {
-   "deficit": 0.02438178067817208,
+   "deficit": 0.02443977212097812,
    "p": 1.0,
    "certified": false,
    "corrected": false
   },
   "ss8": {
-   "deficit": 0.013589167355148939,
-   "p": 0.95598,
+   "deficit": 0.013592761488774623,
+   "p": 0.956120438795612,
    "certified": false,
    "corrected": false
   },
   "ss16": {
    "deficit": 0.012230855891022338,
-   "p": 0.8744,
+   "p": 0.8744012559874401,
    "certified": false,
    "corrected": false
   },
   "ss32": {
-   "deficit": 0.009273141307515187,
-   "p": 0.33701,
+   "deficit": 0.00929371409925151,
+   "p": 0.3412965870341297,
    "certified": false,
    "corrected": false
   }
@@ -72,25 +72,25 @@
    "corrected": false
   },
   "eq3": {
-   "deficit": 0.004531968414101142,
-   "p": 0.00182,
+   "deficit": 0.0042251768543101675,
+   "p": 0.0009099909000909991,
    "certified": true,
    "corrected": false
   },
   "pool50": {
-   "deficit": 0.005131184119524095,
-   "p": 0.01207,
+   "deficit": 0.00482439255973312,
+   "p": 0.007759922400775992,
    "certified": true,
    "corrected": false
   },
   "pool33": {
    "deficit": 0.018280792062961522,
-   "p": 0.99782,
+   "p": 0.997860021399786,
    "certified": false,
    "corrected": false
   },
   "pool25": {
-   "deficit": 0.025664257486153086,
+   "deficit": 0.025510861706257597,
    "p": 1.0,
    "certified": false,
    "corrected": false

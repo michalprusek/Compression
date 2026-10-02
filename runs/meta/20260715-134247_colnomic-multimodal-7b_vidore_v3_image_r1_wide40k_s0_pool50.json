@@ -1,0 +1,29 @@
+{
+  "method": "pool50",
+  "point": "wide40k",
+  "seed": "s0",
+  "fit_tag": "vidore19000s0-colnomic",
+  "tag_suffix": "",
+  "bytes_per_page": 91004.86352056902,
+  "avg_tokens": 1421.950992508891,
+  "model": "colnomic-multimodal-7b",
+  "dataset": "vidore_v3",
+  "d_native": 128,
+  "n_pages": 39647,
+  "n_queries": 2419,
+  "top_k": 100,
+  "timestamp": "20260715-134247",
+  "spec": {
+    "name": "pool50",
+    "pca_path": null,
+    "pca_dim": 0,
+    "pool_ratios": [
+      0.5
+    ],
+    "pq_path": null,
+    "binary": false,
+    "binary_query": false,
+    "fde": null,
+    "fde_rescore": 0
+  }
+}

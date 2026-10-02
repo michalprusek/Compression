@@ -158,16 +158,9 @@ def _run_dict_from_parquet(path: Path) -> dict[str, dict[str, float]]:
     return deterministic_run(run)
 
 
-# The corpora this study releases results on. Everything else that may sit in a run tree --
-# in particular the in-domain corpus withdrawn from the release, and the fit-transfer runs that
-# score a PUBLIC corpus with a basis fitted on it -- is excluded here.
-#
-# This is an ALLOWLIST rather than a blocklist on purpose. The run tree on the compute host
-# still holds 184 rows tied to the withdrawn corpus (146 of them scored on it, 38 public runs
-# carrying its fit tag), and the committed ledger was filtered of them by hand. A blocklist has
-# to be told each new name; an allowlist cannot silently admit one, and regenerating the ledger
-# on that host without either would quietly put the withdrawn corpus back into every count the
-# paper makes.
+# The corpora this study reports results on. A run scored on, or fitted on, any other corpus
+# is excluded and named. This is an allowlist rather than a blocklist on purpose: a blocklist
+# has to be told each new name, an allowlist cannot silently admit one.
 RELEASED_DATASETS = ("vidore_v3", "mmdocir", "realmmrag_slides", "beir_nq", "beir_nfcorpus", "r1_distractors")
 
 
@@ -223,7 +216,7 @@ def _release_reason(meta: dict, allow) -> str | None:
     """None when the run belongs to the released study; otherwise why it does not.
 
     A run qualifies only if it is scored on a released corpus AND fitted on one: a public
-    corpus scored with a basis fitted on the withdrawn corpus is still that corpus's result.
+    corpus scored with a basis fitted on an unreleased corpus is not a released result.
     An unrecognised CORPUS is excluded and named -- an allowlist that fails open is a
     blocklist with extra steps -- but an unrecognised suffix axis is not a corpus claim and
     is not treated as one.
@@ -256,8 +249,8 @@ def collect_runs(runs_dir, allow_datasets=None) -> pd.DataFrame:
     `fit_tag` (which corpus/model the PCA/PQ basis was fit on) and `tag_suffix` (the
     cross-fit / sample-size / cross-model variant label, empty for the native run) are
     carried straight from `meta.json` so that rows sharing a
-    `(model, dataset, point, method)` key -- e.g. the five ColEmbed SÚJB `pcapq256m64`
-    fits spanning 0.83-0.84 -- stay machine-distinguishable and the report's "native
+    `(model, dataset, point, method)` key -- e.g. several `pcapq256m64` fits of one
+    checkpoint -- stay machine-distinguishable and the report's "native
     fit" cell is selectable (`tag_suffix` empty/NaN) rather than collapsing to a mean.
     """
     from ranx import Qrels, Run, evaluate

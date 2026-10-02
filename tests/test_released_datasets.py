@@ -50,11 +50,11 @@ def test_released_tag_shapes_pass_the_release_check(dataset, fit_tag, suffix):
     assert reason is None, f"{dataset}/{fit_tag}/{suffix or '-'} would be dropped: {reason}"
 
 
-def test_withdrawn_corpus_is_still_refused():
-    """The allowlist must keep failing closed: the withdrawn corpus, scored or fitted."""
-    assert fr._release_reason({"method": "bin", "dataset": "sujb", "fit_tag": "sujb-colembed",
+def test_unreleased_corpus_is_still_refused():
+    """The allowlist must keep failing closed: the unreleased corpus, scored or fitted."""
+    assert fr._release_reason({"method": "bin", "dataset": "unreleased", "fit_tag": "unreleased-colembed",
                                "tag_suffix": ""}, fr.RELEASED_DATASETS)
-    assert fr._release_reason({"method": "bin", "dataset": "vidore_v3", "fit_tag": "sujb-colembed",
+    assert fr._release_reason({"method": "bin", "dataset": "vidore_v3", "fit_tag": "unreleased-colembed",
                                "tag_suffix": ""}, fr.RELEASED_DATASETS)
     assert fr._release_reason({"method": "eq2", "dataset": "mmdocir", "fit_tag": "mmdocir-spectail",
-                               "tag_suffix": "ft-sujb"}, fr.RELEASED_DATASETS)
+                               "tag_suffix": "ft-unreleased"}, fr.RELEASED_DATASETS)

@@ -1,0 +1,6 @@
+name: realmmrag_slides
+hf_ids:
+  - ibm-research/REAL-MM-RAG_FinSlides
+  - ibm-research/REAL-MM-RAG_TechSlides
+languages: [english]
+arms: [image]

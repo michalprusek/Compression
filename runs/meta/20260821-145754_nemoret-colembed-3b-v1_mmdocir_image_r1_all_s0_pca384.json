@@ -1,0 +1,31 @@
+{
+  "method": "pca384",
+  "point": "all",
+  "seed": "s0",
+  "fit_tag": "mmdocir-nemoret",
+  "tag_suffix": "",
+  "bytes_per_page": 671801.0994851679,
+  "avg_tokens": 1749.4820299092914,
+  "model": "nemoret-colembed-3b-v1",
+  "dataset": "mmdocir",
+  "d_native": 3072,
+  "n_pages": 20395,
+  "n_queries": 1658,
+  "top_k": 100,
+  "timestamp": "20260821-145754",
+  "spec": {
+    "name": "pca384",
+    "pca_path": "/data/prusek/SUJBOT_benchmarks/data/index/_r1_fits/mmdocir-nemoret/pca.npz",
+    "pca_dim": 384,
+    "pool_ratios": [],
+    "pq_path": null,
+    "binary": false,
+    "binary_query": false,
+    "fde": null,
+    "fde_rescore": 0,
+    "ss_path": null,
+    "ss_head": 0,
+    "xb_path": null,
+    "eq_bits": 0
+  }
+}

@@ -7,7 +7,7 @@
    "ndcg_pca": 0.6285922325492387,
    "ndcg_bin_pca": 0.6227475165348676,
    "bin_only_deficit": 0.005844716014371053,
-   "export": "runs/r1_cert/per_query/e1-ce__bin-pca320.csv.gz"
+   "export": "runs/r1_cert/per_query_e123/e1-ce__bin-pca320.csv.gz"
   },
   "ce/pca256": {
    "run_full": "runs/20260930-183624_nemotron-colembed-v2-8b_vidore_v3_image_r1_all_s0_pca256_mwidth",
@@ -15,7 +15,7 @@
    "ndcg_pca": 0.6254048675082133,
    "ndcg_bin_pca": 0.6198751941571515,
    "bin_only_deficit": 0.005529673351061881,
-   "export": "runs/r1_cert/per_query/e1-ce__bin-pca256.csv.gz"
+   "export": "runs/r1_cert/per_query_e123/e1-ce__bin-pca256.csv.gz"
   },
   "ce/pca128": {
    "run_full": "runs/20260930-183624_nemotron-colembed-v2-8b_vidore_v3_image_r1_all_s0_pca128_mwidth",
@@ -23,7 +23,7 @@
    "ndcg_pca": 0.6119383976152781,
    "ndcg_bin_pca": 0.5973743295876964,
    "bin_only_deficit": 0.014564068027581882,
-   "export": "runs/r1_cert/per_query/e1-ce__bin-pca128.csv.gz"
+   "export": "runs/r1_cert/per_query_e123/e1-ce__bin-pca128.csv.gz"
   },
   "c4b/pca320": {
    "run_full": "runs/20260930-133924_nemotron-colembed-v2-4b_vidore_v3_image_r1_all_s0_pca320_mwidth",
@@ -31,7 +31,7 @@
    "ndcg_pca": 0.6113447026150765,
    "ndcg_bin_pca": 0.606722992563753,
    "bin_only_deficit": 0.00462171005132357,
-   "export": "runs/r1_cert/per_query/e1-c4b__bin-pca320.csv.gz"
+   "export": "runs/r1_cert/per_query_e123/e1-c4b__bin-pca320.csv.gz"
   },
   "c4b/pca256": {
    "run_full": "runs/20260930-133924_nemotron-colembed-v2-4b_vidore_v3_image_r1_all_s0_pca256_mwidth",
@@ -39,7 +39,7 @@
    "ndcg_pca": 0.6098403456678406,
    "ndcg_bin_pca": 0.6017301101411232,
    "bin_only_deficit": 0.008110235526717262,
-   "export": "runs/r1_cert/per_query/e1-c4b__bin-pca256.csv.gz"
+   "export": "runs/r1_cert/per_query_e123/e1-c4b__bin-pca256.csv.gz"
   },
   "c4b/pca128": {
    "run_full": "runs/20260930-133924_nemotron-colembed-v2-4b_vidore_v3_image_r1_all_s0_pca128_mwidth",
@@ -47,7 +47,7 @@
    "ndcg_pca": 0.5919679060837172,
    "ndcg_bin_pca": 0.5782159836158994,
    "bin_only_deficit": 0.013751922467817711,
-   "export": "runs/r1_cert/per_query/e1-c4b__bin-pca128.csv.gz"
+   "export": "runs/r1_cert/per_query_e123/e1-c4b__bin-pca128.csv.gz"
   }
  },
  "primary": {

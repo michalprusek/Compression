@@ -1,0 +1,31 @@
+{
+  "method": "eq2",
+  "point": "wide40k",
+  "seed": "s0",
+  "fit_tag": "vidore19000s0-colnomic",
+  "tag_suffix": "",
+  "bytes_per_page": 45502.43176028451,
+  "avg_tokens": 1421.950992508891,
+  "model": "colnomic-multimodal-7b",
+  "dataset": "vidore_v3",
+  "d_native": 128,
+  "n_pages": 39647,
+  "n_queries": 2419,
+  "top_k": 100,
+  "timestamp": "20260718-070033",
+  "spec": {
+    "name": "eq2",
+    "pca_path": null,
+    "pca_dim": 0,
+    "pool_ratios": [],
+    "pq_path": null,
+    "binary": false,
+    "binary_query": false,
+    "fde": null,
+    "fde_rescore": 0,
+    "ss_path": "/data/prusek/SUJBOT_benchmarks/data/index/_r1_fits/vidore19000s0-colnomic/ss.npz",
+    "ss_head": 0,
+    "xb_path": null,
+    "eq_bits": 2
+  }
+}

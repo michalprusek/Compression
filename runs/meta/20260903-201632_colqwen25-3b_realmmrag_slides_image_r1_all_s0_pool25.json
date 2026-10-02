@@ -1,0 +1,33 @@
+{
+  "method": "pool25",
+  "point": "all",
+  "seed": "s0",
+  "fit_tag": "slides-colqwen",
+  "tag_suffix": "",
+  "bytes_per_page": 49481.133160499645,
+  "avg_tokens": 1546.285411265614,
+  "model": "colqwen25-3b",
+  "dataset": "realmmrag_slides",
+  "d_native": 128,
+  "n_pages": 4243,
+  "n_queries": 2406,
+  "top_k": 100,
+  "timestamp": "20260903-201632",
+  "spec": {
+    "name": "pool25",
+    "pca_path": null,
+    "pca_dim": 0,
+    "pool_ratios": [
+      0.25
+    ],
+    "pq_path": null,
+    "binary": false,
+    "binary_query": false,
+    "fde": null,
+    "fde_rescore": 0,
+    "ss_path": null,
+    "ss_head": 0,
+    "xb_path": null,
+    "eq_bits": 0
+  }
+}

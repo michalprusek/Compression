@@ -1,0 +1,44 @@
+{
+ "_meta": {
+  "threshold": 0.00014534883720930232,
+  "window_by_formula_hits": [
+   3.0983221820610516,
+   25.97144525979941
+  ],
+  "window_as_glossed": [
+   3,
+   26
+  ],
+  "n_perm": 10000000,
+  "seed": 20261001,
+  "cells_resolved_by_the_rule": 16,
+  "note": "not part of the battery; the formula governs and these cells keep their B=1e5 record"
+ },
+ "cs-19k/pool50": {
+  "hits_1e5": 26,
+  "p_1e5": 0.00026999730002699973,
+  "corrected_1e5": false,
+  "hits_1e7": 2147,
+  "p_1e7": 0.00021479997852000214,
+  "corrected_1e7": false,
+  "verdict_unchanged": true
+ },
+ "wide19k/resq2": {
+  "hits_1e5": 3,
+  "p_1e5": 3.999960000399996e-05,
+  "corrected_1e5": true,
+  "hits_1e7": 227,
+  "p_1e7": 2.2799997720000228e-05,
+  "corrected_1e7": true,
+  "verdict_unchanged": true
+ },
+ "wide40k/eq2": {
+  "hits_1e5": 3,
+  "p_1e5": 3.999960000399996e-05,
+  "corrected_1e5": true,
+  "hits_1e7": 243,
+  "p_1e7": 2.4399997560000243e-05,
+  "corrected_1e7": true,
+  "verdict_unchanged": true
+ }
+}

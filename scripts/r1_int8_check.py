@@ -10,8 +10,8 @@ un-quantized embedding, for BOTH scoring paths used in R1:
     concern being that int8 rounding can push a token across a SimHash hyperplane and flip
     its bucket, so a tiny per-token perturbation can move an FDE coordinate discontinuously.
 
-Method: embed the FIRST ``--n-pages`` (default 120) SÚJB pages FRESH with nemotron-colembed
-(GPU, cast to fp32, NO int8 round-trip), load all dumped SÚJB query multi-vectors, and score
+Method: embed the FIRST ``--n-pages`` (default 120) corpus pages FRESH with nemotron-colembed
+(GPU, cast to fp32, NO int8 round-trip), load all dumped query multi-vectors, and score
 the queries against those pages twice --- (a) fp32-direct and (b) int8-round-tripped pages
 (quantize+dequantize with _quantize semantics) --- under MaxSim and under FDE. Reports, per
 query: Spearman(a, b) over the page scores, top-10 set overlap, and the max rank flip of any
@@ -136,7 +136,7 @@ def main() -> None:
     )
     ap.add_argument("--model", default="nemotron-colembed-v2-8b")
     ap.add_argument("--dataset", default="vidore_v3")
-    ap.add_argument("--languages", default="czech,czech_paraphrase")
+    ap.add_argument("--languages", default="english")
     ap.add_argument("--n-pages", type=int, default=120)
     ap.add_argument("--fde-reps", type=int, default=16)
     ap.add_argument("--fde-ksim", type=int, default=5)

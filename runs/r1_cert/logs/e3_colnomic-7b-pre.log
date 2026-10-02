@@ -2649,6 +2649,22 @@ vidore_v3/colnomic-multimodal-7b-pre point=all: 19252 pages, 2419 queries, d=358
 {"method": "full", "ndcg@10": 0.6261341813023651, "bytes_per_page": 8134091.8479119055, "run_name": "20261001-204749_colnomic-multimodal-7b-pre_vidore_v3_image_r1_all_s0_full"}
 {"method": "bin", "ndcg@10": 0.6282517512703991, "bytes_per_page": 1016761.4809889882, "run_name": "20261001-204749_colnomic-multimodal-7b-pre_vidore_v3_image_r1_all_s0_bin"}
 10-02 01:59:03 [C37-run colnomic-multimodal-7b-pre] evaluating against the filed prediction
+# ---- NOTE added 2026-10-02 (not part of the original run output) ----------------------------
+# The evaluator block that follows is WRONG for this checkpoint and is kept only as the record
+# of what the pipeline printed. scripts/r1_eval_widening.py was called with the launcher's
+# default --log (data/logs/c37_widening.log), but this run logged to its own file, so that
+# default log held no ColNomic line at all. The evaluator then took the last json line per
+# method regardless of checkpoint, which were ColPali-pre's cells of 2026-09-07. Every "pre"
+# value below (full 0.4871, bin 0.4909, eq3 0.4864, eq2 0.4820, eq1 0.4800, deficit -0.0038,
+# "80% of parent") is identical to the cells in widening_eval_colpali-v1.3-pre.json; only the
+# parent row (0.6107, +0.0113) is ColNomic-7B's. This checkpoint's own cells are the five
+# [ok]/json lines directly above: full 0.6261, bin 0.6283, eq3 0.6261, eq2 0.6268, eq1 0.6247.
+# The json this block claims to have written was overwritten afterwards by
+# `scripts/_e12_analyse.py --e3`, which re-scores the same five run directories with the
+# deterministic tie-break (full 0.6263, bin 0.6284, bin deficit -0.0022, 2,419 queries) and is
+# the record the paper cites. The evaluator now reads only lines of its own label; its output
+# on this log is appended at the end of the file.
+# ----------------------------------------------------------------------------------------------
 === converse manipulation: colnomic-multimodal-7b-pre (from colnomic-multimodal-7b) ===
 quality floor  0.4275 = 70% of the parent's 0.6107
   uncompressed 0.4871 = 80% of parent  -> CLEARS, reading counts
@@ -2665,3 +2681,24 @@ cells:
 
 wrote runs/r1_cert/widening_eval_colnomic-multimodal-7b-pre.json
 10-02 01:59:03 [C37-run colnomic-multimodal-7b-pre] C37 DONE
+
+# ---- NOTE added 2026-10-02: corrected evaluator output (label-filtered), run on this log ----
+# python scripts/r1_eval_widening.py --label colnomic-multimodal-7b-pre --parent colnomic-multimodal-7b \
+#     --log runs/r1_cert/logs/e3_colnomic-7b-pre.log --out <scratch>   (the shipped json is NOT overwritten)
+# These are the scores as logged at run time, before the tie-break re-score; the shipped json has
+# 0.6263 / -0.0022. Descriptors print n/a because the local usable_width.json has no row for this label;
+# the run-time values are on the "[prereg]" line above (u = 53.0%, s = 0.119).
+=== converse manipulation: colnomic-multimodal-7b-pre (from colnomic-multimodal-7b) ===
+quality floor  0.4275 = 70% of the parent's 0.6107
+  uncompressed 0.6261 = 103% of parent  -> CLEARS, reading counts
+descriptors    usable width n/a% -> n/a%,  share n/a -> n/a
+8x binarization deficit  parent +0.0113 (NARROW)  ->  pre -0.0021 (WIDE)
+P2 (removing the head moves it toward wide): HOLDS  (deficit shrank by +0.0134)
+
+cells:
+  full  0.6261
+  bin   0.6283  deficit -0.0021
+  eq3   0.6261  deficit +0.0000
+  eq2   0.6268  deficit -0.0007
+  eq1   0.6247  deficit +0.0014
+

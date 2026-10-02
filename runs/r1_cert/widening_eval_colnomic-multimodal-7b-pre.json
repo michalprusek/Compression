@@ -13,7 +13,7 @@
    "p_estimator": "(hits+1)/(n_perm+1)",
    "run": "runs/20261001-204749_colnomic-multimodal-7b-pre_vidore_v3_image_r1_all_s0_bin",
    "ndcg": 0.6284013138676379,
-   "export": "runs/r1_cert/per_query/e3-colnomic-multimodal-7b-pre__bin.csv.gz"
+   "export": "runs/r1_cert/per_query_e123/e3-colnomic-multimodal-7b-pre__bin.csv.gz"
   },
   "eq1": {
    "n": 2419,
@@ -24,7 +24,7 @@
    "p_estimator": "(hits+1)/(n_perm+1)",
    "run": "runs/20261001-153601_colnomic-multimodal-7b-pre_vidore_v3_image_r1_all_s0_eq1",
    "ndcg": 0.624834780323399,
-   "export": "runs/r1_cert/per_query/e3-colnomic-multimodal-7b-pre__eq1.csv.gz"
+   "export": "runs/r1_cert/per_query_e123/e3-colnomic-multimodal-7b-pre__eq1.csv.gz"
   },
   "eq2": {
    "n": 2419,
@@ -35,7 +35,7 @@
    "p_estimator": "(hits+1)/(n_perm+1)",
    "run": "runs/20261001-153601_colnomic-multimodal-7b-pre_vidore_v3_image_r1_all_s0_eq2",
    "ndcg": 0.6269325599224459,
-   "export": "runs/r1_cert/per_query/e3-colnomic-multimodal-7b-pre__eq2.csv.gz"
+   "export": "runs/r1_cert/per_query_e123/e3-colnomic-multimodal-7b-pre__eq2.csv.gz"
   },
   "eq3": {
    "n": 2419,
@@ -46,7 +46,7 @@
    "p_estimator": "(hits+1)/(n_perm+1)",
    "run": "runs/20261001-153601_colnomic-multimodal-7b-pre_vidore_v3_image_r1_all_s0_eq3",
    "ndcg": 0.6261431122981421,
-   "export": "runs/r1_cert/per_query/e3-colnomic-multimodal-7b-pre__eq3.csv.gz"
+   "export": "runs/r1_cert/per_query_e123/e3-colnomic-multimodal-7b-pre__eq3.csv.gz"
   }
  },
  "parent": {

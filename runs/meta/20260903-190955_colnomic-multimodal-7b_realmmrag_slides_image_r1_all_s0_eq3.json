@@ -1,0 +1,31 @@
+{
+  "method": "eq3",
+  "point": "all",
+  "seed": "s0",
+  "fit_tag": "realmmrag_slides-spectail",
+  "tag_suffix": "",
+  "bytes_per_page": 74221.69974074946,
+  "avg_tokens": 1546.285411265614,
+  "model": "colnomic-multimodal-7b",
+  "dataset": "realmmrag_slides",
+  "d_native": 128,
+  "n_pages": 4243,
+  "n_queries": 2406,
+  "top_k": 100,
+  "timestamp": "20260903-190955",
+  "spec": {
+    "name": "eq3",
+    "pca_path": null,
+    "pca_dim": 0,
+    "pool_ratios": [],
+    "pq_path": null,
+    "binary": false,
+    "binary_query": false,
+    "fde": null,
+    "fde_rescore": 0,
+    "ss_path": "/data/prusek/SUJBOT_benchmarks/data/index/realmmrag_slides/colnomic-multimodal-7b/_r1_fits/ss_basis.npz",
+    "ss_head": 0,
+    "xb_path": null,
+    "eq_bits": 3
+  }
+}

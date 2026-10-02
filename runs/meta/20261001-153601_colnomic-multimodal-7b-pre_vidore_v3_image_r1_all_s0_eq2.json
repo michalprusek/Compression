@@ -1,0 +1,33 @@
+{
+  "method": "eq2",
+  "point": "all",
+  "seed": "s0",
+  "fit_tag": "vidore_v3-spectail",
+  "tag_suffix": "",
+  "bytes_per_page": 2033522.9619779764,
+  "avg_tokens": 2269.556877207563,
+  "model": "colnomic-multimodal-7b-pre",
+  "dataset": "vidore_v3",
+  "d_native": 3584,
+  "n_pages": 19252,
+  "n_queries": 2419,
+  "top_k": 100,
+  "timestamp": "20261001-153601",
+  "spec": {
+    "name": "eq2",
+    "pca_path": null,
+    "pca_dim": 0,
+    "pool_ratios": [],
+    "pq_path": null,
+    "binary": false,
+    "binary_query": false,
+    "fde": null,
+    "fde_rescore": 0,
+    "ss_path": "/data/prusek/SUJBOT_benchmarks/data/index/vidore_v3/colnomic-multimodal-7b-pre/_r1_fits/ss_basis.npz",
+    "ss_head": 0,
+    "xb_path": null,
+    "eq_bits": 2,
+    "resq_path": null,
+    "resq_bits": 0
+  }
+}

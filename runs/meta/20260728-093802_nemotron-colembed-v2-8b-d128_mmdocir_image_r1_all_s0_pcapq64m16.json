@@ -1,0 +1,31 @@
+{
+  "method": "pcapq64m16",
+  "point": "all",
+  "seed": "s0",
+  "fit_tag": "mmdocir-d128",
+  "tag_suffix": "",
+  "bytes_per_page": 8665.607746996813,
+  "avg_tokens": 481.42265261093405,
+  "model": "nemotron-colembed-v2-8b-d128",
+  "dataset": "mmdocir",
+  "d_native": 128,
+  "n_pages": 20395,
+  "n_queries": 1658,
+  "top_k": 100,
+  "timestamp": "20260728-093802",
+  "spec": {
+    "name": "pcapq64m16",
+    "pca_path": "/data/prusek/SUJBOT_benchmarks/data/index/_r1_fits/mmdocir-d128/pca.npz",
+    "pca_dim": 64,
+    "pool_ratios": [],
+    "pq_path": "/data/prusek/SUJBOT_benchmarks/data/index/_r1_fits/mmdocir-d128/pqpca64_m16.npz",
+    "binary": false,
+    "binary_query": false,
+    "fde": null,
+    "fde_rescore": 0,
+    "ss_path": null,
+    "ss_head": 0,
+    "xb_path": null,
+    "eq_bits": 0
+  }
+}

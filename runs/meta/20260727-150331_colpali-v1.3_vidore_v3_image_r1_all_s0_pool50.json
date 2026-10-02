@@ -1,0 +1,33 @@
+{
+  "method": "pool50",
+  "point": "all",
+  "seed": "s0",
+  "fit_tag": "vidore19000s0-colpali",
+  "tag_suffix": "",
+  "bytes_per_page": 65984.0,
+  "avg_tokens": 1031.0,
+  "model": "colpali-v1.3",
+  "dataset": "vidore_v3",
+  "d_native": 128,
+  "n_pages": 19252,
+  "n_queries": 2419,
+  "top_k": 100,
+  "timestamp": "20260727-150331",
+  "spec": {
+    "name": "pool50",
+    "pca_path": null,
+    "pca_dim": 0,
+    "pool_ratios": [
+      0.5
+    ],
+    "pq_path": null,
+    "binary": false,
+    "binary_query": false,
+    "fde": null,
+    "fde_rescore": 0,
+    "ss_path": null,
+    "ss_head": 0,
+    "xb_path": null,
+    "eq_bits": 0
+  }
+}

@@ -44,6 +44,21 @@
   ],
   "usable_width_pct": 78.0
  },
+ "colnomic-multimodal-7b-pre": {
+  "cache_pages": 19252,
+  "d_nominal": 3584,
+  "k90_all_directions": 1767,
+  "k90_no_top1": 1900,
+  "label": "colnomic-multimodal-7b-pre",
+  "lambda_top1_share": 0.1187937781214714,
+  "n_pages_fit": 200,
+  "n_tokens": 451523,
+  "seed": 0,
+  "sources": [
+   "data/index/vidore_v3/colnomic-multimodal-7b-pre/image/mv_pooled_all"
+  ],
+  "usable_width_pct": 53.0
+ },
  "colpali-v1.3-pre": {
   "cache_pages": 19252,
   "d_nominal": 2048,

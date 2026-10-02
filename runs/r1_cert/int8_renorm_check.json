@@ -1,0 +1,52 @@
+{
+ "_meta": {
+  "corpus": "vidore_v3, 19,252 pages, 2,419 queries",
+  "recipe": "8x binarization",
+  "token_norm_source": "internal benchmark audit 2026-09-30, measured on the int8 embedding cache (not shipped); null = not measured",
+  "confound": "the renormalised rung is stored at fp16, the raw reference is the int8 cache as dequantized; the gap is re-normalisation plus that storage difference",
+  "reading": "gap = renormalised reference minus raw reference; a positive gap is quality the raw reference lacks, i.e. how far the battery's deficit understates the loss",
+  "largest_gap": 0.001930716572948743
+ },
+ "ColEmbed": {
+  "battery_cell": "ce-19k/bin",
+  "dequantized_token_norm": {
+   "mean": 1.0043,
+   "sd": 0.0012
+  },
+  "full_ndcg_raw_int8_reference": 0.6349181736614687,
+  "full_ndcg_renormalised_reference": 0.6368488902344175,
+  "run_renormalised": "20260729-172744_nemotron-colembed-v2-8b-f4096_vidore_v3_image_r1_all_s0_full",
+  "gap_renormalised_minus_raw": 0.001930716572948743,
+  "bin_ndcg_battery": 0.63572010538294,
+  "bin_deficit_vs_raw_reference": -0.0008019317214712114,
+  "bin_deficit_vs_renormalised_reference": 0.0011287848514774934,
+  "bin_deficit_on_the_renormalised_ladder": 0.0010707934086714443
+ },
+ "4b-v2": {
+  "battery_cell": "c4b-19k/bin",
+  "dequantized_token_norm": {
+   "mean": 1.0021,
+   "sd": 0.0011
+  },
+  "full_ndcg_raw_int8_reference": 0.6171491664748859,
+  "full_ndcg_renormalised_reference": 0.6167832295217989,
+  "run_renormalised": "20260904-165541_nemotron-colembed-v2-4b-f2560_vidore_v3_image_r1_all_s0_full",
+  "gap_renormalised_minus_raw": -0.00036593695308706486,
+  "bin_ndcg_battery": 0.6149604982589529,
+  "bin_deficit_vs_raw_reference": 0.0021886682159330665,
+  "bin_deficit_vs_renormalised_reference": 0.0018227312628459336,
+  "bin_deficit_on_the_renormalised_ladder": 0.001972293860084573
+ },
+ "NemoRet": {
+  "battery_cell": "nr-19k/bin",
+  "dequantized_token_norm": null,
+  "full_ndcg_raw_int8_reference": 0.5957388623894561,
+  "full_ndcg_renormalised_reference": 0.5956168310584683,
+  "run_renormalised": "20260904-191955_nemoret-colembed-3b-v1-f3072_vidore_v3_image_r1_all_s0_full",
+  "gap_renormalised_minus_raw": -0.00012203133098775965,
+  "bin_ndcg_battery": 0.5933086401743004,
+  "bin_deficit_vs_raw_reference": 0.0024302222151556976,
+  "bin_deficit_vs_renormalised_reference": 0.0023081908841678933,
+  "bin_deficit_on_the_renormalised_ladder": 0.0023417705957944346
+ }
+}

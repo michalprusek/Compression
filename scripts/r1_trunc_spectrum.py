@@ -1,16 +1,9 @@
 """Public Matryoshka-truncation spectrum ladder for ColEmbed.
 
-Why this exists. `scripts/r1_spectrum.py` measures each checkpoint's uncentered token
-eigenspectrum and reports the usable-width fraction (`no_top1.k90 / (d-1)`) that the
-compression claim's mechanism rests on. Its prefix-truncation rows -- ColEmbed at d = 100, 128,
-200, 256, 512 -- were computed on a proprietary corpus that has since been removed from the
-paper and deleted from disk, so the ladder cannot be reproduced or cited any more.
-
-Recomputing it does NOT need those caches, or a GPU, or new embeddings. Prefix truncation is
-a slice: ColEmbed-d128 is the first 128 coordinates of the same 4096-d token, L2-renormalised
-(see configs/models/nemotron-colembed-v2-8b-d128.yaml, "naive Matryoshka prefix-truncation").
-So one pass over the PUBLIC ColEmbed cache yields every rung of the ladder at once, by slicing
-in memory. That is what this script does.
+Prefix truncation is a slice: ColEmbed-d128 is the first 128 coordinates of the same 4096-d
+token, L2-renormalised (see configs/models/nemotron-colembed-v2-8b-d128.yaml). One pass over
+the ColEmbed cache therefore yields every rung of the ladder (d = 100, 128, 200, 256, 512) by
+slicing in memory, without a GPU or new embeddings.
 
 The descriptor deliberately excludes the top eigendirection. These are uncentered moments of
 L2-normalised tokens, so a shared mean direction dominates lambda_1 and would otherwise swamp

@@ -2,7 +2,7 @@
 """Cross-fit between ViDoRe and the slides corpus, both directions, from the ledger.
 
 The pre-registration (PREREGISTRATION_slides_corpus.md) predicted that a basis fitted on one
-corpus and applied to the other lands within +-0.006 of the in-domain fit. This reads every
+corpus and applied to the other lands within +-0.006 of the same-corpus fit. This reads every
 such pair out of runs/r1_frontier.csv, scores the band, splits the pairs by operator -- a pure
 rotation (PCA-k) against anything carrying a learned codebook (PCA->PQ, the stack,
 binary-after-PCA) -- and writes an artifact plus the LaTeX macros the paper quotes.
@@ -11,7 +11,7 @@ Two filters that the first quick tally got wrong, recorded so they are not got w
 the ledger also holds the July ViDoRe->MMDocIR cross-fits under the same ft-vid19k suffix, so
 the forward direction must be selected by dataset == realmmrag_slides, not by suffix alone;
 and ColQwen's native ViDoRe runs live under the wide19k point label, not "all", so the
-in-domain counterpart of a reverse pair is looked up under either label.
+same-corpus counterpart of a reverse pair is looked up under either label.
 
     python scripts/r1_crossfit_slides.py --out runs/r1_cert/crossfit_slides.json
 """
@@ -63,7 +63,7 @@ def main() -> int:
     native = {(r["model"], r["dataset"], r["point"], r["method"]): float(r["ndcg10"])
               for r in rows if r["tag_suffix"] == "" and r["seed"] == "s0"}
 
-    def in_domain(model, ds, method):
+    def same_corpus(model, ds, method):
         for pt in ("all", "wide19k"):
             f, v = native.get((model, ds, pt, "full")), native.get((model, ds, pt, method))
             if f is not None and v is not None:
@@ -80,14 +80,14 @@ def main() -> int:
             direction = "slides_basis_on_vidore"
         else:
             continue
-        d_in, full = in_domain(r["model"], r["dataset"], r["method"])
+        d_in, full = same_corpus(r["model"], r["dataset"], r["method"])
         if d_in is None:
             pairs.append({"direction": direction, "model": r["model"], "method": r["method"],
-                          "delta": None, "note": "no in-domain counterpart in ledger"})
+                          "delta": None, "note": "no same-corpus counterpart in ledger"})
             continue
         d_x = full - float(r["ndcg10"])
         pairs.append({"direction": direction, "model": r["model"], "method": r["method"],
-                      "in_domain_deficit": d_in, "crossfit_deficit": d_x, "delta": d_x - d_in,
+                      "same_corpus_deficit": d_in, "crossfit_deficit": d_x, "delta": d_x - d_in,
                       "group": operator_group(r["method"]),
                       "rotation_only": is_rotation_only(r["method"])})
 
@@ -115,7 +115,7 @@ def main() -> int:
     for p in sorted(scored, key=lambda p: (p["direction"], p["model"], p["method"])):
         flag = "  OUT" if abs(p["delta"]) > BAND else ""
         print(f"{p['direction']:24s} {SHORT.get(p['model'], p['model']):15s} {p['method']:26s} "
-              f"{p['in_domain_deficit']:+8.4f} {p['crossfit_deficit']:+8.4f} {p['delta']:+8.4f}{flag}")
+              f"{p['same_corpus_deficit']:+8.4f} {p['crossfit_deficit']:+8.4f} {p['delta']:+8.4f}{flag}")
     for p in pairs:
         if p["delta"] is None:
             print(f"{p['direction']:24s} {SHORT.get(p['model'], p['model']):15s} {p['method']:26s}   ({p['note']})")

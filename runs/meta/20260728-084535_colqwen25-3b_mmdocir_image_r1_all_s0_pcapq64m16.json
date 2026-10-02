@@ -1,0 +1,31 @@
+{
+  "method": "pcapq64m16",
+  "point": "all",
+  "seed": "s0",
+  "fit_tag": "mmdocir-colqwen",
+  "tag_suffix": "",
+  "bytes_per_page": 11193.256974748714,
+  "avg_tokens": 621.8476097082619,
+  "model": "colqwen25-3b",
+  "dataset": "mmdocir",
+  "d_native": 128,
+  "n_pages": 20395,
+  "n_queries": 1658,
+  "top_k": 100,
+  "timestamp": "20260728-084535",
+  "spec": {
+    "name": "pcapq64m16",
+    "pca_path": "/data/prusek/SUJBOT_benchmarks/data/index/_r1_fits/mmdocir-colqwen/pca.npz",
+    "pca_dim": 64,
+    "pool_ratios": [],
+    "pq_path": "/data/prusek/SUJBOT_benchmarks/data/index/_r1_fits/mmdocir-colqwen/pqpca64_m16.npz",
+    "binary": false,
+    "binary_query": false,
+    "fde": null,
+    "fde_rescore": 0,
+    "ss_path": null,
+    "ss_head": 0,
+    "xb_path": null,
+    "eq_bits": 0
+  }
+}

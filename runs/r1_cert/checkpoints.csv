@@ -1,0 +1,12 @@
+name,config,hf_repo,revision,revision_source,license,stored,head_dim,hidden_dim
+ColEmbed,nemotron-colembed-v2-8b,nvidia/nemotron-colembed-vl-8b-v2,not recorded,loaded from the repository default branch; the local snapshot was deleted before the commit hash was written down,CC-BY-NC,backbone,4096,4096
+NemoRet,nemoret-colembed-3b-v1,nvidia/llama-nemoretriever-colembed-3b-v1,not recorded,loaded from the repository default branch; the local snapshot was deleted before the commit hash was written down,NVIDIA NC,backbone,3072,3072
+4b-v2,nemotron-colembed-v2-4b,nvidia/nemotron-colembed-vl-4b-v2,not recorded,loaded from the repository default branch; the local snapshot was deleted before the commit hash was written down,CC-BY-NC,backbone,2560,2560
+Tomoro-8B,tomoro-colqwen3-8b,TomoroAI/tomoro-colqwen3-embed-8b,not recorded,loaded from the repository default branch; the local snapshot was deleted before the commit hash was written down,Apache-2.0,projection,320,4096
+Tomoro-4B,tomoro-colqwen3-4b,TomoroAI/tomoro-colqwen3-embed-4b,not recorded,loaded from the repository default branch; the local snapshot was deleted before the commit hash was written down,Apache-2.0,projection,320,2560
+ColNomic,colnomic-multimodal-7b,nomic-ai/colnomic-embed-multimodal-7b,09dbc9502b66605d5be56d2226019b49c9fd3293,snapshot directory of the model cache used for the runs (read 2026-10-02),Apache-2.0,projection,128,3584
+ColNomic-3B,colnomic-multimodal-3b,nomic-ai/colnomic-embed-multimodal-3b,86627b4a9b0cade577851a70afa469084f9863a4,snapshot directory of the model cache used for the runs (read 2026-10-02),Apache-2.0,projection,128,2048
+ColQwen,colqwen25-3b,vidore/colqwen2.5-v0.2,dcbe8d9cede518bce830488364ba0e40c873645b,snapshot directory of the model cache used for the runs (read 2026-10-02),non-commercial,projection,128,2048
+ColPali,colpali-v1.3,vidore/colpali-v1.3,b5c6dd62125326e6f0b540c1f7b36e901cdc0a11,snapshot directory of the model cache used for the runs (read 2026-10-02),Gemma,projection,128,2048
+ColModernVBERT,colmodernvbert,ModernVBERT/colmodernvbert,4c604428a6e1a7e33d0fb34837f0cdecbc22026e,snapshot directory of the model cache used for the runs (read 2026-10-02),MIT,projection,128,768
+ColSmol,colsmol-500m,vidore/colSmol-500M,0aaa9726104ce485884c7b8faa8a58a72d5fdbe7,snapshot directory of the model cache used for the runs (read 2026-10-02),MIT,projection,128,960

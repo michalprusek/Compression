@@ -1,0 +1,31 @@
+{
+  "method": "bin",
+  "point": "wide150k",
+  "seed": "s0",
+  "fit_tag": "vidore19000s0-colqwen",
+  "tag_suffix": "",
+  "bytes_per_page": 36238.50918118108,
+  "avg_tokens": 2264.9068238238174,
+  "model": "colqwen25-3b",
+  "dataset": "vidore_v3",
+  "d_native": 128,
+  "n_pages": 150253,
+  "n_queries": 2419,
+  "top_k": 100,
+  "timestamp": "20260727-161257",
+  "spec": {
+    "name": "bin",
+    "pca_path": null,
+    "pca_dim": 0,
+    "pool_ratios": [],
+    "pq_path": null,
+    "binary": true,
+    "binary_query": false,
+    "fde": null,
+    "fde_rescore": 0,
+    "ss_path": null,
+    "ss_head": 0,
+    "xb_path": null,
+    "eq_bits": 0
+  }
+}

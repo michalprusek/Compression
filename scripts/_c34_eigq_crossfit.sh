@@ -38,7 +38,7 @@ MODE=${1:?usage: _c34_eigq_crossfit.sh <smoke|forward|reverse|both> [model ...]}
 log () { echo "$(date '+%m-%d %H:%M:%S') [C34-$MODE] $*"; }
 mkdir -p data/logs; echo $$ > "data/logs/c34_${MODE}_gpu${GPU:-x}.pid"
 
-# The ten checkpoints carrying in-domain EigQ cells on BOTH corpora. ColEmbed 8B is absent by
+# The ten checkpoints carrying same-corpus EigQ cells on BOTH corpora. ColEmbed 8B is absent by
 # design: its ViDoRe basis is flash-attention and its slides index an SDPA re-embed, so a
 # cross-fit would confound basis transfer with the environment change (same exclusion the
 # slides PCA cross-fit made).
@@ -51,7 +51,7 @@ ALL_MODELS="${!VENV[@]}"
 
 [ -f "$PREREG" ] || { log "REFUSING: $PREREG missing. File the predictions before scoring."; exit 2; }
 
-# A ViDoRe basis lives under the native ViDoRe cache; the ViDoRe point that the in-domain EigQ
+# A ViDoRe basis lives under the native ViDoRe cache; the ViDoRe point that the same-corpus EigQ
 # cells were scored at is "all" for every encoder here (ColNomic's carry the wide19k label, and
 # r1_spectral's --point-label is what puts it there), so the reverse direction scores point
 # "all" and labels it the same way the native run did.

@@ -1,0 +1,33 @@
+{
+  "method": "pool33",
+  "point": "all",
+  "seed": "s0",
+  "fit_tag": "slides-nemoret",
+  "tag_suffix": "",
+  "bytes_per_page": 1826795.5200000003,
+  "avg_tokens": 1802.0,
+  "model": "nemoret-colembed-3b-v1",
+  "dataset": "realmmrag_slides",
+  "d_native": 3072,
+  "n_pages": 4243,
+  "n_queries": 2406,
+  "top_k": 100,
+  "timestamp": "20260903-224311",
+  "spec": {
+    "name": "pool33",
+    "pca_path": null,
+    "pca_dim": 0,
+    "pool_ratios": [
+      0.33
+    ],
+    "pq_path": null,
+    "binary": false,
+    "binary_query": false,
+    "fde": null,
+    "fde_rescore": 0,
+    "ss_path": null,
+    "ss_head": 0,
+    "xb_path": null,
+    "eq_bits": 0
+  }
+}

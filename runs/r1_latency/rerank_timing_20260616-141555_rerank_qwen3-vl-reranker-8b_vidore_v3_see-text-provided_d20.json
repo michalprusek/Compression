@@ -1,0 +1,67 @@
+{
+  "meta": {
+    "n_query_rows": 200,
+    "timestamp": "20260616-141555",
+    "model": "qwen3-vl-embedding-8b+qwen3-vl-reranker-8b",
+    "dataset": "vidore_v3",
+    "arm": "image>rerank(text-provided)",
+    "scope": "subset",
+    "languages": [
+      "english"
+    ],
+    "top_k": 100,
+    "smoke": false,
+    "scoring": "cross-encoder",
+    "base_run": "20260611-185435_qwen3-vl-embedding-8b_vidore_v3_image_subset_mtebprompt",
+    "rerank_depth": 20,
+    "duration_load_s": 30.5,
+    "duration_rerank_s": 1009.68,
+    "rerank_ms_per_query": 5048.4,
+    "rerank_ms_per_pair": 252.42
+  },
+  "metrics": {
+    "overall": {
+      "ndcg@5": 0.4642,
+      "ndcg@10": 0.4752,
+      "recall@1": 0.1881,
+      "recall@5": 0.4241,
+      "recall@10": 0.5056,
+      "recall@100": 0.7851,
+      "mrr@10": 0.5902,
+      "map@100": 0.4052,
+      "n_queries": 200
+    },
+    "per_language": {
+      "english": {
+        "ndcg@5": 0.4642,
+        "ndcg@10": 0.4752,
+        "recall@1": 0.1881,
+        "recall@5": 0.4241,
+        "recall@10": 0.5056,
+        "recall@100": 0.7851,
+        "mrr@10": 0.5902,
+        "map@100": 0.4052,
+        "n_queries": 200
+      }
+    },
+    "per_subset": {
+      "finance_fr": {
+        "ndcg@5": 0.4642,
+        "ndcg@10": 0.4752,
+        "recall@1": 0.1881,
+        "recall@5": 0.4241,
+        "recall@10": 0.5056,
+        "recall@100": 0.7851,
+        "mrr@10": 0.5902,
+        "map@100": 0.4052,
+        "n_queries": 200
+      }
+    },
+    "official": {
+      "per_subset_ndcg@10": {
+        "finance_fr": 0.4752
+      },
+      "macro_ndcg@10": 0.4752
+    }
+  }
+}

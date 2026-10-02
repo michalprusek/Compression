@@ -1,0 +1,29 @@
+{
+  "method": "pool50",
+  "point": "all",
+  "seed": "s0",
+  "fit_tag": "mmdocir-colnomic",
+  "tag_suffix": "",
+  "bytes_per_page": 39798.24702132876,
+  "avg_tokens": 621.8476097082619,
+  "model": "colnomic-multimodal-7b",
+  "dataset": "mmdocir",
+  "d_native": 128,
+  "n_pages": 20395,
+  "n_queries": 1658,
+  "top_k": 100,
+  "timestamp": "20260717-222920",
+  "spec": {
+    "name": "pool50",
+    "pca_path": null,
+    "pca_dim": 0,
+    "pool_ratios": [
+      0.5
+    ],
+    "pq_path": null,
+    "binary": false,
+    "binary_query": false,
+    "fde": null,
+    "fde_rescore": 0
+  }
+}

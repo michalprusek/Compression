@@ -152,8 +152,6 @@ def main():
     sweep = select(rows, lambda r: r["dataset"] == "vidore_v3" and r["point"] in DEEP_POINTS)
     lo, mid, hi = mde_range(sweep)
     print(f"\nSIZE-SWEEP MDE (nDCG points)   min {lo:.1f}   median {mid:.1f}   max {hi:.1f}")
-    print("  Sec. 4 and Limitations both quote these; they used to say 1.3-3.1 and 'up to three")
-    print("  points', which understated the sweep's worst cell threefold.")
 
 
 if __name__ == "__main__":

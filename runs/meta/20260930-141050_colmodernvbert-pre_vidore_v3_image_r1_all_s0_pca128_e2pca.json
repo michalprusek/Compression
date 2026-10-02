@@ -1,0 +1,33 @@
+{
+  "method": "pca128",
+  "point": "all",
+  "seed": "s0",
+  "fit_tag": "vidore19000s0-colmodernvbert-pre-pca",
+  "tag_suffix": "e2pca",
+  "bytes_per_page": 130891.96758778309,
+  "avg_tokens": 1022.5934967795554,
+  "model": "colmodernvbert-pre",
+  "dataset": "vidore_v3",
+  "d_native": 768,
+  "n_pages": 19252,
+  "n_queries": 2419,
+  "top_k": 100,
+  "timestamp": "20260930-141050",
+  "spec": {
+    "name": "pca128",
+    "pca_path": "/data/prusek/SUJBOT_benchmarks/data/index/_r1_fits/vidore19000s0-colmodernvbert-pre-pca/pca.npz",
+    "pca_dim": 128,
+    "pool_ratios": [],
+    "pq_path": null,
+    "binary": false,
+    "binary_query": false,
+    "fde": null,
+    "fde_rescore": 0,
+    "ss_path": null,
+    "ss_head": 0,
+    "xb_path": null,
+    "eq_bits": 0,
+    "resq_path": null,
+    "resq_bits": 0
+  }
+}

@@ -1,6 +1,6 @@
 {
- "family_size": 308,
- "bonferroni_threshold": 0.00016233766233766234,
+ "family_size": 344,
+ "bonferroni_threshold": 0.00014534883720930232,
  "vidore_regime_corrected_standard": "NARROW",
  "primary_prediction_holds_corrected_standard": true,
  "filed": {
@@ -10,56 +10,56 @@
  },
  "vidore_19k": {
   "bin": {
-   "deficit": 0.00849326175060945,
-   "p": 0.20334,
+   "deficit": 0.008485157344036215,
+   "p": 0.2021079789202108,
    "certified": false,
    "corrected": false
   },
   "eq3": {
    "deficit": 0.0009344783607910522,
-   "p": 1e-05,
+   "p": 9.99990000099999e-06,
    "certified": true,
    "corrected": true
   },
   "eq2": {
-   "deficit": 0.00019261496924185656,
-   "p": 1e-05,
+   "deficit": 0.00019540324897023424,
+   "p": 9.99990000099999e-06,
    "certified": true,
    "corrected": true
   },
   "eq1": {
-   "deficit": 0.007226584233653604,
-   "p": 0.10346,
+   "deficit": 0.007229372513381981,
+   "p": 0.1036289637103629,
    "certified": false,
    "corrected": false
   },
   "pool50": {
    "deficit": 0.003906857419482023,
-   "p": 1e-05,
+   "p": 9.99990000099999e-06,
    "certified": true,
    "corrected": true
   },
   "pcapq128m32": {
-   "deficit": 0.014198746717036614,
-   "p": 0.98902,
+   "deficit": 0.014199453828150146,
+   "p": 0.989040109598904,
    "certified": false,
    "corrected": false
   },
   "ss8": {
-   "deficit": 0.0020929717650939776,
-   "p": 1e-05,
+   "deficit": 0.0020957600448223554,
+   "p": 9.99990000099999e-06,
    "certified": true,
    "corrected": true
   },
   "ss16": {
-   "deficit": 0.0039656133945752845,
-   "p": 0.0002,
+   "deficit": 0.003968401674303662,
+   "p": 0.00018669998133000187,
    "certified": true,
    "corrected": false
   },
   "ss32": {
-   "deficit": 0.004301928110163154,
-   "p": 0.00021,
+   "deficit": 0.004314396495326243,
+   "p": 0.00021329997867000213,
    "certified": true,
    "corrected": false
   }
@@ -67,31 +67,31 @@
  "slides": {
   "bin": {
    "deficit": 0.013522066513331148,
-   "p": 0.94039,
+   "p": 0.941440585594144,
    "certified": false,
    "corrected": false
   },
   "eq3": {
    "deficit": 0.002102824097273695,
-   "p": 1e-05,
+   "p": 9.99990000099999e-06,
    "certified": true,
    "corrected": true
   },
   "pool50": {
-   "deficit": 0.004053430794069183,
-   "p": 0.00039,
+   "deficit": 0.004206826573964671,
+   "p": 0.0004699953000469995,
    "certified": true,
    "corrected": false
   },
   "pool33": {
-   "deficit": 0.009128110976885085,
-   "p": 0.35179,
+   "deficit": 0.00928150675678057,
+   "p": 0.3762862371376286,
    "certified": false,
    "corrected": false
   },
   "pool25": {
-   "deficit": 0.014587411285193152,
-   "p": 0.95512,
+   "deficit": 0.01474080706508864,
+   "p": 0.960660393396066,
    "certified": false,
    "corrected": false
   }
