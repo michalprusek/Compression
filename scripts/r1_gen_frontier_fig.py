@@ -143,7 +143,7 @@ STAR_LAB = {"ColNomic": (6, 0, "left"), "ColPali": (6, 0, "left"),
             "ColSmol": (-3, 6.5, "right"), "ColModernVBERT": (6, -6.5, "left")}
 
 with plt.rc_context(RC):
-    fig, (top, bot) = plt.subplots(2, 1, sharex=True, figsize=(4.803, 3.55),
+    fig, (top, bot) = plt.subplots(2, 1, sharex=True, figsize=(4.803, 3.3),
                                    gridspec_kw={"height_ratios": [1.45, 1.0], "hspace": 0.09})
     TOP_Y, BOT_Y = (0.584, 0.644), (0.416, 0.499)
 
@@ -231,7 +231,7 @@ with plt.rc_context(RC):
     fig.legend(handles=handles, loc="upper center", ncol=4, frameon=False, handletextpad=0.35,
                columnspacing=0.7, labelspacing=0.35, handlelength=1.6, fontsize=6.8,
                bbox_to_anchor=(0.5, 1.0))
-    fig.subplots_adjust(left=0.115, right=0.985, top=0.885, bottom=0.115)
+    fig.subplots_adjust(left=0.115, right=0.985, top=0.875, bottom=0.125)
     fig.savefig(out)
     fig.savefig(out.with_suffix(".preview.png"), dpi=200)
     print("wrote", out)
