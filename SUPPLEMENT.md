@@ -185,7 +185,7 @@ B = 1,000,000, all others at B = 100,000.
 
 The same numbers, arranged as in the paper, are in `paper_tables/probe_bounds.tex`.
 
-### 6.2 Binarization at 40k and 150k pages (the paper's Table 4)
+### 6.2 Binarization at 40k and 150k pages (the collection-size table, `paper_tables/scale_deficit.tex`; the paper's Section 6)
 
 | cell | checkpoint | pages | n | uncompressed nDCG@10 | loss | 95% upper | adjusted lower | adjusted upper | verdict |
 |---|---|---|---|---|---|---|---|---|---|
@@ -365,7 +365,7 @@ correction.
 ## 12. Clustered sign flips
 
 *Paper, Section 3: "Flipping signs per slide deck or source document (clustered flips) changes
-only verdicts at the margin, among them ColEmbed's MMDocIR binarization (supplement)"; Table 3:
+only verdicts at the margin, among them ColEmbed's MMDocIR binarization (supplement)"; Table 4:
 "lapses under per-document clustered flips (supplement)".*
 
 The test of Section 2 gives every query its own random sign, which assumes queries are
@@ -431,7 +431,7 @@ Cells still within Monte-Carlo error of the threshold at B = 1e7: `cp-mmdocir/eq
 
 The two cells the paper names: ColEmbed's MMDocIR binarization (`ce-mmdocir/bin`) has p = 1.32e-4 with independent signs and p = 1.73e-4 with one sign per document
 (313 documents, B = 10,000,000); ColModernVBERT's EigQ-3 (`cmvb-19k/eq3`), the
-daggered row of Table 3, has p = 2.00e-5 and p = 3.00e-4 (174 documents).
+daggered row of Table 4, has p = 2.00e-5 and p = 3.00e-4 (174 documents).
 
 **Source**: `runs/r1_cert/bounds_clustered.json`, `summary.{cluster,component}` (`kept`, `lost`,
 `gained`, `nominal_lost`, `unresolved_at_1e7`) and `cells.<cell>.{iid,cluster,component}`; the

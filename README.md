@@ -109,13 +109,16 @@ some while other jobs were running, and are indications only.
 
 | paper item | generated file | read from | command | from bundle | runtime |
 |---|---|---|---|---|---|
-| Table 1 (checkpoints) | `paper_tables/spectrum.tex` | `runs/r1_cert/head_taxonomy.json`, `probe_three_outcome.json`, `widening_certificates.json`, `pareto.json`, `runs/r1_frontier.csv` | `python scripts/r1_gen_spectrum_table.py` | yes | <1 s |
-| Table 2 (binarization, three corpora) | `paper_tables/probe.tex`, `probe_macros.tex`; bounds in `probe_bounds.tex` | `runs/r1_cert/probe_three_outcome.json`, `runs/r1_frontier.csv` | `python scripts/r1_gen_probe_verdict_table.py` | yes | <1 s |
-| Table 3 (bytes per page) | `paper_tables/storage.tex`, `storage_macros.tex` | `runs/r1_cert/pareto.json`, `widening_certificates.json`, `bounds_clustered.json`, `runs/r1_frontier.csv` | `python scripts/r1_gen_storage_table.py` | yes | <1 s |
-| Table 4 (collection size) | `paper_tables/scale_deficit.tex` | `runs/r1_cert/probe_three_outcome.json`, `scale_three_outcome.json`, `runs/r1_cert/per_query/` | `python scripts/r1_gen_scale_verdict_table.py` | yes | <1 s |
+| Table 1 (checkpoints) | `paper_tables/spectrum_short.tex` (also `spectrum.tex` with the intervention rows) | `runs/r1_cert/head_taxonomy.json`, `probe_three_outcome.json`, `widening_certificates.json`, `pareto.json`, `runs/r1_frontier.csv` | `python scripts/r1_gen_spectrum_table.py` | yes | <1 s |
+| Table 2 (binarization, three corpora) | `paper_tables/probe.tex`, `probe_macros.tex`; bounds in `probe_bounds.tex` | `runs/r1_cert/probe_three_outcome.json`, `head_taxonomy.json`, `bounds_clustered.json` (marker b), `int8_renorm_check.json` (marker a), `mmdocir_fill.json` (marker c), `runs/r1_frontier.csv` | `python scripts/r1_gen_probe_verdict_table.py` | yes | <1 s |
+| Table 3 (fixed-width comparison) | typeset in the paper source | `runs/r1_cert/random_projection.json`, `e2_head_vs_pca_vs_haar.json`, `matched_width_heads.json` | read directly | - | - |
+| Table 4 (bytes per page) | `paper_tables/storage.tex`, `storage_macros.tex` | `runs/r1_cert/pareto.json`, `widening_certificates.json`, `widening_eval_colnomic-multimodal-7b-pre.json`, `pcabin_certificates.json`, `bounds_clustered.json`, `runs/r1_frontier.csv` | `python scripts/r1_gen_storage_table.py` | yes | <1 s |
+| collection size, 19k to 150k pages (Section 6; the table is in the artifact only) | `paper_tables/scale_deficit.tex` | `runs/r1_cert/probe_three_outcome.json`, `scale_three_outcome.json`, `runs/r1_cert/per_query/` | `python scripts/r1_gen_scale_verdict_table.py` | yes | <1 s |
 | extended checkpoint table (`tables/spectrum_full`) | `paper_tables/spectrum_full.tex` | as Table 1 | `python scripts/r1_gen_spectrum_table.py` | yes | <1 s |
-| Figure 1 | `runs/figs/fig_claim.pdf` | `runs/r1_cert/doseresp*.json`, `noninferiority.json`, `widening_eval_*.json`, `runs/r1_frontier.csv` | `python scripts/r1_gen_claim_fig.py` | yes (the PNG is reproduced byte for byte; the PDF embeds a creation time, so its bytes differ between runs) | 2 s |
-| bounds behind Tables 2 and 4 | `runs/r1_cert/probe_three_outcome.json`, `scale_three_outcome.json` | `runs/r1_cert/per_query/` | `python scripts/r1_probe_bounds.py`, `python scripts/r1_scale_bounds.py` | yes | not timed to completion (over 15 min); 2 min |
+| Figure 1 | a schematic drawn in TikZ in the paper source; no data | - | - | - | - |
+| Figure 2 | `runs/figs/fig_claim.pdf` | `runs/r1_cert/doseresp*.json`, `noninferiority.json`, `widening_eval_*.json`, `runs/r1_frontier.csv` | `python scripts/r1_gen_claim_fig.py` | yes (the PNG is reproduced byte for byte; the PDF embeds a creation time, so its bytes differ between runs) | 2 s |
+| Figure 3 (bytes-quality frontier) | `runs/figs/fig_frontier.pdf` | `runs/r1_cert/pareto.json`, `widening_certificates.json`, `widening_eval_colnomic-multimodal-7b-pre.json`, `pcabin_certificates.json`, `runs/r1_frontier.csv` | `python scripts/r1_gen_frontier_fig.py . runs/figs/fig_frontier.pdf` | yes (the PDF embeds a creation time) | 2 s |
+| bounds behind Table 2 and the collection-size table | `runs/r1_cert/probe_three_outcome.json`, `scale_three_outcome.json` | `runs/r1_cert/per_query/` | `python scripts/r1_probe_bounds.py`, `python scripts/r1_scale_bounds.py` | yes | not timed to completion (over 15 min); 2 min |
 
 The bodies of the files in `paper_tables/` are identical to the tables of the submitted paper;
 `probe_bounds.tex` has no counterpart in the paper and holds the bounds of `SUPPLEMENT.md` 6.1.
@@ -128,7 +131,7 @@ The bodies of the files in `paper_tables/` are identical to the tables of the su
 | agreement with a t-test and a bootstrap (3) | 9 | `runs/r1_cert/robustness.json` | `python scripts/r1_cert_robustness.py` | yes | 11 min |
 | worst loss the conventional test passes (3) | 10 | `runs/r1_frontier.csv` | `python scripts/r1_bite_counts.py` | yes | <1 s |
 | per-query tails of binarized ColEmbed (3) | 11 | `runs/r1_cert/deficit_tails.json` | `python scripts/r1_deficit_tails.py` | yes | 2 s |
-| clustered sign flips (3, Table 3) | 12 | `runs/r1_cert/bounds_clustered.json`, `cluster_maps/` | `python scripts/r1_cert_bounds.py` | yes | 3 min |
+| clustered sign flips (3, Tables 2 and 4) | 12 | `runs/r1_cert/bounds_clustered.json`, `cluster_maps/` | `python scripts/r1_cert_bounds.py` | yes | 3 min |
 | 95% bounds (Table 2) | 6 | `runs/r1_cert/probe_three_outcome.json`, `paper_tables/probe_bounds.tex` | `python scripts/r1_probe_bounds.py` | yes | not timed to completion (over 15 min) |
 | controls for the eigenbasis codec (5) | 13 | `runs/r1_cert/noninferiority.json`, cells `rq*`, `uq*`, `xb2` | `python scripts/r1_recert_from_export.py --only <cells>` | yes | seconds |
 | EigQ-1 at 150k pages (6) | 14 | `runs/r1_cert/noninferiority.json`, `wide150k/eq1` | as above | yes | seconds |
@@ -158,7 +161,7 @@ document how the EigQ codec was chosen; `SUPPLEMENT.md` 13 covers the controls o
 | trained heads against PCA and random projections, "controls pre-registered" (4) | `runs/r1_cert/matched_width_heads.json`, `e2_head_vs_pca_vs_haar.json`, `random_projection.json`; `SUPPLEMENT.md` 16.4, 16.5, 16.8 | `python scripts/_e12_analyse.py --e1`, `--e2`; `python scripts/r1_random_projection_eval.py` | no | - |
 | PCA followed by binarization on ColEmbed (5) | `runs/r1_cert/pcabin_certificates.json`; `SUPPLEMENT.md` 16.2 | `python scripts/r1_paired_pcabin.py` | no | - |
 | residual quantization against EigQ (5) | `runs/r1_cert/resq_eval.json` | `python scripts/r1_eval_resq.py` | yes | <1 s |
-| bytes-quality frontier, "plotted in the artifact" (5) | `runs/figs/frontier_19k.pdf`; `runs/r1_cert/pareto.json` | `python scripts/r1_pareto.py`; `python scripts/r1_gen_frontier_fig.py` | yes (the PDF embeds a creation time, so its bytes differ between runs) | 2 s |
+| bytes-quality frontier (5, Figure 3) | `runs/figs/fig_frontier.pdf`; `runs/r1_cert/pareto.json` | `python scripts/r1_pareto.py`; `python scripts/r1_gen_frontier_fig.py . runs/figs/fig_frontier.pdf` | yes (the PDF embeds a creation time, so its bytes differ between runs) | 2 s |
 | the spectral descriptor did not separate the classes (7) | `runs/r1_cert/usable_width.json`; `<checkpoint>_prediction_eval.json`, `slides_prediction_eval.json`; `PREREGISTRATION_*_RULE.md` | `python scripts/r1_eval_colsmol_prediction.py --label <checkpoint>`; `python scripts/r1_eval_slides_prediction.py --json-out <file>` | yes | <1 s |
 | ColNomic's EigQ-3 on translated queries (7) | `runs/r1_frontier.csv`, model `colnomic-multimodal-7b`, method `eq3`, `tag_suffix` `lfrench`, `litalian`, `lportuguese`, `lspanish`, `lgerman` | read directly | - | - |
 | index sizes in GB (3) | `runs/r1_frontier.csv` | `python scripts/r1_index_footprint.py` | yes | <1 s |

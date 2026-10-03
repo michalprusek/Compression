@@ -254,7 +254,7 @@ def main():
     A("")
     A("The same numbers, arranged as in the paper, are in `paper_tables/probe_bounds.tex`.")
     A("")
-    A("### 6.2 Binarization at 40k and 150k pages (the paper's Table 4)")
+    A("### 6.2 Binarization at 40k and 150k pages (the collection-size table, `paper_tables/scale_deficit.tex`; the paper's Section 6)")
     A("")
     L.extend(table(["cell", "checkpoint", "pages", "n", "uncompressed nDCG@10", "loss", "95% upper", "adjusted lower",
                     "adjusted upper", "verdict"],
@@ -438,7 +438,7 @@ def main():
     A("## 12. Clustered sign flips")
     A("")
     A("*Paper, Section 3: \"Flipping signs per slide deck or source document (clustered flips) changes")
-    A("only verdicts at the margin, among them ColEmbed's MMDocIR binarization (supplement)\"; Table 3:")
+    A("only verdicts at the margin, among them ColEmbed's MMDocIR binarization (supplement)\"; Table 4:")
     A("\"lapses under per-document clustered flips (supplement)\".*")
     A("")
     A("The test of Section 2 gives every query its own random sign, which assumes queries are")
@@ -482,7 +482,7 @@ def main():
     A(f"The two cells the paper names: ColEmbed's MMDocIR binarization (`ce-mmdocir/bin`) has "
       f"p = {sci(ce['iid']['p'])} with independent signs and p = {sci(ce['cluster']['p'])} with one sign per document")
     A(f"({ce['cluster']['n_clusters']} documents, B = {ce['cluster']['n_perm']:,}); ColModernVBERT's EigQ-3 (`cmvb-19k/eq3`), the")
-    A(f"daggered row of Table 3, has p = {sci(cm['iid']['p'])} and p = {sci(cm['cluster']['p'])} ({cm['cluster']['n_clusters']} documents).")
+    A(f"daggered row of Table 4, has p = {sci(cm['iid']['p'])} and p = {sci(cm['cluster']['p'])} ({cm['cluster']['n_clusters']} documents).")
     A("")
     A("**Source**: `runs/r1_cert/bounds_clustered.json`, `summary.{cluster,component}` (`kept`, `lost`,")
     A("`gained`, `nominal_lost`, `unresolved_at_1e7`) and `cells.<cell>.{iid,cluster,component}`; the")

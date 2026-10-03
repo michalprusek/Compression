@@ -1,4 +1,5 @@
-"""Emit spectrum.tex (the encoder table) and spectrum_full.tex (its wide form in the appendix).
+"""Emit spectrum_short.tex (Table 1 of the paper), spectrum.tex (the same table plus the five
+intervention rows) and spectrum_full.tex (the wide form in the appendix).
 
 Both tables are assembled from shipped files; nothing is measured here.
 
@@ -23,6 +24,12 @@ Both tables are assembled from shipped files; nothing is measured here.
 Backbone family, parameter count, citation key and license are descriptive labels of the
 public checkpoints, kept in the row list below. The older generator scripts/r1_gen_doseresp.py
 writes a different table (the truncation ladder) and is not involved.
+
+spectrum_short.tex is spectrum.tex without the rows below the \\midrule (ColEmbed-d128 and the
+head-bypassed states), cut 2026-10-03; their losses live in Sec. 4 and tab:storage. The paper's
+hand-written % comments are not regenerated: compare non-comment lines only, e.g.
+
+    diff <(grep -v '^%' paper_tables/spectrum_short.tex) <(grep -v '^%' tables_final/spectrum_short.tex)
 
     python scripts/r1_gen_spectrum_table.py [--root .] [--out paper_tables]
 """
@@ -129,7 +136,7 @@ def main():
     # ---- spectrum.tex ------------------------------------------------------------------------
     s = ["\\begin{tabular}{@{}llrrrr@{}}", "\\toprule",
          " & & B/token & Head & $8\\times$ bin & Patches \\\\",
-         "Backbone & Encoder & ($d$) & reduction & deficit & per page \\\\", "\\midrule"]
+         "Backbone & Encoder & ($d$) & reduction & loss & per page \\\\", "\\midrule"]
     for fi, (family, keys) in enumerate(FAMILIES):
         if fi:
             s.append("\\cmidrule{1-6}")
@@ -140,6 +147,7 @@ def main():
             s.append(f"{first} & {SHORT_NAME.get(key, r['name'])} ({r['size']}){cite} & "
                      f"{thousands(r['d'])} & {r['reduction']} & {r['deficit']} & "
                      f"{thousands(r['patches'])} \\\\")
+    short = s + ["\\bottomrule", "\\end{tabular}"]
     s.append("\\midrule")
     s.append(f"\\multicolumn{{2}}{{@{{}}l}}{{\\emph{{ColEmbed-d{p_d} (first {p_d} coordinates)}}}} & "
              f"{p_d} & -- & {signed(p_deficit)} & {thousands(ce['patches'])} \\\\")
@@ -159,6 +167,11 @@ def main():
          "% runs/r1_frontier.csv for the head-bypassed states)."]
     out.mkdir(parents=True, exist_ok=True)
     (out / "spectrum.tex").write_text("\n".join(h + s) + "\n")
+    hs = h[:3] + ["% runs/r1_frontier.csv (dagger: logged, not tested). Patches per page = native int8",
+                  "% bytes per page / d (runs/r1_cert/pareto.json). Short form of spectrum.tex: the five",
+                  "% intervention rows (ColEmbed-d128, four head-bypassed) are cut; their losses are in",
+                  "% Sec. 4 and tab:storage."]
+    (out / "spectrum_short.tex").write_text("\n".join(hs + short) + "\n")
 
     # ---- spectrum_full.tex -------------------------------------------------------------------
     f = ["\\begin{tabular}{@{}lllr@{\\hspace{5pt}}rrrrl@{}}", "\\toprule",
@@ -183,7 +196,7 @@ def main():
           "% runs/r1_cert/spectrum.json (no_top1 k90 / d) for ColEmbed, ColNomic, ColQwen and ColPali."]
     (out / "spectrum_full.tex").write_text("\n".join(hf + f) + "\n")
     print("\n".join(s + [""] + f))
-    print(f"\nwrote {out / 'spectrum.tex'} and {out / 'spectrum_full.tex'}")
+    print(f"\nwrote {out / 'spectrum_short.tex'}, {out / 'spectrum.tex'} and {out / 'spectrum_full.tex'}")
 
 
 if __name__ == "__main__":
