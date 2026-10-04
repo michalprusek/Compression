@@ -1,0 +1,19 @@
+# CC-BY-NC-4.0 — research/benchmark use only.
+# The d128 truncation control (Matryoshka prefix-truncation to 128-d + L2 renorm, as
+# nemotron-colembed-v2-8b-d128.yaml) under SDPA attention and transformers 5, the only way the
+# checkpoint loads today (see nemotron-colembed-v2-8b-sdpa.yaml). Used for the slides corpus,
+# whose ColEmbed cells are all SDPA.
+name: nemotron-colembed-v2-8b-d128-sdpa
+adapter: nemotron_colembed
+hf_id: nvidia/nemotron-colembed-vl-8b-v2
+scoring: maxsim
+dtype: bfloat16
+attn_implementation: sdpa
+batch_size_text: 16
+batch_size_image: 8
+max_pixels: null
+embedding_dim: 128
+extra:
+  chunk_size: 128
+  chunk_size_text: 32
+  score_query_batch: 16
