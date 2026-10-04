@@ -7,6 +7,7 @@ runs/r1_cert/per_query_fill/.
     PYTHONPATH=src:scripts python scripts/r1_probe_gapfill_eval.py
 """
 import json
+import os
 from pathlib import Path
 
 import numpy as np
@@ -17,16 +18,22 @@ from r1_mmdocir_fill_eval import LEVELS, N_PERM, DELTA, bounds
 
 CELLS = [("colnomic-multimodal-7b", "vidore_v3", "ColNomic"),
          ("colnomic-multimodal-7b", "mmdocir", "ColNomic"),
-         ("colsmol-500m", "mmdocir", "ColSmol")]
+         ("colsmol-500m", "mmdocir", "ColSmol"),
+         ("nemotron-colembed-v2-8b-d128-sdpa", "realmmrag_slides", "ColEmbed-d128")]
 OUT = Path("runs/r1_cert/probe_gapfill.json")
 PQ = Path("runs/r1_cert/per_query_fill")
 
 
 def main():
+    only = os.environ.get("ONLY")  # e.g. ONLY=realmmrag_slides where only that run dir is present
+    if OUT.exists():
+        out = json.loads(OUT.read_text())
     PQ.mkdir(parents=True, exist_ok=True)
-    out = {"_design": {"margin": DELTA, "n_perm": N_PERM, "seed": 0,
+    out = out if OUT.exists() else {"_design": {"margin": DELTA, "n_perm": N_PERM, "seed": 0,
                        "threshold_corrected": LEVELS["adj"], "family": "outside the 344-test family"}}
     for model, ds, name in CELLS:
+        if only and ds != only:
+            continue
         fdir, full = per_query(f"*_{model}_{ds}_image_r1_all_s0_full")
         bdir, comp = per_query(f"*_{model}_{ds}_image_r1_all_s0_bin")
         uids = sorted(set(full) & set(comp))

@@ -65,5 +65,25 @@
   "ub_adj_exact": 0.04797633009831373,
   "lb_adj_exact": 0.019108379658860607,
   "verdict": "Fail"
+ },
+ "nemotron-colembed-v2-8b-d128-sdpa/realmmrag_slides": {
+  "name": "ColEmbed-d128",
+  "run_full": "runs/20261004-161418_nemotron-colembed-v2-8b-d128-sdpa_realmmrag_slides_image_r1_all_s0_full",
+  "run_bin": "runs/20261004-161418_nemotron-colembed-v2-8b-d128-sdpa_realmmrag_slides_image_r1_all_s0_bin",
+  "n": 2406,
+  "full_ndcg": 0.9026023888438721,
+  "bin_ndcg": 0.8380499530031545,
+  "mean_deficit": 0.06455243584071742,
+  "margin": 0.01,
+  "hits": 100000,
+  "p": 1.0,
+  "p_estimator": "(hits+1)/(n_perm+1)",
+  "certified_corrected": false,
+  "certified_nominal": false,
+  "ub_95_exact": 0.07157613274013147,
+  "lb_95_exact": 0.057459731067768194,
+  "ub_adj_exact": 0.08027318474208461,
+  "lb_adj_exact": 0.048958601917377574,
+  "verdict": "Fail"
  }
 }
