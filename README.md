@@ -28,7 +28,7 @@ Two documents accompany this one:
 | `runs/r1_cert/noninferiority.json` | the 344-test family: per test `n`, `mean_deficit`, `hits`, `p`, verdicts |
 | `runs/r1_cert/per_query/` | 344 files, one per test: per query, nDCG@10 of the uncompressed and of the compressed index |
 | `runs/r1_cert/per_query_e123/`, `per_query_paired_pcabin/`, `per_query_fp16/`, `per_query_int8/` | per-query scores of the analyses outside the family |
-| `runs/r1_cert/per_query_fill/` | per-query scores of the cells tested after the family was closed (`mmdocir_fill.json`, `probe_gapfill.json`; marker c of Table 2) |
+| `runs/r1_cert/per_query_fill/` | per-query scores of the cells tested after the family was closed (`mmdocir_fill.json`, `probe_gapfill.json`; `SUPPLEMENT.md` 6.1) |
 | `runs/r1_cert/*.json` | derived results; each is named in the map below or in `SUPPLEMENT.md` |
 | `runs/r1_cert/PREREGISTRATION_*.md`, `*.ots` | registration files and their OpenTimestamps proofs |
 | `runs/r1_cert/decision_ledger.csv`, `.md` | per test: the registration file that covers it, filing time, proof time, time of first scoring |
@@ -111,7 +111,7 @@ some while other jobs were running, and are indications only.
 | paper item | generated file | read from | command | from bundle | runtime |
 |---|---|---|---|---|---|
 | Table 1 (checkpoints) | `paper_tables/spectrum_short.tex` (also `spectrum.tex`, the same table with the intervention rows, not typeset in the paper) | `runs/r1_cert/head_taxonomy.json`, `probe_three_outcome.json`, `probe_gapfill.json`, `widening_certificates.json`, `widening_eval_colnomic-multimodal-7b-pre.json`, `pareto.json`, `runs/r1_frontier.csv` | `python scripts/r1_gen_spectrum_table.py` | yes | <1 s |
-| Table 2 (binarization, three corpora) | `paper_tables/probe.tex`, `probe_macros.tex`; bounds in `probe_bounds.tex` | `runs/r1_cert/probe_three_outcome.json`, `head_taxonomy.json`, `bounds_clustered.json` (marker b), `int8_renorm_check.json` (marker a), `mmdocir_fill.json` and `probe_gapfill.json` (marker c), `runs/r1_frontier.csv` | `python scripts/r1_gen_probe_verdict_table.py` | yes | <1 s |
+| Table 2 (binarization, three corpora) | `paper_tables/probe.tex`, `probe_macros.tex`; bounds in `probe_bounds.tex` | `runs/r1_cert/probe_three_outcome.json`, `head_taxonomy.json`, `bounds_clustered.json` (marker b), `int8_renorm_check.json` (marker a), `mmdocir_fill.json` and `probe_gapfill.json` (the seven cells outside the family, `SUPPLEMENT.md` 6.1), `runs/r1_frontier.csv` | `python scripts/r1_gen_probe_verdict_table.py` | yes | <1 s |
 | Table 3 (fixed-width comparison) | typeset in the paper source | `runs/r1_cert/random_projection.json`, `e2_head_vs_pca_vs_haar.json`, `matched_width_heads.json` | read directly | - | - |
 | Table 4 (bytes per page) | `paper_tables/storage.tex`, `storage_macros.tex` | `runs/r1_cert/pareto.json`, `widening_certificates.json`, `widening_eval_colnomic-multimodal-7b-pre.json`, `pcabin_certificates.json`, `bounds_clustered.json`, `runs/r1_frontier.csv` | `python scripts/r1_gen_storage_table.py` | yes | <1 s |
 | collection size, 19k to 150k pages (Section 6; the table is in the artifact only) | `paper_tables/scale_deficit.tex` | `runs/r1_cert/probe_three_outcome.json`, `scale_three_outcome.json`, `runs/r1_cert/per_query/` | `python scripts/r1_gen_scale_verdict_table.py` | yes | <1 s |

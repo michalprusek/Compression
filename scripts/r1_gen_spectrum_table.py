@@ -10,7 +10,7 @@ Both tables are assembled from shipped files; nothing is measured here.
                                (mean_deficit of the battery cell probe.tex prints). ColNomic's
                                ViDoRe cell is not in the battery; its value is the cell tested
                                after the family was closed, runs/r1_cert/probe_gapfill.json
-                               (marker c of probe.tex). Head-bypassed rows:
+                               (SUPPLEMENT.md 6.1). Head-bypassed rows:
                                runs/r1_cert/widening_certificates.json, and for ColNomic
                                runs/r1_cert/widening_eval_colnomic-multimodal-7b-pre.json.
   native KB/page               runs/r1_cert/pareto.json (`uncompressed`); head-bypassed rows from

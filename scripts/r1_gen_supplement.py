@@ -264,7 +264,7 @@ def main():
               g, "`probe_gapfill.json`") for k, g in gap.items()]
     for _, _, r, _ in late:
         assert verdict(r, pd_["delta"]) == r["verdict"], r
-    A(f"**Cells tested after the family was closed (marker c of Table 2).** {len(late)} cells of Table 2 are")
+    A(f"**Cells tested after the family was closed.** {len(late)} cells of Table 2, not marked there, are")
     A(f"not among the {N} tests. They were scored with the same protocol, tested with the same")
     A(f"sign-flip test (B = {gap_d['n_perm']:,}, seed {gap_d['seed']}) and compared with the family's corrected level")
     A(f"0.05/{N}; they do not enter the Bonferroni count. The {len(fill)} MMDocIR cells of")

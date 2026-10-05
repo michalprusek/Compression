@@ -184,7 +184,7 @@ B = 1,000,000, all others at B = 100,000.
 
 The same numbers, arranged as in the paper, are in `paper_tables/probe_bounds.tex`.
 
-**Cells tested after the family was closed (marker c of Table 2).** 7 cells of Table 2 are
+**Cells tested after the family was closed.** 7 cells of Table 2, not marked there, are
 not among the 344 tests. They were scored with the same protocol, tested with the same
 sign-flip test (B = 100,000, seed 0) and compared with the family's corrected level
 0.05/344; they do not enter the Bonferroni count. The 3 MMDocIR cells of
