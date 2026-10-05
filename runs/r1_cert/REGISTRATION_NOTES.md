@@ -177,6 +177,15 @@ P2 (not certified under correction) hold for all three; nothing is falsified. Ei
 at the family's corrected level on all three (losses -0.0013, 0.0006, -0.0018), reported as
 measured, with no prediction filed.
 
+Four further cells of Table 2 were tested after the family was closed, with the same test and
+level and without a registration file (runs/r1_cert/probe_gapfill.json,
+scripts/r1_probe_gapfill_eval.py; B = 1e5, tie-aware). Three had a loss in the run ledger and
+no per-query test: ColNomic on ViDoRe (2,419 queries, loss 0.0114, adjusted bound 0.0186, "?")
+and on MMDocIR (1,658 queries, 0.0211, 0.0326, "?"), and ColSmol on MMDocIR (0.0338, 0.0480,
+"Fail"). The fourth, ColEmbed-d128 on slides (2,406 queries, 0.0646, 0.0803, "Fail"), had not
+been run; it is run by `scripts/_c53_d128_slides.sh`. No prediction was filed for any of the
+four; they are reported as measured.
+
 ## 9. Files whose proof does not verify in this bundle
 
 The bundle replaces host and repository names by placeholders in every text file, and the word

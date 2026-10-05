@@ -144,7 +144,6 @@ these bounds with `delta`:
 | Nom. | 95% upper bound < delta <= adjusted upper bound | non-inferior only without correction |
 | Fail | adjusted lower bound > delta | the loss exceeds the margin, under correction |
 | ? | none of the above | inconclusive |
-| NT | no test | a deficit taken from the run ledger, logged and not tested |
 
 Bounds use the same B as the cell's test: the cells of Section 4 are inverted at
 B = 1,000,000, all others at B = 100,000.
@@ -184,6 +183,27 @@ B = 1,000,000, all others at B = 100,000.
 | `d128-mmdocir/bin` | ColEmbed-d128 | mmdocir | 1658 | 0.0625 | 0.0542 | 0.0709 | 0.0436 | 0.0813 | Fail |
 
 The same numbers, arranged as in the paper, are in `paper_tables/probe_bounds.tex`.
+
+**Cells tested after the family was closed (marker c of Table 2).** 7 cells of Table 2 are
+not among the 344 tests. They were scored with the same protocol, tested with the same
+sign-flip test (B = 100,000, seed 0) and compared with the family's corrected level
+0.05/344; they do not enter the Bonferroni count. The 3 MMDocIR cells of
+`mmdocir_fill.json` have a registration file (`PREREGISTRATION_mmdocir_fill.md`). The
+4 cells of `probe_gapfill.json` have none: no prediction was filed for them, and they are
+reported as measured.
+
+| checkpoint | corpus | n | loss | 95% lower | 95% upper | adjusted lower | adjusted upper | verdict | file |
+|---|---|---|---|---|---|---|---|---|---|
+| Tomoro-8B | mmdocir | 1658 | 0.0125 | 0.0077 | 0.0173 | 0.0019 | 0.0232 | ? | `mmdocir_fill.json` |
+| Tomoro-4B | mmdocir | 1658 | 0.0143 | 0.0098 | 0.0188 | 0.0042 | 0.0241 | ? | `mmdocir_fill.json` |
+| ColNomic-3B | mmdocir | 1658 | 0.0241 | 0.0183 | 0.0299 | 0.0108 | 0.0372 | Fail | `mmdocir_fill.json` |
+| ColNomic | vidore | 2419 | 0.0114 | 0.0080 | 0.0147 | 0.0040 | 0.0186 | ? | `probe_gapfill.json` |
+| ColNomic | mmdocir | 1658 | 0.0211 | 0.0158 | 0.0263 | 0.0093 | 0.0326 | ? | `probe_gapfill.json` |
+| ColSmol | mmdocir | 1658 | 0.0338 | 0.0273 | 0.0403 | 0.0191 | 0.0480 | Fail | `probe_gapfill.json` |
+| ColEmbed-d128 | slides | 2406 | 0.0646 | 0.0575 | 0.0716 | 0.0490 | 0.0803 | Fail | `probe_gapfill.json` |
+
+Per-query scores: `runs/r1_cert/per_query_fill/`. Both files were written from run directories
+(`scripts/r1_mmdocir_fill_eval.py`, `scripts/r1_probe_gapfill_eval.py`), which are not shipped.
 
 ### 6.2 Binarization at 40k and 150k pages (the collection-size table, `paper_tables/scale_deficit.tex`; the paper's Section 6)
 

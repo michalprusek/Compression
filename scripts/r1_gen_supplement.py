@@ -238,8 +238,7 @@ def main():
                    [("Pass", "adjusted upper bound < delta", "non-inferior under correction"),
                     ("Nom.", "95% upper bound < delta <= adjusted upper bound", "non-inferior only without correction"),
                     ("Fail", "adjusted lower bound > delta", "the loss exceeds the margin, under correction"),
-                    ("?", "none of the above", "inconclusive"),
-                    ("NT", "no test", "a deficit taken from the run ledger, logged and not tested")]))
+                    ("?", "none of the above", "inconclusive")]))
     A("")
     A("Bounds use the same B as the cell's test: the cells of Section 4 are inverted at")
     A(f"B = {max(v['bound_n_perm'] for v in probe.values()):,}, all others at B = {pd_['n_perm']:,}.")
@@ -253,6 +252,34 @@ def main():
                     for c, v in probe.items()]))
     A("")
     A("The same numbers, arranged as in the paper, are in `paper_tables/probe_bounds.tex`.")
+    A("")
+    fill = J("mmdocir_fill")
+    fill_d = fill.pop("_design")
+    gap = J("probe_gapfill")
+    gap_d = gap.pop("_design")
+    assert fill_d["threshold_corrected"] == gap_d["threshold_corrected"] and gap_d["margin"] == pd_["delta"]
+    assert abs(gap_d["threshold_corrected"] - 0.05 / N) < 1e-15 and fill_d["n_perm"] == gap_d["n_perm"]
+    late = [(f["name"], "mmdocir", f["cells"]["bin"], "`mmdocir_fill.json`") for f in fill.values()]
+    late += [(g["name"], {"vidore_v3": "vidore", "realmmrag_slides": "slides"}.get(k.split("/")[1], k.split("/")[1]),
+              g, "`probe_gapfill.json`") for k, g in gap.items()]
+    for _, _, r, _ in late:
+        assert verdict(r, pd_["delta"]) == r["verdict"], r
+    A(f"**Cells tested after the family was closed (marker c of Table 2).** {len(late)} cells of Table 2 are")
+    A(f"not among the {N} tests. They were scored with the same protocol, tested with the same")
+    A(f"sign-flip test (B = {gap_d['n_perm']:,}, seed {gap_d['seed']}) and compared with the family's corrected level")
+    A(f"0.05/{N}; they do not enter the Bonferroni count. The {len(fill)} MMDocIR cells of")
+    A("`mmdocir_fill.json` have a registration file (`PREREGISTRATION_mmdocir_fill.md`). The")
+    A(f"{len(gap)} cells of `probe_gapfill.json` have none: no prediction was filed for them, and they are")
+    A("reported as measured.")
+    A("")
+    L.extend(table(["checkpoint", "corpus", "n", "loss", "95% lower", "95% upper", "adjusted lower",
+                    "adjusted upper", "verdict", "file"],
+                   [(name, corpus, r["n"], f4(r["mean_deficit"]), f4(r["lb_95_exact"]), f4(r["ub_95_exact"]),
+                     f4(r["lb_adj_exact"]), f4(r["ub_adj_exact"]), r["verdict"], src)
+                    for name, corpus, r, src in late]))
+    A("")
+    A("Per-query scores: `runs/r1_cert/per_query_fill/`. Both files were written from run directories")
+    A("(`scripts/r1_mmdocir_fill_eval.py`, `scripts/r1_probe_gapfill_eval.py`), which are not shipped.")
     A("")
     A("### 6.2 Binarization at 40k and 150k pages (the collection-size table, `paper_tables/scale_deficit.tex`; the paper's Section 6)")
     A("")
