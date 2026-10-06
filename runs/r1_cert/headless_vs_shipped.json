@@ -6,7 +6,7 @@
  },
  "cells": {
   "ColModernVBERT": {
-   "gain": 0.035879927851382366,
+   "gain": 0.035961785835406476,
    "p": 9.99990000099999e-06,
    "n": 2419,
    "bytes_headless": 96.0,
@@ -14,7 +14,7 @@
    "byte_ratio": 0.75
   },
   "ColSmol": {
-   "gain": 0.014360337284983262,
+   "gain": 0.014357549005254884,
    "p": 9.99990000099999e-06,
    "n": 2419,
    "bytes_headless": 120.0,
@@ -28,6 +28,14 @@
    "bytes_headless": 256.0,
    "bytes_shipped": 128,
    "byte_ratio": 2.0
+  },
+  "ColNomic": {
+   "gain": 0.01756264003972192,
+   "p": 9.99990000099999e-06,
+   "n": 2419,
+   "bytes_headless": 448.0,
+   "bytes_shipped": 128,
+   "byte_ratio": 3.5
   }
  }
 }

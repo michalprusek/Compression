@@ -1,0 +1,28 @@
+{
+ "_meta": {
+  "test": "one-sided paired sign-flip, H0: binarized bypassed index is not better than the unbinarized one; outside the test family; run 2026-10-06, no prediction filed",
+  "n_perm": 100000
+ },
+ "cells": {
+  "ColModernVBERT": {
+   "gain_bin_over_full": 0.007544757368338127,
+   "p": 0.0027799722002779972,
+   "n": 2419
+  },
+  "ColSmol": {
+   "gain_bin_over_full": -0.003621230069397699,
+   "p": 0.9851001489985101,
+   "n": 2419
+  },
+  "ColPali": {
+   "gain_bin_over_full": 0.0038165990854922634,
+   "p": 0.007269927300726993,
+   "n": 2419
+  },
+  "ColNomic": {
+   "gain_bin_over_full": 0.002117569968034187,
+   "p": 0.011379886201137989,
+   "n": 2419
+  }
+ }
+}

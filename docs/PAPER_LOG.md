@@ -3120,3 +3120,38 @@ from its name. The error inflated our own population. Six numbers move — high-
 98→97, 307→304, margin sensitivity 63/141/243→62/140/241 — and **the count carrying the claim, the
 43 recipes the certificate ships and the convention discards, does not move.** The battery holds no
 rung, so the 344-test family, its Bonferroni threshold and every certificate stand.
+
+## 2026-10-06: the truncation mismatch (0.047 against 0.078) is an int8 artifact of the slice
+
+**Correction to "The n = 1 problem, and the dose-response answer" and "The artifact that nearly
+shipped" above.** Those sections conclude that the fp16 ladder (`-f<width>`, 0.078 at width 128)
+is the clean measurement. It is not. ColEmbed carries one very large coordinate (index 2276; the
+per-token absmax is 0.64 of a unit vector on average), so the full-width int8 grid has a step of
+about 0.005 and rounds 33% of all codes, and 35% of the first 128, to exactly zero.
+`binarize_multivectors` maps `>= 0` to +1, so a third of the sign bits of a slice are wrong. The
+`-f4096` cache is that int8 cache dequantized and stored as fp16 (`r1_make_trunc_cache.py --fp16`),
+with identical zero statistics; every `-f<width>` rung inherits them. On matched pages the slice
+has cosine 0.97 and sign agreement 0.82 with the re-embedded d128 index, whose own grid (absmax
+over 128 coordinates) leaves 1.4% zeros.
+
+So 0.047 (re-embedded, `d128-19k/bin`) is the measurement and 0.078 is the artifact. Checked
+directly on 2026-10-06: ColEmbed re-embedded with `embedding_dim: 320` on tulen (SDPA, fp16 store;
+`configs/models/nemotron-colembed-v2-8b-d320-sdpa.yaml`, `scripts/_c54_d320_vidore.sh`) loses
+0.0159 to binarization (full 0.6188, bin 0.6028; `runs/r1_cert/truncation_d320.json`), and its
+first 128 coordinates, re-normalised, give full 0.5739 and bin 0.5294, a loss of 0.0445 against
+the battery's 0.0469 (aggregate difference; SDPA and fp16 against flash-attention and int8).
+The slice of the cached index had given 0.078 at 128 and 0.028 at 320.
+
+Random projection and PCA rows are not affected: they mix coordinates, so a zero code does not
+pass through as a zero. The identity prefix is the one projection where it does.
+
+**Open.** The ColEmbed-8B width ladder in the artifact (`doseresp.json`, fig_doseresp) is built
+from `-f<width>` slices and carries the artifact at every narrow rung. No number from it is in the
+paper body. Recompute by re-embedding per width, or mark it.
+
+**Also on 2026-10-06 (paper 2f1b69e).** Table 3's `First d coordinates` row has both cells;
+columns reordered (320 first). Table 5 (collection size; three checkpoints run at every size, no
+empty cell) is back in Sec. 6. Procedural statements removed from the body (pre-registration,
+filing, family closing); note a states the unit-norm values. ColNomic added to the bypass
+superiority test (gain 0.0176, p = 1e-5); the three negative bypassed losses carry a one-sided
+p (0.003, 0.007, 0.011; uncorrected, tested after they were seen; `bypass_bin_vs_full.json`).

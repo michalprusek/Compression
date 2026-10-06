@@ -1,0 +1,26 @@
+{
+ "_meta": {
+  "n_perm": 100000,
+  "deficit": "binarization-only: full minus bin, per query",
+  "source": "ColEmbed re-embedded with embedding_dim 320 (SDPA), fp16 index",
+  "prediction": "none filed",
+  "family": "outside the 344-test family"
+ },
+ "d128_battery_cell": {
+  "cell": "d128-19k/bin",
+  "mean_deficit": 0.04695930653935609
+ },
+ "d320": {
+  "n": 2419,
+  "full_ndcg": 0.618769825921605,
+  "bin_ndcg": 0.6028386566995116,
+  "mean_deficit": 0.015931169222093394,
+  "noninferiority": {
+   "n": 2419,
+   "mean_deficit": 0.015931169222093394,
+   "margin": 0.01,
+   "p": 0.99538,
+   "certified": false
+  }
+ }
+}

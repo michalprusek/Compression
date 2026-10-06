@@ -24,7 +24,8 @@ sys.path[:0] = ["scripts", "src"]
 # (-pre label, parent label, backbone width, shipped head width)
 PAIRS = [("colmodernvbert-pre", "colmodernvbert", 768, 128, "ColModernVBERT"),
          ("colsmol-500m-pre", "colsmol-500m", 960, 128, "ColSmol"),
-         ("colpali-v1.3-pre", "colpali-v1.3", 2048, 128, "ColPali")]
+         ("colpali-v1.3-pre", "colpali-v1.3", 2048, 128, "ColPali"),
+         ("colnomic-multimodal-7b-pre", "colnomic-multimodal-7b", 3584, 128, "ColNomic")]
 
 
 def main() -> int:

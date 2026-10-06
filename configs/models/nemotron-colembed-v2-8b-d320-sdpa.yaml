@@ -1,0 +1,19 @@
+# CC-BY-NC-4.0 — research/benchmark use only.
+# The d320 truncation control (Matryoshka prefix-truncation to 320-d + L2 renorm, as
+# nemotron-colembed-v2-8b-d128.yaml) under SDPA attention and transformers 5, the only way the
+# checkpoint loads today (see nemotron-colembed-v2-8b-sdpa.yaml). Fills the d = 320 cell of the fixed-width table (ViDoRe v3);
+# run on tulen 2026-10-06 (kajman GPUs off the bus).
+name: nemotron-colembed-v2-8b-d320-sdpa
+adapter: nemotron_colembed
+hf_id: nvidia/nemotron-colembed-vl-8b-v2
+scoring: maxsim
+dtype: bfloat16
+attn_implementation: sdpa
+batch_size_text: 16
+batch_size_image: 8
+max_pixels: null
+embedding_dim: 320
+extra:
+  chunk_size: 128
+  chunk_size_text: 32
+  score_query_batch: 16

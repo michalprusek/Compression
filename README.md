@@ -112,9 +112,9 @@ some while other jobs were running, and are indications only.
 |---|---|---|---|---|---|
 | Table 1 (checkpoints) | `paper_tables/spectrum_short.tex` (also `spectrum.tex`, the same table with the intervention rows, not typeset in the paper) | `runs/r1_cert/head_taxonomy.json`, `probe_three_outcome.json`, `probe_gapfill.json`, `widening_certificates.json`, `widening_eval_colnomic-multimodal-7b-pre.json`, `pareto.json`, `runs/r1_frontier.csv` | `python scripts/r1_gen_spectrum_table.py` | yes | <1 s |
 | Table 2 (binarization, three corpora) | `paper_tables/probe.tex`, `probe_macros.tex`; bounds in `probe_bounds.tex` | `runs/r1_cert/probe_three_outcome.json`, `head_taxonomy.json`, `bounds_clustered.json` (marker b), `int8_renorm_check.json` (marker a), `mmdocir_fill.json` and `probe_gapfill.json` (the seven cells outside the family, `SUPPLEMENT.md` 6.1), `runs/r1_frontier.csv` | `python scripts/r1_gen_probe_verdict_table.py` | yes | <1 s |
-| Table 3 (fixed-width comparison) | typeset in the paper source | `runs/r1_cert/random_projection.json`, `e2_head_vs_pca_vs_haar.json`, `matched_width_heads.json` | read directly | - | - |
+| Table 3 (fixed-width comparison) | typeset in the paper source | `runs/r1_cert/random_projection.json`, `truncation_d320.json` (first 320 coordinates; first 128: cell `d128-19k/bin` of `noninferiority.json`), `e2_head_vs_pca_vs_haar.json`, `matched_width_heads.json` | read directly | - | - |
 | Table 4 (bytes per page) | `paper_tables/storage.tex`, `storage_macros.tex` | `runs/r1_cert/pareto.json`, `widening_certificates.json`, `widening_eval_colnomic-multimodal-7b-pre.json`, `pcabin_certificates.json`, `bounds_clustered.json`, `runs/r1_frontier.csv` | `python scripts/r1_gen_storage_table.py` | yes | <1 s |
-| collection size, 19k to 150k pages (Section 6; the table is in the artifact only) | `paper_tables/scale_deficit.tex` | `runs/r1_cert/probe_three_outcome.json`, `scale_three_outcome.json`, `runs/r1_cert/per_query/` | `python scripts/r1_gen_scale_verdict_table.py` | yes | <1 s |
+| Table 5 (collection size, 19k to 150k pages; the paper typesets the Full and Loss columns of the three checkpoints run at every size) | `paper_tables/scale_deficit.tex` | `runs/r1_cert/probe_three_outcome.json`, `scale_three_outcome.json`, `runs/r1_cert/per_query/` | `python scripts/r1_gen_scale_verdict_table.py` | yes | <1 s |
 | extended checkpoint table (`tables/spectrum_full`) | `paper_tables/spectrum_full.tex` | as Table 1 | `python scripts/r1_gen_spectrum_table.py` | yes | <1 s |
 | Figure 1 | a schematic drawn in TikZ in the paper source; no data | - | - | - | - |
 | Figure 2 | `runs/figs/fig_claim.pdf` | `runs/r1_cert/doseresp*.json`, `noninferiority.json`, `widening_eval_*.json`, `runs/r1_frontier.csv` | `python scripts/r1_gen_claim_fig.py` | yes (the PNG is reproduced byte for byte; the PDF embeds a creation time, so its bytes differ between runs) | 2 s |
@@ -186,7 +186,8 @@ literal predictions fails; its output file is still reproduced.
   `scripts/r1_cert_tests.py`, `r1_recompute_ties.py`, `r1_frontier.py`,
   `r1_paired_pcabin.py`, `_e12_analyse.py`, `r1_widening_certificates.py`,
   `r1_headless_vs_shipped.py`, `r1_random_projection_eval.py`, `r1_mmdocir_fill_eval.py`,
-  `r1_probe_gapfill_eval.py`, `r1_defres_eval.py`
+  `r1_probe_gapfill_eval.py`, `r1_defres_eval.py`, `r1_d320_truncation_eval.py`,
+  `r1_bypass_bin_vs_full.py`
   (overwrites), `r1_fitsize_tests.py` (overwrites). `_c22_wide_slopes.py` runs, cannot refit
   anything and leaves `interaction_wide.json` as shipped. The per-query scores they produced are shipped where they exist
   (`runs/r1_cert/per_query*/`). No per-query file exists for the random-projection runs, the
