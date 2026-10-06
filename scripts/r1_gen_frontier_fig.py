@@ -111,7 +111,7 @@ for k, v in stars.items():
 pb = json.load(open(CERT / "pcabin_certificates.json", encoding="utf-8"))
 alpha_pb = 0.05 / 3
 pcabin = []
-for k in (1024, 512):
+for k in (1641, 1024, 512):
     c = pb[f"bin-pca{k}"]
     assert c["p"] < alpha_pb, (k, c["p"])
     r = ledger_row("nemotron-colembed-v2-8b", f"bin-pca{k}", "all", "pcacurve")

@@ -1,0 +1,37 @@
+{
+ "_meta": {
+  "note": "same-backbone pairs on MMDocIR, as P1-P4 of paired_differences.json; run 2026-10-06 after the MMDocIR cells of the Tomoro checkpoints were filled, no prediction filed",
+  "n_perm": 100000,
+  "seed": 0
+ },
+ "pairs": {
+  "Tomoro-8B vs ColEmbed": {
+   "n": 1658,
+   "mean_diff": 0.010271752424601589,
+   "ci95": [
+    0.0033243629477757277,
+    0.01721914190142745
+   ],
+   "hits": 359,
+   "n_perm": 100000,
+   "p_two_sided": 0.0035999640003599965,
+   "A": "Tomoro-8B",
+   "B": "ColEmbed",
+   "corpus": "mmdocir"
+  },
+  "Tomoro-4B vs ColEmbed-4B": {
+   "n": 1658,
+   "mean_diff": 0.01210390533737482,
+   "ci95": [
+    0.005164594154606397,
+    0.019043216520143243
+   ],
+   "hits": 62,
+   "n_perm": 100000,
+   "p_two_sided": 0.0006299937000629993,
+   "A": "Tomoro-4B",
+   "B": "ColEmbed-4B",
+   "corpus": "mmdocir"
+  }
+ }
+}
