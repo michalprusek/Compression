@@ -6,7 +6,8 @@
   "run_renormalised": "20261006-063615_nemotron-colembed-v2-8b-f4096_mmdocir_image_r1_all_s0_full",
   "n_perm": 100000,
   "level_corrected": 0.00014534883720930232,
-  "vidore_cross_check": "on ViDoRe the true fp16 re-embed scores 0.6362, the re-normalised reference 0.6368, the raw int8 reference 0.6349"
+  "vidore_cross_check": "on ViDoRe the true fp16 re-embed scores 0.6362, the re-normalised reference 0.6368, the raw int8 reference 0.6349",
+  "also": "slides: the same check for ColEmbed on the slides corpus (battery cell of the -sdpa index), 4,243 pages, 2,406 queries"
  },
  "raw_int8_reference": {
   "full_ndcg": 0.7138,
@@ -24,5 +25,26 @@
   "ub_adj_exact": 0.0134,
   "lb_adj_exact": -0.003,
   "verdict": "Nom."
+ },
+ "slides": {
+  "run_renormalised": "20261006-074724_nemotron-colembed-v2-8b-sdpa-f4096_realmmrag_slides_image_r1_all_s0_full",
+  "raw_int8_reference": {
+   "full_ndcg": 0.9408,
+   "bin_ndcg": 0.9408,
+   "mean_deficit": 0.0001,
+   "ub_95_exact": 0.0027,
+   "ub_adj_exact": 0.0059,
+   "verdict": "Pass"
+  },
+  "renormalised_reference": {
+   "full_ndcg": 0.9444,
+   "bin_ndcg": 0.9408,
+   "mean_deficit": 0.0037,
+   "ub_95_exact": 0.0062,
+   "lb_95_exact": 0.0012,
+   "ub_adj_exact": 0.0092,
+   "lb_adj_exact": -0.0017,
+   "verdict": "Pass"
+  }
  }
 }
