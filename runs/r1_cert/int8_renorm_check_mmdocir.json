@@ -1,0 +1,28 @@
+{
+ "_meta": {
+  "corpus": "mmdocir, 20,395 pages, 1,658 queries",
+  "recipe": "8x binarization, ColEmbed (battery cell ce-mmdocir/bin)",
+  "method": "as int8_renorm_check.json: the int8 index dequantized, L2-renormalised and stored at fp16 (scripts/r1_make_trunc_cache.py --width 4096 --fp16), scored as the reference; the binarized run is the battery's",
+  "run_renormalised": "20261006-063615_nemotron-colembed-v2-8b-f4096_mmdocir_image_r1_all_s0_full",
+  "n_perm": 100000,
+  "level_corrected": 0.00014534883720930232,
+  "vidore_cross_check": "on ViDoRe the true fp16 re-embed scores 0.6362, the re-normalised reference 0.6368, the raw int8 reference 0.6349"
+ },
+ "raw_int8_reference": {
+  "full_ndcg": 0.7138,
+  "bin_ndcg": 0.7116,
+  "mean_deficit": 0.0022,
+  "ub_95_exact": 0.0058,
+  "ub_adj_exact": 0.01
+ },
+ "renormalised_reference": {
+  "full_ndcg": 0.7169,
+  "bin_ndcg": 0.7116,
+  "mean_deficit": 0.0053,
+  "ub_95_exact": 0.009,
+  "lb_95_exact": 0.0016,
+  "ub_adj_exact": 0.0134,
+  "lb_adj_exact": -0.003,
+  "verdict": "Nom."
+ }
+}
