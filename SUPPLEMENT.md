@@ -6,9 +6,10 @@ relative to the bundle root; `a.b` after a file name is a JSON key path. Command
 the bundle root with `PYTHONPATH=src:scripts`. `README.md` says which commands run from the
 bundle alone and how long they take.
 
-Sections 1 to 7 define the test. Sections 6 and 8 to 15 answer each claim the paper marks
-"(supplement)", the latter in the order of the paper. Section 16 reports the pre-registered analyses that are
-outside the test family. Section 17 covers two claims marked "(artifact)" that are statistical.
+Sections 1 to 7 define the test. Sections 8 to 15 give the evidence behind the statistical
+statements in Sections 3 to 6 of the paper, in the order they appear there. Section 16 reports
+the analyses that sit outside the test family. Section 17 holds two checks on the measurement
+itself: whether other metrics agree with nDCG@10, and what the int8 reference costs.
 
 ## 1. Terms
 
@@ -230,9 +231,6 @@ Section 5.
 
 ## 8. Calibration of the sign-flip test
 
-*Paper, Section 3: "Its calibration, and the agreement of a paired t-test and a bootstrap, are
-in the supplement."*
-
 The **false-certification rate** is the probability that the test certifies a recipe whose
 true mean loss equals the margin. A calibrated test has a rate equal to its level. We
 estimate it on four populations of observed per-query losses (`ce-19k/bin`, `wide19k/eq3`, `mmdocir/eq1`, `colpali19k/eq3`).
@@ -286,9 +284,6 @@ All 344 cells are covered. Cells on which the three procedures disagree: 0 at th
 
 ## 10. The conventional test against the certificate on the 92-query sweep
 
-*Paper, Section 3: "the worst one the conventional test passes loses 5.0 points
-(supplement)."*
-
 The **conventional test** is a two-sided paired test of "no difference", Holm-corrected within
 each point of the size sweep; a recipe passes it when the test is not significant. The
 **minimum detectable effect** (MDE) of a sweep point is the smallest true loss that test would
@@ -328,9 +323,6 @@ SIZE-SWEEP MDE (nDCG points)   min 0.6   median 2.6   max 10.9
 bundle; see `README.md`.
 
 ## 11. Per-query tails and negative losses
-
-*Paper, Section 3: "23% of its 2,419 queries lose 0.07 on average while about as many gain
-0.07 (supplement)."*
 
 A certificate bounds the mean loss, not each query's loss. For binarized ColEmbed on ViDoRe at
 19k pages (`ce-19k/bin`, n = 2419, deficit -0.0008, certified under correction):
@@ -383,10 +375,6 @@ correction.
 **Command**: `python scripts/r1_negative_deficits.py`.
 
 ## 12. Clustered sign flips
-
-*Paper, Section 3: "Flipping signs per slide deck or source document (clustered flips) changes
-only verdicts at the margin, among them ColEmbed's MMDocIR binarization (supplement)"; Table 4:
-"lapses under per-document clustered flips (supplement)".*
 
 The test of Section 2 gives every query its own random sign, which assumes queries are
 independent. Queries about the same document or slide deck may not be. In the **clustered**
@@ -460,10 +448,6 @@ query-to-cluster maps are `runs/r1_cert/cluster_maps/<corpus>.csv`.
 
 ## 13. Controls for the eigenbasis codec
 
-*Paper, Section 5: "(... controls: supplement)"; Section 3: "Controls that replace the
-eigenbasis by a random rotation, drop the rotation, or spend the same bytes on the signs of
-twice as many random projections are in the artifact."*
-
 EigQ-*b* rotates each token vector into the checkpoint's eigenbasis, rescales each coordinate
 and stores *b* bits per coordinate. Three controls keep the byte budget and change one thing.
 All are cells of the family, on ColNomic.
@@ -505,9 +489,6 @@ this bundle.
 
 ## 14. ColNomic's EigQ-1 across collection sizes
 
-*Paper, Section 6: "ColNomic's EigQ-1 loses its nominal certificate at 150k, still inside the
-margin (supplement)."*
-
 | cell | pages | n | deficit | p | nominally certified | certified under correction |
 |---|---|---|---|---|---|---|
 | `wide19k/eq1` | 19,252 | 2419 | 0.0063 | 0.0351 | yes | no |
@@ -519,9 +500,6 @@ The deficit at 150k pages is below the margin 0.01, and the test no longer rejec
 **Source**: `runs/r1_cert/noninferiority.json`, cells `wide19k/eq1`, `wide40k/eq1`, `wide150k/eq1`.
 
 ## 15. Bound on the growth of the loss with collection size
-
-*Paper, Section 6: "caps the growth at 0.32 nDCG points for the worst of eleven recipes over
-three checkpoints (supplement)."*
 
 For each recipe we regress each query's loss on log2 of the collection size along the nested
 ladder of 19,252, 39,252, 75,252 and 150,253 pages, in which each collection contains the
@@ -700,9 +678,6 @@ run directories).
 
 ### 16.7 Default image resolution
 
-*Paper, Section 3: "at the default they still lose more than delta to 8x binarization,
-0.015 to 0.024 (pre-registered, artifact)."*
-
 The three Qwen2.5-VL checkpoints are run in the paper at a raised image resolution.
 `runs/r1_cert/PREREGISTRATION_defres.md` registered the prediction that at the processors'
 default resolution their binarization deficit stays above the margin. `p (non-inferior)` is the
@@ -737,11 +712,9 @@ index uncompressed. The paired difference is tested at 0.05/3.
 shipped for these runs. **Command**: `python scripts/r1_random_projection_eval.py` (needs run
 directories).
 
-## 17. Two statistical claims marked "(artifact)"
+## 17. Two checks on the measurement
 
 ### 17.1 recall@10 and MRR@10
-
-*Paper, Section 3: "We report nDCG@10; recall@10 and MRR@10 agree (artifact)."*
 
 For each of the 344 cells the run ledger holds the deficit in recall@10 and in MRR@10.
 These are aggregate differences, not tests.
@@ -755,9 +728,6 @@ These are aggregate differences, not tests.
 **Command**: `python scripts/r1_metric_agreement.py`.
 
 ### 17.2 The int8 reference is not re-normalized
-
-*Paper, Section 3: "for ColEmbed and ColEmbed-4B the int8 reference, unlike the compressed indexes,
-is not re-normalized, favouring compression by up to 0.002 (artifact)."*
 
 Token vectors read back from int8 have a norm slightly above 1. Compressed indexes are
 re-normalized; the native int8 reference is not. The table compares the reference's nDCG@10
@@ -777,3 +747,75 @@ on the int8 embedding cache, which is not shipped, and cannot be re-measured fro
 
 **Source**: `runs/r1_cert/int8_renorm_check.json`. **Command**: `python scripts/r1_int8_renorm_check.py`
 (recomputes the nDCG@10 columns from the run ledger and the family; the token norms are constants).
+
+The same check for ColEmbed on the other two corpora, run on the day of submission. On ViDoRe
+the re-embedded fp16 index scores 0.6362, the re-normalized reference 0.6368 and the int8
+reference 0.6349, so the re-normalized reference is the closer stand-in for full precision.
+
+| corpus | nDCG@10, reference | nDCG@10, re-normalized | deficit against the reference | against the re-normalized index | corrected bound, reference | corrected bound, re-normalized | verdict against the re-normalized index |
+|---|---|---|---|---|---|---|---|
+| MMDocIR | 0.7138 | 0.7169 | 0.0022 | 0.0053 | 0.0100 | 0.0134 | Nom. |
+| slides | 0.9408 | 0.9444 | 0.0001 | 0.0037 | 0.0059 | 0.0092 | Pass |
+
+On MMDocIR the corrected bound moves above the margin, so against a unit-norm reference
+ColEmbed's binarization there is certified only nominally. This is what note a of the paper's
+Table 2 reports. On slides the certificate holds either way.
+
+**Source**: `runs/r1_cert/int8_renorm_check_mmdocir.json`. The reference runs need the embedding
+caches and cannot be repeated from the bundle.
+
+## 18. Analyses added in the last days before submission
+
+None of these had a prediction filed. They are outside the test family and are reported as
+measured.
+
+### 18.1 ColEmbed cut to its first 320 coordinates
+
+The fixed-width table of the paper compares three ways of cutting ColEmbed to *d* dimensions
+without training. For the first-coordinates row the checkpoint is re-embedded with the
+truncation inside the encoder wrapper, because slicing the cached full-width int8 index is not
+equivalent: one coordinate of ColEmbed is so large that the full-width int8 grid rounds about a
+third of the other coordinates to zero, and binarization reads a zero as +1. Sliced that way,
+128 coordinates lose 0.078; re-embedded they lose 0.047.
+
+| width | n | nDCG@10 before binarization | after | deficit |
+|---|---|---|---|---|
+| 320 | 2419 | 0.6188 | 0.6028 | 0.0159 |
+
+The 128-coordinate cell of the family has a deficit of 0.0469
+over 2419 queries.
+
+**Source**: `runs/r1_cert/truncation_d320.json`; the 128-coordinate row is cell `d128-19k/bin`
+of the family. **Command**: `python scripts/r1_d320_truncation_eval.py` (needs run directories).
+
+### 18.2 Bypassed heads: against the released index, and binarized against unbinarized
+
+The first test asks whether the bypassed, binarized index scores higher than the released
+checkpoint's native index (one-sided sign-flip test, margin 0). The second asks whether the
+bypassed index scores higher binarized than unbinarized; it was run after three of the four
+losses had come out negative, so its p-values are uncorrected and descriptive.
+
+| checkpoint | gain over the released index | p | bytes against the released index | binarized minus unbinarized | p (uncorrected) |
+|---|---|---|---|---|---|
+| ColModernVBERT | 0.0360 | 1.00e-5 | 0.75x | 0.0075 | 0.0028 |
+| ColSmol | 0.0144 | 1.00e-5 | 0.94x | -0.0036 | 0.9851 |
+| ColPali | 0.0179 | 1.00e-5 | 2.00x | 0.0038 | 0.0073 |
+| ColNomic | 0.0176 | 1.00e-5 | 3.50x | 0.0021 | 0.0114 |
+
+**Source**: `runs/r1_cert/headless_vs_shipped.json`, `bypass_bin_vs_full.json`. **Commands**:
+`python scripts/r1_headless_vs_shipped.py`, `python scripts/r1_bypass_bin_vs_full.py` (both need
+run directories).
+
+### 18.3 Same-backbone pairs on MMDocIR
+
+Section 16.1 pairs each Tomoro checkpoint with the head-less checkpoint on the same backbone
+on ViDoRe and on slides. The MMDocIR pairs became possible once the Tomoro MMDocIR cells were
+scored. Same statistic and test as there.
+
+| projected | head-less | n | mean difference in loss | 95% interval | p, two-sided |
+|---|---|---|---|---|---|
+| Tomoro-8B | ColEmbed | 1658 | 0.0103 | 0.0033 to 0.0172 | 0.0036 |
+| Tomoro-4B | ColEmbed-4B | 1658 | 0.0121 | 0.0052 to 0.0190 | 6.30e-4 |
+
+**Source**: `runs/r1_cert/paired_differences_mmdocir.json`. **Command**:
+`python scripts/r1_paired_mmdocir.py` (runs from the bundle).
