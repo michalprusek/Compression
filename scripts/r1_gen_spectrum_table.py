@@ -84,6 +84,12 @@ BYPASSED = [("ColNomic", "colnomic-multimodal-7b-pre", "ColNomic"),
             ("ColModernVBERT", "colmodernvbert-pre", "ColModernVBERT")]
 
 
+def _display(text: str) -> str:
+    """Printed name of nemotron-colembed-v2-4b. Data files and cell keys keep the label "4b-v2"."""
+    import re
+    return re.sub(r"(?<![\w/-])4b-v2(?![\w])", "ColEmbed-4B", text)
+
+
 def thousands(x):
     return f"{x:,.0f}".replace(",", "{,}")
 
@@ -184,12 +190,12 @@ def main():
          "% page / d (runs/r1_cert/pareto.json; -pre rows of runs/r1_frontier.csv for the head-bypassed",
          "% states, the shipped checkpoint's for ColNomic). Not typeset in the paper."]
     out.mkdir(parents=True, exist_ok=True)
-    (out / "spectrum.tex").write_text("\n".join(h + s) + "\n")
+    (out / "spectrum.tex").write_text(_display("\n".join(h + s) + "\n"))
     hs = h[:3] + ["% runs/r1_cert/probe_gapfill.json. Patches per page = native int8",
                   "% bytes per page / d (runs/r1_cert/pareto.json). Short form of spectrum.tex: the five",
                   "% intervention rows (ColEmbed-d128, four head-bypassed) are cut; their losses are in",
                   "% Sec. 4 and tab:storage."]
-    (out / "spectrum_short.tex").write_text("\n".join(hs + short) + "\n")
+    (out / "spectrum_short.tex").write_text(_display("\n".join(hs + short) + "\n"))
 
     # ---- spectrum_full.tex -------------------------------------------------------------------
     f = ["\\begin{tabular}{@{}lllr@{\\hspace{5pt}}rrrrl@{}}", "\\toprule",
@@ -212,7 +218,7 @@ def main():
           "% int8 index, ViDoRe 19k); the prefix row is the ledger's d128 row, ColEmbed's scaled by",
           "% 128/4096. Red. = fan-in / d. Usable width: runs/r1_cert/usable_width.json, or",
           "% runs/r1_cert/spectrum.json (no_top1 k90 / d) for ColEmbed, ColNomic, ColQwen and ColPali."]
-    (out / "spectrum_full.tex").write_text("\n".join(hf + f) + "\n")
+    (out / "spectrum_full.tex").write_text(_display("\n".join(hf + f) + "\n"))
     print("\n".join(s + [""] + f))
     print(f"\nwrote {out / 'spectrum_short.tex'}, {out / 'spectrum.tex'} and {out / 'spectrum_full.tex'}")
 

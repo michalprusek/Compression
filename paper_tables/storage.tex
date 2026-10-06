@@ -23,7 +23,7 @@ Encoder & $d$ & KB/page & nDCG@10 & recipe & ratio & KB/page & nDCG@10 & Loss \\
 \multicolumn{9}{@{}l}{\emph{Head-less: the backbone hidden state is the stored vector}} \\
 ColEmbed & 4{,}096 & 3{,}050 & 0.635 & bin & 8 & 381 & 0.636 & $-0.001$ \\
 NemoRet & 3{,}072 & 5{,}406 & 0.596 & bin & 8 & 676 & 0.593 & 0.002 \\
-4b-v2 & 2{,}560 & 1{,}907 & 0.617 & bin & 8 & 238 & 0.615 & 0.002 \\
+ColEmbed-4B & 2{,}560 & 1{,}907 & 0.617 & bin & 8 & 238 & 0.615 & 0.002 \\
 \multicolumn{9}{@{}l}{\emph{Projected: a head narrows it to 320 or 128 dimensions}} \\
 Tomoro-8B & 320 & 391 & 0.629 & bin+8 & 6.3 & 62 & 0.627 & 0.002 \\
 Tomoro-4B & 320 & 391 & 0.614 & EigQ-2 & 4 & 98 & 0.613 & 0.001 \\

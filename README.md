@@ -68,7 +68,7 @@ The collections of 40k and 150k pages add distractor pages to ViDoRe
 the revision where it was recorded, and the licence. Five revisions were not recorded (the
 column says so). No weights are shipped. The licences differ: Apache-2.0 (Tomoro-8B, Tomoro-4B,
 ColNomic, ColNomic-3B), MIT (ColModernVBERT, ColSmol), Gemma terms (ColPali), and
-non-commercial licences (ColEmbed, 4b-v2, NemoRet, ColQwen).
+non-commercial licences (ColEmbed, ColEmbed-4B, NemoRet, ColQwen).
 
 ## Statistical method
 
@@ -120,6 +120,9 @@ some while other jobs were running, and are indications only.
 | Figure 2 | `runs/figs/fig_claim.pdf` | `runs/r1_cert/doseresp*.json`, `noninferiority.json`, `widening_eval_*.json`, `runs/r1_frontier.csv` | `python scripts/r1_gen_claim_fig.py` | yes (the PNG is reproduced byte for byte; the PDF embeds a creation time, so its bytes differ between runs) | 2 s |
 | Figure 3 (bytes-quality frontier) | `runs/figs/fig_frontier.pdf` | `runs/r1_cert/pareto.json`, `widening_certificates.json`, `widening_eval_colnomic-multimodal-7b-pre.json`, `pcabin_certificates.json`, `runs/r1_frontier.csv` | `python scripts/r1_gen_frontier_fig.py . runs/figs/fig_frontier.pdf` | yes (the PDF embeds a creation time) | 2 s |
 | bounds behind Table 2 and the collection-size table | `runs/r1_cert/probe_three_outcome.json`, `scale_three_outcome.json` | `runs/r1_cert/per_query/` | `python scripts/r1_probe_bounds.py`, `python scripts/r1_scale_bounds.py` | yes | not timed to completion (over 15 min); 2 min |
+
+The paper prints `nvidia/nemotron-colembed-vl-4b-v2` as ColEmbed-4B; result files, cell keys and
+registration files keep the earlier short label 4b-v2.
 
 The bodies of the files in `paper_tables/` are identical to the tables of the submitted paper;
 `probe_bounds.tex` has no counterpart in the paper and holds the bounds of `SUPPLEMENT.md` 6.1.

@@ -20,6 +20,12 @@ from scipy.stats import beta
 CERT = Path("runs/r1_cert")
 
 
+def _display(text: str) -> str:
+    """Printed name of nemotron-colembed-v2-4b. Data files and cell keys keep the label "4b-v2"."""
+    import re
+    return re.sub(r"(?<![\w/-])4b-v2(?![\w])", "ColEmbed-4B", text)
+
+
 def J(name):
     return json.loads((CERT / f"{name}.json").read_text())
 
@@ -841,7 +847,7 @@ def main():
     A("(recomputes the nDCG@10 columns from the run ledger and the family; the token norms are constants).")
     A("")
 
-    Path("SUPPLEMENT.md").write_text("\n".join(L))
+    Path("SUPPLEMENT.md").write_text(_display("\n".join(L)))
     print(f"wrote SUPPLEMENT.md ({len(L)} lines)")
 
 

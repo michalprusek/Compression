@@ -39,6 +39,12 @@ ROWS = [
 ]
 
 
+def _display(text: str) -> str:
+    """Printed name of nemotron-colembed-v2-4b. Data files and cell keys keep the label "4b-v2"."""
+    import re
+    return re.sub(r"(?<![\w/-])4b-v2(?![\w])", "ColEmbed-4B", text)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default=".", help="directory holding runs/")
@@ -97,7 +103,7 @@ def main():
         "% delta = 0.01 as in probe.tex: Pass / Nom. / ? / Fail / NT / --.",
     ]
     out.mkdir(parents=True, exist_ok=True)
-    (out / "scale_deficit.tex").write_text("\n".join(header + lines) + "\n")
+    (out / "scale_deficit.tex").write_text(_display("\n".join(header + lines) + "\n"))
     print("\n".join(lines))
     print(f"\nwrote {out / 'scale_deficit.tex'}")
 

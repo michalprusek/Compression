@@ -158,9 +158,9 @@ B = 1,000,000, all others at B = 100,000.
 | `nr-19k/bin` | NemoRet | vidore | 2419 | 0.0024 | 0.0005 | 0.0044 | -0.0018 | 0.0067 | Pass |
 | `nr-mmdocir/bin` | NemoRet | mmdocir | 1658 | 0.0029 | 0.0001 | 0.0057 | -0.0031 | 0.0090 | Pass |
 | `slides-nr/bin` | NemoRet | slides | 2406 | 0.0012 | -0.0008 | 0.0032 | -0.0032 | 0.0056 | Pass |
-| `c4b-19k/bin` | 4b-v2 | vidore | 2419 | 0.0022 | -0.0001 | 0.0045 | -0.0028 | 0.0073 | Pass |
-| `c4b-mmdocir/bin` | 4b-v2 | mmdocir | 1658 | 0.0022 | -0.0015 | 0.0059 | -0.0059 | 0.0102 | Nom. |
-| `slides-4b/bin` | 4b-v2 | slides | 2406 | 0.0043 | 0.0016 | 0.0069 | -0.0016 | 0.0101 | Nom. |
+| `c4b-19k/bin` | ColEmbed-4B | vidore | 2419 | 0.0022 | -0.0001 | 0.0045 | -0.0028 | 0.0073 | Pass |
+| `c4b-mmdocir/bin` | ColEmbed-4B | mmdocir | 1658 | 0.0022 | -0.0015 | 0.0059 | -0.0059 | 0.0102 | Nom. |
+| `slides-4b/bin` | ColEmbed-4B | slides | 2406 | 0.0043 | 0.0016 | 0.0069 | -0.0016 | 0.0101 | Nom. |
 | `ts8-19k/bin` | Tomoro-8B | vidore | 2419 | 0.0085 | 0.0055 | 0.0115 | 0.0018 | 0.0149 | ? |
 | `slides-ts8/bin` | Tomoro-8B | slides | 2406 | 0.0135 | 0.0098 | 0.0172 | 0.0053 | 0.0217 | ? |
 | `ts4-19k/bin` | Tomoro-4B | vidore | 2419 | 0.0070 | 0.0041 | 0.0099 | 0.0005 | 0.0136 | Nom. |
@@ -212,7 +212,7 @@ Per-query scores: `runs/r1_cert/per_query_fill/`. Both files were written from r
 | `ce-wide40k/bin` | ColEmbed | 40k | 2419 | 0.6287 | -0.0024 | 0.0001 | -0.0080 | 0.0032 | Pass |
 | `ce-wide150k/bin` | ColEmbed | 150k | 2419 | 0.6281 | -0.0001 | 0.0024 | -0.0056 | 0.0053 | Pass |
 | `nr-wide40k/bin` | NemoRet | 40k | 2419 | 0.5867 | 0.0021 | 0.0040 | -0.0021 | 0.0063 | Pass |
-| `c4b-wide40k/bin` | 4b-v2 | 40k | 2419 | 0.6109 | 0.0020 | 0.0044 | -0.0031 | 0.0072 | Pass |
+| `c4b-wide40k/bin` | ColEmbed-4B | 40k | 2419 | 0.6109 | 0.0020 | 0.0044 | -0.0031 | 0.0072 | Pass |
 | `cq-wide40k/bin` | ColQwen | 40k | 2419 | 0.5860 | 0.0188 | 0.0226 | 0.0104 | 0.0272 | Fail |
 | `cq-wide150k/bin` | ColQwen | 150k | 2419 | 0.5815 | 0.0199 | 0.0238 | 0.0112 | 0.0286 | Fail |
 
@@ -756,7 +756,7 @@ These are aggregate differences, not tests.
 
 ### 17.2 The int8 reference is not re-normalized
 
-*Paper, Section 3: "for ColEmbed and 4b-v2 the int8 reference, unlike the compressed indexes,
+*Paper, Section 3: "for ColEmbed and ColEmbed-4B the int8 reference, unlike the compressed indexes,
 is not re-normalized, favouring compression by up to 0.002 (artifact)."*
 
 Token vectors read back from int8 have a norm slightly above 1. Compressed indexes are
@@ -768,7 +768,7 @@ quality the reference lacks, so the family's deficit understates the loss by tha
 | checkpoint | cell | mean token norm | nDCG@10, reference | nDCG@10, re-normalized | gap | binarization deficit against the reference | against the re-normalized index |
 |---|---|---|---|---|---|---|---|
 | ColEmbed | `ce-19k/bin` | 1.0043 | 0.6349 | 0.6368 | 0.0019 | -0.0008 | 0.0011 |
-| 4b-v2 | `c4b-19k/bin` | 1.0021 | 0.6171 | 0.6168 | -0.0004 | 0.0022 | 0.0018 |
+| ColEmbed-4B | `c4b-19k/bin` | 1.0021 | 0.6171 | 0.6168 | -0.0004 | 0.0022 | 0.0018 |
 | NemoRet | `nr-19k/bin` | not measured | 0.5957 | 0.5956 | -0.0001 | 0.0024 | 0.0023 |
 
 The largest gap is 0.0019. The re-normalized index is stored at 16-bit floating point,

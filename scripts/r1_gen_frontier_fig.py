@@ -164,7 +164,7 @@ with plt.rc_context(RC):
                 markeredgewidth=0.7, markersize=ms, zorder=6)
         end, dx, dy, ha = LAB[enc]
         xy = (nk, ny) if end == "n" else (ck, cy)
-        ax.annotate(enc, xy, xytext=(dx, dy), textcoords="offset points", ha=ha, va="center",
+        ax.annotate({"4b-v2": "ColEmbed-4B"}.get(enc, enc), xy, xytext=(dx, dy), textcoords="offset points", ha=ha, va="center",
                     color=col, fontsize=7.5, zorder=8)
 
     for parent, (sk, sy) in stars.items():

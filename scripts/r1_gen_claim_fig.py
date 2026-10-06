@@ -179,8 +179,9 @@ PROJ_MARK_C = "#F28E2B"   # projected checkpoints: orange squares (markers only;
 # (three at d = 128, the two at d = 320), so every marker stays countable. The plotted y values
 # are never moved.
 LABEL_OFFSET = {"ColEmbed": (0, -8, "center", "top"), "NemoRet": (7, 4, "left", "bottom"),
-                "4b-v2": (0, -8, "center", "top"), "Tomoro-8B": (7, -2, "left", "center"),
+                "4b-v2": (-7, 0, "right", "center"), "Tomoro-8B": (7, -2, "left", "center"),
                 "Tomoro-4B": (4, -5, "left", "top")}
+DISPLAY = {"4b-v2": "ColEmbed-4B"}   # printed name; data keys keep the short label
 X_JITTER = {"ColNomic-3B": 0.90, "ColQwen": 1.12, "Tomoro-4B": 0.955, "Tomoro-8B": 1.04}
 # y positions of the six 128-d names, top to bottom, spread so they do not overlap
 NAME_Y_128 = [0.0380, 0.0300, 0.0246, 0.0192, 0.0138, 0.0068]
@@ -213,13 +214,13 @@ def simple():
                     zorder=5, clip_on=False)
             if name in LABEL_OFFSET:
                 dx, dy, ha, va = LABEL_OFFSET[name]
-                ax.annotate(name, xy=(d * X_JITTER.get(name, 1.0), v), xytext=(dx, dy),
+                ax.annotate(DISPLAY.get(name, name), xy=(d * X_JITTER.get(name, 1.0), v), xytext=(dx, dy),
                             textcoords="offset points", ha=ha, va=va, fontsize=7,
                             color=HEADLESS_C if headless else PROJ_C)
         at128 = sorted(((v, n) for n, d, v, h in nat if d == 128), reverse=True)
         assert len(at128) == len(NAME_Y_128), at128
         for (v, name), ytxt in zip(at128, NAME_Y_128):
-            ax.annotate(name, xy=(128 * X_JITTER.get(name, 1.0), v), xytext=(172, ytxt),
+            ax.annotate(DISPLAY.get(name, name), xy=(128 * X_JITTER.get(name, 1.0), v), xytext=(172, ytxt),
                         textcoords="data", ha="left", va="center", fontsize=7, color=PROJ_C,
                         arrowprops={"arrowstyle": "-", "color": "#374151", "lw": 0.6,
                                     "shrinkA": 1.5, "shrinkB": 2.4, "relpos": (0, 0.5)})
