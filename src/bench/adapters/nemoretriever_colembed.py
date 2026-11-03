@@ -7,15 +7,15 @@ differs is how the checkpoint must be LOADED, and it differs in a way that fails
 
   * The checkpoint's own code was written against transformers 4.49 and obtains bidirectional
     attention by overriding ``LlamaModel._update_causal_mask``, a private hook that
-    transformers 5.x replaced with ``masking_utils.create_causal_mask``. Under 5.x the
+    transformers 4.53 replaced with ``masking_utils.create_causal_mask``. From then on the
     override is never called, the encoder runs CAUSALLY, no exception is raised, and the
     embeddings are quietly wrong -- the same class of trap as the LoRA-key rename this study
-    documents elsewhere. Run this adapter from a transformers-4.49 environment.
+    documents elsewhere. Run this adapter from the environment pinned in env/nemoret.txt.
   * Its Llama backbone accepts only ``flash_attention_2`` or ``eager``; ``sdpa`` trips an
     assertion inside the checkpoint's code.
 
 Neither hazard is left to a version string. ``_assert_bidirectional`` measures the property
-itself, once per process, before any page is embedded: under causal attention the first
+itself, once per load, before any page is embedded: under causal attention the first
 token's hidden state cannot depend on later tokens, so appending text to a prompt must leave
 position 0 bit-identical. If it does, the model is causal and we refuse to embed with it.
 """
@@ -39,7 +39,8 @@ def _assert_bidirectional(model) -> float:
     """Refuse a checkpoint whose bidirectional-attention override is not on the live path.
 
     Returns the measured position-0 cosine (for logging); raises RuntimeError if the model
-    is behaving causally. Cheap: two single-prompt forwards, no images.
+    is behaving causally or its output cannot show either way. Cheap: two single-prompt
+    forwards, no images.
     """
     import torch
 
@@ -50,22 +51,40 @@ def _assert_bidirectional(model) -> float:
         emb_extended = model.forward_queries([extended], batch_size=1)
     # forward_queries left-pads within a batch, but each batch here holds one prompt, so
     # index 0 is the first real token of that prompt in both cases.
-    a = emb_short[0, 0].to(torch.float32)
-    b = emb_extended[0, 0].to(torch.float32)
-    cos = float(torch.nn.functional.cosine_similarity(a, b, dim=0))
+    a = emb_short[0, 0].cpu().to(torch.float64)
+    b = emb_extended[0, 0].cpu().to(torch.float64)
+    # A NaN cosine compares false against the bar, so it would read as "far from causal" below,
+    # and zero vectors have no cosine at all. They measure nothing, so they are refused.
+    if not all(torch.isfinite(v).all() and v.norm() > 0 for v in (a, b)):
+        raise RuntimeError(
+            "llama-nemoretriever-colembed returned a NaN, infinite or all-zero embedding at "
+            "position 0, so bidirectionality cannot be measured. Check the dtype and the load "
+            "before embedding anything."
+        )
+    # In float64 and by hand: cosine_similarity's eps clamp shrinks tiny vectors and a float32
+    # norm overflows on huge ones, so identical vectors could score near 0 and pass as verified.
+    cos = float(a @ b / (a.norm() * b.norm()))
     if cos > _BIDIRECTIONAL_MAX_COS:
-        import transformers
+        # The verdict above needs only torch; the version is a hint for the reader. CI has no
+        # transformers by design, and a hint must never replace the guard's own error.
+        try:
+            import transformers
+
+            installed = f"transformers {transformers.__version__} is installed"
+        except Exception as e:  # noqa: BLE001 - whatever failed, the verdict must still be raised
+            installed = f"the transformers version is unknown ({type(e).__name__}: {e})"
 
         raise RuntimeError(
             "llama-nemoretriever-colembed is running CAUSALLY: the first token's embedding "
             f"is unchanged (cos={cos:.6f} > {_BIDIRECTIONAL_MAX_COS}) when later tokens are "
             "added, which cannot happen under the bidirectional attention this checkpoint "
             "is trained with.\n"
-            f"transformers {transformers.__version__} is installed; the checkpoint overrides "
-            "LlamaModel._update_causal_mask, a private hook that exists only up to "
-            "transformers 4.x. Install transformers==4.49.0 (the version the model card "
-            "pins) and re-run. Embedding under a causal encoder would produce plausible but "
-            "silently degraded vectors."
+            f"{installed}; the checkpoint overrides LlamaModel._update_causal_mask, a private "
+            "hook removed in transformers 4.53. Run from the environment pinned in "
+            "env/nemoret.txt (transformers==4.49.0, the version the model card pins) rather "
+            "than downgrading a shared one. If this already is 4.49.0, the hook is not the "
+            "cause: check the checkpoint revision and its remote code. Embedding under a "
+            "causal encoder would produce plausible but silently degraded vectors."
         )
     return cos
 
@@ -95,19 +114,13 @@ class NemoRetrieverColEmbedAdapter(NemotronColEmbedAdapter):
                 attn_implementation=attn,
             ).eval()
 
-            cos = _assert_bidirectional(self._model)
-            expected_d = self.cfg.extra.get("native_dim")
-            if expected_d is not None:
-                got_d = int(self._model.config.llm_config.hidden_size)
-                if got_d != int(expected_d):
-                    raise RuntimeError(
-                        f"{self.cfg.hf_id} emits {got_d}-dimensional tokens but the config "
-                        f"declares native_dim={expected_d}. Every byte count, ratio and "
-                        "usable-width reading downstream is keyed to that width, so this is "
-                        "refused rather than recorded."
-                    )
-            log.info(
-                "bidirectionality verified (position-0 cos=%.4f), native token dim=%s",
-                cos, self._model.config.llm_config.hidden_size,
-            )
+            try:
+                cos = _assert_bidirectional(self._model)
+                self._assert_native_dim()
+            except BaseException:
+                # Whatever stopped the checks, a model left cached would pass every later
+                # `.model` unchecked.
+                self._model = None
+                raise
+            log.info("bidirectionality verified (position-0 cos=%.4f)", cos)
         return self._model

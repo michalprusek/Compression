@@ -92,7 +92,13 @@ class NemotronColEmbedAdapter(EmbeddingAdapter):
                 torch_dtype=getattr(torch, self.cfg.dtype),
                 attn_implementation=self.cfg.attn_implementation or "flash_attention_2",
             ).eval()
-            self._assert_native_dim()
+            try:
+                self._assert_native_dim()
+            except BaseException:
+                # Whatever stopped the check, a model left cached would pass every later
+                # `.model` unchecked.
+                self._model = None
+                raise
         return self._model
 
     def _assert_native_dim(self) -> None:
@@ -101,8 +107,8 @@ class NemotronColEmbedAdapter(EmbeddingAdapter):
         Every byte count, compression ratio and usable-width reading downstream is keyed to
         this number, and nothing recomputes it from the weights. The v2 family now spans two
         widths (8b-v2 at 4,096, 4b-v2 at 2,560), so a config pointed at the wrong hf_id would
-        otherwise produce a complete, plausible and wrong set of ratios. The sibling
-        NemoRetriever adapter has carried this guard since it was the only multi-width one.
+        otherwise produce a complete, plausible and wrong set of ratios. The NemoRetriever
+        subclass runs this check too.
         """
         expected = self.cfg.extra.get("native_dim")
         if expected is None:

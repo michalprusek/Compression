@@ -3,7 +3,7 @@
 # hidden size; `out_dimension: 512` in its config.json is the same dead field as on the 3B). Added
 # 2026-09-05 for a FOURTH truncation ladder (runs/r1_cert/PREREGISTRATION_trunc_ladder_nemoret1b.md):
 # whether the 59-67% crossing band follows the Llama lineage (as the 3B did) or not (as 4b-v2 did).
-# MUST run from the transformers-4.49 environment (/data/prusek/venvs/nemoret), like the 3B.
+# MUST run from the transformers-4.49 environment (pinned in env/nemoret.txt), like the 3B.
 name: nemoret-colembed-1b-v1
 adapter: nemoretriever_colembed
 hf_id: nvidia/llama-nemoretriever-colembed-1b-v1

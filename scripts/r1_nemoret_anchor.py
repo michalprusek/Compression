@@ -4,7 +4,7 @@ A baseline you have not reproduced is a baseline you cannot interpret: without a
 "this checkpoint scores low on our corpora" and "we loaded this checkpoint wrong" are the
 same observation. That risk is unusually concrete here, because the checkpoint's custom
 modeling code targets transformers 4.49 and obtains bidirectional attention by overriding a
-private hook that transformers 5.x removed -- a failure that raises nothing and merely
+private hook that transformers 4.53 removed -- a failure that raises nothing and merely
 degrades the vectors.
 
 So: run OUR adapter, OUR MaxSim, OUR nDCG on two small ViDoRe v1 sets whose scores NVIDIA
