@@ -67,17 +67,22 @@ def test_guard_message_reports_the_installed_version(monkeypatch):
     """The version is the first thing to check when this fires. CI has no transformers, so the
     module is faked here; otherwise this branch would never run in the suite."""
     monkeypatch.setitem(sys.modules, "transformers", SimpleNamespace(__version__="9.9.9"))
-    with pytest.raises(RuntimeError, match=r"transformers 9\.9\.9 is installed"):
+    with pytest.raises(RuntimeError, match=r"transformers 9\.9\.9 is installed") as e:
         _assert_bidirectional(_FakeModel(causal=True))
+    assert "transformers==4.49.0" in str(e.value)
 
 
-def test_guard_verdict_survives_a_failed_transformers_import(monkeypatch):
-    """The version is only a hint, so a failed import must not replace the guard's own error.
-    None in sys.modules makes the import raise even on a machine that has transformers, which
-    is why this regression was visible only in CI."""
-    monkeypatch.setitem(sys.modules, "transformers", None)
-    with pytest.raises(RuntimeError, match="running CAUSALLY"):
+@pytest.mark.parametrize(
+    "broken", [None, SimpleNamespace()], ids=["import fails", "no __version__"]
+)
+def test_guard_verdict_survives_a_broken_transformers(monkeypatch, broken):
+    """The version is only a hint, so failing to read it must not replace the guard's own error.
+    CI has no transformers; None in sys.modules makes the import fail on any machine."""
+    monkeypatch.setitem(sys.modules, "transformers", broken)
+    with pytest.raises(RuntimeError, match="running CAUSALLY") as e:
         _assert_bidirectional(_FakeModel(causal=True))
+    assert "transformers version is unknown" in str(e.value)
+    assert "transformers==4.49.0" in str(e.value)
 
 
 def test_sdpa_is_not_offered_as_an_option():

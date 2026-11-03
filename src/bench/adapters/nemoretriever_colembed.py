@@ -60,8 +60,8 @@ def _assert_bidirectional(model) -> float:
             import transformers
 
             installed = f"transformers {transformers.__version__} is installed"
-        except ImportError:
-            installed = "transformers cannot be imported here"
+        except Exception as e:  # noqa: BLE001 - whatever failed, the verdict must still be raised
+            installed = f"the transformers version is unknown ({type(e).__name__}: {e})"
 
         raise RuntimeError(
             "llama-nemoretriever-colembed is running CAUSALLY: the first token's embedding "
