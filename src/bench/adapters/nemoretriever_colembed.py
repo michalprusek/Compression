@@ -54,14 +54,21 @@ def _assert_bidirectional(model) -> float:
     b = emb_extended[0, 0].to(torch.float32)
     cos = float(torch.nn.functional.cosine_similarity(a, b, dim=0))
     if cos > _BIDIRECTIONAL_MAX_COS:
-        import transformers
+        # The verdict above needs only torch; the version is a hint for the reader. CI has no
+        # transformers by design, and a hint must never replace the guard's own error.
+        try:
+            import transformers
+
+            installed = f"transformers {transformers.__version__} is installed"
+        except ImportError:
+            installed = "transformers cannot be imported here"
 
         raise RuntimeError(
             "llama-nemoretriever-colembed is running CAUSALLY: the first token's embedding "
             f"is unchanged (cos={cos:.6f} > {_BIDIRECTIONAL_MAX_COS}) when later tokens are "
             "added, which cannot happen under the bidirectional attention this checkpoint "
             "is trained with.\n"
-            f"transformers {transformers.__version__} is installed; the checkpoint overrides "
+            f"{installed}; the checkpoint overrides "
             "LlamaModel._update_causal_mask, a private hook that exists only up to "
             "transformers 4.x. Install transformers==4.49.0 (the version the model card "
             "pins) and re-run. Embedding under a causal encoder would produce plausible but "

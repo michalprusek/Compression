@@ -6,6 +6,9 @@ because each of these has a failure mode that produces a plausible number rather
 error, which is exactly the kind a unit test has to catch.
 """
 
+import sys
+from types import SimpleNamespace
+
 import pytest
 import torch
 import yaml
@@ -58,6 +61,23 @@ def test_guard_message_names_the_fix():
         _assert_bidirectional(_FakeModel(causal=True))
     assert "transformers==4.49.0" in str(e.value)
     assert "_update_causal_mask" in str(e.value)
+
+
+def test_guard_message_reports_the_installed_version(monkeypatch):
+    """The version is the first thing to check when this fires. CI has no transformers, so the
+    module is faked here; otherwise this branch would never run in the suite."""
+    monkeypatch.setitem(sys.modules, "transformers", SimpleNamespace(__version__="9.9.9"))
+    with pytest.raises(RuntimeError, match=r"transformers 9\.9\.9 is installed"):
+        _assert_bidirectional(_FakeModel(causal=True))
+
+
+def test_guard_verdict_survives_a_failed_transformers_import(monkeypatch):
+    """The version is only a hint, so a failed import must not replace the guard's own error.
+    None in sys.modules makes the import raise even on a machine that has transformers, which
+    is why this regression was visible only in CI."""
+    monkeypatch.setitem(sys.modules, "transformers", None)
+    with pytest.raises(RuntimeError, match="running CAUSALLY"):
+        _assert_bidirectional(_FakeModel(causal=True))
 
 
 def test_sdpa_is_not_offered_as_an_option():
