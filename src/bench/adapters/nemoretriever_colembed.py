@@ -15,7 +15,7 @@ differs is how the checkpoint must be LOADED, and it differs in a way that fails
     assertion inside the checkpoint's code.
 
 Neither hazard is left to a version string. ``_assert_bidirectional`` measures the property
-itself, once per process, before any page is embedded: under causal attention the first
+itself, once per load, before any page is embedded: under causal attention the first
 token's hidden state cannot depend on later tokens, so appending text to a prompt must leave
 position 0 bit-identical. If it does, the model is causal and we refuse to embed with it.
 """
@@ -51,17 +51,19 @@ def _assert_bidirectional(model) -> float:
         emb_extended = model.forward_queries([extended], batch_size=1)
     # forward_queries left-pads within a batch, but each batch here holds one prompt, so
     # index 0 is the first real token of that prompt in both cases.
-    a = emb_short[0, 0].to(torch.float32)
-    b = emb_extended[0, 0].to(torch.float32)
-    # A NaN cosine compares false against the bar and zero vectors score 0, so either would
-    # read as "far from causal" below. They measure nothing, so they are refused.
+    a = emb_short[0, 0].cpu().to(torch.float64)
+    b = emb_extended[0, 0].cpu().to(torch.float64)
+    # A NaN cosine compares false against the bar, so it would read as "far from causal" below,
+    # and zero vectors have no cosine at all. They measure nothing, so they are refused.
     if not all(torch.isfinite(v).all() and v.norm() > 0 for v in (a, b)):
         raise RuntimeError(
             "llama-nemoretriever-colembed returned a NaN, infinite or all-zero embedding at "
             "position 0, so bidirectionality cannot be measured. Check the dtype and the load "
             "before embedding anything."
         )
-    cos = float(torch.nn.functional.cosine_similarity(a, b, dim=0))
+    # In float64 and by hand: cosine_similarity's eps clamp shrinks tiny vectors and a float32
+    # norm overflows on huge ones, so identical vectors could score near 0 and pass as verified.
+    cos = float(a @ b / (a.norm() * b.norm()))
     if cos > _BIDIRECTIONAL_MAX_COS:
         # The verdict above needs only torch; the version is a hint for the reader. CI has no
         # transformers by design, and a hint must never replace the guard's own error.
@@ -115,8 +117,9 @@ class NemoRetrieverColEmbedAdapter(NemotronColEmbedAdapter):
             try:
                 cos = _assert_bidirectional(self._model)
                 self._assert_native_dim()
-            except RuntimeError:
-                # Left cached, a rejected model would pass every later `.model` unchecked.
+            except BaseException:
+                # Whatever stopped the checks, a model left cached would pass every later
+                # `.model` unchecked.
                 self._model = None
                 raise
             log.info("bidirectionality verified (position-0 cos=%.4f)", cos)

@@ -30,7 +30,7 @@ FP16_TWIN = "nemoret-colembed-3b-v1-fp16"
 class _FakeModel:
     """Stands in for the checkpoint: returns position-0 vectors we control.
 
-    `causal=True` reproduces what a transformers-5.x load does to this checkpoint -- the
+    `causal=True` reproduces what a load under transformers>=4.53 does to this checkpoint -- the
     bidirectional override is never called, so the first token cannot see later tokens and
     its embedding is identical for a prompt and for that prompt extended.
     """
@@ -95,22 +95,32 @@ def test_guard_message_points_at_the_pinned_environment():
     assert "removed in transformers 4.53" in str(e.value)
 
 
-class _ConstantModel:
-    """Returns the same vector for every prompt, as a numeric failure would."""
+class _ScriptedModel:
+    """Returns one constant vector per call, so each prompt's output can be set separately."""
 
-    def __init__(self, value: float):
-        self.value = value
+    def __init__(self, *values: float):
+        self.values = iter(values)
 
     def forward_queries(self, prompts, batch_size=1):
-        return torch.full((1, 4, 8), self.value)
+        return torch.full((1, 4, 8), next(self.values))
 
 
-@pytest.mark.parametrize("value", [float("nan"), float("inf"), 0.0], ids=["nan", "inf", "zero"])
-def test_guard_refuses_output_that_measures_nothing(value):
-    """A NaN cosine compares false against the bar and zero vectors score 0, so both would
+@pytest.mark.parametrize("bad", [float("nan"), float("inf"), 0.0], ids=["nan", "inf", "zero"])
+@pytest.mark.parametrize("bad_first", [True, False], ids=["short prompt", "extended prompt"])
+def test_guard_refuses_output_that_measures_nothing(bad, bad_first):
+    """A NaN cosine compares false against the bar, so either prompt going bad alone would
     otherwise be reported as verified bidirectional."""
+    values = (bad, 1.0) if bad_first else (1.0, bad)
     with pytest.raises(RuntimeError, match="cannot be measured"):
-        _assert_bidirectional(_ConstantModel(value))
+        _assert_bidirectional(_ScriptedModel(*values))
+
+
+@pytest.mark.parametrize("magnitude", [1e-30, 1e-12, 1e25, 1e30])
+def test_guard_sees_a_causal_model_at_any_magnitude(magnitude):
+    """Identical vectors are the causal signature however small or large they are. An eps
+    clamp or a float32 norm would score these near 0 and call them verified."""
+    with pytest.raises(RuntimeError, match="running CAUSALLY"):
+        _assert_bidirectional(_ScriptedModel(magnitude, magnitude))
 
 
 def _serve_fake_checkpoints(monkeypatch, *, causal=False, width=3072):
@@ -144,17 +154,27 @@ def test_accepted_checkpoint_is_loaded_once(monkeypatch):
         (NemoRetrieverColEmbedAdapter, {"causal": True}),
         (NemoRetrieverColEmbedAdapter, {"width": 1}),
         (NemoRetrieverColEmbedAdapter, {"width": None}),
+        (NemoRetrieverColEmbedAdapter, {"width": "not a number"}),
         (NemotronColEmbedAdapter, {"width": 1}),
+        (NemotronColEmbedAdapter, {"width": "not a number"}),
     ],
-    ids=["causal", "wrong width", "unknown layout", "parent, wrong width"],
+    ids=[
+        "causal",
+        "wrong width",
+        "unknown layout",
+        "check crashes",
+        "parent, wrong width",
+        "parent, check crashes",
+    ],
 )
 def test_rejected_checkpoint_is_not_cached(monkeypatch, adapter_cls, fake):
-    """If a caller catches the refusal and asks again, the checks must run again. A cached
-    reject would come back with no error and embed plausible but wrong vectors."""
+    """If a caller catches the failure and asks again, the checks must run again, whatever
+    stopped them. A cached model would come back with no error and embed plausible but wrong
+    vectors."""
     loaded = _serve_fake_checkpoints(monkeypatch, **fake)
     adapter = adapter_cls(load_model_config(BASE))
     for _ in range(2):
-        with pytest.raises(RuntimeError):
+        with pytest.raises((RuntimeError, ValueError)):
             adapter.model
     assert len(loaded) == 2
     assert adapter._model is None
