@@ -15,9 +15,9 @@
 # downstream reads real token counts (CorpusCache strips padding rows), so that variation is
 # measured rather than assumed.
 #
-# MUST be run from a transformers-4.49 environment (/data/prusek/venvs/nemoret on kajman):
+# MUST be run from a transformers-4.49 environment (pinned in env/nemoret.txt):
 # the checkpoint makes attention bidirectional by overriding LlamaModel._update_causal_mask,
-# a private hook transformers 5.x no longer calls. The adapter verifies the property itself
+# a private hook removed in transformers 4.53. The adapter verifies the property itself
 # at load time rather than trusting the version string.
 name: nemoret-colembed-3b-v1
 adapter: nemoretriever_colembed

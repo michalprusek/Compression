@@ -7,10 +7,10 @@ differs is how the checkpoint must be LOADED, and it differs in a way that fails
 
   * The checkpoint's own code was written against transformers 4.49 and obtains bidirectional
     attention by overriding ``LlamaModel._update_causal_mask``, a private hook that
-    transformers 5.x replaced with ``masking_utils.create_causal_mask``. Under 5.x the
+    transformers 4.53 replaced with ``masking_utils.create_causal_mask``. From then on the
     override is never called, the encoder runs CAUSALLY, no exception is raised, and the
     embeddings are quietly wrong -- the same class of trap as the LoRA-key rename this study
-    documents elsewhere. Run this adapter from a transformers-4.49 environment.
+    documents elsewhere. Run this adapter from the environment pinned in env/nemoret.txt.
   * Its Llama backbone accepts only ``flash_attention_2`` or ``eager``; ``sdpa`` trips an
     assertion inside the checkpoint's code.
 
@@ -39,7 +39,8 @@ def _assert_bidirectional(model) -> float:
     """Refuse a checkpoint whose bidirectional-attention override is not on the live path.
 
     Returns the measured position-0 cosine (for logging); raises RuntimeError if the model
-    is behaving causally. Cheap: two single-prompt forwards, no images.
+    is behaving causally or its output cannot show either way. Cheap: two single-prompt
+    forwards, no images.
     """
     import torch
 
@@ -52,6 +53,14 @@ def _assert_bidirectional(model) -> float:
     # index 0 is the first real token of that prompt in both cases.
     a = emb_short[0, 0].to(torch.float32)
     b = emb_extended[0, 0].to(torch.float32)
+    # A NaN cosine compares false against the bar and zero vectors score 0, so either would
+    # read as "far from causal" below. They measure nothing, so they are refused.
+    if not all(torch.isfinite(v).all() and v.norm() > 0 for v in (a, b)):
+        raise RuntimeError(
+            "llama-nemoretriever-colembed returned a NaN, infinite or all-zero embedding at "
+            "position 0, so bidirectionality cannot be measured. Check the dtype and the load "
+            "before embedding anything."
+        )
     cos = float(torch.nn.functional.cosine_similarity(a, b, dim=0))
     if cos > _BIDIRECTIONAL_MAX_COS:
         # The verdict above needs only torch; the version is a hint for the reader. CI has no
@@ -68,11 +77,12 @@ def _assert_bidirectional(model) -> float:
             f"is unchanged (cos={cos:.6f} > {_BIDIRECTIONAL_MAX_COS}) when later tokens are "
             "added, which cannot happen under the bidirectional attention this checkpoint "
             "is trained with.\n"
-            f"{installed}; the checkpoint overrides "
-            "LlamaModel._update_causal_mask, a private hook that exists only up to "
-            "transformers 4.x. Install transformers==4.49.0 (the version the model card "
-            "pins) and re-run. Embedding under a causal encoder would produce plausible but "
-            "silently degraded vectors."
+            f"{installed}; the checkpoint overrides LlamaModel._update_causal_mask, a private "
+            "hook removed in transformers 4.53. Run from the environment pinned in "
+            "env/nemoret.txt (transformers==4.49.0, the version the model card pins) rather "
+            "than downgrading a shared one. If this already is 4.49.0, the hook is not the "
+            "cause: check the checkpoint revision and its remote code. Embedding under a "
+            "causal encoder would produce plausible but silently degraded vectors."
         )
     return cos
 
@@ -102,19 +112,12 @@ class NemoRetrieverColEmbedAdapter(NemotronColEmbedAdapter):
                 attn_implementation=attn,
             ).eval()
 
-            cos = _assert_bidirectional(self._model)
-            expected_d = self.cfg.extra.get("native_dim")
-            if expected_d is not None:
-                got_d = int(self._model.config.llm_config.hidden_size)
-                if got_d != int(expected_d):
-                    raise RuntimeError(
-                        f"{self.cfg.hf_id} emits {got_d}-dimensional tokens but the config "
-                        f"declares native_dim={expected_d}. Every byte count, ratio and "
-                        "usable-width reading downstream is keyed to that width, so this is "
-                        "refused rather than recorded."
-                    )
-            log.info(
-                "bidirectionality verified (position-0 cos=%.4f), native token dim=%s",
-                cos, self._model.config.llm_config.hidden_size,
-            )
+            try:
+                cos = _assert_bidirectional(self._model)
+                self._assert_native_dim()
+            except RuntimeError:
+                # Left cached, a rejected model would pass every later `.model` unchecked.
+                self._model = None
+                raise
+            log.info("bidirectionality verified (position-0 cos=%.4f)", cos)
         return self._model

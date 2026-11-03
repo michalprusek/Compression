@@ -92,7 +92,12 @@ class NemotronColEmbedAdapter(EmbeddingAdapter):
                 torch_dtype=getattr(torch, self.cfg.dtype),
                 attn_implementation=self.cfg.attn_implementation or "flash_attention_2",
             ).eval()
-            self._assert_native_dim()
+            try:
+                self._assert_native_dim()
+            except RuntimeError:
+                # Left cached, a rejected model would pass every later `.model` unchecked.
+                self._model = None
+                raise
         return self._model
 
     def _assert_native_dim(self) -> None:

@@ -16,8 +16,10 @@ import yaml
 from bench.adapters.nemoretriever_colembed import (
     _ALLOWED_ATTN,
     _BIDIRECTIONAL_MAX_COS,
+    NemoRetrieverColEmbedAdapter,
     _assert_bidirectional,
 )
+from bench.adapters.nemotron_colembed import NemotronColEmbedAdapter
 from bench.config import load_model_config
 from bench.paths import CONFIGS_DIR
 
@@ -83,6 +85,79 @@ def test_guard_verdict_survives_a_broken_transformers(monkeypatch, broken):
         _assert_bidirectional(_FakeModel(causal=True))
     assert "transformers version is unknown" in str(e.value)
     assert "transformers==4.49.0" in str(e.value)
+
+
+def test_guard_message_points_at_the_pinned_environment():
+    """Following the advice must not downgrade an environment shared with other encoders."""
+    with pytest.raises(RuntimeError) as e:
+        _assert_bidirectional(_FakeModel(causal=True))
+    assert "env/nemoret.txt" in str(e.value)
+    assert "removed in transformers 4.53" in str(e.value)
+
+
+class _ConstantModel:
+    """Returns the same vector for every prompt, as a numeric failure would."""
+
+    def __init__(self, value: float):
+        self.value = value
+
+    def forward_queries(self, prompts, batch_size=1):
+        return torch.full((1, 4, 8), self.value)
+
+
+@pytest.mark.parametrize("value", [float("nan"), float("inf"), 0.0], ids=["nan", "inf", "zero"])
+def test_guard_refuses_output_that_measures_nothing(value):
+    """A NaN cosine compares false against the bar and zero vectors score 0, so both would
+    otherwise be reported as verified bidirectional."""
+    with pytest.raises(RuntimeError, match="cannot be measured"):
+        _assert_bidirectional(_ConstantModel(value))
+
+
+def _serve_fake_checkpoints(monkeypatch, *, causal=False, width=3072):
+    """Make transformers.AutoModel hand out fakes; return the list of those it loaded."""
+    loaded = []
+
+    def from_pretrained(*args, **kwargs):
+        model = _FakeModel(causal=causal)
+        model.config = SimpleNamespace(llm_config=SimpleNamespace(hidden_size=width))
+        model.eval = lambda: model
+        loaded.append(model)
+        return model
+
+    fake = SimpleNamespace(
+        __version__="9.9.9", AutoModel=SimpleNamespace(from_pretrained=from_pretrained)
+    )
+    monkeypatch.setitem(sys.modules, "transformers", fake)
+    return loaded
+
+
+def test_accepted_checkpoint_is_loaded_once(monkeypatch):
+    loaded = _serve_fake_checkpoints(monkeypatch)
+    adapter = NemoRetrieverColEmbedAdapter(load_model_config(BASE))
+    assert adapter.model is adapter.model
+    assert len(loaded) == 1
+
+
+@pytest.mark.parametrize(
+    ("adapter_cls", "fake"),
+    [
+        (NemoRetrieverColEmbedAdapter, {"causal": True}),
+        (NemoRetrieverColEmbedAdapter, {"width": 1}),
+        (NemoRetrieverColEmbedAdapter, {"width": None}),
+        (NemotronColEmbedAdapter, {"width": 1}),
+    ],
+    ids=["causal", "wrong width", "unknown layout", "parent, wrong width"],
+)
+def test_rejected_checkpoint_is_not_cached(monkeypatch, adapter_cls, fake):
+    """If a caller catches the refusal and asks again, the checks must run again. A cached
+    reject would come back with no error and embed plausible but wrong vectors."""
+    loaded = _serve_fake_checkpoints(monkeypatch, **fake)
+    adapter = adapter_cls(load_model_config(BASE))
+    for _ in range(2):
+        with pytest.raises(RuntimeError):
+            adapter.model
+    assert len(loaded) == 2
+    assert adapter._model is None
 
 
 def test_sdpa_is_not_offered_as_an_option():
