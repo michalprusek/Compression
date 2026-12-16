@@ -3,8 +3,7 @@ competitor) on cached multi-vector embeddings, reusing the r1_grid harness.
 
 Motivated by the R1 findings: the uncentered spectrum's head carries scoring signal
 (composition rule i), which plain sign-binarization destroys --- so spend int8 bits on
-the top-``head`` eigendirections and 1 bit each on the isotropic tail. See
-docs/superpowers/specs/2026-07-18-spectail-design.md.
+the top-``head`` eigendirections and 1 bit each on the isotropic tail.
 
 Fits (uncentered eigenbasis, random orthogonal expansion) are cached next to the other
 r1 fit artifacts and keyed by (dataset, model), matching the checkpoint-intrinsic story

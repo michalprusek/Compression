@@ -1,7 +1,6 @@
 """R1 frontier collector + figures: aggregate every `runs/*_r1_*` run dir (written by
 `scripts/r1_grid.py` via `bench.mvcomp.offline.write_run`) into one flat table,
-per-family significance flags, and the three headline plots for the R1 design spec
-(`docs/superpowers/specs/2026-07-10-r1-pareto-frontier-design.md`).
+per-family significance flags, and the three headline plots of the R1 design.
 
     PYTHONPATH=src:scripts .venv/bin/python scripts/r1_frontier.py \\
         [--runs-dir runs] [--latency-dir runs/r1_latency] \\
