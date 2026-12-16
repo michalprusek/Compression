@@ -32,11 +32,12 @@ HOST_PUSH = {
     "PREREGISTRATION_unrotated_control.md": "2026-09-05T11:13:20Z",
 }
 # The commit that set the margin (0.01 nDCG@10) and the one-sided non-inferiority test, and the
-# first push that carried it to the hosting service (first line of host_push_log.csv that is not
-# the empty initial branch).
+# first push that carried code to the hosting service. The initial push (2026-07-16 12:14:19 UTC,
+# first line of host_push_log.csv) holds only the paper draft, which already names both. The
+# pilot time is the earliest 92-query run in interaction_deep.json.
 MARGIN_COMMIT_UTC = "2026-07-12T13:31:18Z"
 MARGIN_PUSH_UTC = "2026-07-16T12:19:44Z"
-PILOT_FIRST_SCORED_UTC = "2026-07-12T09:17:05Z"
+PILOT_FIRST_SCORED_UTC = "2026-07-11T03:20:15Z"
 
 
 def t(s):

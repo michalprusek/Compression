@@ -8,8 +8,8 @@ times are UTC.
 
 Each `PREREGISTRATION_<name>.md.ots` is an OpenTimestamps proof. It commits the SHA-256 of the
 registration file to a Bitcoin block. It shows that a file with exactly these bytes existed when
-that block was mined, and nothing more. The block time is the only filing time a reader of this
-bundle can check. To check one, run `ots verify PREREGISTRATION_<name>.md.ots` (it needs a
+that block was mined, and nothing more. The block time is the only filing time a reader can check
+without trusting our own records. To check one, run `ots verify PREREGISTRATION_<name>.md.ots` (it needs a
 Bitcoin node or a block explorer), or run `ots info` and look up the block height it prints.
 
 A registration is evidence that a prediction preceded its result only if the block precedes the
@@ -18,8 +18,7 @@ earliest run directory of that experiment; the run directories are not shipped, 
 for the cells of the test family is in `runs/meta/`.
 
 Some files also state "Filed <time>" in their own text, and the repository history holds a
-commit time for each. Neither can be checked from this bundle, and neither is used below to
-assign a tier.
+commit time for each. Both are our own records, and neither is used below to assign a tier.
 
 ## 2. Three tiers
 
@@ -52,7 +51,7 @@ assign a tier.
 | `matched_width_heads` (E1) | trained 320-d heads against PCA-320 | 2026-09-30 15:37:49 | 2026-09-30 13:39:24 | +1 h 58 min | 2 |
 | `head_vs_untrained_128` (E2) | shipped 128-d heads against PCA-128 and a random projection | 2026-09-30 15:37:49 | 2026-09-30 13:46:37 | +1 h 51 min | 2 |
 | `nemoret_RULE` | NemoRet's regime rule | 2026-09-04 18:37:21 | 2026-08-21 13:07:03 | +14 days | 3 |
-| `nemoret` | NemoRet's campaign (27 family cells); the stamped file contains its results | 2026-09-04 18:37:21 | 2026-08-21 13:07:03 | +14 days | 3 |
+| `nemoret` | NemoRet's campaign (27 family cells) | 2026-09-04 18:37:21 | 2026-08-21 13:07:03 | +14 days | 3 |
 | `colpali` | ColPali's prediction (18 family cells); written after the cells were scored; contains results | 2026-09-04 18:37:21 | 2026-07-27 15:03:31 | +39 days | 3 |
 | `colembed4b_RULE` | 4b-v2's regime rule (27 family cells) | 2026-09-04 18:37:21 | 2026-09-03 10:26:26 | +32 h | 3 |
 | `colmodernvbert_RULE` | ColModernVBERT's regime rule (18 family cells) | 2026-09-04 18:37:21 | 2026-09-03 14:15:04 | +28 h | 3 |
@@ -78,8 +77,8 @@ Block times: block 965508 is 2026-09-04 18:37:21, 965608 is 2026-09-05 11:35:45,
 2026-09-07 12:48:10, 969313 is 2026-09-30 15:37:49, 969349 is 2026-09-30 20:58:53, 969408 is
 2026-10-01 06:46:25, 969499 is 2026-10-01 22:59:15 and 969574 is 2026-10-02 10:40:43.
 
-Files first stamped on 2026-09-04 (block 965508) had been written on earlier days. Their proof
-attests the file as it stood on 2026-09-04, results sections included.
+Files first stamped on 2026-09-04 (block 965508) had been written that day or up to 37 days
+earlier. Their proof attests the file as it stood on 2026-09-04, results sections included.
 
 ## 3. The test family
 
@@ -88,8 +87,8 @@ summarises it (`python scripts/r1_decision_ledger.py`).
 
 * 192 tests are covered by a registration file that lists them and that the repository history
   dates before their first run (`filed_before_run`); 51 of these are certified under correction.
-  The commit times behind this count (`git_add_utc`) are constants in the script. The bundle
-  ships no repository history, so a reader cannot check them.
+  The commit times behind this count (`git_add_utc`) are constants in the script, and
+  `python scripts/r1_decision_ledger.py --check-git` re-derives them from the repository history.
 * 73 tests have a Bitcoin-attested proof that precedes their first run (`proof_before_run`);
   17 of these are certified under correction. This is the count a reader can check.
 * 152 tests were not filed before their first run. They include the cells of the first three
@@ -209,11 +208,12 @@ with the decision ledger and writes `runs/r1_cert/registration_evidence.json`.
 | of those, host push or Bitcoin block precedes the first run | 165 (41 certified under correction) |
 | - host push precedes the run | 143 |
 | - Bitcoin block precedes the run | 73 |
-| of those, our own commit record only (NemoRet: committed 2026-08-21, scored from 2026-08-23, pushed 2026-09-03) | 27 |
+| of those, our own commit record only (NemoRet: committed 2026-08-21, scored on 2026-08-21 and 2026-08-23, pushed 2026-09-03) | 27 |
 
 The margin (0.01 nDCG@10) and the one-sided non-inferiority test were committed on
-2026-07-12 13:31 UTC, after the pilot was first scored (09:17 UTC the same day) and before the
+2026-07-12 13:31 UTC, after the 92-query pilot was first scored (2026-07-11 03:20 UTC) and before the
 first test of the family was scored (2026-07-15 07:47 UTC). The hosting service received a tree
 containing both on 2026-07-16 12:19 UTC; 332 of the 344 tests were scored after that push, and
 the other 12 on 2026-07-15. Commit hashes in the push log refer to this repository's history: 264 of
-the 274 it lists are reachable from `main` or from an `archive/*` tag.
+the 273 distinct commits it lists are reachable from `main` or from an `archive/*` tag (the
+log also records deleted branches with an all-zero hash).
