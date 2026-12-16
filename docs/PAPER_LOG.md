@@ -3055,35 +3055,6 @@ Paper `50922ac` on Overleaf and GitHub, 12/12 body pages in all four anon x arti
 
 ## Round 17: the artifact went out, and a full repository review (2026-09-09)
 
-### The leak the refuse-list could not see
-
-The artifact was published to an anonymous mirror, and an audit of what actually shipped found
-the proprietary corpus named in it: `runs/R1_REPORT.md` reads **"Corpora: SÚJB Czech legal"**, and
-the string `sujb` sits in **36 files** — config paths (`data/index/sujb/_pca/...`), test fixtures,
-fit tags. Three files also carry "Czech".
-
-**The refuse-list guarded `SUJBOT`.** The corpus is `SÚJB` — four letters, with a Ú. `SUJBOT` does
-not contain it, so every scan passed and every scan was right; it was checking a different string.
-A denylist protects exactly what is in it and nothing adjacent. The rewrite table now carries
-`SÚJB`, `SUJB`, `sujb`, `Czech`, `czech` and the phrase `SÚJB Czech legal` → `an in-domain legal`,
-and both refuse-lists match them. FROM and TO are checked to be the same length (34), because a
-table that slips by one maps every later term to the wrong placeholder.
-
-Two related gaps closed the same day, both found by looking at the *published* repository rather
-than at the bundle:
-
-- **File NAMES were never scanned.** `scripts/cleanup_kajman_data.sh` and `scripts/kajman_setup.sh`
-  shipped with contents rewritten to "gpu-host" and the host name still in the filename, which is
-  a directory listing. Paths now go through the same table with a backstop that refuses.
-- **Binary files were never scanned.** Every grep carries `-I`. Four `.DS_Store`, three Matplotlib
-  PDFs and thirteen `.ots` proofs were certified clean by a scan that never opened them. They were
-  clean, by luck. They now go through `strings`.
-
-**The mirror does not follow a fix.** 4open.science took its snapshot while the source repo was
-still public and kept serving it: plain `curl`, no cookies, no token, HTTP 200, `SÚJB` 35 times —
-half an hour after the source was corrected and made private. **A private source protects GitHub,
-not what has already been copied elsewhere.**
-
 ### The packer that agreed with itself
 
 The bundle's sha256 changed on every build, because gzip stamps the clock into its header and tar

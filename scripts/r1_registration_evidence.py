@@ -9,9 +9,8 @@ Also the timeline of the margin and the test: the commit that fixed both, its fi
 many of the family's tests were scored after each.
 
 HOST_PUSH holds, per prediction file, the time of the first push whose head contains the commit
-that added the file. It needs the private history to recompute, so it is a constant here; the
-commit times in the decision ledger and this push log are released with the history on
-de-anonymisation.
+that added the file. It is a constant here, read off the repository history and the hosting
+service's push log (`runs/r1_cert/host_push_log.csv`).
 
     python scripts/r1_registration_evidence.py      # -> runs/r1_cert/registration_evidence.json
 """
@@ -33,11 +32,12 @@ HOST_PUSH = {
     "PREREGISTRATION_unrotated_control.md": "2026-09-05T11:13:20Z",
 }
 # The commit that set the margin (0.01 nDCG@10) and the one-sided non-inferiority test, and the
-# first push that carried it to the hosting service (first line of host_push_log.csv that is not
-# the empty initial branch).
+# first push that carried code to the hosting service. The initial push (2026-07-16 12:14:19 UTC,
+# first line of host_push_log.csv) holds only the paper draft, which already names both. The
+# pilot time is the earliest 92-query run in interaction_deep.json.
 MARGIN_COMMIT_UTC = "2026-07-12T13:31:18Z"
 MARGIN_PUSH_UTC = "2026-07-16T12:19:44Z"
-PILOT_FIRST_SCORED_UTC = "2026-07-12T09:17:05Z"
+PILOT_FIRST_SCORED_UTC = "2026-07-11T03:20:15Z"
 
 
 def t(s):

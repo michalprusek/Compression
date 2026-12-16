@@ -233,8 +233,8 @@ We would rather tell you up front than have you find out.
 the run directories with their rankings are not here. With the corpora and checkpoints downloaded
 and a GPU, `scripts/r1_embed_corpus.py`, `scripts/r1_grid.py` and `scripts/r1_spectral.py`
 rebuild them. The campaign scripts `scripts/_c*.sh` record the order and the arguments we used.
-They still contain the directory layout of our machines, with host and user names replaced by
-placeholders, so treat them as a record of what was run, not as something to execute unchanged.
+They contain the directory layout of our machines, so treat them as a record of what was run,
+not as something to execute unchanged.
 
 **Scripts that read run directories.** Without those directories they either stop with an error
 or, worse, overwrite a shipped result with an empty one. Do not run these here:
@@ -290,16 +290,12 @@ block was mined. It puts a prediction before its result only if the block is old
 run that scored the experiment. That is true for some files and not for others, and
 `REGISTRATION_NOTES.md` goes through them one by one and sorts them into three tiers.
 `decision_ledger.csv` gives, for every test, the file that covers it, when it was filed, when the
-proof was anchored, and when the test was first scored. The filing times come from our repository
-history, which is not included here; the proofs are the part you can check yourself.
+proof was anchored, and when the test was first scored. The filing times come from the commit
+history of this repository. The proofs are the part you can check without trusting that history.
 
-Two caveats. One proof (`PREREGISTRATION_mmdocir_fill.md.ots`) was still waiting for a block when
-this repository was built; `ots upgrade <file>.ots` completes it. And anonymisation interferes
-with a few proofs: host and repository names in every text file are replaced by placeholders, so
-a registration file that contained such a name no longer matches its hash and `ots verify` fails
-on it. `runs/r1_cert/OTS_SCRUB_MANIFEST.txt` lists each affected file with the hash in the proof,
-the hash of the shipped file and the number of replaced tokens. The original files will be
-released with the de-anonymised repository.
+Every registration file is shipped as it was filed, and each of the 33 proofs stamps the SHA-256
+hash of the file next to it. One proof (`PREREGISTRATION_mmdocir_fill.md.ots`) is still waiting
+for a block in the copy shipped here, and `ots upgrade <file>.ots` completes it.
 
 ## Every result file
 

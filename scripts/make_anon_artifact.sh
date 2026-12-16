@@ -27,8 +27,9 @@ EXCLUDE=(
   # narrative, people, slides, tooling: none of it is evidence, most of it names someone
   '^docs/' '^paper/' '^paper-proposals/' '^presentation/' '^notes/' '^\.claude/' '^\.github/'
   '^\.gitignore$' '^dist/' '^data/' '^errors\.log$' '(^|/)\.DS_Store$' '(^|/)__pycache__/' '\.pyc$'
-  # this script carries the identity list itself
-  '^scripts/make_anon_artifact\.sh$'
+  # this script carries the identity list itself; its helper holds the repository's wording,
+  # which it replaces in the bundle copy
+  '^scripts/make_anon_artifact\.sh$' '^scripts/anon_bundle_text\.py$'
   # a July narrative with numbers from the private corpus, superseded by the README
   '^runs/R1_REPORT\.md$'
   # the fixed-dimensional-encoding side study was cut from the paper. src/bench/mvcomp/fde.py
@@ -57,6 +58,11 @@ git ls-files -c -o --exclude-standard | sort -u | while IFS= read -r f; do [ -f 
   | grep -vE "$EXCL_RE" > "$OUT/filelist.txt"
 rsync -a --files-from="$OUT/filelist.txt" ./ "$OUT/anon/"
 echo "selected $(wc -l < "$OUT/filelist.txt" | tr -d ' ') files"
+
+# --- the repository's documents describe the repository; the bundle needs its own wording --------
+# The bundle ships no history and no docs/, and the scrub below breaks four proofs. The helper
+# swaps those sentences in the copies and refuses if a repository sentence has moved.
+python3 scripts/anon_bundle_text.py "$OUT/anon"
 
 # --- shipped code must not import what was left behind ---------------------------------------------
 # Module-level imports only: an import inside a function is a legacy sub-command's and is

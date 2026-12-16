@@ -17,10 +17,9 @@ Columns
                             prediction  the file states a prediction for the checkpoint but was
                                         written after its cells were scored
                             none        no file covers the cell
-    git_add_utc           commit time of the file's first version. The anonymous bundle ships
-                          no git history, so these are constants below, read off the repository
-                          history on 2026-10-02 (`--check-git` re-derives them where a
-                          repository is present). They are released on de-anonymisation.
+    git_add_utc           commit time of the file's first version, kept as constants below,
+                          read off the repository history on 2026-10-02 (`--check-git`
+                          re-derives them from a clone of this repository).
     ots_block_utc         time of the earliest Bitcoin block attesting the file's
                           OpenTimestamps proof (`ots upgrade` + `ots verify`), `none` when the
                           file has no proof. This is the only filing time a reader of the
@@ -243,13 +242,14 @@ def main():
          f"| filed before scoring, counting a regime rule without a recipe list (`rule_before_run`) | {rule[0]} | {rule[1]} | {rule[2]} |",
          f"| Bitcoin-attested proof precedes first scoring (`proof_before_run`) | {proof[0]} | {proof[1]} | {proof[2]} |",
          "",
-         "`filed_before_run` rests on commit times (`git_add_utc`), which the anonymous bundle",
-         "cannot show; they are released with the repository history on de-anonymisation. The",
-         "last row is the subset a reader can verify today from the `.ots` proofs alone. Files",
-         "committed before September 2026 (NemoRet, ColPali, the 4b-v2 and",
-         "ColModernVBERT rules, slides, ColSmol's rule) were first stamped on 2026-09-04, so their",
-         "proofs attest the file as it stood that day, results sections included, and cannot show",
-         "that the prediction preceded the scoring. From 2026-09-05 on each file was stamped when",
+         "`filed_before_run` rests on commit times (`git_add_utc`), which the commit history of",
+         "this repository shows (`git log --diff-filter=A -- <file>`). The last row rests on the",
+         "`.ots` proofs and on the run times in the shipped metadata, not on the commit history.",
+         "Six files were first stamped on 2026-09-04 (NemoRet, ColPali, the 4b-v2 and ColModernVBERT",
+         "rules, slides, ColSmol's rule), from the same day to 37 days after they were committed.",
+         "Their proofs attest each file as it stood that day, results sections included, and show",
+         "that the prediction preceded the scoring only for the five ColSmol tests first scored",
+         "after that block. From 2026-09-05 on each file was stamped when",
          "committed and its block follows within minutes to hours.", "",
          "## By registration file", "",
          "| registration file | coverage | tests | git add (UTC) | proof block (UTC) | first scored (UTC), earliest..latest | filed before | corrected |",

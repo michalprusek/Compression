@@ -10,3 +10,6 @@ __pycache__/
 paper/
 dist/
 errors.log
+
+# Conference deck of the production project; kept locally, not part of the paper artifact.
+presentation/multimodal-rag-retrieval.html
