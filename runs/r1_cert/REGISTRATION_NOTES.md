@@ -192,7 +192,9 @@ Every registration file is shipped byte for byte as it was filed. Each of the 33
 the SHA-256 hash of the file next to it, so no proof depends on a substitution.
 
 Three registration files cite an internal audit or review document by path (`defres`,
-`matched_width_heads`, `mc_resolution`). Those documents are not shipped.
+`matched_width_heads`, `mc_resolution`). Both documents are shipped:
+`docs/research/benchmark_audit_2026-09-30/README.md` and
+`docs/research/review_2026-09-30_synthesis.md`.
 
 ## Third-party records of the order "filed, then scored"
 
