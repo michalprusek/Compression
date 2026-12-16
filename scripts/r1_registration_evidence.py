@@ -9,9 +9,8 @@ Also the timeline of the margin and the test: the commit that fixed both, its fi
 many of the family's tests were scored after each.
 
 HOST_PUSH holds, per prediction file, the time of the first push whose head contains the commit
-that added the file. It needs the private history to recompute, so it is a constant here; the
-commit times in the decision ledger and this push log are released with the history on
-de-anonymisation.
+that added the file. It is a constant here, read off the repository history and the hosting
+service's push log (`runs/r1_cert/host_push_log.csv`).
 
     python scripts/r1_registration_evidence.py      # -> runs/r1_cert/registration_evidence.json
 """

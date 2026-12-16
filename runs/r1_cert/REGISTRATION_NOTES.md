@@ -1,8 +1,8 @@
 # Registration notes
 
 What the pre-registration files in this directory can and cannot show. These notes are not part
-of any registration. The registration files are shipped as they were filed, except for the
-substitutions listed in `OTS_SCRUB_MANIFEST.txt` (Section 9). All times are UTC.
+of any registration. The registration files are shipped as they were filed (Section 9). All
+times are UTC.
 
 ## 1. How to read a proof
 
@@ -186,15 +186,10 @@ and on MMDocIR (1,658 queries, 0.0211, 0.0326, "?"), and ColSmol on MMDocIR (0.0
 been run; it is run by `scripts/_c53_d128_slides.sh`. No prediction was filed for any of the
 four; they are reported as measured.
 
-## 9. Files whose proof does not verify in this bundle
+## 9. Shipped files and their proofs
 
-The bundle replaces host and repository names by placeholders in every text file, and the word
-that these files use for "fitted on the corpus it is applied to" by `same-corpus`. Four
-registration files contained such a token, so their shipped bytes no longer match their proof:
-`PREREGISTRATION_colembed4b_RULE.md`, `PREREGISTRATION_slides_corpus.md`,
-`PREREGISTRATION_paired_and_pcabin.md` and `PREREGISTRATION_eigq_crossfit.md`.
-`OTS_SCRUB_MANIFEST.txt` lists, for each, the digest in the proof, the digest of the shipped
-file and the number of substituted tokens. Every other proof verifies against its shipped file.
+Every registration file is shipped byte for byte as it was filed. Each of the 33 proofs stamps
+the SHA-256 hash of the file next to it, so no proof depends on a substitution.
 
 Three registration files cite an internal audit or review document by path (`defres`,
 `matched_width_heads`, `mc_resolution`). Those documents are not shipped.
@@ -218,5 +213,5 @@ The margin (0.01 nDCG@10) and the one-sided non-inferiority test were committed 
 2026-07-12 13:31 UTC, after the pilot was first scored (09:17 UTC the same day) and before the
 first test of the family was scored (2026-07-15 07:47 UTC). The hosting service received a tree
 containing both on 2026-07-16 12:19 UTC; 332 of the 344 tests were scored after that push, and
-the other 12 on 2026-07-15. Commit hashes in the push log refer to the private history, which is
-released on de-anonymisation.
+the other 12 on 2026-07-15. Commit hashes in the push log refer to this repository's history: 264 of
+the 274 it lists are reachable from `main` or from an `archive/*` tag.
